@@ -1,0 +1,16 @@
+{
+  "topic": "How Polynesian navigators crossed the Pacific without instruments",
+  "format": "short",
+  "style": "kinetic-explainer",
+  "language": "en",
+  "targetDurationSec": 50,
+  "scriptMode": "user-script",
+  "script": "Long before GPS, Polynesian navigators crossed thousands of miles of open Pacific with no instruments at all. They memorized where dozens of stars rose and set on the horizon, building a compass in their heads. They read ocean swells, feeling how waves bent around islands far beyond sight. They watched birds that fly out to sea at dawn and return to land at dusk. Even clouds helped: a green tint under a cloud could mean a lagoon below. In 1976, the voyaging canoe Hokulea sailed from Hawaii to Tahiti using only these methods, proving the knowledge was real. The ocean was never empty to them. It was a map.",
+  "voice": { "provider": "kokoro", "voiceId": "bf_emma", "speed": 1.0 },
+  "captions": { "style": "minimal", "position": "center", "highlightWords": false },
+  "music": { "mood": "calm-wonder", "volume": 0.1 },
+  "brandKit": { "accent": "#2EC4B6", "handle": "@strixdemo" },
+  "pacing": "slow",
+  "cta": "Follow for more lost knowledge",
+  "outputs": ["video", "title", "description", "tags", "thumbnail"]
+}

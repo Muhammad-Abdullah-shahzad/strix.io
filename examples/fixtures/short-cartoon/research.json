@@ -1,0 +1,51 @@
+{
+  "angle": "Victor Lustig didn't make his lie believable by hiding it: he 'confessed' a smaller crime, a bribe, and that sold the bigger one.",
+  "facts": [
+    {
+      "claim": "In 1925 the con man Victor Lustig posed as a French government official and 'sold' the Eiffel Tower to a scrap-metal dealer.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "high"
+    },
+    {
+      "claim": "Lustig got the idea from a newspaper article about how expensive the Eiffel Tower was to maintain and repair.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "medium"
+    },
+    {
+      "claim": "He invited six scrap-metal dealers to a confidential meeting at the Hôtel de Crillon in Paris and told them the tower would be sold for scrap.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "high"
+    },
+    {
+      "claim": "The Eiffel Tower's metal structure weighs about 7,300 tonnes.",
+      "source": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "confidence": "high"
+    },
+    {
+      "claim": "When the dealer André Poisson grew suspicious, Lustig 'confessed' that he was a corrupt official looking for a bribe; Poisson paid the bribe as well as the price.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "high"
+    },
+    {
+      "claim": "Lustig left for Vienna with the money; Poisson was too embarrassed to go to the police.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "high"
+    },
+    {
+      "claim": "Lustig later returned to Paris and tried the same scheme again; this time the dealer went to the police and Lustig escaped arrest.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "medium"
+    },
+    {
+      "claim": "Lustig was arrested in New York in 1935 for counterfeiting and was later held at Alcatraz.",
+      "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+      "confidence": "high"
+    },
+    {
+      "claim": "The Eiffel Tower was built for the 1889 World's Fair and was originally meant to stand for only 20 years.",
+      "source": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "confidence": "high"
+    }
+  ],
+  "sensitive": { "isSensitive": false, "category": "none", "note": "" }
+}

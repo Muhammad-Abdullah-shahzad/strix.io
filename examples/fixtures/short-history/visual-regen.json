@@ -1,0 +1,280 @@
+{
+  "s1": {
+    "visualPrompt": "A grid of the usual suspects, each struck out",
+    "onScreenText": "Not this",
+    "transition": "zoom",
+    "sfx": "hit",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "title": "The usual suspects",
+        "items": [
+          {
+            "icon": "Swords",
+            "label": "Barbarians"
+          },
+          {
+            "icon": "Flame",
+            "label": "Sack of Rome"
+          },
+          {
+            "icon": "Castle",
+            "label": "Weak walls"
+          }
+        ]
+      }
+    }
+  },
+  "s2": {
+    "visualPrompt": "A bold headline about money",
+    "onScreenText": "Follow the money",
+    "transition": "fade",
+    "sfx": "whoosh",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "kicker": "Follow the money",
+        "title": "It was the money",
+        "icon": "Coins"
+      }
+    }
+  },
+  "s3": {
+    "visualPrompt": "A framed silver coin slowly zooming in",
+    "onScreenText": "Augustus",
+    "transition": "zoom",
+    "sfx": "pop",
+    "visual": {
+      "component": "ImageFrame",
+      "props": {
+        "icon": "Coins",
+        "caption": "Augustus: almost pure silver",
+        "credit": "Silver denarius, c. 2 BC",
+        "motion": "zoom-in"
+      }
+    }
+  },
+  "s3#2": {
+    "visualPrompt": "A gem-like headline card about the pure silver coin",
+    "onScreenText": "Augustus",
+    "transition": "slide-up",
+    "sfx": "pop",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "kicker": "Augustus",
+        "title": "Almost pure silver",
+        "subtitle": "Roughly 97% silver per denarius",
+        "icon": "Gem"
+      }
+    }
+  },
+  "s4": {
+    "visualPrompt": "Soldiers' pay rises while silver shrinks",
+    "onScreenText": "200 years later",
+    "transition": "wipe",
+    "sfx": "whoosh",
+    "visual": {
+      "component": "Comparison",
+      "props": {
+        "left": {
+          "label": "Army pay",
+          "points": [
+            "Keeps rising"
+          ],
+          "icon": "TrendingUp"
+        },
+        "right": {
+          "label": "Silver per coin",
+          "points": [
+            "Keeps falling"
+          ],
+          "icon": "TrendingDown"
+        }
+      }
+    }
+  },
+  "s5": {
+    "visualPrompt": "A counter dropping to 5 percent",
+    "onScreenText": "Debasement",
+    "transition": "zoom",
+    "sfx": "hit",
+    "visual": {
+      "component": "BigNumber",
+      "props": {
+        "value": 5,
+        "suffix": "%",
+        "label": "silver left in the coin under Gallienus",
+        "icon": "TrendingDown"
+      }
+    }
+  },
+  "s6": {
+    "visualPrompt": "Three consequences appear one by one",
+    "onScreenText": "Inflation",
+    "transition": "fade",
+    "sfx": "hit",
+    "visual": {
+      "component": "BulletReveal",
+      "props": {
+        "title": "The money spiral",
+        "bullets": [
+          "Prices soar",
+          "Coins lose value",
+          "Trust collapses"
+        ],
+        "icon": "TrendingUp"
+      }
+    }
+  },
+  "s7": {
+    "visualPrompt": "A headline about loyalty for sale",
+    "onScreenText": "Loyalty for sale",
+    "transition": "slide-up",
+    "sfx": "whoosh",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "kicker": "Loyalty for sale",
+        "title": "Armies followed the money",
+        "icon": "Swords"
+      }
+    }
+  },
+  "s8": {
+    "visualPrompt": "A grid of crowns for the rapid turnover",
+    "onScreenText": "235-284 AD",
+    "transition": "zoom",
+    "sfx": "hit",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "title": "20+ emperors in 50 years",
+        "items": [
+          {
+            "icon": "Crown",
+            "label": "Proclaimed"
+          },
+          {
+            "icon": "Swords",
+            "label": "Challenged"
+          },
+          {
+            "icon": "Skull",
+            "label": "Killed"
+          }
+        ]
+      }
+    }
+  },
+  "s9": {
+    "visualPrompt": "A comparison card for the two halves",
+    "onScreenText": "395 AD",
+    "transition": "fade",
+    "sfx": "whoosh",
+    "visual": {
+      "component": "Comparison",
+      "props": {
+        "title": "The split of 395",
+        "left": {
+          "label": "West",
+          "points": [
+            "Capital: Rome, later Ravenna"
+          ]
+        },
+        "right": {
+          "label": "East",
+          "points": [
+            "Capital: Constantinople"
+          ]
+        }
+      }
+    }
+  },
+  "s10": {
+    "visualPrompt": "Bars comparing the wealth of each half",
+    "onScreenText": "East vs West",
+    "transition": "wipe",
+    "sfx": "click",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "title": "Who kept what",
+        "items": [
+          {
+            "icon": "Ship",
+            "label": "East: trade"
+          },
+          {
+            "icon": "Wheat",
+            "label": "East: Egypt's grain"
+          },
+          {
+            "icon": "Castle",
+            "label": "West: borders"
+          },
+          {
+            "icon": "Receipt",
+            "label": "West: bills"
+          }
+        ]
+      }
+    }
+  },
+  "s11": {
+    "visualPrompt": "A huge counter for the Eastern empire's extra centuries",
+    "onScreenText": "Two endings",
+    "transition": "slide-left",
+    "sfx": "hit",
+    "visual": {
+      "component": "BigNumber",
+      "props": {
+        "value": 977,
+        "suffix": " years",
+        "label": "the East outlived the West (476 to 1453)",
+        "icon": "Hourglass"
+      }
+    }
+  },
+  "s12": {
+    "visualPrompt": "A framed broken shield",
+    "onScreenText": "The verdict",
+    "transition": "zoom",
+    "sfx": "hit",
+    "visual": {
+      "component": "ImageFrame",
+      "props": {
+        "icon": "ShieldOff",
+        "caption": "The barbarians didn't break Rome",
+        "motion": "zoom-in"
+      }
+    }
+  },
+  "s13": {
+    "visualPrompt": "A verdict headline with a door icon",
+    "onScreenText": "",
+    "transition": "fade",
+    "sfx": "riser",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "title": "Bad money opened the door",
+        "icon": "DoorOpen"
+      }
+    }
+  },
+  "s14": {
+    "visualPrompt": "Call to action with a different subtext",
+    "onScreenText": "",
+    "transition": "fade",
+    "sfx": "pop",
+    "visual": {
+      "component": "Outro",
+      "props": {
+        "cta": "Follow for the part nobody talks about",
+        "subtext": "New history explainers every week",
+        "icon": "BookOpen"
+      }
+    }
+  }
+}

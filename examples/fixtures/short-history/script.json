@@ -1,0 +1,29 @@
+{
+  "templateId": "cause-chain",
+  "hookType": "contrarian",
+  "hook": "Rome didn't fall because of barbarians. It fell because of its money.",
+  "body": [
+    "Under Augustus, a silver coin was almost pure silver.",
+    "Two centuries later, emperors kept paying soldiers more and mixing in cheap metal.",
+    "Fifty years after that, the coin was barely five percent silver.",
+    "Prices exploded, and trust in Rome collapsed with them.",
+    "Unpaid armies backed whoever paid them, and more than twenty emperors rose and fell in fifty years.",
+    "Weakened, the empire split in two in 395.",
+    "The richer East kept its trade, its taxes and its gold. The West kept the borders, and the bills.",
+    "When the last Western emperor was removed in 476, the East carried on for almost a thousand years."
+  ],
+  "payoff": "The barbarians didn't break Rome. They walked through a door that bad money had already opened.",
+  "cta": "Follow for the part nobody talks about.",
+  "fullText": "Rome didn't fall because of barbarians. It fell because of its money. Under Augustus, a silver coin was almost pure silver. Two centuries later, emperors kept paying soldiers more and mixing in cheap metal. Fifty years after that, the coin was barely five percent silver. Prices exploded, and trust in Rome collapsed with them. Unpaid armies backed whoever paid them, and more than twenty emperors rose and fell in fifty years. Weakened, the empire split in two in 395. The richer East kept its trade, its taxes and its gold. The West kept the borders, and the bills. When the last Western emperor was removed in 476, the East carried on for almost a thousand years. The barbarians didn't break Rome. They walked through a door that bad money had already opened. Follow for the part nobody talks about.",
+  "factRefs": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ]
+}

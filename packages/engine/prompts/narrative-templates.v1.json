@@ -1,0 +1,204 @@
+{
+  "version": "v1",
+  "templates": [
+    {
+      "id": "myth-buster",
+      "name": "Myth buster",
+      "hookTypes": [
+        "contrarian",
+        "shocking-fact"
+      ],
+      "beats": [
+        "State the popular belief in one line",
+        "Say why it's wrong",
+        "Evidence 1 (concrete)",
+        "Evidence 2 (concrete)",
+        "The real answer",
+        "A twist or implication the viewer didn't expect"
+      ]
+    },
+    {
+      "id": "cause-chain",
+      "name": "Domino chain",
+      "hookTypes": [
+        "contrarian",
+        "shocking-fact",
+        "question"
+      ],
+      "beats": [
+        "Hook on the outcome",
+        "First domino: the small cause",
+        "It triggers the second",
+        "Which triggers the third",
+        "The outcome, now obvious",
+        "One-line takeaway"
+      ]
+    },
+    {
+      "id": "mystery-reveal",
+      "name": "Mystery reveal",
+      "hookTypes": [
+        "question",
+        "story"
+      ],
+      "beats": [
+        "Open on a strange, unexplained detail",
+        "Clue 1",
+        "Clue 2 (raises the stakes)",
+        "False lead or common guess",
+        "The reveal",
+        "Why it matters now"
+      ]
+    },
+    {
+      "id": "numbers-tell",
+      "name": "The numbers tell it",
+      "hookTypes": [
+        "shocking-fact"
+      ],
+      "beats": [
+        "A number that sounds wrong",
+        "What it means",
+        "Second number that deepens it",
+        "Third number: the turn",
+        "What the numbers add up to"
+      ]
+    },
+    {
+      "id": "then-vs-now",
+      "name": "Then vs now",
+      "hookTypes": [
+        "shocking-fact",
+        "question"
+      ],
+      "beats": [
+        "Snapshot of then",
+        "Snapshot of now",
+        "The gap, made concrete",
+        "What changed (1-2 drivers)",
+        "What it means for the viewer"
+      ]
+    },
+    {
+      "id": "character-story",
+      "name": "One person's story",
+      "hookTypes": [
+        "story"
+      ],
+      "beats": [
+        "Drop into a moment with one person",
+        "What they wanted / what was at stake",
+        "The obstacle",
+        "The turning point",
+        "What happened next",
+        "The lesson, stated plainly"
+      ]
+    },
+    {
+      "id": "what-if",
+      "name": "What if",
+      "hookTypes": [
+        "question",
+        "contrarian"
+      ],
+      "beats": [
+        "Pose the counterfactual",
+        "What almost happened",
+        "What actually happened",
+        "The hinge moment",
+        "Why it still shapes today"
+      ]
+    },
+    {
+      "id": "problem-solution",
+      "name": "Problem → fix",
+      "hookTypes": [
+        "question",
+        "story"
+      ],
+      "beats": [
+        "Name the problem with a vivid example",
+        "Why the obvious fixes fail",
+        "The fix that worked",
+        "Proof it worked",
+        "How to apply it / what to watch for"
+      ]
+    },
+    {
+      "id": "timeline-sprint",
+      "name": "Timeline sprint",
+      "hookTypes": [
+        "story",
+        "shocking-fact"
+      ],
+      "beats": [
+        "Start at the end point",
+        "Rewind: the beginning",
+        "Key moment 1",
+        "Key moment 2",
+        "Key moment 3",
+        "Back to the end, now with the twist"
+      ]
+    },
+    {
+      "id": "two-sides",
+      "name": "Two sides",
+      "hookTypes": [
+        "contrarian",
+        "question"
+      ],
+      "beats": [
+        "The question people argue about",
+        "Side A's best argument",
+        "Side B's best argument",
+        "The evidence that settles most of it",
+        "Verdict, with the honest caveat"
+      ]
+    },
+    {
+      "id": "town-rule",
+      "name": "In this town (rule story)",
+      "styles": [
+        "blocky-3d",
+        "lowpoly-3d",
+        "toon-3d"
+      ],
+      "hookTypes": [
+        "story",
+        "shocking-fact"
+      ],
+      "voice": "A short invented story told in the first person, past tense, by a hero with a short common first name (never a real person). The very first words of the hook are \"In this town,\" followed by one big impossible rule built from the topic. The town, the hero and the plot are fiction and must sound like a story, never like news; every real-world fact you use (science, history, numbers about the real world) must still come from the numbered facts. Sentences of 6 to 9 words. Exact numbers for every tier or example (\"floor 200\", \"bunker number 12\", \"$50 million\"). Time markers drive the middle (\"Day one... day three...\", \"At 2:13 a.m.\"). A sound word may be its own sentence (\"Boom.\", \"Click.\"). One short shouted line of dialogue at most. Never name a real game, platform or creator.",
+      "beats": [
+        "The rule: \"In this town, [one impossible rule].\" plus one line that raises the stakes",
+        "World tour: how the town lives with the rule, 3 to 5 examples or tiers with exact numbers, often rich versus poor",
+        "Hero intro: \"And me? My name is [name].\" The hero is at the bottom tier, or is the one who breaks the rule",
+        "Inciting moment: \"But one night...\" the rule breaks, or the hero breaks it",
+        "Escalation: 3 to 5 quick events, one sentence each, driven by time markers",
+        "Discovery: \"Then I noticed something strange.\" A hidden truth, ideally shown on a giant screen or message",
+        "Climax: the hero does one physical action that changes everything",
+        "Ending: a clean win (\"For the first time in [X] years...\") or a one-line twist"
+      ]
+    },
+    {
+      "id": "what-if-you",
+      "name": "What if you... (second-person thought experiment)",
+      "styles": [
+        "stick-story"
+      ],
+      "hookTypes": [
+        "question",
+        "story"
+      ],
+      "voice": "Second person, present tense: the viewer is the hero (\"you wake up and...\"). One change to the viewer's own body, mind or world, pushed further and further, with the real science behind every step taken from the numbered facts. Cold open: drop the viewer straight into the moment the change hits, no introduction. Very short sentences. Pauses written as \"...\" (about one in every five sentences) and frequent questions to the viewer (\"What happens next?\"). Write the numbers as digits, metric units. Build in stages that each go one level more extreme, and end on a calm, thoughtful line about what it would really mean.",
+      "beats": [
+        "Cold open: the change hits you, in the middle of an ordinary moment",
+        "First minutes: what you notice first, explained with real science",
+        "First day: the change starts to matter, a question to the viewer",
+        "Pushed further: the change doubles or grows, new effects on your body or life",
+        "The world reacts: other people, rules, money or nature respond",
+        "The limit: the extreme where the science says it breaks or turns dangerous",
+        "Resolution: the calm reflection on what this tells you about real life"
+      ]
+    }
+  ]
+}

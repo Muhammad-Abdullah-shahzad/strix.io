@@ -1,0 +1,18 @@
+{
+  "topic": "How a con man sold the Eiffel Tower twice",
+  "format": "short",
+  "style": "cartoon-story",
+  "language": "en",
+  "targetDurationSec": 48,
+  "audience": "history-curious teens and adults",
+  "tone": "playful, sly, factual",
+  "hookStyle": "story",
+  "scriptMode": "ai-full",
+  "sources": [],
+  "voice": { "provider": "kokoro", "voiceId": "bm_george", "speed": 1.0 },
+  "captions": { "style": "bold-pop", "position": "bottom", "highlightWords": true },
+  "music": { "mood": "playful", "volume": 0.1 },
+  "pacing": "medium",
+  "cta": "Follow for more history that sounds made up",
+  "outputs": ["video", "title", "description", "tags", "thumbnail"]
+}

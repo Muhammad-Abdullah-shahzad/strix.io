@@ -1,0 +1,385 @@
+{
+  "scenes": [
+    {
+      "id": "s1",
+      "narration": "Rome didn't fall because of barbarians.",
+      "durationHint": 2.5,
+      "visualType": "TitleCard",
+      "visualPrompt": "A bold contrarian headline over a dark field",
+      "onScreenText": "The real reason",
+      "emphasisWords": [
+        "barbarians"
+      ],
+      "transition": "cut",
+      "sfx": "hit",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "The real reason",
+          "title": "Rome didn't fall to barbarians",
+          "icon": "Landmark"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "narration": "It fell because of its money.",
+      "durationHint": 2,
+      "visualType": "ImageFrame",
+      "visualPrompt": "A stack of coins pushes slowly toward the viewer",
+      "onScreenText": "Follow the money",
+      "emphasisWords": [
+        "money"
+      ],
+      "transition": "zoom",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "icon": "Coins",
+          "caption": "It fell because of its money",
+          "motion": "zoom-in"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "narration": "Under Augustus, a silver coin was almost pure silver.",
+      "durationHint": 3,
+      "visualType": "BigNumber",
+      "visualPrompt": "A counter races up to 97 percent silver",
+      "onScreenText": "Augustus",
+      "emphasisWords": [
+        "pure"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "BigNumber",
+        "props": {
+          "value": 97,
+          "suffix": "%",
+          "label": "silver in a denarius under Augustus",
+          "icon": "Coins"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "narration": "Two centuries later, emperors kept paying soldiers more and mixing in cheap metal.",
+      "durationHint": 4,
+      "visualType": "BulletReveal",
+      "visualPrompt": "Three short causes stack up one by one",
+      "onScreenText": "200 years later",
+      "emphasisWords": [
+        "soldiers",
+        "cheap"
+      ],
+      "transition": "wipe",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "BulletReveal",
+        "props": {
+          "title": "Two centuries later",
+          "bullets": [
+            "Army pay keeps rising",
+            "Less silver per coin",
+            "More coins to cover the gap"
+          ],
+          "icon": "Swords"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "narration": "Fifty years after that, the coin was barely five percent silver.",
+      "durationHint": 3.5,
+      "visualType": "BarChart",
+      "visualPrompt": "Bars of silver content shrink emperor by emperor",
+      "onScreenText": "Debasement",
+      "emphasisWords": [
+        "five",
+        "percent"
+      ],
+      "transition": "slide-left",
+      "sfx": "pop",
+      "visual": {
+        "component": "BarChart",
+        "props": {
+          "title": "Silver in Rome's coin",
+          "unit": "%",
+          "bars": [
+            {
+              "label": "Augustus",
+              "value": 97
+            },
+            {
+              "label": "Marcus Aurelius",
+              "value": 79
+            },
+            {
+              "label": "Severus",
+              "value": 50
+            },
+            {
+              "label": "Gallienus",
+              "value": 5,
+              "highlight": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "narration": "Prices exploded, and trust in Rome collapsed with them.",
+      "durationHint": 3,
+      "visualType": "IconGrid",
+      "visualPrompt": "Icons for soaring prices and worthless coins",
+      "onScreenText": "Inflation",
+      "emphasisWords": [
+        "exploded",
+        "trust"
+      ],
+      "transition": "fade",
+      "sfx": "hit",
+      "visual": {
+        "component": "IconGrid",
+        "props": {
+          "title": "The money spiral",
+          "items": [
+            {
+              "icon": "TrendingUp",
+              "label": "Prices soar"
+            },
+            {
+              "icon": "Coins",
+              "label": "Coins lose value"
+            },
+            {
+              "icon": "Receipt",
+              "label": "Taxes paid in goods"
+            },
+            {
+              "icon": "ShieldOff",
+              "label": "Trust collapses"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "narration": "Unpaid armies backed whoever paid them,",
+      "durationHint": 2.5,
+      "visualType": "ImageFrame",
+      "visualPrompt": "Crossed swords drift across a dark frame",
+      "onScreenText": "Loyalty for sale",
+      "emphasisWords": [
+        "unpaid"
+      ],
+      "transition": "slide-up",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "icon": "Swords",
+          "caption": "Armies followed the money",
+          "motion": "pan-left"
+        }
+      }
+    },
+    {
+      "id": "s8",
+      "narration": "and more than twenty emperors rose and fell in fifty years.",
+      "durationHint": 3,
+      "visualType": "BigNumber",
+      "visualPrompt": "A crown icon and a counter racing past twenty",
+      "onScreenText": "235-284 AD",
+      "emphasisWords": [
+        "twenty"
+      ],
+      "transition": "zoom",
+      "sfx": "hit",
+      "visual": {
+        "component": "BigNumber",
+        "props": {
+          "value": 20,
+          "suffix": "+",
+          "label": "emperors in just 50 years (235-284 AD)",
+          "icon": "Crown"
+        }
+      }
+    },
+    {
+      "id": "s9",
+      "narration": "Weakened, the empire split in two in 395.",
+      "durationHint": 3,
+      "visualType": "MapPin",
+      "visualPrompt": "A Mediterranean map with pins on Rome and Constantinople",
+      "onScreenText": "395 AD",
+      "emphasisWords": [
+        "split"
+      ],
+      "transition": "fade",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "MapPin",
+        "props": {
+          "title": "One empire, two halves",
+          "region": "mediterranean",
+          "pins": [
+            {
+              "lat": 41.9,
+              "lon": 12.5,
+              "label": "Rome (West)"
+            },
+            {
+              "lat": 41.01,
+              "lon": 28.98,
+              "label": "Constantinople (East)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s10",
+      "narration": "The richer East kept its trade, its taxes and its gold. The West kept the borders, and the bills.",
+      "durationHint": 5.5,
+      "visualType": "Comparison",
+      "visualPrompt": "East and West side by side, rich versus stretched",
+      "onScreenText": "East vs West",
+      "emphasisWords": [
+        "gold",
+        "bills"
+      ],
+      "transition": "wipe",
+      "sfx": "click",
+      "visual": {
+        "component": "Comparison",
+        "props": {
+          "title": "After the split",
+          "left": {
+            "label": "East",
+            "points": [
+              "Rich trade cities",
+              "Egypt's taxes",
+              "Gold"
+            ],
+            "icon": "Gem"
+          },
+          "right": {
+            "label": "West",
+            "points": [
+              "Long frontiers",
+              "Shrinking tax base",
+              "The bills"
+            ],
+            "icon": "Receipt"
+          },
+          "verdict": "One half could pay. One couldn't."
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "narration": "When the last Western emperor was removed in 476, the East carried on for almost a thousand years.",
+      "durationHint": 5,
+      "visualType": "Timeline",
+      "visualPrompt": "A timeline from the split to the two very different endings",
+      "onScreenText": "Two endings",
+      "emphasisWords": [
+        "476",
+        "thousand"
+      ],
+      "transition": "slide-left",
+      "sfx": "click",
+      "visual": {
+        "component": "Timeline",
+        "props": {
+          "title": "Two endings",
+          "events": [
+            {
+              "label": "395 AD",
+              "text": "The empire splits"
+            },
+            {
+              "label": "476 AD",
+              "text": "Last Western emperor deposed"
+            },
+            {
+              "label": "1453 AD",
+              "text": "Constantinople falls"
+            }
+          ],
+          "highlightIndex": 1
+        }
+      }
+    },
+    {
+      "id": "s12",
+      "narration": "The barbarians didn't break Rome.",
+      "durationHint": 2.2,
+      "visualType": "TitleCard",
+      "visualPrompt": "A hard-hitting verdict headline",
+      "onScreenText": "The verdict",
+      "emphasisWords": [
+        "didn't"
+      ],
+      "transition": "zoom",
+      "sfx": "hit",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "The verdict",
+          "title": "Barbarians didn't break Rome",
+          "subtitle": "Bad money did the damage first"
+        }
+      }
+    },
+    {
+      "id": "s13",
+      "narration": "They walked through a door that bad money had already opened.",
+      "durationHint": 3,
+      "visualType": "ImageFrame",
+      "visualPrompt": "An open door glowing in the dark",
+      "onScreenText": "",
+      "emphasisWords": [
+        "door",
+        "opened"
+      ],
+      "transition": "fade",
+      "sfx": "riser",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "icon": "DoorOpen",
+          "caption": "Bad money opened the door",
+          "motion": "zoom-out"
+        }
+      }
+    },
+    {
+      "id": "s14",
+      "narration": "Follow for the part nobody talks about.",
+      "durationHint": 2.5,
+      "visualType": "Outro",
+      "visualPrompt": "Call to action with a bell icon",
+      "onScreenText": "",
+      "emphasisWords": [
+        "Follow"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "Outro",
+        "props": {
+          "cta": "Follow for the part nobody talks about",
+          "subtext": "History, minus the myths",
+          "icon": "Bell"
+        }
+      }
+    }
+  ]
+}

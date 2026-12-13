@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "niches": [
+    {
+      "id": "history",
+      "label": "History",
+      "keywords": ["history", "historical", "ancient", "medieval", "empire", "war", "rome", "roman", "egypt", "viking", "pirate", "king", "queen", "castle", "century"],
+      "ideas": [
+        "The 38-minute war, the shortest war in history",
+        "Why Napoleon was once chased off by a swarm of rabbits",
+        "How Australia lost a war against emus",
+        "The summer a whole town could not stop dancing",
+        "Cleopatra lived closer to the Moon landing than to the pyramids",
+        "Why medieval courts put animals on trial",
+        "How one hot summer of bad smells gave London its sewers",
+        "Pirate ships were surprisingly fair democracies",
+        "How Roman concrete still stands after 2,000 years",
+        "Why the Vikings reached America and then left",
+        "The year Britain skipped eleven days",
+        "When spices were worth more than gold",
+        "The hidden tunnels under the Colosseum",
+        "What was really lost in the Library of Alexandria",
+        "How a tax on salt started a 240-mile walk",
+        "The Trojan Horse: clever trick or pure legend?"
+      ]
+    },
+    {
+      "id": "science",
+      "label": "Science",
+      "keywords": ["science", "physics", "chemistry", "biology", "experiment", "nature", "element", "lab", "atom", "light", "energy"],
+      "ideas": [
+        "Why you can't tickle yourself",
+        "Why ice floats when almost every other solid sinks",
+        "How a slime mould solved a maze without a brain",
+        "Why the sky is blue but sunsets are red",
+        "How lightning turns sand into glass",
+        "Why cutting onions makes you cry",
+        "How a microwave really heats your food",
+        "Can hot water freeze faster than cold?",
+        "The metal that melts in your hand",
+        "How your phone knows which way is up",
+        "Why bubbles are always round",
+        "How noise-cancelling headphones erase sound",
+        "From a plane, a rainbow is a full circle",
+        "Why metal feels colder than wood in the same room",
+        "The tiny animal that can survive in space"
+      ]
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "keywords": ["space", "astronomy", "planet", "moon", "mars", "star", "galaxy", "universe", "nasa", "astronaut", "rocket", "black hole", "cosmos"],
+      "ideas": [
+        "What would happen if you fell into a black hole",
+        "A day on Venus is longer than its year",
+        "The storm on Jupiter bigger than Earth",
+        "How astronauts sleep, eat and wash in orbit",
+        "The planet where it rains glass sideways",
+        "Why we only ever see one side of the Moon",
+        "The footprints on the Moon will last millions of years",
+        "Sunsets on Mars are blue",
+        "Why Pluto stopped being a planet",
+        "How spacecraft slingshot around planets to go faster",
+        "How long it would take to walk to the Moon",
+        "What you would hear on other planets",
+        "How big the universe really is",
+        "The biggest star we know, and how small the Sun looks next to it",
+        "Why space is silent but full of radio noise"
+      ]
+    },
+    {
+      "id": "mysteries",
+      "label": "Mysteries",
+      "keywords": ["mystery", "mysteries", "unsolved", "crime", "heist", "con", "scam", "code", "cipher", "secret", "conspiracy", "unexplained", "forgery"],
+      "ideas": [
+        "How a con man sold the Eiffel Tower twice",
+        "The handwritten book that nobody can read",
+        "The museum that still hangs empty frames for its stolen paintings",
+        "The code on a sculpture outside a spy agency that is still unsolved",
+        "How a forger fooled the experts with fake masterpieces",
+        "An ancient computer found in a shipwreck",
+        "Giant lines in the desert that only make sense from the sky",
+        "The 72-second signal from space nobody could explain",
+        "The hum some towns hear and nobody can find",
+        "The diamond heist that beat ten layers of security",
+        "The ocean sound that puzzled scientists for years",
+        "Lost cities found under the jungle with lasers",
+        "A clay disc with a 3,500-year-old code",
+        "An encyclopedia of a world that doesn't exist",
+        "Clay jars that might have been ancient batteries"
+      ]
+    },
+    {
+      "id": "animals",
+      "label": "Animals",
+      "keywords": ["animal", "animals", "wildlife", "nature", "pet", "pets", "dog", "cat", "bird", "fish", "ocean", "insect", "zoo"],
+      "ideas": [
+        "The octopus has three hearts and blue blood",
+        "Why cats almost always land on their feet",
+        "The bird that can imitate a chainsaw",
+        "Crows remember human faces and hold grudges",
+        "The fish that walks on land",
+        "Why flamingos are pink",
+        "The jellyfish that can age backwards",
+        "Elephants can hear with their feet",
+        "The shrimp whose punch makes water boil",
+        "Frogs that freeze solid and wake up in spring",
+        "How dogs can smell time",
+        "The salamander that regrows its legs and parts of its heart",
+        "Why sloths are so slow",
+        "How bees vote on a new home",
+        "Sharks are older than trees",
+        "Sea otters hold hands while they sleep"
+      ]
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "keywords": ["money", "finance", "personal finance", "economics", "economy", "business", "wealth", "budget", "saving", "investing", "bank", "inflation"],
+      "ideas": [
+        "When a single tulip cost as much as a house",
+        "How compound interest turns pocket money into a fortune",
+        "Why prices end in .99",
+        "When a loaf of bread cost billions",
+        "Where your money goes when you tap your card",
+        "The island that uses giant stones as money",
+        "The 50/30/20 budget rule in under a minute",
+        "Why gold is worth so much",
+        "How inflation quietly shrinks your savings",
+        "Why the dollar became the world's money",
+        "Do small daily buys really add up?",
+        "How credit scores actually work",
+        "Coins that cost more to make than they're worth",
+        "How the first paper money was invented",
+        "Why the very rich borrow instead of selling"
+      ]
+    },
+    {
+      "id": "tech",
+      "label": "Tech",
+      "keywords": ["tech", "technology", "computer", "computers", "internet", "phone", "software", "coding", "programming", "ai", "gadget", "gadgets", "engineering"],
+      "ideas": [
+        "How a missing hyphen sent a rocket off course",
+        "Why your phone battery dies faster in the cold",
+        "The cables under the ocean that carry the internet",
+        "What really happens when you delete a file",
+        "How GPS knows where you are to a few metres",
+        "Why keyboards are laid out so strangely",
+        "The first computer bug was a real moth",
+        "Why every annoying password rule exists",
+        "How a QR code still works when part of it is torn off",
+        "The year 2000 bug: the disaster that didn't happen",
+        "How a touchscreen feels your finger",
+        "Why airplane mode exists",
+        "Billions of switches on a chip smaller than a stamp",
+        "Why your Wi-Fi is slower in some rooms",
+        "The data centre that was sunk to the bottom of the sea"
+      ]
+    },
+    {
+      "id": "psychology",
+      "label": "Psychology",
+      "keywords": ["psychology", "mind", "brain", "behaviour", "behavior", "habits", "self improvement", "self-improvement", "productivity", "motivation", "emotion"],
+      "ideas": [
+        "Why you remember embarrassing moments for years",
+        "Nobody is watching you as much as you think",
+        "Why we put things off even when we know better",
+        "How your brain fills in what your eyes can't see",
+        "Why a song gets stuck in your head",
+        "Why unfinished tasks keep nagging you",
+        "Why waiting in line feels longer than it is",
+        "How long a new habit really takes",
+        "Why you can't remember being a baby",
+        "Why more choices make us less happy",
+        "Why yawning is contagious",
+        "How colours change the way we feel",
+        "Why the least skilled are often the most confident",
+        "Why we see faces in clouds and plug sockets",
+        "Why you forget what you walked into a room for"
+      ]
+    },
+    {
+      "id": "health-myths",
+      "label": "Health myths",
+      "keywords": ["health", "myth", "myths", "body", "fitness", "nutrition", "wellness", "sleep", "medicine", "diet"],
+      "ideas": [
+        "Do we really use only 10% of our brains?",
+        "Does cracking your knuckles cause arthritis?",
+        "Do you really need eight glasses of water a day?",
+        "Does sugar really make kids hyper?",
+        "Is swimming right after eating dangerous?",
+        "Does cold weather give you a cold?",
+        "Carrots and night vision: a wartime cover story",
+        "Do you lose most of your heat through your head?",
+        "Does reading in dim light ruin your eyes?",
+        "Is breakfast really the most important meal?",
+        "Does shaving make hair grow back thicker?",
+        "Do goldfish really have a three-second memory?",
+        "Is it dangerous to wake a sleepwalker?",
+        "Does swallowed gum stay in you for seven years?",
+        "Do we really have only five senses?"
+      ]
+    },
+    {
+      "id": "geography",
+      "label": "Geography",
+      "keywords": ["geography", "travel", "countries", "country", "maps", "map", "world", "places", "cities", "city", "earth", "island"],
+      "ideas": [
+        "The country with more pyramids than Egypt",
+        "Why Russia has eleven time zones",
+        "The town where the border runs through cafes and houses",
+        "The lake that turns animals to stone",
+        "Why Africa looks so small on most maps",
+        "The island that changes country every six months",
+        "Places in the driest desert that haven't seen rain in centuries",
+        "Why you float in the Dead Sea",
+        "The town where the sun doesn't set for two months",
+        "How a fake island stayed on maps for a century",
+        "Why Canada has more lakes than the rest of the world",
+        "The longest straight line you can sail on Earth",
+        "The country entirely inside another country",
+        "Why the Pacific Ocean is slowly shrinking",
+        "The waterfall that blows back upwards"
+      ]
+    },
+    {
+      "id": "food",
+      "label": "Food",
+      "keywords": ["food", "cooking", "recipe", "recipes", "kitchen", "chef", "eat", "eating", "drink", "baking", "snacks"],
+      "ideas": [
+        "Why honey never goes off",
+        "When ketchup was sold as medicine",
+        "Why spicy food feels hot",
+        "Bananas are berries but strawberries aren't",
+        "How instant noodles were invented",
+        "Carrots used to be purple",
+        "The spice worth more than its weight in silver",
+        "The legend of how potato chips were invented",
+        "Why bread goes stale",
+        "How cheese is made from just milk and time",
+        "Why it's so hard to eat just one chip",
+        "The sandwich was named after an earl who wouldn't leave his card table",
+        "How chocolate went from a bitter drink to a candy bar",
+        "Why popcorn pops",
+        "What makes sourdough sour"
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Sports trivia",
+      "keywords": ["sport", "sports", "football", "soccer", "basketball", "baseball", "tennis", "golf", "olympics", "olympic", "running", "athlete", "fitness"],
+      "ideas": [
+        "Why golf balls have dimples",
+        "How the marathon ended up 26.2 miles long",
+        "Why tennis is scored 15, 30, 40",
+        "How a curveball actually curves",
+        "Olympic events that no longer exist",
+        "Why cyclists ride in a tight pack",
+        "The swimsuits banned for being too fast",
+        "Why sumo wrestlers throw salt",
+        "How the first Olympic Games were run",
+        "Why pro baseball bats must be wood",
+        "How one jumper going over backwards changed the high jump",
+        "How video replay changed refereeing",
+        "Why boxing rings are square",
+        "Why a cricket match can last five days",
+        "Why American footballs are pointed"
+      ]
+    },
+    {
+      "id": "what-if",
+      "label": "What if",
+      "keywords": ["what if", "hypothetical", "imagine", "fiction", "story", "stories", "scenario", "thought experiment"],
+      "ideas": [
+        "What if you never needed to sleep",
+        "What if the Earth stopped spinning for one second",
+        "What if humans could make food from sunlight",
+        "What if the internet went down for a whole week",
+        "What if everyone on Earth jumped at once",
+        "What if the dinosaurs had never died out",
+        "What if you could only tell the truth for a day",
+        "What if the Moon were as close as the space station",
+        "A town where every lie makes you shrink",
+        "What if money disappeared overnight",
+        "What if we could talk to animals",
+        "What if the oceans were drained",
+        "What if gravity were twice as strong",
+        "What if you could remember everything",
+        "What if the Sun went out for one minute"
+      ]
+    }
+  ]
+}

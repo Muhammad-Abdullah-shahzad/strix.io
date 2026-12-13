@@ -1,0 +1,964 @@
+{
+  "default": {
+    "cast": [
+      {
+        "id": "c1",
+        "name": "Victor Lustig, con man",
+        "kind": "person",
+        "build": "slim",
+        "skin": "fair",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "suit",
+        "outfitColor": "black",
+        "headwear": "hat",
+        "facialHair": "mustache",
+        "accessory": "none"
+      },
+      {
+        "id": "c2",
+        "name": "André Poisson, scrap dealer",
+        "kind": "person",
+        "build": "broad",
+        "skin": "light",
+        "hair": "bald",
+        "hairColor": "gray",
+        "outfit": "suit",
+        "outfitColor": "brown",
+        "headwear": "none",
+        "facialHair": "beard",
+        "accessory": "glasses"
+      },
+      {
+        "id": "c3",
+        "name": "Another scrap dealer",
+        "kind": "person",
+        "build": "average",
+        "skin": "tan",
+        "hair": "short",
+        "hairColor": "brown",
+        "outfit": "suit",
+        "outfitColor": "gray",
+        "headwear": "cap",
+        "facialHair": "stubble",
+        "accessory": "none"
+      },
+      {
+        "id": "c4",
+        "name": "A Paris police officer",
+        "kind": "person",
+        "build": "average",
+        "skin": "brown",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "uniform",
+        "outfitColor": "blue",
+        "headwear": "cap",
+        "facialHair": "none",
+        "accessory": "none"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "s1",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "say",
+                "text": "One careful owner!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s2",
+        "stage": {
+          "set": "home",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "think",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front",
+              "holding": "scroll",
+              "bubble": {
+                "kind": "think",
+                "text": "A tower for sale..."
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "clock",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s3",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "explain",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "center-right",
+              "action": "nod",
+              "expression": "neutral",
+              "speaking": false,
+              "facing": "left"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "center",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s4",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "cheer",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "So much iron!"
+              }
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s5",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "shrug",
+              "expression": "neutral",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "center-right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "think",
+                "text": "Something's off..."
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s6",
+        "stage": {
+          "set": "office",
+          "time": "sunset",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "talk",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "say",
+                "text": "Just between us..."
+              }
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "nod",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s7",
+        "stage": {
+          "set": "office",
+          "time": "sunset",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "center-left",
+              "action": "give",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "right",
+              "holding": "money-bag"
+            },
+            {
+              "cast": "c1",
+              "position": "center-right",
+              "action": "count-money",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "money-bag",
+              "position": "left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            },
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s8",
+        "stage": {
+          "set": "modern-city",
+          "time": "night",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "left",
+              "action": "sad",
+              "expression": "sad",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "think",
+                "text": "Tell no one..."
+              }
+            },
+            {
+              "cast": "c1",
+              "position": "right",
+              "action": "walk-out",
+              "expression": "happy",
+              "speaking": false,
+              "holding": "money-bag"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s9",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "walk-in",
+              "expression": "smug",
+              "speaking": false,
+              "holding": "scroll"
+            },
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s10",
+        "stage": {
+          "set": "modern-city",
+          "time": "sunset",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "bow",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "fall",
+              "count": 3
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s11",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "left",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "wave",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "center-right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      }
+    ]
+  },
+  "owl": {
+    "cast": [
+      {
+        "id": "c5",
+        "name": "The owl (narrator)",
+        "kind": "owl",
+        "outfitColor": "brown"
+      },
+      {
+        "id": "c1",
+        "name": "Victor Lustig, con man",
+        "kind": "person",
+        "build": "slim",
+        "skin": "fair",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "suit",
+        "outfitColor": "black",
+        "headwear": "hat",
+        "facialHair": "mustache",
+        "accessory": "none"
+      },
+      {
+        "id": "c2",
+        "name": "André Poisson, scrap dealer",
+        "kind": "person",
+        "build": "broad",
+        "skin": "light",
+        "hair": "bald",
+        "hairColor": "gray",
+        "outfit": "suit",
+        "outfitColor": "brown",
+        "headwear": "none",
+        "facialHair": "beard",
+        "accessory": "glasses"
+      },
+      {
+        "id": "c3",
+        "name": "Another scrap dealer",
+        "kind": "person",
+        "build": "average",
+        "skin": "tan",
+        "hair": "short",
+        "hairColor": "brown",
+        "outfit": "suit",
+        "outfitColor": "gray",
+        "headwear": "cap",
+        "facialHair": "stubble",
+        "accessory": "none"
+      },
+      {
+        "id": "c4",
+        "name": "A Paris police officer",
+        "kind": "person",
+        "build": "average",
+        "skin": "brown",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "uniform",
+        "outfitColor": "blue",
+        "headwear": "cap",
+        "facialHair": "none",
+        "accessory": "none"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "s1",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "say",
+                "text": "One careful owner!"
+              }
+            },
+            {
+              "cast": "c5",
+              "position": "left",
+              "action": "point",
+              "expression": "surprised",
+              "speaking": true,
+              "facing": "right"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s2",
+        "stage": {
+          "set": "home",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "think",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front",
+              "holding": "scroll",
+              "bubble": {
+                "kind": "think",
+                "text": "A tower for sale..."
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "clock",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s3",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "explain",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "center-right",
+              "action": "nod",
+              "expression": "neutral",
+              "speaking": false,
+              "facing": "left"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "center",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s4",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "cheer",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "So much iron!"
+              }
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s5",
+        "stage": {
+          "set": "office",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "shrug",
+              "expression": "neutral",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "center-right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "think",
+                "text": "Something's off..."
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s6",
+        "stage": {
+          "set": "office",
+          "time": "sunset",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "talk",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "say",
+                "text": "Just between us..."
+              }
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "nod",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s7",
+        "stage": {
+          "set": "office",
+          "time": "sunset",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "center-left",
+              "action": "give",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "right",
+              "holding": "money-bag"
+            },
+            {
+              "cast": "c1",
+              "position": "center-right",
+              "action": "count-money",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "money-bag",
+              "position": "left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            },
+            {
+              "kind": "table",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s8",
+        "stage": {
+          "set": "modern-city",
+          "time": "night",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "left",
+              "action": "sad",
+              "expression": "sad",
+              "speaking": false,
+              "facing": "right",
+              "bubble": {
+                "kind": "think",
+                "text": "Tell no one..."
+              }
+            },
+            {
+              "cast": "c1",
+              "position": "right",
+              "action": "walk-out",
+              "expression": "happy",
+              "speaking": false,
+              "holding": "money-bag"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s9",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c5",
+              "position": "center",
+              "action": "shrug",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "walk-in",
+              "expression": "smug",
+              "speaking": false,
+              "holding": "scroll"
+            },
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "think",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s10",
+        "stage": {
+          "set": "modern-city",
+          "time": "sunset",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "bow",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c5",
+              "position": "center-left",
+              "action": "explain",
+              "expression": "happy",
+              "speaking": true,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "fall",
+              "count": 3
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s11",
+        "stage": {
+          "set": "modern-city",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c5",
+              "position": "left",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "wave",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tower",
+              "position": "center-right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      }
+    ]
+  }
+}

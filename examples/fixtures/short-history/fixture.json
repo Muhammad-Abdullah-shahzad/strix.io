@@ -1,0 +1,8 @@
+{
+  "description": "Hand-written LLM outputs for examples/short-history.json, used when LLM_PROVIDER=fixture (offline tests and demos). Inputs with this topic use this set; others use LLM_FIXTURE_SET.",
+  "topic": "Why the Roman Empire really fell",
+  "pinnedTemplate": {
+    "templateId": "cause-chain",
+    "hookType": "contrarian"
+  }
+}

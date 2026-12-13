@@ -1,0 +1,9 @@
+[WARNING] Skipping unreadable directory: /tmp/example
+[ERROR] {
+  "session_id": "6c1ab3a4-8e1f-4a39-9a6f-2f3c1b7d9e10",
+  "error": {
+    "type": "Error",
+    "message": "[API Error: You have exhausted your capacity on this model. Your quota will reset after 2h.]",
+    "code": 1
+  }
+}

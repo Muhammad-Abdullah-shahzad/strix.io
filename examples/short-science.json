@@ -1,0 +1,43 @@
+{
+  "topic": "Why an octopus has three hearts and blue blood",
+  "format": "short",
+  "style": "kinetic-explainer",
+  "language": "en",
+  "targetDurationSec": 45,
+  "audience": "curious people who like weird animal facts",
+  "tone": "playful, curious, precise",
+  "hookStyle": "question",
+  "scriptMode": "ai-full",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octopus"
+  ],
+  "voice": {
+    "provider": "kokoro",
+    "voiceId": "af_heart",
+    "speed": 1.0
+  },
+  "captions": {
+    "style": "karaoke",
+    "position": "bottom",
+    "highlightWords": true
+  },
+  "music": {
+    "mood": "playful",
+    "volume": 0.12
+  },
+  "pacing": "medium",
+  "cta": "Follow for more weird animal facts",
+  "include": [
+    "copper-based blood (hemocyanin)"
+  ],
+  "outputs": [
+    "video",
+    "title",
+    "description",
+    "tags",
+    "thumbnail"
+  ],
+  "host": {
+    "character": "owl"
+  }
+}

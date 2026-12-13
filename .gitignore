@@ -1,0 +1,20 @@
+node_modules/
+.turbo/
+dist/
+.env
+.env.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+runs/*
+!runs/.gitkeep
+# Local app data (engine server settings)
+.strix/
+services/audio/.venv/
+services/audio/.models/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

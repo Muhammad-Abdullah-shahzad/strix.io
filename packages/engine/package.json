@@ -1,0 +1,36 @@
+{
+  "name": "@strix/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "strix": "./src/cli.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench:render": "tsx scripts/bench-render.ts",
+    "stills": "tsx scripts/stills.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@hono/node-server": "^2.1.11",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@strix/db": "workspace:*",
+    "@strix/shared": "workspace:*",
+    "@strix/video": "workspace:*",
+    "cross-spawn": "^7.0.6",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.2",
+    "picocolors": "^1.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cross-spawn": "^6.0.6"
+  }
+}

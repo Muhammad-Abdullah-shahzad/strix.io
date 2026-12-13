@@ -1,0 +1,55 @@
+{
+  "angle": "Rome's collapse in the West was set up by a currency crisis: debased coins, unpaid armies and a split that left the poorer half holding the frontier.",
+  "facts": [
+    {
+      "claim": "The silver denarius under Augustus was roughly 97% silver.",
+      "source": "Kenneth W. Harl, Coinage in the Roman Economy, 300 B.C. to A.D. 700 (1996)",
+      "confidence": "high"
+    },
+    {
+      "claim": "By the reign of Septimius Severus (193-211 AD) the denarius was about 50% silver, after decades of debasement to pay the army.",
+      "source": "Kenneth W. Harl, Coinage in the Roman Economy, 300 B.C. to A.D. 700 (1996)",
+      "confidence": "medium"
+    },
+    {
+      "claim": "Under Gallienus (260-268 AD) the main silver coin contained about 5% silver or less.",
+      "source": "Kenneth W. Harl, Coinage in the Roman Economy, 300 B.C. to A.D. 700 (1996)",
+      "confidence": "high"
+    },
+    {
+      "claim": "Debasement fed severe price inflation in the 3rd century; Diocletian's Edict on Maximum Prices (301 AD) tried and failed to cap prices.",
+      "source": "Encyclopaedia Britannica, \"Ancient Rome\"",
+      "confidence": "high"
+    },
+    {
+      "claim": "Between 235 and 284 AD, more than 20 men were recognised as emperor, most of them raised and removed by the army.",
+      "source": "Encyclopaedia Britannica, \"Ancient Rome\"",
+      "confidence": "high"
+    },
+    {
+      "claim": "After Theodosius I died in 395 AD, the empire was permanently divided between his sons into a Western and an Eastern half.",
+      "source": "Encyclopaedia Britannica, \"Ancient Rome\"",
+      "confidence": "high"
+    },
+    {
+      "claim": "The Eastern half held the richer tax base, including Egypt and the trade cities of the eastern Mediterranean.",
+      "source": "Peter Heather, The Fall of the Roman Empire (2005)",
+      "confidence": "medium"
+    },
+    {
+      "claim": "In 476 AD Odoacer deposed Romulus Augustulus, usually counted as the last Western Roman emperor.",
+      "source": "Encyclopaedia Britannica, \"Ancient Rome\"",
+      "confidence": "high"
+    },
+    {
+      "claim": "The Eastern Roman Empire lasted until Constantinople fell to the Ottomans in 1453.",
+      "source": "Encyclopaedia Britannica, \"Ancient Rome\"",
+      "confidence": "high"
+    }
+  ],
+  "sensitive": {
+    "isSensitive": false,
+    "category": "none",
+    "note": "Historical topic"
+  }
+}

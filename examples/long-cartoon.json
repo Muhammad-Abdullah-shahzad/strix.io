@@ -1,0 +1,21 @@
+{
+  "topic": "The race to the South Pole: why Amundsen won and Scott's team never came home",
+  "format": "long",
+  "style": "cartoon-story",
+  "language": "en",
+  "targetDurationSec": 180,
+  "audience": "history and adventure fans, 16+",
+  "tone": "gripping, human, respectful",
+  "hookStyle": "story",
+  "scriptMode": "ai-full",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Amundsen%27s_South_Pole_expedition",
+    "https://en.wikipedia.org/wiki/Terra_Nova_expedition"
+  ],
+  "voice": { "provider": "kokoro", "voiceId": "bm_george", "speed": 1.0 },
+  "captions": { "style": "bold-pop", "position": "bottom", "highlightWords": true },
+  "music": { "mood": "epic-dark", "volume": 0.1 },
+  "pacing": "medium",
+  "cta": "Subscribe for more true stories",
+  "outputs": ["video", "title", "description", "tags", "thumbnail"]
+}

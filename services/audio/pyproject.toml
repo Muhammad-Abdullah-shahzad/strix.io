@@ -1,0 +1,38 @@
+[project]
+name = "strix-audio"
+version = "0.1.0"
+description = "Strix audio sidecar: Kokoro TTS, faster-whisper word timestamps, generated CC0 music and SFX"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "kokoro-onnx>=0.6.1,<0.7",
+    "faster-whisper>=1.2.1,<2",
+    "numpy>=1.26",
+    "soundfile>=0.12.1",
+    # onnxruntime stopped publishing macOS x86_64 wheels after 1.23.2.
+    "onnxruntime>=1.20.1,<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "onnxruntime>=1.20.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+]
+
+[project.scripts]
+strix-audio = "strix_audio.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/strix_audio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

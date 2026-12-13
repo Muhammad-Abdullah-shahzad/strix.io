@@ -1,0 +1,27 @@
+{
+  "templateId": "character-story",
+  "hookType": "story",
+  "hook": "In 1925, a man in a sharp suit sold the Eiffel Tower.",
+  "body": [
+    "Victor Lustig read that Paris found the tower too costly to repair.",
+    "Posing as an official, he invited six scrap dealers to a secret meeting.",
+    "The tower, he said, would be sold for scrap.",
+    "One dealer, André Poisson, grew suspicious.",
+    "So Lustig confessed he was a corrupt official who wanted a bribe.",
+    "Poisson paid the bribe, and the price.",
+    "Lustig fled with the cash. Poisson was too embarrassed to call the police.",
+    "Then Lustig came back and tried it again."
+  ],
+  "payoff": "The trick wasn't hiding the lie. It was confessing a smaller one.",
+  "cta": "Follow for more history that sounds made up.",
+  "fullText": "In 1925, a man in a sharp suit sold the Eiffel Tower. Victor Lustig read that Paris found the tower too costly to repair. Posing as an official, he invited six scrap dealers to a secret meeting. The tower, he said, would be sold for scrap. One dealer, André Poisson, grew suspicious. So Lustig confessed he was a corrupt official who wanted a bribe. Poisson paid the bribe, and the price. Lustig fled with the cash. Poisson was too embarrassed to call the police. Then Lustig came back and tried it again. The trick wasn't hiding the lie. It was confessing a smaller one. Follow for more history that sounds made up.",
+  "factRefs": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "scenes": [
+    {
+      "id": "s1",
+      "narration": "In 1925, a man in a sharp suit sold the Eiffel Tower.",
+      "durationHint": 4,
+      "visualType": "TitleCard",
+      "visualPrompt": "A bold headline: a con man sells Paris's most famous landmark",
+      "onScreenText": "Paris, 1925",
+      "emphasisWords": [
+        "sold"
+      ],
+      "transition": "cut",
+      "sfx": "hit",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "Paris, 1925",
+          "title": "He sold the Eiffel Tower",
+          "icon": "Landmark"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "narration": "Victor Lustig read that Paris found the tower too costly to repair.",
+      "durationHint": 4.5,
+      "visualType": "ImageFrame",
+      "visualPrompt": "A newspaper story about the tower's repair bill",
+      "onScreenText": "The idea",
+      "emphasisWords": [
+        "costly"
+      ],
+      "transition": "fade",
+      "sfx": "none",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "icon": "Newspaper",
+          "caption": "A newspaper gave him the idea",
+          "motion": "zoom-in"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "narration": "Posing as an official, he invited six scrap dealers to a secret meeting.",
+      "durationHint": 5,
+      "visualType": "IconGrid",
+      "visualPrompt": "The ingredients of the con appear one by one",
+      "onScreenText": "",
+      "emphasisWords": [
+        "official",
+        "secret"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "IconGrid",
+        "props": {
+          "title": "The pitch",
+          "items": [
+            {
+              "icon": "Briefcase",
+              "label": "Fake official"
+            },
+            {
+              "icon": "Users",
+              "label": "Six scrap dealers"
+            },
+            {
+              "icon": "Lock",
+              "label": "Top secret"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "narration": "The tower, he said, would be sold for scrap.",
+      "durationHint": 3.5,
+      "visualType": "BigNumber",
+      "visualPrompt": "A counter races up to the tower's weight in iron",
+      "onScreenText": "For scrap",
+      "emphasisWords": [
+        "scrap"
+      ],
+      "transition": "zoom",
+      "sfx": "pop",
+      "visual": {
+        "component": "BigNumber",
+        "props": {
+          "value": 7300,
+          "suffix": " tonnes",
+          "label": "of iron, 'for sale' as scrap",
+          "icon": "Factory"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "narration": "One dealer, André Poisson, grew suspicious.",
+      "durationHint": 3,
+      "visualType": "TitleCard",
+      "visualPrompt": "A headline introduces the doubtful buyer",
+      "onScreenText": "The mark",
+      "emphasisWords": [
+        "suspicious"
+      ],
+      "transition": "slide-left",
+      "sfx": "none",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "The mark",
+          "title": "André Poisson had doubts",
+          "icon": "Search"
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "narration": "So Lustig confessed he was a corrupt official who wanted a bribe.",
+      "durationHint": 4.5,
+      "visualType": "Comparison",
+      "visualPrompt": "The big lie and the fake confession side by side",
+      "onScreenText": "Double bluff",
+      "emphasisWords": [
+        "bribe"
+      ],
+      "transition": "wipe",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "Comparison",
+        "props": {
+          "title": "The double bluff",
+          "left": {
+            "label": "The big lie",
+            "points": [
+              "The state is selling the tower"
+            ],
+            "icon": "Landmark"
+          },
+          "right": {
+            "label": "The 'confession'",
+            "points": [
+              "I just want a bribe"
+            ],
+            "icon": "Banknote"
+          },
+          "verdict": "The small lie sold the big one"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "narration": "Poisson paid the bribe, and the price.",
+      "durationHint": 3,
+      "visualType": "BulletReveal",
+      "visualPrompt": "Two payments stack up",
+      "onScreenText": "",
+      "emphasisWords": [
+        "paid"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "BulletReveal",
+        "props": {
+          "title": "Poisson paid",
+          "bullets": [
+            "The bribe",
+            "The price of the tower"
+          ],
+          "icon": "Banknote"
+        }
+      }
+    },
+    {
+      "id": "s8",
+      "narration": "Lustig fled with the cash. Poisson was too embarrassed to call the police.",
+      "durationHint": 5,
+      "visualType": "MapPin",
+      "visualPrompt": "A map of the escape from Paris to Vienna",
+      "onScreenText": "The getaway",
+      "emphasisWords": [
+        "fled",
+        "embarrassed"
+      ],
+      "transition": "slide-left",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "MapPin",
+        "props": {
+          "title": "The getaway",
+          "region": "europe",
+          "pins": [
+            {
+              "lat": 48.86,
+              "lon": 2.35,
+              "label": "Paris"
+            },
+            {
+              "lat": 48.21,
+              "lon": 16.37,
+              "label": "Vienna"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s9",
+      "narration": "Then Lustig came back and tried it again.",
+      "durationHint": 3,
+      "visualType": "Timeline",
+      "visualPrompt": "A timeline of the con and its sequel",
+      "onScreenText": "Round two",
+      "emphasisWords": [
+        "again"
+      ],
+      "transition": "wipe",
+      "sfx": "click",
+      "visual": {
+        "component": "Timeline",
+        "props": {
+          "title": "The double sale",
+          "events": [
+            {
+              "label": "1925",
+              "text": "The tower is 'sold'"
+            },
+            {
+              "label": "Weeks later",
+              "text": "He tries it again"
+            },
+            {
+              "label": "1935",
+              "text": "Arrested in New York"
+            }
+          ],
+          "highlightIndex": 1
+        }
+      }
+    },
+    {
+      "id": "s10",
+      "narration": "The trick wasn't hiding the lie. It was confessing a smaller one.",
+      "durationHint": 4.5,
+      "visualType": "TitleCard",
+      "visualPrompt": "The lesson as a headline",
+      "onScreenText": "The lesson",
+      "emphasisWords": [
+        "smaller"
+      ],
+      "transition": "zoom",
+      "sfx": "riser",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "The lesson",
+          "title": "Confess a smaller lie",
+          "subtitle": "That's what sold the tower"
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "narration": "Follow for more history that sounds made up.",
+      "durationHint": 3,
+      "visualType": "Outro",
+      "visualPrompt": "Call to action with a bell icon",
+      "onScreenText": "",
+      "emphasisWords": [
+        "Follow"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "Outro",
+        "props": {
+          "cta": "Follow for more history that sounds made up",
+          "subtext": "True stories that sound fake",
+          "icon": "Bell"
+        }
+      }
+    }
+  ]
+}

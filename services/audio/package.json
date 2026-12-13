@@ -1,0 +1,11 @@
+{
+  "name": "@strix/audio-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Python sidecar (uv): Kokoro TTS + faster-whisper alignment + generated CC0 music/SFX. These scripts only wrap uv.",
+  "scripts": {
+    "setup": "uv sync && uv run strix-audio download-models && uv run strix-audio gen-assets",
+    "dev": "uv run strix-audio serve",
+    "test": "uv run pytest -q"
+  }
+}

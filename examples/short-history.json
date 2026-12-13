@@ -1,0 +1,18 @@
+{
+  "topic": "Why the Roman Empire really fell",
+  "format": "short",
+  "style": "kinetic-explainer",
+  "language": "en",
+  "targetDurationSec": 50,
+  "audience": "history-curious teens and adults",
+  "tone": "dramatic but factual",
+  "hookStyle": "contrarian",
+  "scriptMode": "ai-full",
+  "sources": [],
+  "voice": { "provider": "kokoro", "voiceId": "am_michael", "speed": 1.05 },
+  "captions": { "style": "bold-pop", "position": "center", "highlightWords": true },
+  "music": { "mood": "epic-dark", "volume": 0.1 },
+  "pacing": "fast",
+  "cta": "Follow for the part nobody talks about",
+  "outputs": ["video", "title", "description", "tags", "thumbnail"]
+}

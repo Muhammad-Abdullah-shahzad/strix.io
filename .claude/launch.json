@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 3200,
+      "url": "http://127.0.0.1:3200"
+    },
+    {
+      "name": "studio",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@strix/video",
+        "serve"
+      ],
+      "port": 3005
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@strix/web",
+        "dev"
+      ],
+      "port": 3200,
+      "url": "http://127.0.0.1:3200"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+/*
+ * Landing page only (docs/decisions/phase-5.md §5). Tokens and utilities come from globals.css.
+ * Anchor links glide to their section and stop below the sticky navbar.
+ */
+html:has(.mk-root) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+/* The hero headline rises word by word on the first paint, without waiting for JavaScript. */
+@keyframes mk-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.32em, 0);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.mk-word {
+  display: inline-block;
+  animation: mk-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 75ms + 60ms);
+}
+
+/* Blocks under the headline follow it in. */
+.mk-after {
+  animation: mk-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0.5s);
+}
+
+/* The fan of phones fades out at the sides and the base. */
+.mk-fan-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Styles gallery: on wide screens the panel under the pointer opens and the others narrow. */
+@media (min-width: 768px) {
+  .mk-panel {
+    flex: 1 1 0%;
+    transition: flex 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* The open panel takes its clip's real 9:16 shape. */
+  .mk-panel[data-open] {
+    flex: 0 0 calc(var(--panel-h) * 0.5625);
+  }
+}
+
+.mk-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.mk-no-scrollbar {
+  scrollbar-width: none;
+}
+.mk-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.mk-root) {
+    scroll-behavior: auto;
+  }
+  .mk-word,
+  .mk-after {
+    animation: none;
+  }
+}

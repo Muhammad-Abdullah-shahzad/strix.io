@@ -1,0 +1,5 @@
+runs
+pnpm-lock.yaml
+packages/db/drizzle
+services/audio/.venv
+SPEC.md

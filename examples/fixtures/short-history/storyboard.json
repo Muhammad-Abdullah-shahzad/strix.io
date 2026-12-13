@@ -1,0 +1,1238 @@
+{
+  "default": {
+    "cast": [
+      {
+        "id": "c1",
+        "name": "The narrator, a Roman historian",
+        "kind": "person",
+        "build": "average",
+        "skin": "tan",
+        "hair": "short",
+        "hairColor": "gray",
+        "outfit": "toga",
+        "outfitColor": "white",
+        "headwear": "none",
+        "facialHair": "beard",
+        "accessory": "sash"
+      },
+      {
+        "id": "c2",
+        "name": "The emperor (each emperor in turn)",
+        "kind": "person",
+        "build": "broad",
+        "skin": "fair",
+        "hair": "curly",
+        "hairColor": "brown",
+        "outfit": "royal",
+        "outfitColor": "purple",
+        "headwear": "laurel",
+        "facialHair": "none",
+        "accessory": "cape"
+      },
+      {
+        "id": "c3",
+        "name": "A Roman legionary",
+        "kind": "person",
+        "build": "broad",
+        "skin": "brown",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "armor",
+        "outfitColor": "red",
+        "headwear": "helmet",
+        "facialHair": "stubble",
+        "accessory": "none"
+      },
+      {
+        "id": "c4",
+        "name": "A market trader",
+        "kind": "person",
+        "build": "average",
+        "skin": "tan",
+        "hair": "curly",
+        "hairColor": "black",
+        "outfit": "tunic",
+        "outfitColor": "green",
+        "headwear": "none",
+        "facialHair": "mustache",
+        "accessory": "none"
+      },
+      {
+        "id": "c5",
+        "name": "A barbarian warrior",
+        "kind": "person",
+        "build": "broad",
+        "skin": "fair",
+        "hair": "long",
+        "hairColor": "red",
+        "outfit": "peasant",
+        "outfitColor": "brown",
+        "headwear": "none",
+        "facialHair": "beard",
+        "accessory": "cape"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "s1",
+        "stage": {
+          "set": "ancient-city",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c5",
+              "position": "right",
+              "action": "shocked",
+              "expression": "surprised",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "Wasn't us?"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 2
+            },
+            {
+              "kind": "gate",
+              "position": "center-right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s2",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "center",
+              "action": "count-money",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "front",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "coin-pile",
+              "position": "right",
+              "size": "small",
+              "motion": "fall",
+              "count": 3
+            },
+            {
+              "kind": "money-bag",
+              "position": "left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s3",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "left",
+              "action": "explain",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "throne",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s4",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "pan-right",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "center-left",
+              "action": "give",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "right",
+              "holding": "money-bag"
+            },
+            {
+              "cast": "c3",
+              "position": "center-right",
+              "action": "count-money",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin",
+              "bubble": {
+                "kind": "say",
+                "text": "More, please!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "fire",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "right",
+              "size": "small",
+              "motion": "shrink",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s5",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "shocked",
+              "expression": "surprised",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin",
+              "bubble": {
+                "kind": "say",
+                "text": "Mostly tin!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s6",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "center-left",
+              "action": "angry",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right",
+              "holding": "bread",
+              "bubble": {
+                "kind": "say",
+                "text": "Bread costs WHAT?"
+              }
+            },
+            {
+              "cast": "c3",
+              "position": "center-right",
+              "action": "shrug",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [
+            {
+              "kind": "wheat",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "barrel",
+              "position": "right",
+              "size": "medium",
+              "motion": "shake",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s7",
+        "stage": {
+          "set": "battlefield",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "center-left",
+              "action": "angry",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right",
+              "holding": "spear"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "give",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left",
+              "holding": "money-bag"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tent",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "flag",
+              "position": "center-right",
+              "size": "medium",
+              "motion": "float",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s8",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "shrug",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "walk-out",
+              "expression": "sad",
+              "speaking": false,
+              "holding": "crown"
+            }
+          ],
+          "props": [
+            {
+              "kind": "throne",
+              "position": "center",
+              "size": "medium",
+              "motion": "shake",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s9",
+        "stage": {
+          "set": "ancient-city",
+          "time": "sunset",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "point",
+              "expression": "worried",
+              "speaking": true,
+              "facing": "right"
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "right",
+              "size": "medium",
+              "motion": "shake",
+              "count": 2
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s10",
+        "stage": {
+          "set": "harbor",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "left",
+              "action": "count-money",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "right",
+              "holding": "coin"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "sad",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left",
+              "holding": "scroll"
+            }
+          ],
+          "props": [
+            {
+              "kind": "treasure-chest",
+              "position": "center-left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s11",
+        "stage": {
+          "set": "palace",
+          "time": "sunset",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "left",
+              "action": "point",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "sad",
+              "expression": "sad",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "think",
+                "text": "Was it the coins?"
+              }
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s12",
+        "stage": {
+          "set": "ancient-city",
+          "time": "night",
+          "camera": "focus",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "nod",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "gate",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "column",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s13",
+        "stage": {
+          "set": "ancient-city",
+          "time": "night",
+          "camera": "pan-right",
+          "actors": [
+            {
+              "cast": "c5",
+              "position": "center-right",
+              "action": "walk-in",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "Door's open!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "gate",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s14",
+        "stage": {
+          "set": "ancient-city",
+          "time": "day",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "left",
+              "action": "cheer",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c5",
+              "position": "right",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "center-left",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "column",
+              "position": "center-right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      }
+    ]
+  },
+  "owl": {
+    "cast": [
+      {
+        "id": "c1",
+        "name": "The owl (narrator)",
+        "kind": "owl",
+        "outfitColor": "brown"
+      },
+      {
+        "id": "c2",
+        "name": "The emperor (each emperor in turn)",
+        "kind": "person",
+        "build": "broad",
+        "skin": "fair",
+        "hair": "curly",
+        "hairColor": "brown",
+        "outfit": "royal",
+        "outfitColor": "purple",
+        "headwear": "laurel",
+        "facialHair": "none",
+        "accessory": "cape"
+      },
+      {
+        "id": "c3",
+        "name": "A Roman legionary",
+        "kind": "person",
+        "build": "broad",
+        "skin": "brown",
+        "hair": "short",
+        "hairColor": "black",
+        "outfit": "armor",
+        "outfitColor": "red",
+        "headwear": "helmet",
+        "facialHair": "stubble",
+        "accessory": "none"
+      },
+      {
+        "id": "c4",
+        "name": "A market trader",
+        "kind": "person",
+        "build": "average",
+        "skin": "tan",
+        "hair": "curly",
+        "hairColor": "black",
+        "outfit": "tunic",
+        "outfitColor": "green",
+        "headwear": "none",
+        "facialHair": "mustache",
+        "accessory": "none"
+      },
+      {
+        "id": "c5",
+        "name": "A barbarian warrior",
+        "kind": "person",
+        "build": "broad",
+        "skin": "fair",
+        "hair": "long",
+        "hairColor": "red",
+        "outfit": "peasant",
+        "outfitColor": "brown",
+        "headwear": "none",
+        "facialHair": "beard",
+        "accessory": "cape"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "s1",
+        "stage": {
+          "set": "ancient-city",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "point",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c5",
+              "position": "right",
+              "action": "shocked",
+              "expression": "surprised",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "Wasn't us?"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 2
+            },
+            {
+              "kind": "gate",
+              "position": "center-right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s2",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "center",
+              "action": "count-money",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "front",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "coin-pile",
+              "position": "right",
+              "size": "small",
+              "motion": "fall",
+              "count": 3
+            },
+            {
+              "kind": "money-bag",
+              "position": "left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s3",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "left",
+              "action": "explain",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "right",
+              "holding": "coin"
+            }
+          ],
+          "props": [
+            {
+              "kind": "throne",
+              "position": "right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s4",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "pan-right",
+          "actors": [
+            {
+              "cast": "c2",
+              "position": "center-left",
+              "action": "give",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "right",
+              "holding": "money-bag"
+            },
+            {
+              "cast": "c3",
+              "position": "center-right",
+              "action": "count-money",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin",
+              "bubble": {
+                "kind": "say",
+                "text": "More, please!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "fire",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "right",
+              "size": "small",
+              "motion": "shrink",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s5",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "zoom-in",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "right",
+              "action": "shocked",
+              "expression": "surprised",
+              "speaking": false,
+              "facing": "left",
+              "holding": "coin",
+              "bubble": {
+                "kind": "say",
+                "text": "Mostly tin!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s6",
+        "stage": {
+          "set": "market",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "center-left",
+              "action": "angry",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right",
+              "holding": "bread",
+              "bubble": {
+                "kind": "say",
+                "text": "Bread costs WHAT?"
+              }
+            },
+            {
+              "cast": "c3",
+              "position": "center-right",
+              "action": "shrug",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left"
+            }
+          ],
+          "props": [
+            {
+              "kind": "wheat",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "barrel",
+              "position": "right",
+              "size": "medium",
+              "motion": "shake",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s7",
+        "stage": {
+          "set": "battlefield",
+          "time": "day",
+          "camera": "pan-left",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "center-left",
+              "action": "angry",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right",
+              "holding": "spear"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "give",
+              "expression": "smug",
+              "speaking": false,
+              "facing": "left",
+              "holding": "money-bag"
+            }
+          ],
+          "props": [
+            {
+              "kind": "tent",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "flag",
+              "position": "center-right",
+              "size": "medium",
+              "motion": "float",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s8",
+        "stage": {
+          "set": "palace",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "shrug",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "walk-out",
+              "expression": "sad",
+              "speaking": false,
+              "holding": "crown"
+            }
+          ],
+          "props": [
+            {
+              "kind": "throne",
+              "position": "center",
+              "size": "medium",
+              "motion": "shake",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s9",
+        "stage": {
+          "set": "ancient-city",
+          "time": "sunset",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "left",
+              "action": "point",
+              "expression": "worried",
+              "speaking": true,
+              "facing": "right"
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "right",
+              "size": "medium",
+              "motion": "shake",
+              "count": 2
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s10",
+        "stage": {
+          "set": "harbor",
+          "time": "day",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c4",
+              "position": "left",
+              "action": "count-money",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "right",
+              "holding": "coin"
+            },
+            {
+              "cast": "c3",
+              "position": "right",
+              "action": "sad",
+              "expression": "worried",
+              "speaking": false,
+              "facing": "left",
+              "holding": "scroll"
+            }
+          ],
+          "props": [
+            {
+              "kind": "treasure-chest",
+              "position": "center-left",
+              "size": "small",
+              "motion": "pop",
+              "count": 1
+            }
+          ],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s11",
+        "stage": {
+          "set": "palace",
+          "time": "sunset",
+          "camera": "static",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "left",
+              "action": "point",
+              "expression": "angry",
+              "speaking": false,
+              "facing": "right"
+            },
+            {
+              "cast": "c2",
+              "position": "right",
+              "action": "sad",
+              "expression": "sad",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "think",
+                "text": "Was it the coins?"
+              }
+            }
+          ],
+          "props": [],
+          "overlay": true
+        }
+      },
+      {
+        "id": "s12",
+        "stage": {
+          "set": "ancient-city",
+          "time": "night",
+          "camera": "focus",
+          "actors": [
+            {
+              "cast": "c1",
+              "position": "center-left",
+              "action": "nod",
+              "expression": "smug",
+              "speaking": true,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "gate",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "column",
+              "position": "left",
+              "size": "medium",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s13",
+        "stage": {
+          "set": "ancient-city",
+          "time": "night",
+          "camera": "pan-right",
+          "actors": [
+            {
+              "cast": "c5",
+              "position": "center-right",
+              "action": "walk-in",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "left",
+              "bubble": {
+                "kind": "say",
+                "text": "Door's open!"
+              }
+            }
+          ],
+          "props": [
+            {
+              "kind": "gate",
+              "position": "right",
+              "size": "large",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "coin-pile",
+              "position": "left",
+              "size": "small",
+              "motion": "none",
+              "count": 2
+            }
+          ],
+          "overlay": false
+        }
+      },
+      {
+        "id": "s14",
+        "stage": {
+          "set": "ancient-city",
+          "time": "day",
+          "camera": "zoom-out",
+          "actors": [
+            {
+              "cast": "c3",
+              "position": "left",
+              "action": "cheer",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            },
+            {
+              "cast": "c1",
+              "position": "center",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": true,
+              "facing": "front"
+            },
+            {
+              "cast": "c5",
+              "position": "right",
+              "action": "wave",
+              "expression": "happy",
+              "speaking": false,
+              "facing": "front"
+            }
+          ],
+          "props": [
+            {
+              "kind": "column",
+              "position": "center-left",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            },
+            {
+              "kind": "column",
+              "position": "center-right",
+              "size": "medium",
+              "motion": "none",
+              "count": 1
+            }
+          ],
+          "overlay": false
+        }
+      }
+    ]
+  }
+}

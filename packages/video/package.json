@@ -1,0 +1,47 @@
+{
+  "name": "@strix/video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/public.ts",
+    "./entry": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "serve": "remotion studio src/index.ts --port 3005 --no-open",
+    "studio": "remotion studio src/index.ts --port 3005",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "@fontsource/anton": "^5.3.1",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/layout-utils": "4.0.549",
+    "@remotion/noise": "4.0.549",
+    "@remotion/shapes": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "@strix/shared": "workspace:*",
+    "d3-geo": "^3.1.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.549",
+    "three": "0.187.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.549",
+    "@types/d3-geo": "^3.1.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5"
+  }
+}

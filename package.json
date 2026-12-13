@@ -1,0 +1,46 @@
+{
+  "name": "strix",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/check-ports.mjs && turbo run dev",
+    "gen": "tsx packages/engine/src/cli.ts gen",
+    "strix": "tsx packages/engine/src/cli.ts",
+    "engine": "tsx packages/engine/src/server/main.ts",
+    "audio": "pnpm --filter @strix/audio-service dev",
+    "studio": "pnpm --filter @strix/video studio",
+    "setup": "pnpm install && pnpm --filter @strix/audio-service setup",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @strix/db generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "@remotion/compositor-darwin-x64",
+      "@remotion/compositor-darwin-arm64",
+      "@remotion/compositor-win32-x64-msvc",
+      "@remotion/compositor-linux-x64-gnu"
+    ]
+  }
+}

@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Strix design tokens: dark + ember (docs/decisions/phase-3.md §4, owner-approved 2026-12-13).
+ * Warm soot black with glowing embers. Fire (coal → ember → flame → glow) is the one loud colour:
+ * main actions, progress, live state, focus and the ember light rising from the bottom of every screen.
+ * Destructive red is a pinker red so it never reads as ember.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+
+  /* Surfaces: soot → ash → char, all warm. */
+  --background: #120d0b;
+  --foreground: #f7ede6;
+  --card: #1c1512;
+  --card-foreground: #f7ede6;
+  --raised: #2a1f1a;
+  --popover: #221a16;
+  --popover-foreground: #f7ede6;
+
+  /* Fire. */
+  --coal: #b3200f;
+  --ember: #ff4d1a;
+  --flame: #ff8a2b;
+  --glow: #ffc24b;
+  --on-fire: #2a0a00;
+
+  --primary: var(--ember);
+  --primary-foreground: var(--on-fire);
+  --primary-soft: rgb(255 77 26 / 14%);
+
+  --secondary: #2a1f1a;
+  --secondary-foreground: #f7ede6;
+  --muted: #241b17;
+  --muted-foreground: #b8a79c;
+  /* shadcn's "accent" is the hover surface, not the brand colour. */
+  --accent: #2e221c;
+  --accent-foreground: #f7ede6;
+
+  --destructive: #ff3b5c;
+  --success: #7ed37a;
+  --warning: var(--glow);
+  --info: #5cc8ff;
+
+  --border: rgb(255 180 140 / 11%);
+  --input: rgb(255 180 140 / 14%);
+  --ring: var(--glow);
+
+  --sidebar: #1c1512;
+  --sidebar-foreground: #f7ede6;
+  --sidebar-primary: var(--ember);
+  --sidebar-primary-foreground: var(--on-fire);
+  --sidebar-accent: #2a1f1a;
+  --sidebar-accent-foreground: #f7ede6;
+  --sidebar-border: rgb(255 180 140 / 10%);
+  --sidebar-ring: var(--glow);
+
+  --chart-1: var(--ember);
+  --chart-2: var(--flame);
+  --chart-3: var(--glow);
+  --chart-4: #5cc8ff;
+  --chart-5: #b79cff;
+
+  /* One colour per video style, shown only as a small dot. */
+  --world-kinetic: #5cc8ff;
+  --world-cartoon: #ff7a59;
+  --world-stick: #f7ede6;
+  --world-pixel: #ff7ac6;
+  --world-blocky: #8bd450;
+  --world-lowpoly: #4fe0a5;
+  --world-toon: #b79cff;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-raised: var(--raised);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-coal: var(--coal);
+  --color-ember: var(--ember);
+  --color-flame: var(--flame);
+  --color-glow: var(--glow);
+  --color-on-fire: var(--on-fire);
+
+  /* Radius follows hierarchy: controls 10, cards 16, stage panels 28. */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  ::selection {
+    background: rgb(255 77 26 / 38%);
+    color: #fff;
+  }
+  :focus-visible {
+    outline-color: var(--glow);
+  }
+  /* Thin, warm scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 138 43 / 28%) transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer utilities {
+  /* Display type: titles, the hero prompt and big numbers. */
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+
+  /* The fire fill for main actions, with a hot inner rim. */
+  .fire {
+    background: linear-gradient(180deg, #ffa040 0%, #ff6a1f 42%, #ff4d1a 62%, #e2380f 100%);
+    color: var(--on-fire);
+    box-shadow:
+      inset 0 1px 0 rgb(255 225 170 / 55%),
+      inset 0 -2px 6px rgb(140 20 0 / 35%),
+      0 6px 24px -6px rgb(255 77 26 / 55%);
+  }
+  .fire:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 225 170 / 65%),
+      inset 0 -2px 6px rgb(140 20 0 / 35%),
+      0 10px 36px -6px rgb(255 77 26 / 75%);
+  }
+
+  /* Progress and live bars: coal to glow. */
+  .fire-bar {
+    background: linear-gradient(90deg, #b3200f, #ff4d1a 45%, #ff8a2b 75%, #ffc24b);
+    box-shadow: 0 0 14px rgb(255 100 30 / 55%);
+  }
+
+  /* Whole-headline fire light: bone at the top warming to flame at the base. */
+  .fire-text {
+    background: linear-gradient(180deg, #fff6ef 0%, #f7ede6 38%, #ffc79a 72%, #ff8a2b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A hairline edge that glows ember along the top, for the panel that matters most on a screen. */
+  .ember-edge {
+    position: relative;
+    isolation: isolate;
+  }
+  .ember-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, rgb(255 138 43 / 70%), rgb(255 77 26 / 18%) 35%, rgb(255 180 140 / 8%) 70%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Soft ember halo for live things (a running job, the selected card). */
+  .ember-halo {
+    box-shadow:
+      0 0 0 1px rgb(255 77 26 / 55%),
+      0 0 28px -4px rgb(255 77 26 / 45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

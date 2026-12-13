@@ -1,0 +1,8 @@
+{
+  "description": "Hand-written LLM outputs for examples/short-cartoon.json (cartoon-story), used when LLM_PROVIDER=fixture. Inputs with this topic use this set.",
+  "topic": "How a con man sold the Eiffel Tower twice",
+  "pinnedTemplate": {
+    "templateId": "character-story",
+    "hookType": "story"
+  }
+}
