@@ -4,9 +4,12 @@ import path from "node:path";
 import { z } from "zod";
 import { APP_NAME } from "../constants";
 
-/** Walk up from `start` to the folder that holds pnpm-workspace.yaml. */
+/**
+ * Walk up from `start` to the folder that holds pnpm-workspace.yaml. The ignore comment keeps Next's
+ * file tracing from copying the whole repository into the web server's build output.
+ */
 export function findRepoRoot(start: string = process.cwd()): string {
-  let dir = path.resolve(start);
+  let dir = path.resolve(/*turbopackIgnore: true*/ start);
   for (;;) {
     if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
     const parent = path.dirname(dir);
@@ -42,6 +45,14 @@ export const EnvSchema = z.object({
   AUDIO_SERVICE_URL: z.preprocess(emptyToUndefined, z.string().default("http://127.0.0.1:8765")),
   RUNS_DIR: z.preprocess(emptyToUndefined, z.string().default("./runs")),
   RENDER_CONCURRENCY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).optional()),
+  /* YouTube posting (docs/decisions/phase-5.md §7). Both YOUTUBE_CLIENT_* set: real Google. Else "fake": a local stand-in. */
+  STRIX_YOUTUBE: opt(),
+  YOUTUBE_CLIENT_ID: opt(),
+  YOUTUBE_CLIENT_SECRET: opt(),
+  /** Encrypts YouTube refresh tokens and upload sessions at rest; empty = made once into .strix/token.key. */
+  STRIX_TOKEN_KEY: opt(),
+  /** Where people open Strix; Google's redirect URI is `${STRIX_PUBLIC_URL}/api/engine/api/youtube/callback`. */
+  STRIX_PUBLIC_URL: z.preprocess(emptyToUndefined, z.url().default("http://localhost:3200")),
 });
 export type Env = z.infer<typeof EnvSchema>;
 

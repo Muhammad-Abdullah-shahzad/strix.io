@@ -1,0 +1,8 @@
+{
+  "description": "Hand-written LLM outputs for product videos (scriptMode \"ai-product\") when the harness is the offline fixture: a brief for the fictional habit app \"Brightloop\" (the page the engine tests serve), its script, scenes and titles. Every product video in fixture mode uses this set, whatever page it reads; the pictures still come from the real page. Written for a 45-second short.",
+  "scriptMode": "ai-product",
+  "pinnedTemplate": {
+    "templateId": "product",
+    "hookType": "question"
+  }
+}

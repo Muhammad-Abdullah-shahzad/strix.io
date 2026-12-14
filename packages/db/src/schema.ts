@@ -260,3 +260,148 @@ export const videoMetrics = sqliteTable("video_metrics", {
   comments: integer("comments").notNull().default(0),
   subsGained: integer("subs_gained").notNull().default(0),
 });
+
+/* ---------- YouTube publishing (docs/decisions/phase-5.md §7) ---------- */
+
+/**
+ * One connected YouTube channel. The refresh token is AES-256-GCM encrypted (packages/engine/src/publish/
+ * crypto.ts); access tokens are never stored. `provider` is "google" or "fake" (STRIX_YOUTUBE=fake): a
+ * connection works only in the mode that made it.
+ */
+export const youtubeConnections = sqliteTable(
+  "youtube_connections",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("google"),
+    channelId: text("channel_id").notNull(),
+    title: text("title").notNull(),
+    thumbnailUrl: text("thumbnail_url"),
+    refreshTokenEnc: text("refresh_token_enc").notNull(),
+    /** The scopes Google granted (space-separated). */
+    scopes: text("scopes").notNull().default(""),
+    /** active | expired (the grant stopped working: reconnect) | revoked */
+    status: text("status").notNull().default("active"),
+    connectedAt: text("connected_at").notNull().default(now),
+    lastUsedAt: text("last_used_at"),
+  },
+  (t) => [uniqueIndex("youtube_connections_user_channel_uq").on(t.userId, t.channelId)],
+);
+
+/**
+ * A pending "Connect YouTube": the OAuth state (stored as its SHA-256), the PKCE verifier (encrypted) and
+ * where to go back to. Single use, 10 minutes, tied to the user who started it. In the database so an
+ * engine restart during Google's consent page doesn't break the connect.
+ */
+export const youtubeOauthStates = sqliteTable(
+  "youtube_oauth_states",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    codeVerifierEnc: text("code_verifier_enc").notNull(),
+    returnTo: text("return_to").notNull(),
+    expiresAt: text("expires_at").notNull(),
+    createdAt: text("created_at").notNull().default(now),
+  },
+  (t) => [index("youtube_oauth_states_user_idx").on(t.userId)],
+);
+
+/** One "Post to YouTube": queued → uploading → processing → scheduled | published, or failed | cancelled. */
+export const publishes = sqliteTable(
+  "publishes",
+  {
+    id: text("id").primaryKey(),
+    videoId: text("video_id")
+      .notNull()
+      .references(() => videos.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** null once the channel is disconnected; channel_title keeps its name. */
+    connectionId: text("connection_id").references(() => youtubeConnections.id, { onDelete: "set null" }),
+    channelTitle: text("channel_title").notNull(),
+    provider: text("provider").notNull().default("google"),
+    status: text("status").notNull().default("queued"),
+    /** private | unlisted | public: the visibility once live. */
+    privacy: text("privacy").notNull(),
+    publishAt: text("publish_at"),
+    /** The PublishRequest fields sent to YouTube (title, description, tags, category, made for kids, synthetic, thumbnail) and the video's shape. */
+    requestJson: text("request_json", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    /** The resumable upload's session URI, encrypted; cleared once the upload is done. */
+    sessionUriEnc: text("session_uri_enc"),
+    bytesSent: integer("bytes_sent").notNull().default(0),
+    bytesTotal: integer("bytes_total").notNull().default(0),
+    youtubeVideoId: text("youtube_video_id"),
+    error: text("error"),
+    /** A PublishErrorCode. */
+    errorCode: text("error_code"),
+    thumbnailError: text("thumbnail_error"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+    finishedAt: text("finished_at"),
+  },
+  (t) => [index("publishes_video_idx").on(t.videoId, t.createdAt), index("publishes_user_idx").on(t.userId), index("publishes_status_idx").on(t.status)],
+);
+
+/* ---------- Content calendar (docs/decisions/phase-5.md §9; contract: packages/shared/src/calendar.ts) ---------- */
+
+/** One user's calendar settings: the zone and time videos go live in, what they're made with, and automation. */
+export const calendarSettings = sqliteTable("calendar_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** IANA zone, e.g. "Asia/Karachi". Entry dates and post times are in it. */
+  timezone: text("timezone").notNull(),
+  /** "HH:mm" */
+  postTime: text("post_time").notNull().default("18:00"),
+  channelProfileId: text("channel_profile_id").references(() => channelProfiles.id, { onDelete: "set null" }),
+  style: text("style").notNull(),
+  format: text("format").notNull().default("short"),
+  connectionId: text("connection_id").references(() => youtubeConnections.id, { onDelete: "set null" }),
+  madeForKids: integer("made_for_kids", { mode: "boolean" }).notNull(),
+  autoMake: integer("auto_make", { mode: "boolean" }).notNull().default(false),
+  autoPost: integer("auto_post", { mode: "boolean" }).notNull().default(false),
+  makeAheadDays: integer("make_ahead_days").notNull().default(2),
+  updatedAt: text("updated_at").notNull().default(now),
+});
+
+/**
+ * One planned day: planned → making → ready → scheduled → published, or failed | skipped | missed. The
+ * planner (packages/engine/src/calendar/planner.ts) moves it on; video_id and publish_id link what it made.
+ */
+export const calendarEntries = sqliteTable(
+  "calendar_entries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** YYYY-MM-DD in the settings' zone. */
+    date: text("date").notNull(),
+    /** UTC ISO: the date and the entry's (or the settings') post time, in the zone. */
+    publishAt: text("publish_at").notNull(),
+    /** "HH:mm" when the day overrides the settings' post time. */
+    postTime: text("post_time"),
+    topic: text("topic").notNull(),
+    productUrl: text("product_url"),
+    style: text("style"),
+    format: text("format"),
+    status: text("status").notNull().default("planned"),
+    videoId: text("video_id").references(() => videos.id, { onDelete: "set null" }),
+    publishId: text("publish_id").references(() => publishes.id, { onDelete: "set null" }),
+    errorCode: text("error_code"),
+    error: text("error"),
+    /** Makes started for this day (the planner retries a failed make once). */
+    makeAttempts: integer("make_attempts").notNull().default(0),
+    /** "ai" (Plan 30 days) or "manual". */
+    source: text("source").notNull().default("manual"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [index("calendar_entries_user_date_idx").on(t.userId, t.date), index("calendar_entries_status_idx").on(t.status)],
+);

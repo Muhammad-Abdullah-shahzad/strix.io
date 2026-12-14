@@ -51,12 +51,12 @@ export function FormatPicker({
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.id)}
-            className="group relative flex min-w-[260px] items-center gap-4 rounded-[16px] px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-glow"
+            className="group relative flex min-w-[260px] items-center gap-4 rounded-[16px] px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange"
           >
             {on && (
               <motion.span
                 layoutId="nv-format-on"
-                className="absolute inset-0 rounded-[16px] bg-raised ring-1 ring-flame/40 shadow-[0_0_30px_-10px_rgba(255,77,26,.7)]"
+                className="absolute inset-0 rounded-[16px] bg-card shadow-card ring-1 ring-orange/45"
                 transition={SPRING}
               />
             )}
@@ -66,8 +66,8 @@ export function FormatPicker({
                 style={o.box}
                 initial={false}
                 animate={{
-                  borderColor: on ? "#FF8A2B" : "rgba(184,167,156,.45)",
-                  boxShadow: on ? "0 0 14px -2px rgba(255,77,26,.7)" : "0 0 0 0 rgba(255,77,26,0)",
+                  borderColor: on ? "#ED7207" : "rgba(27,18,12,.28)",
+                  backgroundColor: on ? "rgba(237,114,7,.12)" : "rgba(237,114,7,0)",
                 }}
               />
             </span>
@@ -175,8 +175,8 @@ export function PresetPicker({
         <Link
           href="/channels"
           className={cn(
-            "rounded-[4px] text-foreground/85 underline decoration-flame/40 underline-offset-[5px] outline-none transition-colors",
-            "hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow",
+            "rounded-[4px] text-foreground/85 underline decoration-orange/50 underline-offset-[5px] outline-none transition-colors",
+            "hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange",
           )}
         >
           Edit presets

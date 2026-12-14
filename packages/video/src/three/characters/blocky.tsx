@@ -16,7 +16,7 @@ import { blockyFaceBand, faceTexture } from "./face";
 import { BRONZE, CLOTH, GOLD, HAIR, INK, IRIS, SECOND, SKIN, STEEL } from "./palette";
 import { LookCtx, geom, mat, mixHex } from "./parts";
 import { makeDims, type ArmXf, type Dims, type HandShape, type LegXf } from "./rig";
-import { Skirt, Stool } from "./person";
+import { Headphones, SeatUnder, Skirt } from "./person";
 import { hairGeo, hashId, shellFor } from "./hairShell";
 import { limbTex, shade, torsoFront, torsoPlain, canvasTex, type ClothSpec } from "./blockyTex";
 import { isFeminine, wearOf, type Wear } from "./wardrobe";
@@ -425,7 +425,7 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
   return (
     <LookCtx.Provider value="blocky">
       <group rotation={[0, yaw, 0]}>
-        {seated ? <Stool h={pose.seat - d.pelvisH * 0.5} /> : null}
+        {seated ? <SeatUnder seat={props.seat} d={d} hip={pose.seat} under={d.pelvisH * 0.5} theme={theme} /> : null}
         <group position={xf.root} scale={[1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)]}>
           <group position={xf.hips.p} rotation={xf.hips.r}>
             <BLeg l={xf.legs[0]} d={d} w={w} skin={skin} />
@@ -479,6 +479,7 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
                     {m.accessory === "glasses" ? <BGlasses /> : null}
                     <BHeadwear m={m} theme={theme} />
                   </HeadUnits>
+                  {m.accessory === "headphones" || action === "listen" ? <Headphones W={W} H={H} c={theme.accent} /> : null}
                 </group>
               </group>
             </group>

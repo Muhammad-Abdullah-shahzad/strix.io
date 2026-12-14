@@ -5,7 +5,7 @@
  * Prices are placeholders: change them here and nowhere else.
  */
 import { z } from "zod";
-import { IMPLEMENTED_STYLES, StyleSchema, type Style } from "./input";
+import { IMPLEMENTED_STYLES, STYLE_INFO, StyleSchema, type Format, type Style } from "./input";
 
 /* ---------- Plans ---------- */
 
@@ -27,6 +27,10 @@ export interface PlanLimits {
   channels: number | null;
   /** Every video carries the Strix watermark. */
   watermark: boolean;
+  /** Connected YouTube channels (docs/decisions/phase-5.md §7). null: no limit. */
+  youtubeChannels: number | null;
+  /** Scheduled YouTube posts (a publish time in the future). Free posts right away. */
+  schedule: boolean;
 }
 
 export interface PlanInfo {
@@ -49,16 +53,38 @@ export const PLANS: Record<PlanId, PlanInfo> = {
     label: "Free",
     pitch: "Make your first videos and see what Strix can do.",
     price: { month: 0, year: 0 },
-    limits: { videos: 3, videoPeriod: "lifetime", styles: FREE_STYLES, channels: 1, watermark: true },
-    features: ["3 videos", "2 styles", "1 channel", "Strix watermark"],
+    limits: {
+      videos: 3,
+      videoPeriod: "lifetime",
+      styles: FREE_STYLES,
+      channels: 1,
+      watermark: true,
+      youtubeChannels: 1,
+      schedule: false,
+    },
+    features: ["3 videos", "2 styles", "1 channel", "Strix watermark", "Post to 1 YouTube channel"],
   },
   premium: {
     id: "premium",
     label: "Premium",
     pitch: "Run a channel on Strix.",
     price: { month: 29, year: 290 },
-    limits: { videos: 60, videoPeriod: "month", styles: "all", channels: null, watermark: false },
-    features: ["60 videos a month", "Every style, new ones included", "Unlimited channels", "No watermark"],
+    limits: {
+      videos: 60,
+      videoPeriod: "month",
+      styles: "all",
+      channels: null,
+      watermark: false,
+      youtubeChannels: null,
+      schedule: true,
+    },
+    features: [
+      "60 videos a month",
+      "Every style, new ones included",
+      "Unlimited channels",
+      "No watermark",
+      "Scheduled YouTube posts",
+    ],
   },
 };
 
@@ -72,10 +98,30 @@ export function planStyles(plan: PlanId): Style[] {
   return IMPLEMENTED_STYLES.filter((s) => planAllowsStyle(plan, s));
 }
 
+/**
+ * The styles a calendar plan rotates when its styles are "auto": the ones the plan can make that suit the
+ * format (a style built for long-form stays out of a month of Shorts), or all of the plan's styles when
+ * fewer than two suit it.
+ */
+export function autoPlanStyles(plan: PlanId, format: Format): Style[] {
+  const mine = planStyles(plan);
+  const fit = mine.filter((s) => STYLE_INFO[s].bestFor === "both" || STYLE_INFO[s].bestFor === format);
+  return fit.length >= 2 ? fit : mine;
+}
+
 /* ---------- Paywall ---------- */
 
 /** Why an action needs Premium. The engine answers 402 with this; the web app opens the upgrade popup. */
-export const PaywallReasonSchema = z.enum(["video-limit", "locked-style", "watermark", "channel-limit"]);
+export const PaywallReasonSchema = z.enum([
+  "video-limit",
+  "locked-style",
+  "watermark",
+  "channel-limit",
+  /** Scheduling a YouTube post (Premium). */
+  "schedule",
+  /** Connecting another YouTube channel beyond the plan's limit. */
+  "youtube-channel",
+]);
 export type PaywallReason = z.infer<typeof PaywallReasonSchema>;
 
 export const PaywallErrorSchema = z.object({
@@ -171,6 +217,14 @@ export const EVENT_NAMES = [
   "subscription_cancelled",
   "subscription_resumed",
   "idea_used",
+  "youtube_connected",
+  "youtube_disconnected",
+  "video_published",
+  "video_scheduled",
+  "product_read",
+  "calendar_planned",
+  "calendar_video_made",
+  "calendar_video_scheduled",
 ] as const;
 export const EventNameSchema = z.enum(EVENT_NAMES);
 export type EventName = z.infer<typeof EventNameSchema>;

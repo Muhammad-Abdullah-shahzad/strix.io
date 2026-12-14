@@ -17,14 +17,16 @@ export { detectHarnesses } from "./harnesses";
  * Offline fixture set for an input: the set whose fixture.json names the same topic (each set is written
  * for one example input), else LLM_FIXTURE_SET.
  */
-export function fixtureSetFor(cfg: EngineConfig, topic?: string): string {
+export function fixtureSetFor(cfg: EngineConfig, topic?: string, scriptMode?: string): string {
   const want = topic?.trim().toLowerCase();
-  if (want && fs.existsSync(cfg.fixturesDir)) {
+  // Product videos (scriptMode "ai-product") use the set whose fixture.json declares that mode.
+  const mode = scriptMode === "ai-product" ? scriptMode : undefined;
+  if ((want || mode) && fs.existsSync(cfg.fixturesDir)) {
     for (const entry of fs.readdirSync(cfg.fixturesDir, { withFileTypes: true })) {
       const manifest = path.join(cfg.fixturesDir, entry.name, "fixture.json");
       if (!entry.isDirectory() || !fs.existsSync(manifest)) continue;
-      const declared = (JSON.parse(fs.readFileSync(manifest, "utf8")) as { topic?: string }).topic;
-      if (declared?.trim().toLowerCase() === want) return entry.name;
+      const declared = JSON.parse(fs.readFileSync(manifest, "utf8")) as { topic?: string; scriptMode?: string };
+      if (mode ? declared.scriptMode === mode : declared.topic?.trim().toLowerCase() === want) return entry.name;
     }
   }
   return cfg.env.LLM_FIXTURE_SET;
@@ -45,7 +47,7 @@ export function harnessFromEnv(cfg: EngineConfig): HarnessId {
   return cfg.env.LLM_PROVIDER === "anthropic" ? "anthropic-api" : cfg.env.LLM_PROVIDER;
 }
 
-export function createLLMProvider(cfg: EngineConfig, input?: { topic?: string }, override?: ProviderOverride): LLMProvider {
+export function createLLMProvider(cfg: EngineConfig, input?: { topic?: string; scriptMode?: string }, override?: ProviderOverride): LLMProvider {
   const { env } = cfg;
   const harness = override?.harness ?? harnessFromEnv(cfg);
   const model = override?.model || env.LLM_MODEL;
@@ -55,7 +57,7 @@ export function createLLMProvider(cfg: EngineConfig, input?: { topic?: string },
     case "anthropic-api":
       return new AnthropicAPIProvider({ apiKey: env.ANTHROPIC_API_KEY, model });
     case "fixture":
-      return new FixtureLLMProvider(path.join(cfg.fixturesDir, fixtureSetFor(cfg, input?.topic)));
+      return new FixtureLLMProvider(path.join(cfg.fixturesDir, fixtureSetFor(cfg, input?.topic, input?.scriptMode)));
     case "codex":
       return new CodexCLIProvider({ cliPath: env.CODEX_CLI_PATH, model, effort: process.env.LLM_EFFORT || undefined });
     case "gemini":

@@ -7,6 +7,8 @@ import { Chip, chipHeight } from "../../ui/surfaces";
 import { alpha, mix } from "../../lib/color";
 import { fadeIn, springAt } from "../../lib/motion";
 import { INK } from "./World";
+import { useProduct } from "../../product/context";
+import { cardPicture, ProductCard } from "../../product/ProductCard";
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -19,7 +21,12 @@ export function chipText(scene: VideoScene): string | null {
 }
 
 /** Soft darkening of the sky behind the card so it reads on any set. */
-export const SkyDim: React.FC<{ card: Rect; side: "top" | "right"; width: number; height: number }> = ({ card, side, width, height }) => {
+export const SkyDim: React.FC<{ card: Rect; side: "top" | "right"; width: number; height: number }> = ({
+  card,
+  side,
+  width,
+  height,
+}) => {
   const shade = "rgba(14, 10, 26,";
   const bg =
     side === "top"
@@ -39,20 +46,50 @@ export const OverlayCard: React.FC<{
   frame: number;
   fps: number;
 }> = ({ scene, theme, layout, card, seed, brandHandle, frame, fps }) => {
+  // Product videos: scenes that name the product (and the last one) show the product card in this slot.
+  const product = useProduct();
+  if (product && scene.productShot === "card") {
+    return (
+      <ProductCard
+        scene={scene}
+        theme={theme}
+        layout={layout}
+        card={card}
+        product={product}
+        pic={cardPicture(product, scene)}
+        frame={frame}
+        fps={fps}
+      />
+    );
+  }
   // Kinetic components size their type with layout.scale: scale it to the card's area.
   const content = layout.content;
-  const k = Math.max(0.6, Math.min(1, Math.sqrt((card.width * card.height) / Math.max(1, content.width * content.height))));
+  const k = Math.max(
+    0.6,
+    Math.min(1, Math.sqrt((card.width * card.height) / Math.max(1, content.width * content.height))),
+  );
   const u = layout.scale;
   const cu = u * k;
   const cardLayout: Layout = { ...layout, scale: cu, unit: 8 * cu };
   const pad = 26 * cu;
   const text = chipText(scene);
   const chipSpace = text ? chipHeight(cu) + 20 * cu : 0;
-  const inner: Rect = { x: card.x + pad, y: card.y + pad + chipSpace, width: card.width - pad * 2, height: card.height - pad * 2 - chipSpace };
+  const inner: Rect = {
+    x: card.x + pad,
+    y: card.y + pad + chipSpace,
+    width: card.width - pad * 2,
+    height: card.height - pad * 2 - chipSpace,
+  };
   const s = springAt(frame, fps, 2, "snappy");
   const radius = 30 * u;
   return (
-    <AbsoluteFill style={{ opacity: fadeIn(frame, 1, 5), transform: `translateY(${(1 - s) * 30 * u}px) scale(${0.94 + 0.06 * s})`, transformOrigin: `${card.x + card.width / 2}px ${card.y + card.height / 2}px` }}>
+    <AbsoluteFill
+      style={{
+        opacity: fadeIn(frame, 1, 5),
+        transform: `translateY(${(1 - s) * 30 * u}px) scale(${0.94 + 0.06 * s})`,
+        transformOrigin: `${card.x + card.width / 2}px ${card.y + card.height / 2}px`,
+      }}
+    >
       <div
         style={{
           position: "absolute",
@@ -78,7 +115,16 @@ export const OverlayCard: React.FC<{
         }}
       />
       {text ? (
-        <div style={{ position: "absolute", left: card.x + pad, top: card.y + pad, width: card.width - pad * 2, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            position: "absolute",
+            left: card.x + pad,
+            top: card.y + pad,
+            width: card.width - pad * 2,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
           <Chip theme={theme} text={text} scale={cu} maxWidth={card.width - pad * 2} />
         </div>
       ) : null}

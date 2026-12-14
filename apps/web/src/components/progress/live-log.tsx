@@ -44,10 +44,10 @@ export function LiveLog({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-baseline gap-2 self-start rounded-[6px] text-[15px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[6px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+        className="flex items-baseline gap-2 self-start rounded-[6px] text-[15px] text-muted-foreground underline decoration-foreground/25 underline-offset-[6px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
       >
         <SwapText value={open ? "Hide the live log" : "Show the live log"} />
-        <span className="text-[13px] text-muted-foreground/70 no-underline tabular-nums">
+        <span className="text-[13px] text-muted-foreground no-underline tabular-nums">
           <SwapText value={lines.length === 1 ? "1 line" : `${lines.length} lines`} />
         </span>
       </button>
@@ -73,7 +73,7 @@ export function LiveLog({
                   const el = e.currentTarget;
                   setFollowing(el.scrollHeight - el.scrollTop - el.clientHeight < 16);
                 }}
-                className="h-64 overflow-y-auto rounded-[18px] bg-background/70 px-5 py-4 text-[13.5px] leading-[1.75] ring-1 ring-border outline-none backdrop-blur-sm focus-visible:ring-2 focus-visible:ring-glow"
+                className="h-64 overflow-y-auto rounded-[18px] bg-card px-5 py-4 text-[13.5px] leading-[1.75] shadow-card ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-orange"
               >
                 {lines.length === 0 ? (
                   <p className="text-muted-foreground">Nothing yet. Lines appear here as each step runs.</p>
@@ -88,7 +88,7 @@ export function LiveLog({
                         className={cn(
                           "break-words whitespace-pre-wrap",
                           l.tone === "error" && "text-destructive",
-                          l.tone === "warn" && "text-glow",
+                          l.tone === "warn" && "text-orange-ink",
                           l.tone === "success" && "text-foreground/90",
                           (l.tone === "muted" || l.tone === "info") && "text-muted-foreground",
                         )}
@@ -113,7 +113,7 @@ export function LiveLog({
                       const el = boxRef.current;
                       if (el) el.scrollTop = el.scrollHeight;
                     }}
-                    className="absolute right-4 bottom-4 h-8 rounded-full bg-raised px-3.5 text-[13px] text-foreground ring-1 ring-flame/40 shadow-[0_8px_24px_-8px_rgba(0,0,0,.8)] outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-glow"
+                    className="ink absolute right-4 bottom-4 h-8 rounded-full px-3.5 text-[13px] shadow-lift outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2"
                   >
                     Jump to latest
                   </motion.button>

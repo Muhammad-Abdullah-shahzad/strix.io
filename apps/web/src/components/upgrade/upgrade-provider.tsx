@@ -14,13 +14,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { X } from "lucide-react";
 import { PLANS, STYLE_INFO, type BillingInterval, type PaywallReason, type Style } from "@strix/shared";
-import {
-  formatDate,
-  track,
-  useConfirmCheckout,
-  useMe,
-  useStartCheckout,
-} from "@/lib/account";
+import { formatDate, track, useConfirmCheckout, useMe, useStartCheckout } from "@/lib/account";
 import { onPaywall } from "@/lib/paywall";
 import { qk } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -86,13 +80,27 @@ export function UpgradeProvider({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const open = useCallback((reason: UpgradeReason, opts: UpgradeOptions = {}) => {
-    setState((s) => ({ open: true, reason, opts, interval: "year", view: { kind: "offer" }, key: s.key + 1 }));
+    setState((s) => ({
+      open: true,
+      reason,
+      opts,
+      interval: "year",
+      view: { kind: "offer" },
+      key: s.key + 1,
+    }));
     track("paywall_viewed", { reason, style: opts.style ?? null, from: opts.from ?? pathRef.current });
   }, []);
 
   const [directCheckout, setDirectCheckout] = useState<BillingInterval | null>(null);
   const checkout = useCallback((interval: BillingInterval, opts: UpgradeOptions = {}) => {
-    setState((s) => ({ open: true, reason: "upgrade", opts, interval, view: { kind: "offer" }, key: s.key + 1 }));
+    setState((s) => ({
+      open: true,
+      reason: "upgrade",
+      opts,
+      interval,
+      view: { kind: "offer" },
+      key: s.key + 1,
+    }));
     setDirectCheckout(interval);
   }, []);
 
@@ -122,10 +130,16 @@ const FEATURE_FOR: Record<UpgradeReason, number | null> = {
   "locked-style": 1,
   "channel-limit": 2,
   watermark: 3,
+  "youtube-channel": 2,
+  schedule: 4,
   upgrade: null,
 };
 
-function headline(reason: UpgradeReason, style: Style | undefined, freeLimit: number): { title: string; line: string } {
+function headline(
+  reason: UpgradeReason,
+  style: Style | undefined,
+  freeLimit: number,
+): { title: string; line: string } {
   switch (reason) {
     case "video-limit":
       return { title: `You've made your ${freeLimit} free videos`, line: "Premium makes 60 a month." };
@@ -138,6 +152,10 @@ function headline(reason: UpgradeReason, style: Style | undefined, freeLimit: nu
       return { title: "Free videos carry the Strix watermark", line: "Premium videos are yours alone." };
     case "channel-limit":
       return { title: "Free includes one channel", line: "Premium runs as many as you like." };
+    case "youtube-channel":
+      return { title: "Free posts to one YouTube channel", line: "Premium connects as many as you run." };
+    case "schedule":
+      return { title: "Scheduling is a Premium feature", line: "Free posts right away. Premium picks the moment." };
     case "upgrade":
       return { title: PLANS.premium.pitch.replace(/\.$/, ""), line: "Everything Strix can do, every month." };
   }
@@ -234,7 +252,7 @@ function UpgradeDialog({
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-[rgba(10,6,5,.72)] backdrop-blur-[6px]"
+                className="fixed inset-0 z-50 bg-ink/30 backdrop-blur-[6px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -258,17 +276,23 @@ function UpgradeDialog({
                   key={state.key}
                   initial={{ opacity: 0, y: 26, scale: 0.96, filter: "blur(10px)" }}
                   animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: 16, scale: 0.97, filter: "blur(6px)", transition: { duration: 0.2, ease: EASE } }}
+                  exit={{
+                    opacity: 0,
+                    y: 16,
+                    scale: 0.97,
+                    filter: "blur(6px)",
+                    transition: { duration: 0.2, ease: EASE },
+                  }}
                   transition={SOFT}
-                  className="ember-edge pointer-events-auto relative w-full max-w-[600px] overflow-hidden rounded-[28px] bg-card shadow-[0_40px_120px_-30px_rgba(0,0,0,.9),0_0_80px_-20px_rgba(255,77,26,.45)] outline-none"
+                  className="ember-edge pointer-events-auto relative w-full max-w-[600px] overflow-hidden rounded-[28px] bg-card shadow-[0_2px_6px_rgb(27_18_12/0.06),0_40px_100px_-30px_rgb(27_18_12/0.45)] outline-none"
                 >
-                  {/* The ember light rising inside the panel; it flares on success. */}
+                  {/* A soft sunrise inside the panel; it warms on success. */}
                   <motion.div
                     aria-hidden
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
                     style={{
                       background:
-                        "radial-gradient(70% 80% at 30% 100%, rgba(255,77,26,.34), rgba(179,32,15,.1) 45%, transparent 72%), radial-gradient(50% 60% at 85% 100%, rgba(255,138,43,.18), transparent 70%)",
+                        "radial-gradient(80% 75% at 50% 100%, rgba(237,114,7,.16), rgba(255,178,90,.10) 45%, rgba(255,255,255,0) 76%)",
                     }}
                     animate={{ opacity: view.kind === "done" ? 1 : view.kind === "checkout" ? 0.55 : 0.8 }}
                     transition={{ duration: 0.8, ease: EASE }}
@@ -276,7 +300,7 @@ function UpgradeDialog({
 
                   {view.kind !== "done" && (
                     <DialogPrimitive.Close
-                      className="absolute top-5 right-5 z-20 grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow"
+                      className="absolute top-5 right-5 z-20 grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-sand hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
                       aria-label="Close"
                     >
                       <X className="size-4" />
@@ -300,7 +324,8 @@ function UpgradeDialog({
                             Test checkout. No payment is taken.
                           </DialogPrimitive.Title>
                           <p className="mt-2 text-[15px] text-pretty text-muted-foreground">
-                            Confirming moves this account to Premium straight away. There are no card details, here or anywhere.
+                            Confirming moves this account to Premium straight away. There are no card details,
+                            here or anywhere.
                           </p>
                           <dl className="mt-8 grid gap-0 text-[16px]">
                             {[
@@ -329,7 +354,7 @@ function UpgradeDialog({
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.97 }}
                               transition={SPRING}
-                              className="fire display h-14 rounded-[16px] px-8 text-[18px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-card disabled:opacity-80"
+                              className="fire display h-14 rounded-[16px] px-8 text-[18px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-card disabled:opacity-80"
                             >
                               <SwapText value={confirm.isPending ? "Confirming" : "Confirm test upgrade"} />
                             </motion.button>
@@ -339,7 +364,7 @@ function UpgradeDialog({
                                 setError(null);
                                 setState((s) => ({ ...s, view: { kind: "offer" } }));
                               }}
-                              className="rounded-[8px] text-[15px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+                              className="rounded-[8px] text-[15px] text-muted-foreground underline decoration-ink/20 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
                             >
                               Back
                             </button>
@@ -355,15 +380,20 @@ function UpgradeDialog({
                           className="relative p-8 sm:p-10"
                         >
                           {premiumFull ? (
-                            <PremiumFull periodEnd={me.data?.usage.periodEnd ?? null} limit={me.data?.usage.videosLimit ?? 60} onClose={close} />
+                            <PremiumFull
+                              periodEnd={me.data?.usage.periodEnd ?? null}
+                              limit={me.data?.usage.videosLimit ?? 60}
+                              onClose={close}
+                            />
                           ) : (
                             <>
                               <motion.p
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.05, duration: 0.4, ease: EASE }}
-                                className="text-[14px] text-flame"
+                                className="inline-flex h-6 items-center gap-1.5 rounded-full bg-ink px-2.5 text-[12px] font-medium text-on-ink"
                               >
+                                <span aria-hidden className="size-[5px] rounded-full bg-orange" />
                                 Strix Premium
                               </motion.p>
                               <DialogPrimitive.Title asChild>
@@ -371,7 +401,7 @@ function UpgradeDialog({
                                   initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
                                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                                   transition={{ delay: 0.08, duration: 0.5, ease: EASE }}
-                                  className="display fire-text mt-1 pr-10 pb-1 text-[clamp(30px,3.6vw,40px)] leading-[1.04]"
+                                  className="display fire-text mt-3 pr-10 pb-1 text-[clamp(30px,3.6vw,40px)] leading-[1.04]"
                                 >
                                   {title}
                                 </motion.h2>
@@ -462,12 +492,12 @@ function UpgradeDialog({
                                   whileHover={{ scale: 1.02 }}
                                   whileTap={{ scale: 0.97 }}
                                   transition={SPRING}
-                                  className="fire display h-14 min-w-[180px] rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-card disabled:opacity-80"
+                                  className="fire display h-14 min-w-[180px] rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-card disabled:opacity-80"
                                   data-upgrade-autofocus
                                 >
                                   <SwapText value={sending ? "Opening checkout" : "Upgrade"} />
                                 </motion.button>
-                                <DialogPrimitive.Close className="rounded-[8px] text-[15px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow">
+                                <DialogPrimitive.Close className="rounded-[8px] text-[15px] text-muted-foreground underline decoration-ink/20 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange">
                                   Not now
                                 </DialogPrimitive.Close>
                               </motion.div>
@@ -487,8 +517,14 @@ function UpgradeDialog({
   );
 }
 
-/** Yearly first, with its two free months; a lit pill slides between the two. */
-function IntervalSwitch({ value, onChange }: { value: BillingInterval; onChange: (v: BillingInterval) => void }) {
+/** Yearly first, with its two free months; a white pill slides between the two. */
+function IntervalSwitch({
+  value,
+  onChange,
+}: {
+  value: BillingInterval;
+  onChange: (v: BillingInterval) => void;
+}) {
   const options: Array<{ v: BillingInterval; label: string; note?: string }> = [
     { v: "year", label: "Yearly", note: "2 months free" },
     { v: "month", label: "Monthly" },
@@ -498,7 +534,7 @@ function IntervalSwitch({ value, onChange }: { value: BillingInterval; onChange:
     <div
       role="radiogroup"
       aria-label="Billing"
-      className="inline-flex gap-1 rounded-[14px] bg-background/60 p-1 ring-1 ring-border"
+      className="inline-flex gap-1 rounded-[14px] bg-sand/70 p-1"
       onKeyDown={(e) => {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
         e.preventDefault();
@@ -520,19 +556,24 @@ function IntervalSwitch({ value, onChange }: { value: BillingInterval; onChange:
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.v)}
-            className="group relative flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-glow"
+            className="group relative flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange"
           >
             {on && (
               <motion.span
                 layoutId="upgrade-interval"
-                className="absolute inset-0 rounded-[10px] bg-raised ring-1 ring-flame/40 shadow-[0_0_20px_-8px_rgba(255,77,26,.75)]"
+                className="absolute inset-0 rounded-[10px] bg-card shadow-card ring-1 ring-orange/35"
                 transition={SPRING}
               />
             )}
-            <span className={cn("relative transition-colors", on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
+            <span
+              className={cn(
+                "relative transition-colors",
+                on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
+              )}
+            >
               {o.label}
             </span>
-            {o.note && <span className="relative text-[12px] text-flame">{o.note}</span>}
+            {o.note && <span className="relative text-[12px] text-orange-ink">{o.note}</span>}
           </button>
         );
       })}
@@ -559,7 +600,7 @@ function ErrorLine({ message }: { message: string | null }) {
   );
 }
 
-/** The moment it works: the owl, a flare of ember light, one line. Then the popup closes itself. */
+/** The moment it works: the owl, a warm burst of orange light, one line. Then the popup closes itself. */
 function Success() {
   return (
     <motion.div
@@ -575,7 +616,10 @@ function Success() {
       <motion.span
         aria-hidden
         className="pointer-events-none absolute top-1/2 left-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: "radial-gradient(closest-side, rgba(255,138,43,.55), rgba(255,77,26,.18) 55%, transparent)" }}
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(237,114,7,.30), rgba(255,178,90,.14) 55%, rgba(255,255,255,0))",
+        }}
         initial={{ scale: 0.2, opacity: 0 }}
         animate={{ scale: [0.2, 1.25, 1], opacity: [0, 1, 0.55] }}
         transition={{ duration: 1.1, ease: EASE, times: [0, 0.55, 1] }}
@@ -611,19 +655,30 @@ function Success() {
 }
 
 /** Premium at its monthly limit: no upgrade to offer, only when more videos arrive. */
-function PremiumFull({ periodEnd, limit, onClose }: { periodEnd: string | null; limit: number; onClose: () => void }) {
+function PremiumFull({
+  periodEnd,
+  limit,
+  onClose,
+}: {
+  periodEnd: string | null;
+  limit: number;
+  onClose: () => void;
+}) {
   return (
     <>
       <DialogPrimitive.Title className="display fire-text pr-10 pb-1 text-[clamp(30px,3.6vw,40px)] leading-[1.04]">
         You&apos;ve made your {limit} videos this month
       </DialogPrimitive.Title>
       <p className="mt-2 text-[16px] text-muted-foreground">
-        {periodEnd ? `More arrive on ${formatDate(periodEnd)}.` : "More arrive when your billing month turns over."} Edits to finished videos stay free.
+        {periodEnd
+          ? `More arrive on ${formatDate(periodEnd)}.`
+          : "More arrive when your billing month turns over."}{" "}
+        Edits to finished videos stay free.
       </p>
       <button
         type="button"
         onClick={onClose}
-        className="mt-8 h-12 rounded-[14px] bg-raised px-6 text-[15px] text-foreground ring-1 ring-border outline-none transition-colors hover:ring-flame/50 focus-visible:ring-2 focus-visible:ring-glow"
+        className="ink mt-8 h-12 rounded-full px-6 text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2"
       >
         Got it
       </button>

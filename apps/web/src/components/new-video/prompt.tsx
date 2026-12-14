@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * What the video is about: the giant topic prompt typed straight onto the page (fire-lit), or a large
+ * What the video is about: the giant topic prompt typed straight onto the page (ink warming to orange), or a large
  * script editor when the user brings their own script.
  */
 import { useEffect, useState } from "react";
@@ -55,7 +55,7 @@ export function TopicPrompt({
           {value ? (
             <span className="fire-text">{value}</span>
           ) : (
-            <span className="text-muted-foreground/40">{TOPIC_PLACEHOLDER}</span>
+            <span className="text-muted-foreground/55">{TOPIC_PLACEHOLDER}</span>
           )}
           {"​"}
         </div>
@@ -94,13 +94,13 @@ export function TopicPrompt({
 
       <motion.div
         key={shake}
-        className="relative mt-4 h-[2px] rounded-full bg-[rgba(255,180,140,.18)]"
+        className="relative mt-4 h-[2px] rounded-full bg-foreground/12"
         animate={shake ? { x: [0, -10, 9, -6, 4, 0] } : undefined}
         transition={{ duration: 0.4 }}
       >
         <motion.div
           className={cn("absolute inset-0 origin-left rounded-full", !error && "fire-bar")}
-          style={error ? { background: "var(--destructive)", boxShadow: "0 0 12px rgba(255,59,92,.6)" } : undefined}
+          style={error ? { background: "var(--destructive)" } : undefined}
           initial={false}
           animate={{ scaleX: error || focused || value ? 1 : 0 }}
           transition={{ duration: 0.45, ease: EASE }}
@@ -117,7 +117,7 @@ export function TopicPrompt({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className={cn("ml-auto shrink-0 pt-1.5 text-[13px] tabular-nums", left <= 10 ? "text-glow" : "text-muted-foreground")}
+              className={cn("ml-auto shrink-0 pt-1.5 text-[13px] tabular-nums", left <= 10 ? "text-orange-ink" : "text-muted-foreground")}
             >
               <SwapText value={`${left} left`} />
             </motion.span>
@@ -164,8 +164,8 @@ export function ScriptEditor({
       <div
         ref={scope}
         className={cn(
-          "ember-edge rounded-[24px] bg-card/85 shadow-[0_30px_80px_-40px_rgba(255,77,26,.55)] backdrop-blur-md transition-shadow duration-200",
-          "focus-within:shadow-[0_30px_80px_-30px_rgba(255,77,26,.7)]",
+          "ember-edge rounded-[24px] bg-card shadow-card transition-shadow duration-200",
+          "focus-within:shadow-lift",
           error && "ring-1 ring-destructive/70",
         )}
       >

@@ -2,8 +2,10 @@ import { ResearchSchema, type Research } from "@strix/shared";
 import { runStep, type JobContext } from "../job";
 import { loadPrompt, promptFingerprint, renderPrompt } from "../prompts";
 import { modelForStep } from "../providers/llm";
+import { decodeText, safeFetch, type SafeResponse } from "../product/net";
 
 const MAX_SOURCE_CHARS = 20_000;
+const MAX_SOURCE_BYTES = 3 * 1024 * 1024;
 
 /** Step 1: facts with sources. With `sources`/`sourceUrl`, only those texts are used. */
 export async function researchStep(ctx: JobContext): Promise<Research> {
@@ -85,17 +87,26 @@ export async function researchStep(ctx: JobContext): Promise<Research> {
   });
 }
 
-/** Fetch a page and reduce it to readable text (no external parser; good enough for articles). */
+/**
+ * Fetch a page and reduce it to readable text (no external parser; good enough for articles). Goes through
+ * the product reader's guarded fetcher (src/product/net.ts): http(s) on ports 80/443 only, no private or
+ * local addresses on any redirect hop, 20 s, the first 3 MB.
+ */
 export async function fetchSourceText(url: string): Promise<string> {
-  const res = await fetch(url, {
-    headers: { "user-agent": "Mozilla/5.0 (compatible; StrixResearch/0.1)", accept: "text/html,text/plain;q=0.9,*/*;q=0.5" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`Could not fetch source ${url}: HTTP ${res.status}`);
-  const body = await res.text();
-  const type = res.headers.get("content-type") ?? "";
-  const text = type.includes("html") || /<html/i.test(body.slice(0, 500)) ? htmlToText(body) : body;
+  let res: SafeResponse;
+  try {
+    res = await safeFetch(url, {
+      accept: "text/html,text/plain;q=0.9,*/*;q=0.5",
+      maxBytes: MAX_SOURCE_BYTES,
+      truncate: true,
+      userAgent: "Mozilla/5.0 (compatible; StrixResearch/0.1)",
+    });
+  } catch (e) {
+    throw new Error(`Could not fetch source ${url}: ${(e as Error).message}`, { cause: e });
+  }
+  if (res.status < 200 || res.status >= 300) throw new Error(`Could not fetch source ${url}: HTTP ${res.status}`);
+  const body = decodeText(res.body, res.contentType);
+  const text = res.contentType.includes("html") || /<html/i.test(body.slice(0, 500)) ? htmlToText(body) : body;
   return text.slice(0, MAX_SOURCE_CHARS);
 }
 

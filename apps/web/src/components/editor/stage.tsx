@@ -53,7 +53,7 @@ export function Stage({
   const glow = ambient ?? poster;
 
   return (
-    <div className={cn("ember-edge relative overflow-hidden rounded-[28px] bg-card", className)}>
+    <div className={cn("relative overflow-hidden rounded-[28px] bg-ink shadow-lift", className)}>
       <div aria-hidden className="absolute inset-0">
         <AnimatePresence initial={false}>
           {glow && (
@@ -69,14 +69,14 @@ export function Stage({
             />
           )}
         </AnimatePresence>
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_30%,rgba(18,13,11,.75)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-[radial-gradient(70%_100%_at_50%_100%,rgba(255,77,26,.24),rgba(179,32,15,.08)_50%,transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_30%,rgb(27_18_12/75%)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-[radial-gradient(70%_100%_at_50%_100%,rgb(237_114_7/16%),transparent_70%)]" />
       </div>
 
       <div ref={areaRef} className="absolute inset-5 flex items-center justify-center sm:inset-6">
         {fit && (
           <motion.div
-            className="relative overflow-hidden rounded-[18px] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,.9),0_0_0_1px_rgba(255,180,140,.12)]"
+            className="relative overflow-hidden rounded-[18px] bg-black shadow-[0_30px_80px_-20px_rgb(0_0_0/70%)] ring-1 ring-white/10"
             initial={false}
             animate={{ width: fit.w, height: fit.h }}
             transition={{ type: "spring", stiffness: 300, damping: 34 }}
@@ -96,7 +96,7 @@ export function Stage({
               />
             )}
             {(!src || error) && (
-              <div className="absolute inset-0 grid place-items-center p-6 text-center text-[15px] text-muted-foreground">
+              <div className="absolute inset-0 grid place-items-center p-6 text-center text-[15px] text-on-ink/75">
                 {error ? "The video file couldn't be loaded. Is the engine running?" : "No video file yet."}
               </div>
             )}

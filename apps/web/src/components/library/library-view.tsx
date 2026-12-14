@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * /library: a wall of your videos. A display sentence sums it up, one quiet row filters it, and the
- * videos hang below by day, each at its real shape.
+ * /library: a wall of your videos, in the app's page frame (phase-5.md §10). The header sums it up in one
+ * sentence, one quiet row filters it, and the videos hang below by day, each at its real shape.
  */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,14 +11,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import type { Style, VideoSummary } from "@strix/shared";
 import { api, qk } from "@/lib/api";
-import { useMe, videosLeft } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { isJobActive } from "@/components/video-status-badge";
 import { errorText } from "@/components/editor/video-utils";
 import { StyleTag } from "@/components/editor/style-tag";
-import { useUpgrade } from "@/components/upgrade/upgrade-provider";
+import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { LibrarySentence } from "./library-stats";
 import { groupByDay, Wall, WallSkeleton } from "./wall";
 
@@ -36,7 +35,7 @@ const SPRING = { type: "spring", stiffness: 460, damping: 36 } as const;
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 18, filter: "blur(8px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } },
   transition: { delay, duration: 0.7, ease: EASE },
 });
 
@@ -105,51 +104,43 @@ export function LibraryView() {
 
   if (videos.isPending) {
     return (
-      <Frame>
-        <div className="pt-16" aria-hidden>
-          <div className="h-[clamp(36px,4.6vw,64px)] w-[min(780px,80%)] animate-pulse rounded-[14px] bg-card" />
-          <div className="mt-10 h-10 w-[min(640px,90%)] animate-pulse rounded-[14px] bg-card" />
-        </div>
-        <div className="mt-12">
+      <>
+        <PageHeader title="Library" description={<span aria-hidden className="block h-5 w-[min(420px,80vw)] skeleton rounded-full bg-sand/70" />} />
+        <PageBody>
           <WallSkeleton />
-        </div>
-      </Frame>
+        </PageBody>
+      </>
     );
   }
   if (videos.isError && !videos.data) {
     return (
-      <Frame>
-        <ErrorState message={errorText(videos.error)} onRetry={() => void videos.refetch()} retrying={videos.isFetching} />
-      </Frame>
+      <>
+        <PageHeader title="Library" description="Everything you've made, by the day it was made." />
+        <PageBody>
+          <ErrorState message={errorText(videos.error)} onRetry={() => void videos.refetch()} retrying={videos.isFetching} />
+        </PageBody>
+      </>
     );
   }
   if (all.length === 0) {
     return (
-      <Frame>
-        <EmptyState />
-      </Frame>
+      <>
+        <PageHeader title="Library" description="Everything you make hangs here, by the day it was made." />
+        <PageBody>
+          <EmptyState />
+        </PageBody>
+      </>
     );
   }
 
   return (
-    <Frame>
-      <header className="pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <motion.div {...rise(0)} className="min-w-0 flex-1">
-            <LibrarySentence videos={all} className="display fire-text max-w-[17ch] pb-1 text-[clamp(38px,4.8vw,68px)] leading-[1.02]" />
-          </motion.div>
-          <motion.div {...rise(0.15)} className="flex flex-col items-end gap-3 pb-2">
-            <Button asChild className="h-12 rounded-[14px] px-6 text-[16px]">
-              <Link href="/new">Make a video</Link>
-            </Button>
-            <FreeVideosLeft />
-          </motion.div>
-        </div>
-
-        <motion.div {...rise(0.25)} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <>
+      <PageHeader title="Library" description={<LibrarySentence videos={all} />} />
+      <PageBody>
+        <motion.div {...rise(0.2)} className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <SearchField inputRef={searchRef} value={query} onChange={setQuery} />
           <StatusFilter value={filter} onChange={setFilter} counts={counts} />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
             <AnimatePresence initial={false}>
               {filtered && (
                 <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.2, ease: EASE }}>
@@ -161,7 +152,7 @@ export function LibraryView() {
             </AnimatePresence>
             <Select value={style} onValueChange={(v) => setStyle(v as Style | "all")}>
               <SelectTrigger
-                className="h-10! min-w-44 rounded-[12px] border-0 bg-card/70 text-[14px] shadow-none ring-1 ring-border hover:bg-card dark:bg-card/70 dark:hover:bg-card"
+                className="h-10! min-w-44 flex-1 rounded-[12px] border-0 bg-card text-[14px] shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-1 ring-border hover:bg-accent/60 sm:flex-none"
                 aria-label="Filter by style"
               >
                 <SelectValue />
@@ -177,59 +168,31 @@ export function LibraryView() {
             </Select>
           </div>
         </motion.div>
-      </header>
 
-      <p className="sr-only" aria-live="polite">
-        {shown.length === 1 ? "1 video" : `${shown.length} videos`} shown
-      </p>
+        <p className="sr-only" aria-live="polite">
+          {shown.length === 1 ? "1 video" : `${shown.length} videos`} shown
+        </p>
 
-      <div className="mt-12">
-        <AnimatePresence mode="wait" initial={false}>
-          {shown.length === 0 ? (
-            <NoMatches key="none" onClear={clear} />
-          ) : (
-            <motion.div key="wall" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <Wall groups={groups} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Frame>
+        <div className="mt-10">
+          <AnimatePresence mode="wait" initial={false}>
+            {shown.length === 0 ? (
+              <NoMatches key="none" onClear={clear} />
+            ) : (
+              <motion.div key="wall" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                <Wall groups={groups} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </PageBody>
+    </>
   );
-}
-
-/** On Free, how many videos are left, under "Make a video"; at the end, the way to Premium. */
-function FreeVideosLeft() {
-  const me = useMe();
-  const upgrade = useUpgrade();
-  const usage = me.data?.usage;
-  if (!usage || usage.plan !== "free") return null;
-  const left = videosLeft(usage);
-  return (
-    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="text-[14px] text-muted-foreground">
-      {left === 0 ? (
-        <button
-          type="button"
-          onClick={() => upgrade.open("video-limit", { from: "library" })}
-          className="rounded-[6px] underline decoration-[rgba(255,138,43,.45)] underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
-        >
-          No free videos left
-        </button>
-      ) : (
-        `${left} of ${usage.videosLimit} free ${left === 1 ? "video" : "videos"} left`
-      )}
-    </motion.p>
-  );
-}
-
-function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 sm:px-10">{children}</div>;
 }
 
 function SearchField({ inputRef, value, onChange }: { inputRef: React.RefObject<HTMLInputElement | null>; value: string; onChange: (v: string) => void }) {
   const [focused, setFocused] = useState(false);
   return (
-    <div className="relative w-full max-w-[300px]">
+    <div className="relative w-full sm:max-w-[300px]">
       <input
         ref={inputRef}
         type="search"
@@ -241,7 +204,7 @@ function SearchField({ inputRef, value, onChange }: { inputRef: React.RefObject<
         aria-label="Search videos by title"
         className="h-10 w-full bg-transparent pr-9 text-[15px] text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
-      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-[rgba(255,180,140,.16)]" />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-ink/10" />
       <motion.span
         aria-hidden
         className="fire-bar absolute inset-x-0 bottom-0 h-px origin-left"
@@ -262,7 +225,7 @@ function SearchField({ inputRef, value, onChange }: { inputRef: React.RefObject<
                 onChange("");
                 inputRef.current?.focus();
               }}
-              className="grid size-7 place-items-center rounded-full text-muted-foreground outline-none hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid size-7 place-items-center rounded-full text-muted-foreground outline-none hover:bg-sand hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Clear search"
             >
               <X className="size-3.5" />
@@ -288,7 +251,12 @@ function SearchField({ inputRef, value, onChange }: { inputRef: React.RefObject<
 function StatusFilter({ value, onChange, counts }: { value: Filter; onChange: (f: Filter) => void; counts: Record<Filter, number> }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   return (
-    <div role="radiogroup" aria-label="Show" className="flex flex-wrap items-center gap-1 rounded-[14px] bg-card/70 p-1 ring-1 ring-border">
+    // On a phone the four choices stay in one row that scrolls sideways.
+    <div
+      role="radiogroup"
+      aria-label="Show"
+      className="flex max-w-full items-center gap-1 overflow-x-auto rounded-[14px] bg-sand/70 p-1 [scrollbar-width:none]"
+    >
       {FILTERS.map((f, i) => {
         const active = value === f.id;
         return (
@@ -314,9 +282,9 @@ function StatusFilter({ value, onChange, counts }: { value: Filter; onChange: (f
             }}
             className="relative flex h-8 items-center gap-2 rounded-[10px] px-3.5 text-[14px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {active && <motion.span layoutId="library-filter" className="absolute inset-0 rounded-[10px] bg-raised ring-1 ring-[rgba(255,180,140,.16)]" transition={SPRING} />}
+            {active && <motion.span layoutId="library-filter" className="absolute inset-0 rounded-[10px] bg-card shadow-card" transition={SPRING} />}
             <span className={cn("relative transition-colors duration-200", active ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{f.label}</span>
-            <span className={cn("relative text-[12px] tabular-nums transition-colors duration-200", active ? "text-flame" : "text-muted-foreground/70")}>
+            <span className={cn("relative text-[12px] tabular-nums transition-colors duration-200", active ? "text-orange-ink" : "text-muted-foreground")}>
               {counts[f.id]}
             </span>
           </button>
@@ -330,23 +298,23 @@ function StatusFilter({ value, onChange, counts }: { value: Filter; onChange: (f
 function EmptyState() {
   const frames = [9 / 16, 16 / 9, 9 / 16, 9 / 16, 16 / 9, 9 / 16];
   return (
-    <div className="flex min-h-[calc(100dvh-9rem)] flex-col justify-center py-16">
-      <motion.h1 {...rise(0)} className="display fire-text max-w-[14ch] pb-1 text-[clamp(40px,5vw,72px)] leading-[1.02]">
+    <div className="pt-2">
+      <motion.h2 {...rise(0.1)} className="display max-w-[22ch] text-[clamp(24px,2.4vw,30px)] leading-[1.12]">
         Your wall is waiting for its first video.
-      </motion.h1>
-      <motion.p {...rise(0.12)} className="mt-5 max-w-[52ch] text-[17px] text-pretty text-muted-foreground">
+      </motion.h2>
+      <motion.p {...rise(0.18)} className="mt-3 max-w-[52ch] text-[16px] text-pretty text-muted-foreground">
         Give Strix a topic. It researches, writes, voices and animates a finished video, and the video hangs here.
       </motion.p>
-      <motion.div {...rise(0.24)} className="mt-9">
-        <Button asChild className="h-14 rounded-[16px] px-8 text-[17px]">
+      <motion.div {...rise(0.26)} className="mt-7">
+        <Button asChild className="h-12 rounded-[14px] px-7 text-[16px]">
           <Link href="/new">Make a video</Link>
         </Button>
       </motion.div>
-      <div aria-hidden className="mt-16 flex items-end gap-3 overflow-hidden">
+      <div aria-hidden className="mt-14 flex items-end gap-3 overflow-hidden">
         {frames.map((a, i) => (
           <motion.div
             key={i}
-            className="shrink-0 rounded-[14px] ring-1 ring-[rgba(255,180,140,.12)]"
+            className="shrink-0 rounded-[14px] border border-dashed border-ink/20 bg-sand/40"
             style={{ height: 180, width: 180 * a }}
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1 - i * 0.14, y: 0 }}
@@ -365,9 +333,9 @@ function NoMatches({ onClear }: { onClear: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: EASE }}
-      className="py-16"
+      className="py-12"
     >
-      <p className="display text-[32px] leading-tight text-foreground">Nothing on the wall matches.</p>
+      <p className="display text-[26px] leading-tight text-foreground">Nothing on the wall matches.</p>
       <p className="mt-2 text-[16px] text-muted-foreground">Try another word, or show everything again.</p>
       <Button variant="outline" className="mt-6 h-10 rounded-[12px]" onClick={onClear}>
         Show everything
@@ -378,8 +346,8 @@ function NoMatches({ onClear }: { onClear: () => void }) {
 
 function ErrorState({ message, onRetry, retrying }: { message: string; onRetry: () => void; retrying: boolean }) {
   return (
-    <div role="alert" className="py-24">
-      <h1 className="display text-[clamp(32px,3.6vw,48px)] leading-tight text-foreground">Couldn&apos;t load your videos.</h1>
+    <div role="alert" className="pt-2 pb-16">
+      <h2 className="display text-[clamp(24px,2.4vw,30px)] leading-tight text-foreground">Couldn&apos;t load your videos.</h2>
       <p className="mt-3 max-w-[60ch] text-[16px] text-pretty text-muted-foreground">{message}</p>
       <Button variant="outline" className="mt-6 h-10 rounded-[12px]" onClick={onRetry} disabled={retrying}>
         {retrying ? "Trying again" : "Try again"}

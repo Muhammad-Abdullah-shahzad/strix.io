@@ -10,7 +10,7 @@ export * from "./usage";
 export * from "./accounts";
 export * from "./secrets";
 export { schema };
-export { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+export { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne, notInArray, or, sql } from "drizzle-orm";
 
 export type DB = LibSQLDatabase<typeof schema> & { $client: Client };
 

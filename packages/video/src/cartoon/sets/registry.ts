@@ -1,4 +1,5 @@
 import type { CartoonSet } from "@strix/shared";
+import { withEverydaySets } from "@strix/shared";
 import { classroom, factory, home, lab, office, palace } from "./interiors";
 import { battlefield, countryside, desert, forest, mountains } from "./nature";
 import { space } from "./space";
@@ -6,7 +7,7 @@ import { ancientCity, market, modernCity, village } from "./town";
 import type { SetBuilder } from "./types";
 import { harbor, ocean } from "./water";
 
-export const SET_BUILDERS: Record<CartoonSet, SetBuilder> = {
+export const SET_BUILDERS: Record<CartoonSet, SetBuilder> = withEverydaySets({
   "ancient-city": ancientCity,
   palace,
   battlefield,
@@ -25,4 +26,4 @@ export const SET_BUILDERS: Record<CartoonSet, SetBuilder> = {
   factory,
   space,
   home,
-};
+});

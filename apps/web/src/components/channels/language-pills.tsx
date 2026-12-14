@@ -52,19 +52,19 @@ export function LanguagePills({
             tabIndex={on ? 0 : -1}
             data-value={o.code}
             onClick={() => onChange(o.code)}
-            className="relative h-9 rounded-full px-3.5 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-glow/70"
+            className="relative h-9 rounded-full px-3.5 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange/70"
           >
             {on && (
               <motion.span
                 layoutId={`${layoutKey}-language`}
                 transition={SPRING}
-                className="absolute inset-0 rounded-full bg-raised shadow-[0_0_0_1px_rgba(255,138,43,.45),0_0_18px_-6px_rgba(255,77,26,.7)]"
+                className="absolute inset-0 rounded-full bg-ink shadow-card"
               />
             )}
             <span
               className={cn(
                 "relative transition-colors duration-200",
-                on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                on ? "text-on-ink" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {o.label}

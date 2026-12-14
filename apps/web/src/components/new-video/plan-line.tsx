@@ -11,7 +11,7 @@ import { useUpgrade } from "@/components/upgrade/upgrade-provider";
 import { EASE } from "./motion";
 
 const LINK =
-  "rounded-[6px] text-foreground/85 underline decoration-[rgba(255,138,43,.45)] decoration-1 underline-offset-[5px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow";
+  "rounded-[6px] text-foreground/85 underline decoration-orange/60 decoration-1 underline-offset-[5px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange";
 
 export function PlanLine({ me, hidden }: { me: MeResponse | undefined; hidden?: boolean }) {
   const upgrade = useUpgrade();
@@ -36,16 +36,25 @@ export function PlanLine({ me, hidden }: { me: MeResponse | undefined; hidden?: 
               left === 0 ? (
                 <>
                   <span>You&apos;ve made your {usage.videosLimit} free videos.</span>
-                  <button type="button" className={LINK} onClick={() => upgrade.open("video-limit", { from: "make" })}>
+                  <button
+                    type="button"
+                    className={LINK}
+                    onClick={() => upgrade.open("video-limit", { from: "make" })}
+                  >
                     Upgrade to keep going
                   </button>
                 </>
               ) : (
                 <>
                   <span>
-                    {left} of {usage.videosLimit} free {usage.videosLimit === 1 ? "video" : "videos"} left, with the Strix watermark.
+                    {left} of {usage.videosLimit} free {usage.videosLimit === 1 ? "video" : "videos"} left,
+                    with the Strix watermark.
                   </span>
-                  <button type="button" className={LINK} onClick={() => upgrade.open("watermark", { from: "make" })}>
+                  <button
+                    type="button"
+                    className={LINK}
+                    onClick={() => upgrade.open("watermark", { from: "make" })}
+                  >
                     Remove the watermark
                   </button>
                 </>

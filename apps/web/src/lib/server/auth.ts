@@ -27,6 +27,7 @@ import { getDb, repoRoot } from "./db";
 
 /** Google sign-in, when the owner has set it up (they create the OAuth client; Strix never does). */
 export function googleConfig(): { clientId: string; clientSecret: string } | null {
+  repoRoot(); // the repo's .env, where the owner puts them
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
   return clientId && clientSecret ? { clientId, clientSecret } : null;

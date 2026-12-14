@@ -20,6 +20,7 @@ import { writeJson } from "../util/fs";
 import { buildSrt } from "../util/text";
 import type { ComposeOutput } from "./compose";
 import type { RenderOutput } from "./render";
+import { serveUrlFor } from "../product/render";
 
 export interface PackageOutput {
   video: string;
@@ -57,7 +58,7 @@ export async function packageStep(
         : null;
       const description = [
         deps.meta.description.trim(),
-        sources.length ? `Sources:\n${sources.map((s) => `• ${s}`).join("\n")}` : "",
+        sources.length ? `${input.scriptMode === "ai-product" ? "Product page" : "Sources"}:\n${sources.map((s) => `• ${s}`).join("\n")}` : "",
         deps.meta.hashtags.join(" "),
       ]
         .filter(Boolean)
@@ -93,13 +94,16 @@ export async function packageStep(
           seed: props.seed,
           host: props.host ?? null,
           ...(stageHero ? { stage: stageHero.stage ?? null, cast: props.cast, storyLook: props.storyLook } : {}),
+          // Product videos: the product's main picture, name and price.
+          ...(props.product?.images.length ? { product: props.product } : {}),
         };
         const bundleInfo = await getBundle(ctx.cfg.root, ctx.cache);
+        const serveUrl = serveUrlFor(bundleInfo, ctx.dir, props.product);
         const browser = await openRenderBrowser(undefined, chromiumOptionsFor(props.storyLook));
         try {
           const composition = await selectComposition({
             timeoutInMilliseconds: REMOTION_TIMEOUT_MS,
-            serveUrl: bundleInfo.serveUrl,
+            serveUrl,
             id: COMPOSITION_IDS.thumbnail,
             inputProps: thumbProps,
             puppeteerInstance: browser,
@@ -108,7 +112,7 @@ export async function packageStep(
           await renderStill({
             timeoutInMilliseconds: REMOTION_TIMEOUT_MS,
             composition,
-            serveUrl: bundleInfo.serveUrl,
+            serveUrl,
             output: path.join(ctx.dir, "thumbnail.png"),
             inputProps: thumbProps,
             imageFormat: "png",

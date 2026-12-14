@@ -2,7 +2,8 @@
  * The engine forwarder (docs/decisions/phase-5.md §1). The browser calls /api/engine/<engine path>; this
  * checks the session and forwards to the engine with the user's id (x-strix-user) and the internal key
  * (x-strix-internal). Bodies stream through untouched: server-sent events flow as they come (a closed
- * tab aborts the engine's stream), and video files keep HTTP Range (206, Content-Range) so seeking works.
+ * tab aborts the engine's stream), video files keep HTTP Range (206, Content-Range) so seeking works, and
+ * redirects (the YouTube connect flow) reach the browser as they are, Location included.
  */
 import type { NextRequest } from "next/server";
 import { sessionUser } from "@/lib/server/auth";
@@ -15,15 +16,23 @@ const PREFIX = "/api/engine";
 
 /** What the browser may tell the engine. Everything else (cookies, any x-strix-* header) stays here. */
 const REQUEST_HEADERS = ["accept", "content-type", "range", "if-range", "if-none-match", "if-modified-since", "last-event-id"];
-/** What the engine may tell the browser. */
-const RESPONSE_HEADERS = ["content-type", "content-length", "content-range", "accept-ranges", "content-disposition", "cache-control", "last-modified", "etag"];
+/** What the engine may tell the browser. Location: redirects (YouTube connect) pass through unchanged. */
+const RESPONSE_HEADERS = ["content-type", "content-length", "content-range", "accept-ranges", "content-disposition", "cache-control", "last-modified", "etag", "location"];
 
 async function forward(req: NextRequest): Promise<Response> {
-  const user = await sessionUser(req.headers).catch(() => null);
-  if (!user) return unauthorized();
-
   // The raw path (still percent-encoded) after the prefix, so ids pass through exactly as the browser sent them.
   const rest = req.nextUrl.pathname.slice(PREFIX.length) || "/";
+  const user = await sessionUser(req.headers).catch(() => null);
+  if (!user) {
+    // Signed out on the way to or back from Google's consent page: log in, then carry on (the state lasts 10 minutes).
+    if (req.method === "GET" && /^\/api\/youtube\/(connect|callback)$/.test(rest)) {
+      const login = new URL("/login", req.nextUrl.origin);
+      login.searchParams.set("next", `${req.nextUrl.pathname}${req.nextUrl.search}`);
+      return Response.redirect(login, 302);
+    }
+    return unauthorized();
+  }
+
   const target = `${engineBase()}${rest}${req.nextUrl.search}`;
   const headers = new Headers();
   for (const name of REQUEST_HEADERS) {

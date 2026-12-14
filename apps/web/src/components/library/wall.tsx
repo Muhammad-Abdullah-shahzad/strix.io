@@ -89,10 +89,10 @@ function DaySection({ group, width, first }: { group: DayGroup; width: number; f
       exit={{ opacity: 0, height: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
       transition={{ duration: 0.3, ease: EASE }}
     >
-      <div className={first ? "pt-2" : "pt-14"}>
+      <div className={first ? "" : "pt-12"}>
         <h2 id={headingId} className="mb-5 flex items-baseline gap-4">
-          <span className="display text-[clamp(28px,2.8vw,40px)] leading-none text-foreground">{group.label}</span>
-          <span className="text-[15px] text-muted-foreground tabular-nums">
+          <span className="display text-[clamp(22px,2vw,26px)] leading-none text-foreground">{group.label}</span>
+          <span className="text-[14px] text-muted-foreground tabular-nums">
             {n} {n === 1 ? "video" : "videos"}
           </span>
         </h2>
@@ -121,13 +121,13 @@ export function WallSkeleton() {
   const aspects = [9 / 16, 9 / 16, 16 / 9, 9 / 16, 9 / 16, 9 / 16, 9 / 16, 16 / 9, 9 / 16, 9 / 16, 9 / 16, 9 / 16];
   const { boxes, height } = width ? justify(aspects, width, targetRowHeight(width), WALL_GAP) : { boxes: [], height: 0 };
   return (
-    <div ref={ref} aria-busy="true" aria-label="Loading your videos" className="pt-2">
-      <div className="mb-5 h-9 w-40 animate-pulse rounded-[10px] bg-card" />
+    <div ref={ref} aria-busy="true" aria-label="Loading your videos">
+      <div className="mb-5 h-9 w-40 skeleton rounded-[10px] bg-sand" />
       <div className="relative" style={{ height }}>
         {boxes.map((b, i) => (
           <motion.div
             key={i}
-            className="absolute animate-pulse rounded-[14px] bg-card"
+            className="absolute skeleton rounded-[14px] bg-sand"
             style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

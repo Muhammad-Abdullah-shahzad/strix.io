@@ -1,0 +1,47 @@
+"use client";
+
+import { motion } from "motion/react";
+import type { CalendarEntryStatus } from "@strix/shared";
+import { cn } from "@/lib/utils";
+import { SwapText } from "@/components/motion/swap-text";
+import { STATUS } from "./calendar-model";
+
+/** A day's status: a colour mark and its word (never colour alone). "Making" breathes while it works. */
+export function StatusMark({
+  status,
+  className,
+  size = "sm",
+}: {
+  status: CalendarEntryStatus;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  const look = STATUS[status];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 font-medium whitespace-nowrap",
+        size === "sm" ? "text-[11.5px]" : "text-[13px]",
+        className,
+      )}
+      style={{ color: look.text }}
+    >
+      <span className="relative inline-grid size-[9px] place-items-center" aria-hidden>
+        {status === "making" && (
+          <motion.span
+            className="absolute inset-0 rounded-full"
+            style={{ background: look.color }}
+            initial={{ opacity: 0.5, scale: 1 }}
+            animate={{ opacity: [0.5, 0, 0.5], scale: [1, 2.2, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+        <span
+          className="relative size-[9px] rounded-full"
+          style={look.solid ? { background: look.color } : { boxShadow: `inset 0 0 0 1.75px ${look.color}` }}
+        />
+      </span>
+      <SwapText value={look.word} />
+    </span>
+  );
+}

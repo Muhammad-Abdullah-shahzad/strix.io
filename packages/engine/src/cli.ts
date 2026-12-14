@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import pc from "picocolors";
+import { ActiveTestJobsError, openDb, purgeTestAccounts, TEST_EMAIL_DOMAIN } from "@strix/db";
 import { HostCharacterSchema, IMPLEMENTED_STYLES, InputValidationError, STYLE_INFO, StyleSchema, type HarnessStatus } from "@strix/shared";
 import { getConfig } from "./config";
 import { generate, listRuns } from "./orchestrator";
@@ -11,6 +12,7 @@ import { detectHarnesses, harnessFromEnv, LLMError } from "./providers/llm";
 import { modelForCli } from "./providers/llm/cli-common";
 import { attachConsolePrinter, fmtMs, ProgressBus } from "./util/log";
 import { run } from "./util/proc";
+import { isSafeId } from "./server/http";
 
 /** One line per style: id, label, and whether it renders yet. */
 function styleLines(indent: string): string {
@@ -35,6 +37,10 @@ ${pc.bold("Strix engine")}
 
   pnpm strix doctor [--llm]    check tools, services and the AI harness (--llm: every harness and its login)
   pnpm strix jobs              list recent jobs
+  pnpm strix accounts:purge-test [--force]
+      Delete every ${TEST_EMAIL_DOMAIN} account with its sessions, videos (and their runs/ folders),
+      channels, subscriptions, events, YouTube connections and posts. Real accounts are never touched.
+      --force       also when a test video is still being made (stop pnpm dev first)
 
   Styles (set "style" in the input):
 ${styleLines("    ")}
@@ -48,6 +54,7 @@ async function main(): Promise<number> {
   }
   if (command === "gen") return gen(rest);
   if (command === "doctor") return doctor(rest);
+  if (command === "accounts:purge-test") return purgeTest(rest);
   if (command === "jobs") {
     const runs = await listRuns();
     if (!runs.length) console.log("No jobs yet.");
@@ -56,6 +63,44 @@ async function main(): Promise<number> {
   }
   console.error(`Unknown command "${command}".${HELP}`);
   return 1;
+}
+
+/** pnpm strix accounts:purge-test: remove the accounts made while testing (docs/decisions/phase-5.md §1). */
+async function purgeTest(argv: string[]): Promise<number> {
+  const { values } = parseArgs({ args: argv, options: { force: { type: "boolean", default: false } }, allowPositionals: false });
+  const cfg = getConfig();
+  const db = await openDb(cfg.env.DATABASE_URL, cfg.root);
+  try {
+    const res = await purgeTestAccounts(db, { force: values.force });
+    if (res.handedBack) console.log("A test account owned the library; it went back to the local library first.");
+    if (!res.emails.length) {
+      console.log(`No ${TEST_EMAIL_DOMAIN} accounts.`);
+      return 0;
+    }
+    let folders = 0;
+    for (const id of res.videoIds) {
+      if (!isSafeId(id)) continue;
+      const dir = path.join(cfg.runsDir, id);
+      if (!fs.existsSync(dir)) continue;
+      fs.rmSync(dir, { recursive: true, force: true });
+      folders++;
+    }
+    console.log(`Removed ${res.emails.length} test account(s): ${res.emails.join(", ")}`);
+    console.log(
+      pc.dim(
+        `  ${res.videoIds.length} video(s) (${folders} runs/ folder(s)), ${res.channels} channel(s), ${res.subscriptions} subscription(s), ${res.events} event(s), ${res.sessions} session(s), ${res.youtubeConnections} YouTube connection(s), ${res.publishes} post(s), ${res.calendarEntries} calendar day(s)`,
+      ),
+    );
+    return 0;
+  } catch (err) {
+    if (err instanceof ActiveTestJobsError) {
+      console.error(pc.red(`${err.message}.`) + "\nWait for them to finish or cancel them, or run again with --force after stopping pnpm dev.");
+      return 1;
+    }
+    throw err;
+  } finally {
+    db.$client.close();
+  }
 }
 
 async function gen(argv: string[]): Promise<number> {

@@ -5,6 +5,7 @@ import type { Look3D } from "../../types";
 import { ShapeKit } from "../builder";
 import { buildGround } from "../ground";
 import type { SetCtx, SetRecipe, SetSpec } from "../types";
+import { bedroom, cafe, gym, kitchen, shop } from "./everyday";
 import { classroom, factory, home, lab, office, palace, space } from "./indoor";
 import {
   ancientCity,
@@ -39,6 +40,11 @@ export const SET_RECIPES: Record<CartoonSet, SetRecipe> = {
   factory,
   space,
   home,
+  bedroom,
+  kitchen,
+  cafe,
+  gym,
+  shop,
 };
 
 export type BuiltSet = {

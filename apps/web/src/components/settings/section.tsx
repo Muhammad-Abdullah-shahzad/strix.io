@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import { EASE } from "./feedback";
 
 /**
- * One part of the settings column: a big display title, a line of context and any action beside it,
- * then the content. Sections are set apart by space, not boxes; each rises in after the one above.
+ * One part of the settings column: a display title, a line of context and any action beside it, then
+ * the content. Sections are set apart by space and a hairline, not boxes; each rises in after the one above.
  */
 export function SettingsSection({
   id,
@@ -32,18 +32,18 @@ export function SettingsSection({
       initial={{ opacity: 0, y: 22 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.12 + index * 0.1, duration: 0.6, ease: EASE }}
-      className={cn("pt-24 first:pt-4", className)}
+      className={cn("border-t border-border pt-12 first:border-t-0 first:pt-0 sm:pt-14", className)}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 max-w-[54ch]">
-          <h2 id={`${id}-title`} className="display text-[34px] leading-[1.05]">
+          <h2 id={`${id}-title`} className="display text-[24px] leading-[1.1] sm:text-[26px]">
             {title}
           </h2>
-          {description && <div className="mt-2 text-[16px] text-pretty text-muted-foreground">{description}</div>}
+          {description && <div className="mt-1.5 text-[15px] text-pretty text-muted-foreground">{description}</div>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      <div className="mt-8">{children}</div>
+      <div className="mt-7">{children}</div>
     </motion.section>
   );
 }

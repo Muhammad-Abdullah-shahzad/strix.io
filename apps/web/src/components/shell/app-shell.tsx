@@ -1,40 +1,36 @@
 "use client";
 
 /**
- * The app frame: no sidebar, no header. Each screen owns the whole canvas; navigation is a small
- * floating dock at the bottom, with the engine's live state and the plan at its end. The ember light
- * behind everything burns brighter while a video is being made.
+ * The app frame (docs/decisions/phase-5.md §10, "App layout v4"): a white sidebar on the left (it folds
+ * to a 72px icon rail), and the page in a white panel inset from the near-white window, rounded, with its
+ * own scroll and the orange light behind its top. Under 1024px the sidebar becomes a drawer behind a slim
+ * top bar and the panel goes full-bleed.
  *
- * Also the account gate (docs/decisions/phase-5.md §2): someone who hasn't finished onboarding goes to
- * /onboarding (full screen, no dock), and the upgrade popup is mounted here for every screen.
+ * Also the account gate (phase-5.md §2): someone who hasn't finished onboarding goes to /onboarding (its
+ * own full-screen frame, no sidebar), and the upgrade popup is mounted here for every screen.
+ *
+ * The frame is drawn once the page is hydrated: the sidebar's width comes from localStorage, so drawing it
+ * on the server would flash the wrong width. The page itself waits for the account anyway.
  */
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import type { VideoSummary } from "@strix/shared";
-import { api, ApiRequestError, qk } from "@/lib/api";
-import { AccountError, meKey, planWord, useMe, videosLeft } from "@/lib/account";
+import { api, qk } from "@/lib/api";
+import { AccountError, meKey, useMe } from "@/lib/account";
 import { useGlobalEvents } from "@/lib/events";
-import { cn } from "@/lib/utils";
-import ShinyText from "@/components/reactbits/ShinyText";
 import { UpgradeProvider } from "@/components/upgrade/upgrade-provider";
-import { EmberField } from "./ember-field";
-import { StrixMark } from "./strix-mark";
+import { Drawer, TopBar } from "./mobile-nav";
+import { pageTitle } from "./nav";
+import { PageGlow } from "./page-glow";
+import { DesktopSidebar } from "./sidebar";
+import { useHydrated } from "./use-sidebar";
 
 /** Pages a person can open before finishing onboarding. */
 const BEFORE_ONBOARDING = ["/onboarding", "/account"];
 
-const NAV = [
-  { href: "/home", label: "Home" },
-  { href: "/new", label: "Make" },
-  { href: "/library", label: "Library" },
-  { href: "/channels", label: "Channels" },
-  { href: "/settings", label: "Settings" },
-] as const;
-
-const SPRING = { type: "spring", stiffness: 460, damping: 36 } as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   useGlobalEvents();
@@ -53,7 +49,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const hold = me.isPending || signedOut || (unfinished && !exempt);
 
   useEffect(() => {
-    if (unfinished && !exempt) router.replace("/onboarding");
+    if (!unfinished || exempt) return;
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    router.replace(topic ? `/onboarding?topic=${encodeURIComponent(topic)}` : "/onboarding");
   }, [unfinished, exempt, router]);
   useEffect(() => {
     if (signedOut) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
@@ -62,14 +60,98 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <UpgradeProvider>
-        <div className="relative min-h-dvh">
-          <EmberField heat={busy ? 1 : onboarding ? 0.7 : 0.45} />
-          <main className={cn("relative z-10 min-h-dvh", !onboarding && "pb-36")}>{hold ? null : children}</main>
-          <AnimatePresence>{!onboarding && !hold && <Dock key="dock" />}</AnimatePresence>
-        </div>
+        {onboarding ? (
+          // Onboarding keeps its own full-screen frame: white, the orange light at the top, no sidebar.
+          <div className="relative min-h-dvh overflow-x-clip bg-white">
+            <PageGlow busy={false} />
+            <div className="relative">{hold ? null : children}</div>
+          </div>
+        ) : (
+          <Frame busy={busy} pathname={pathname}>
+            {hold ? null : children}
+          </Frame>
+        )}
       </UpgradeProvider>
     </MotionConfig>
   );
+}
+
+function Frame({ busy, pathname, children }: { busy: boolean; pathname: string; children: React.ReactNode }) {
+  const hydrated = useHydrated();
+  const [drawer, setDrawer] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const scroller = useRef<HTMLElement>(null);
+  const title = usePageTitle(pathname);
+
+  // A new page starts at its top, and any navigation closes the phone menu.
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setDrawer(false);
+  }
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  // Growing past the phone layout closes the menu too.
+  useEffect(() => {
+    if (!drawer) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => wide.matches && setDrawer(false);
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, [drawer]);
+
+  const closeDrawer = () => {
+    setDrawer(false);
+    requestAnimationFrame(() => menuRef.current?.focus());
+  };
+
+  if (!hydrated) return <div className="h-dvh bg-window" />;
+
+  return (
+    // --chrome-h: the height the frame takes from the viewport around the panel (top bar, or the insets
+    // and borders), so a page can fill the panel exactly: min-h-[calc(100dvh-var(--chrome-h))].
+    <div className="flex h-dvh overflow-hidden bg-window [--chrome-h:57px] lg:[--chrome-h:22px]">
+      <a
+        href="#main"
+        className="ink fixed top-3 left-3 z-[60] -translate-y-20 rounded-full px-4 py-2 text-[14px] transition-transform focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+      >
+        Skip to content
+      </a>
+      <DesktopSidebar />
+      <div inert={drawer} className="flex min-w-0 flex-1 flex-col lg:p-2.5">
+        <TopBar title={title} open={drawer} onOpen={() => setDrawer(true)} menuRef={menuRef} />
+        <motion.main
+          ref={scroller}
+          id="main"
+          tabIndex={-1}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE, delay: 0.05 }}
+          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-white outline-none lg:rounded-[20px] lg:border lg:border-border lg:shadow-[0_1px_2px_rgb(27_18_12/4%),0_14px_40px_-22px_rgb(27_18_12/18%)]"
+        >
+          <PageGlow busy={busy} />
+          <div className="relative">{children}</div>
+        </motion.main>
+      </div>
+      <Drawer open={drawer} onClose={closeDrawer} />
+    </div>
+  );
+}
+
+/** The phone top bar's title: the place, or the video's own title on its page. */
+function usePageTitle(pathname: string): string {
+  const qc = useQueryClient();
+  const videos = useQuery({ queryKey: qk.videos, queryFn: api.videos });
+  const match = /^\/videos\/([^/]+)/.exec(pathname);
+  if (match?.[1]) {
+    const id = decodeURIComponent(match[1]);
+    const fromList = videos.data?.find((v) => v.id === id)?.title;
+    const fromDetail = qc.getQueryData<{ summary: VideoSummary }>(qk.video(id))?.summary.title;
+    return fromList ?? fromDetail ?? "Video";
+  }
+  return pageTitle(pathname);
 }
 
 /**
@@ -78,19 +160,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
  */
 function useUsageFollowsVideos() {
   const qc = useQueryClient();
-  const last = useRef<string | null>(null);
+  // One signature per watched query: the library list (statuses) and the queue (a video starting, ending
+  // or failing; the list isn't loaded on a video's own page, but the queue is polled everywhere).
+  const last = useRef<Record<string, string>>({});
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const unsubscribe = qc.getQueryCache().subscribe((e) => {
-      if (e.type !== "updated" || e.query.queryKey[0] !== qk.videos[0] || e.action.type !== "success") return;
-      const list = e.query.state.data as VideoSummary[] | undefined;
-      const signature = (list ?? []).map((v) => `${v.id}:${v.status}`).join(",");
-      if (last.current === null) {
-        last.current = signature;
-        return;
-      }
-      if (signature === last.current) return;
-      last.current = signature;
+      if (e.type !== "updated" || e.action.type !== "success") return;
+      const key = e.query.queryKey[0];
+      let signature: string;
+      if (key === qk.videos[0]) {
+        const list = e.query.state.data as VideoSummary[] | undefined;
+        signature = (list ?? []).map((v) => `${v.id}:${v.status}`).join(",");
+      } else if (key === qk.status[0]) {
+        const queue = (e.query.state.data as { queue?: { running: string | null; queued: number } } | undefined)?.queue;
+        signature = `${queue?.running ?? ""}:${queue?.queued ?? 0}`;
+      } else return;
+      const previous = last.current[key as string];
+      last.current[key as string] = signature;
+      if (previous === undefined || previous === signature) return;
       clearTimeout(timer);
       timer = setTimeout(() => void qc.invalidateQueries({ queryKey: meKey }), 400);
     });
@@ -99,162 +187,4 @@ function useUsageFollowsVideos() {
       clearTimeout(timer);
     };
   }, [qc]);
-}
-
-function isActive(pathname: string, href: string): boolean {
-  if (href === "/home") return pathname === "/home";
-  return pathname === href || pathname.startsWith(`${href}/`) || (href === "/library" && pathname.startsWith("/videos/"));
-}
-
-function Dock() {
-  const pathname = usePathname();
-  const [hover, setHover] = useState<string | null>(null);
-
-  return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-      <motion.nav
-        aria-label="Main"
-        initial={{ y: 90, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 90, opacity: 0 }}
-        transition={{ delay: 0.15, type: "spring", stiffness: 220, damping: 26 }}
-        onMouseLeave={() => setHover(null)}
-        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[rgba(28,21,18,.86)] p-1.5 shadow-[0_18px_50px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,160,100,.16),0_0_40px_-10px_rgba(255,77,26,.35)] backdrop-blur-xl"
-      >
-        <Link href="/home" className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-2.5" aria-label="Strix, home">
-          <StrixMark className="size-[26px]" />
-          <span className="display hidden text-[16px] sm:inline">Strix</span>
-        </Link>
-        {NAV.map((n) => {
-          const active = isActive(pathname, n.href);
-          return (
-            <Link
-              key={n.href}
-              href={n.href}
-              aria-current={active ? "page" : undefined}
-              onMouseEnter={() => setHover(n.href)}
-              onFocus={() => setHover(n.href)}
-              className="relative flex h-10 shrink-0 items-center rounded-full px-4 text-[14px]"
-            >
-              {hover === n.href && <motion.span layoutId="dock-hover" className="absolute inset-0 rounded-full bg-raised" transition={SPRING} />}
-              <span className={cn("relative transition-colors duration-200", active ? "text-foreground" : "text-muted-foreground")}>{n.label}</span>
-              {active && (
-                <motion.span
-                  layoutId="dock-active"
-                  className="absolute bottom-[5px] left-1/2 -ml-2.5 h-[2px] w-5 rounded-full bg-ember shadow-[0_0_10px_2px_rgba(255,77,26,.7)]"
-                  transition={SPRING}
-                />
-              )}
-            </Link>
-          );
-        })}
-        <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
-        <EngineStatus />
-        <PlanStatus active={isActive(pathname, "/account")} />
-      </motion.nav>
-    </div>
-  );
-}
-
-/** End of the dock: which AI is in use and what the engine is doing, or that it's offline. */
-function EngineStatus() {
-  const status = useQuery({ queryKey: qk.status, queryFn: api.status, refetchInterval: 15_000 });
-
-  let tone: "idle" | "busy" | "down" = "idle";
-  let text = "Connecting";
-  let title = "";
-  if (status.isError) {
-    tone = "down";
-    const offline = status.error instanceof ApiRequestError && status.error.offline;
-    text = offline ? "Engine offline" : "Engine error";
-    title = offline ? "Start everything with pnpm dev, then reload." : status.error.message;
-  } else if (status.data) {
-    const { harness, queue } = status.data;
-    title = harness.label;
-    if (queue.running) {
-      tone = "busy";
-      text = queue.queued ? `Making a video, ${queue.queued} waiting` : "Making a video";
-    } else {
-      text = harness.installed && harness.loggedIn !== false ? `Ready on ${harness.label}` : `${harness.label} needs setup`;
-    }
-  }
-
-  return (
-    <Link href="/settings" title={title} className="flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
-      <motion.span
-        className="size-2 rounded-full"
-        animate={{
-          backgroundColor: tone === "busy" ? "#FFC24B" : tone === "down" ? "#FF3B5C" : "#FF8A2B",
-          boxShadow:
-            tone === "busy"
-              ? ["0 0 0 0 rgba(255,194,75,.7)", "0 0 0 7px rgba(255,194,75,0)"]
-              : tone === "idle"
-                ? "0 0 8px 1px rgba(255,138,43,.6)"
-                : "0 0 0 0 rgba(0,0,0,0)",
-        }}
-        transition={{ duration: 1.2, repeat: tone === "busy" ? Infinity : 0 }}
-      />
-      <span className="relative hidden overflow-hidden md:inline-grid">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={text}
-            className="whitespace-nowrap"
-            initial={{ y: "90%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "-90%", opacity: 0 }}
-            transition={SPRING}
-          >
-            {tone === "busy" ? (
-              // React Bits ShinyText: a slow ember shine runs through the words while a video is being made.
-              <ShinyText text={text} color="#D9C3B4" shineColor="#FFC24B" speed={2.6} glow={0.35} />
-            ) : (
-              text
-            )}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-    </Link>
-  );
-}
-
-/** The plan, quietly, at the very end: "Free, 2 left" or "Premium". Opens the account page. */
-function PlanStatus({ active }: { active: boolean }) {
-  const me = useMe();
-  if (!me.data) return null;
-  const word = planWord(me.data);
-  const premium = me.data.usage.plan === "premium";
-  const low = !premium && (videosLeft(me.data.usage) ?? 1) <= 1;
-  return (
-    <motion.span
-      initial={{ opacity: 0, x: -6 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-      className="shrink-0"
-    >
-      <Link
-        href="/account"
-        aria-current={active ? "page" : undefined}
-        title="Your plan and account"
-        className={cn(
-          "relative mr-0.5 flex h-9 items-center rounded-full px-3.5 text-[13px] ring-1 transition-[color,box-shadow] duration-200",
-          active ? "ring-flame/50 text-foreground" : "ring-border text-muted-foreground hover:text-foreground hover:ring-flame/40",
-        )}
-      >
-        <span className={cn("relative inline-grid overflow-hidden", premium && "fire-text", low && "text-flame")}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={word}
-              className="whitespace-nowrap"
-              initial={{ y: "90%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "-90%", opacity: 0 }}
-              transition={SPRING}
-            >
-              {word}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      </Link>
-    </motion.span>
-  );
 }

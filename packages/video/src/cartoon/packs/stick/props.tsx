@@ -5,6 +5,7 @@
  * Base at (0,0), centred on x, y up negative. Colours sink toward the mood of the time of day; lights glow.
  */
 import React from "react";
+import { withEverydayProps } from "@strix/shared";
 import { SCENE_PROPS, type SceneProp, type TimeOfDay } from "@strix/shared";
 import type { PropArtProps } from "../../types";
 import { ell, type Grads, mix, type P, poly, rnd, rrect, shade, smooth, Stroke, tint, useGrads } from "./draw";
@@ -12,7 +13,7 @@ import { Coin, Dollar, Flame } from "./held";
 import { FLAME, GLASS, GOLD, GOLD_DEEP, LEAF, PARCHMENT, STEEL, STONE, WOOD, WOOD_DARK } from "./look";
 
 /** Footprint per prop in stage units (CHARACTER_HEIGHT = 400): real scale next to a person. */
-export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = {
+export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = withEverydayProps({
   "coin-pile": { width: 130, height: 56 },
   "money-bag": { width: 96, height: 116 },
   "treasure-chest": { width: 190, height: 160 },
@@ -49,7 +50,7 @@ export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = {
   gate: { width: 840, height: 880 },
   rocket: { width: 380, height: 1320 },
   planet: { width: 760, height: 440 },
-};
+});
 
 const BACK: readonly SceneProp[] = ["ship", "tent", "column", "statue", "tree", "house", "tower", "wall", "gate", "rocket", "planet"];
 const FRONT: readonly SceneProp[] = ["coin-pile", "money-bag", "treasure-chest", "scroll", "books", "crown", "shield", "test-tubes"];
@@ -117,7 +118,7 @@ function blocks(x: number, y: number, w: number, h: number, bw: number, bh: numb
 
 /* ---------- the props ---------- */
 
-const ART: Record<SceneProp, Art> = {
+const ART: Record<SceneProp, Art> = withEverydayProps({
   "coin-pile": (c) => {
     const stacks: [number, number][] = [
       [-36, 5],
@@ -753,7 +754,7 @@ const ART: Record<SceneProp, Art> = {
       <path d="M370,-250A370,80 0 0 1 -370,-190" fill="none" stroke={c.L("#EADBB8")} strokeWidth={26} transform="rotate(-8 0 -220)" strokeDasharray="0 620 900" />
     </g>
   ),
-};
+});
 
 export const StickPropArt: React.FC<PropArtProps> = ({ kind, frame, fps, seed, theme, time }) => {
   const g = useGrads();

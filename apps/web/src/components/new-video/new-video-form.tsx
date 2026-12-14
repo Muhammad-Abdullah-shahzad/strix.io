@@ -25,7 +25,6 @@ import { api, ApiRequestError, qk } from "@/lib/api";
 import { atVideoLimit, canUseStyle, useMe } from "@/lib/account";
 import { paywallOf } from "@/lib/paywall";
 import { cn } from "@/lib/utils";
-import { SwapText } from "@/components/motion/swap-text";
 import { useUpgrade } from "@/components/upgrade/upgrade-provider";
 import {
   baseLanguage,
@@ -54,12 +53,15 @@ import {
   type FieldErrors,
   type FieldKey,
   type FormState,
+  type SourceMode,
 } from "./form-model";
 import { MakeArea } from "./make-area";
 import { EASE, reveal, rise } from "./motion";
 import { FormatPicker, LanguagePicker, LengthPicker, PresetPicker } from "./pickers";
 import { PlanLine } from "./plan-line";
 import { ScriptEditor, TopicPrompt } from "./prompt";
+import { ProductSource, useProductPreview } from "./product-source";
+import { SourceSwitch } from "./source-switch";
 import { StylePicker } from "./style-picker";
 import { lengthWords, stylePhrase } from "./style-words";
 import { StageFrame, WorldsWall } from "./worlds-wall";
@@ -85,6 +87,7 @@ const SENTENCE_ERRORS: FieldKey[] = ["style", "duration", "voice", "language"];
 const FIELD_OF: Partial<Record<keyof FormState, FieldKey>> = {
   topic: "topic",
   script: "script",
+  productUrl: "productUrl",
   source: "topic",
   format: "duration",
   durations: "duration",
@@ -109,6 +112,7 @@ const FIELD_OF: Partial<Record<keyof FormState, FieldKey>> = {
 const ERROR_ORDER: FieldKey[] = [
   "topic",
   "script",
+  "productUrl",
   "style",
   "duration",
   "voice",
@@ -171,10 +175,10 @@ export function NewVideoForm() {
 export function NewVideoSkeleton() {
   return (
     <div className="mx-auto max-w-[1440px] px-6 pt-[12vh] sm:px-10 lg:px-20" aria-label="Loading" aria-busy="true">
-      <p className="display max-w-[700px] text-[clamp(38px,4.4vw,64px)] leading-[1.08] text-muted-foreground/40">
+      <p className="display max-w-[700px] text-[clamp(38px,4.4vw,64px)] leading-[1.08] text-muted-foreground/55">
         What should the video be about?
       </p>
-      <div className="mt-4 h-[2px] max-w-[700px] rounded-full bg-[rgba(255,180,140,.18)]" />
+      <div className="mt-4 h-[2px] max-w-[700px] rounded-full bg-foreground/12" />
     </div>
   );
 }
@@ -208,6 +212,9 @@ function NewVideoStage() {
   const [shake, setShake] = useState<{ source: number } & Partial<Record<Panel, number>>>({ source: 0 });
   const touched = useRef(new Set<keyof FormState>());
   const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const productRef = useRef<HTMLInputElement>(null);
+  /** When a link was last pasted (a paste is read at once; typing waits until it stops). */
+  const [pastedAt, setPastedAt] = useState(0);
   const typer = useRef<number | null>(null);
 
   const patch = useCallback((p: Partial<FormState>) => {
@@ -222,20 +229,23 @@ function NewVideoStage() {
     });
   }, []);
 
-  /* ----- ?topic=, ?style= and ?voice= (from Home, onboarding and ideas), once ----- */
+  /* ----- ?topic=, ?product=, ?style= and ?voice= (from Home, onboarding and ideas), once ----- */
   const init = useRef({ params: false, settings: false, preset: false });
   useEffect(() => {
     if (init.current.params) return;
     init.current.params = true;
     const topic = params.get("topic")?.trim();
+    const product = params.get("product")?.trim();
     const style = StyleSchema.safeParse(params.get("style"));
     const voiceId = params.get("voice")?.trim();
     if (topic) touched.current.add("topic");
+    if (product) touched.current.add("productUrl");
     if (style.success && IMPLEMENTED_STYLES.includes(style.data)) touched.current.add("style");
     if (voiceId) touched.current.add("voice");
     setState((s) => ({
       ...s,
       topic: topic ? topic.slice(0, 200) : s.topic,
+      ...(product && !topic ? { source: "product" as const, productUrl: product.slice(0, 2000) } : {}),
       style: style.success && IMPLEMENTED_STYLES.includes(style.data) ? style.data : s.style,
       voice: voiceId ? { ...s.voice, voiceId } : s.voice,
     }));
@@ -245,13 +255,17 @@ function NewVideoStage() {
   const channelParam = params.get("channel");
   useEffect(() => {
     // Settings may arrive late (engine started after the page): fields the user or a preset set stay.
-    if (!init.current.settings && settings.data) {
+    // The style and voice this person chose in onboarding come before the computer-wide Settings.
+    if (!init.current.settings && settings.data && (me.data || me.isError)) {
       init.current.settings = true;
       const fields = settingsFields(settings.data);
+      const chose = me.data?.user.onboarding;
+      const choseStyle =
+        chose?.style && IMPLEMENTED_STYLES.includes(chose.style) && canUseStyle(me.data, chose.style) ? chose.style : null;
       setState((s) => ({
         ...s,
-        style: touched.current.has("style") ? s.style : fields.style,
-        voice: touched.current.has("voice") ? s.voice : fields.voice,
+        style: touched.current.has("style") ? s.style : (choseStyle ?? fields.style),
+        voice: touched.current.has("voice") ? s.voice : chose?.voiceId ? { ...fields.voice, voiceId: chose.voiceId } : fields.voice,
         language: touched.current.has("language") ? s.language : fields.language,
       }));
     }
@@ -266,7 +280,7 @@ function NewVideoStage() {
         } else setPresetMissing(true);
       }
     }
-  }, [settings.data, settings.isError, channels.data, channelParam]);
+  }, [settings.data, settings.isError, channels.data, channelParam, me.data, me.isError]);
 
   // A default style the plan doesn't include (Settings, set before plans existed) falls back to a free one.
   // A style the person chose stays; making the video then opens the upgrade.
@@ -305,8 +319,16 @@ function NewVideoStage() {
     }, 18);
   };
 
+  /* ----- The product page, read while the link is in the box ----- */
+  const preview = useProductPreview(state.productUrl, state.source === "product", pastedAt);
+
   /* ----- Validation ----- */
-  const clientErrors = useMemo(() => validateForm(state, voices.data), [state, voices.data]);
+  const clientErrors = useMemo(() => {
+    const errs = validateForm(state, voices.data);
+    // A page Strix can't use stops the video before it starts (the preview already says why).
+    if (state.source === "product" && !errs.productUrl && preview.status === "error") errs.productUrl = preview.message;
+    return errs;
+  }, [state, voices.data, preview]);
   const errors: FieldErrors = useMemo(() => {
     const shown: FieldErrors = {};
     for (const key of Object.keys(clientErrors) as FieldKey[]) {
@@ -321,7 +343,7 @@ function NewVideoStage() {
     if (!first) return;
     const advanced = ADVANCED_FIELDS.includes(first);
     const tokenPanel = PANEL_OF[first];
-    if (first === "topic" || first === "script") setShake((s) => ({ ...s, source: s.source + 1 }));
+    if (first === "topic" || first === "script" || first === "productUrl") setShake((s) => ({ ...s, source: s.source + 1 }));
     if (tokenPanel) {
       setPanel(tokenPanel);
       setShake((s) => ({ ...s, [tokenPanel]: (s[tokenPanel] ?? 0) + 1 }));
@@ -352,7 +374,8 @@ function NewVideoStage() {
       if (isOffline(err)) {
         setSubmitOffline(true);
         setSubmitError("Can't reach the engine. Start it with pnpm dev, then try again.");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        // The white panel (#main) is the scroller, not the window.
+        document.getElementById("main")?.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
       if (err instanceof ApiRequestError && err.status === 400) {
@@ -405,6 +428,10 @@ function NewVideoStage() {
   const applied = channels.data?.find((c) => c.id === state.channelId) ?? null;
   const showPresetLine = (channels.data?.length ?? 0) > 0 || presetMissing;
   const script = state.source === "script";
+  const product = state.source === "product";
+  // The box shows the reader's own message itself; this is the form's check (empty, not a web address) or the server's.
+  const productFieldError =
+    errors.productUrl && !(preview.status === "error" && errors.productUrl === preview.message) ? errors.productUrl : undefined;
 
   const minutes = Math.max(2, Math.round((targetSec(state) / 60) * 3.5));
   const ahead = (status.data?.queue.running ? 1 : 0) + (status.data?.queue.queued ?? 0);
@@ -413,7 +440,11 @@ function NewVideoStage() {
   }`;
   const makeTitle = script
     ? state.script.trim().split(/\s+/).slice(0, 12).join(" ")
-    : state.topic.trim();
+    : product
+      ? preview.status === "ready"
+        ? preview.brief.name
+        : state.productUrl.trim()
+      : state.topic.trim();
 
   const retryAll = () => {
     setSubmitOffline(false);
@@ -455,11 +486,12 @@ function NewVideoStage() {
     document.getElementById(token)?.focus();
   };
 
-  const switchSource = () => {
+  const switchSource = (source: SourceMode) => {
+    if (source === state.source) return;
     stopTyping();
-    patch({ source: script ? "topic" : "script" });
+    patch({ source });
     // Focus the new box once it's in.
-    window.setTimeout(() => sourceRef.current?.focus({ preventScroll: true }), 60);
+    window.setTimeout(() => (source === "product" ? productRef : sourceRef).current?.focus({ preventScroll: true }), 60);
   };
 
   const heat = submitting ? 1 : focused ? 0.6 : 0.25;
@@ -482,7 +514,7 @@ function NewVideoStage() {
       }}
       noValidate
       aria-label="New video"
-      className="relative -mb-36 min-h-dvh overflow-clip pb-36"
+      className="relative min-h-dvh overflow-clip"
     >
       <WorldsWall cards={styleCards} style={state.style} heat={heat} />
 
@@ -500,10 +532,26 @@ function NewVideoStage() {
             )}
           </AnimatePresence>
 
-          {/* ----- What it's about: the topic, or the user's own script ----- */}
+          {/* ----- What it's about: the topic, the user's own script, or a product page ----- */}
           <motion.div {...rise(0.1)}>
             <AnimatePresence initial={false}>
-              {script ? (
+              {product ? (
+                <motion.div key="product" {...reveal} className="overflow-clip px-1 pt-1 pb-2 -mx-1 -mt-1">
+                  <ProductSource
+                    id={fieldId("productUrl")}
+                    value={state.productUrl}
+                    onChange={(v) => patch({ productUrl: v })}
+                    onPaste={() => setPastedAt(Date.now())}
+                    error={productFieldError}
+                    shake={shake.source}
+                    preview={preview}
+                    onFocusChange={setFocused}
+                    onBlurField={() => state.productUrl && blur("productUrl")}
+                    onSubmitShortcut={submit}
+                    inputRef={productRef}
+                  />
+                </motion.div>
+              ) : script ? (
                 <motion.div key="script" {...reveal} className="overflow-clip px-1 pt-1 pb-2 -mx-1 -mt-1">
                   <ScriptEditor
                     id={fieldId("script")}
@@ -541,7 +589,7 @@ function NewVideoStage() {
 
           <motion.div {...rise(0.25)} className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[15px]">
             <AnimatePresence initial={false} mode="popLayout">
-              {!script && (
+              {!script && !product && (
                 <motion.span
                   key="or-try"
                   initial={{ opacity: 0 }}
@@ -554,6 +602,7 @@ function NewVideoStage() {
                 </motion.span>
               )}
               {!script &&
+                !product &&
                 EXAMPLE_TOPICS.map((ex) => (
                   <motion.button
                     key={ex}
@@ -563,21 +612,15 @@ function NewVideoStage() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2, ease: EASE }}
-                    className="rounded-[6px] text-foreground/80 underline decoration-[rgba(255,138,43,.4)] decoration-1 underline-offset-[5px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+                    className="rounded-[6px] text-foreground/80 underline decoration-orange/60 decoration-1 underline-offset-[5px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
                   >
                     {ex}
                   </motion.button>
                 ))}
             </AnimatePresence>
-            <motion.button
-              layout
-              type="button"
-              onClick={switchSource}
-              aria-pressed={script}
-              className="ml-auto rounded-[6px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[5px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
-            >
-              <SwapText value={script ? "Write about a topic instead" : "Use my own script"} />
-            </motion.button>
+            <motion.div layout className="ml-auto">
+              <SourceSwitch value={state.source} onChange={switchSource} />
+            </motion.div>
           </motion.div>
 
           {/* ----- Channel preset: a quiet line, only when there are presets ----- */}
@@ -601,7 +644,7 @@ function NewVideoStage() {
                       Filled in from {applied.name}: audience, tone, language, voice, style and brand.
                     </motion.p>
                   ) : presetMissing ? (
-                    <motion.p key="missing" role="alert" {...reveal} className="overflow-clip text-[14px] text-glow">
+                    <motion.p key="missing" role="alert" {...reveal} className="overflow-clip text-[14px] text-orange-ink">
                       That preset no longer exists, so your defaults are used.
                     </motion.p>
                   ) : null}

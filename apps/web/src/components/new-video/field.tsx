@@ -95,7 +95,7 @@ export function OptionRow({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="overflow-clip text-[13.5px] text-muted-foreground/85"
+              className="overflow-clip text-[13.5px] text-muted-foreground"
             >
               <span className="block pt-1.5">{hint}</span>
             </motion.p>

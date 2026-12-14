@@ -1,71 +1,62 @@
 /**
  * Real Strix outputs shown on the landing page. Every clip and still in public/marketing/ was cut from a
- * finished video in runs/ or copied from assets/style-previews (docs/decisions/phase-5.md §5: real
- * outputs only). Nothing here is invented: the scene list, the word timings and the edit come from the
- * "Why cats almost always land on their feet" run (toon-3d, voice Heart), including its edit history.
+ * finished video in runs/ or copied from assets/style-previews (docs/decisions/phase-5.md: real outputs
+ * only). Nothing here is invented: the scenes, the script lines and their sources, the word timings, the
+ * titles and the edit come from the "Why cats almost always land on their feet" run (toon-3d, voice
+ * Heart), including its edit history.
  */
 import { IMPLEMENTED_STYLES, STYLE_INFO, type Style } from "@strix/shared";
+import { LANGUAGES } from "@/components/channels/languages";
+import type { Clip } from "./media";
 
-export interface Clip {
-  /** Served path of the 6 second, muted clip. */
-  src: string;
-  /** Its first frame, as a still. */
-  still: string;
-  /** What the clip shows, for screen readers. */
-  alt: string;
-}
+export * from "./media";
 
-const styleClip = (style: Style): Clip => ({
-  src: `/marketing/styles/${style}.mp4`,
-  still: `/marketing/styles/${style}.jpg`,
-  alt: `A ${STYLE_INFO[style].label.toLowerCase()} video made with Strix`,
-});
-
-/** The seven styles the engine renders today, in catalogue order. */
-export const BUILT_STYLES = IMPLEMENTED_STYLES.map((style) => ({ style, label: STYLE_INFO[style].label, clip: styleClip(style) }));
+/**
+ * The showcase reels: the first 9 seconds, with sound, of a finished video in each built style (cut from
+ * runs/; the slides style, kinetic-explainer, isn't shown). `topic` is what that video was asked to be.
+ */
+const REEL_TOPICS: Array<{ style: Style; topic: string }> = [
+  { style: "cartoon-story", topic: "Why the Roman Empire really fell" },
+  { style: "stick-story", topic: "How a con man sold the Eiffel Tower twice" },
+  { style: "pixel-story", topic: "How a con man sold the Eiffel Tower twice" },
+  { style: "blocky-3d", topic: "How one hot summer of bad smells gave London its sewers" },
+  { style: "lowpoly-3d", topic: "How a con man sold the Eiffel Tower twice" },
+  { style: "toon-3d", topic: "Why cats almost always land on their feet" },
+];
+export const REELS = REEL_TOPICS.map(({ style, topic }) => ({
+  style,
+  topic,
+  label: STYLE_INFO[style].label,
+  clip: { src: `/marketing/reels/${style}.mp4`, still: `/marketing/reels/${style}.jpg` } satisfies Clip,
+}));
+export const reelOf = (style: Style) => REELS.find((r) => r.style === style)!;
 
 /** Styles named in the catalogue that aren't built yet. */
 export const COMING_STYLES = (Object.keys(STYLE_INFO) as Style[])
   .filter((s) => !IMPLEMENTED_STYLES.includes(s))
   .map((s) => STYLE_INFO[s].label);
 
-const extra = (name: string, alt: string): Clip => ({
-  src: `/marketing/clips/${name}.mp4`,
-  still: `/marketing/clips/${name}.jpg`,
-  alt,
-});
-
-/** The hero's turning row of phones: the style previews mixed with moments from other finished shorts. */
-export const HERO_CLIPS: Clip[] = [
-  styleClip("cartoon-story"),
-  extra("honey", "An animated graphics short about why honey never spoils"),
-  styleClip("blocky-3d"),
-  extra("cats", "A 3D cartoon short about how cats land on their feet"),
-  styleClip("pixel-story"),
-  extra("rome", "A cartoon story short about why Rome went broke"),
-  styleClip("lowpoly-3d"),
-  styleClip("kinetic-explainer"),
-  extra("town", "A blocky 3D short about a town where lies make you shrink"),
-  styleClip("stick-story"),
-  styleClip("toon-3d"),
-];
-
-export const CATS_CLIP = extra("cats", "A scene from the finished cats video");
-export const WIDE_CLIP = extra("sleep-wide", "A long-form stick story video in 16:9");
-
-/** Real topics of the videos above, offered as one-click examples in the hero prompt. */
-export const EXAMPLE_TOPICS = [
-  "Why honey never spoils",
-  "How a con man sold the Eiffel Tower twice",
-  "Why cats almost always land on their feet",
+/** Real numbers only (owner's rule). Voices: the Kokoro catalogue the engine offers. */
+export const NUMBERS = [
+  { value: 54, label: "voices" },
+  { value: LANGUAGES.length, label: "languages" },
+  { value: IMPLEMENTED_STYLES.length, label: "styles" },
 ] as const;
 
-/* ---------- The cats video, as the editor shows it ---------- */
+/** The AI harnesses Strix runs on (phase-3.md §5), with their makers' marks (files, used unaltered). */
+export const HARNESSES = [
+  { name: "Claude Code", logo: "/marketing/brands/claude.svg" },
+  { name: "Codex", logo: "/marketing/brands/openai.svg" },
+  { name: "Gemini", logo: "/marketing/brands/gemini.svg" },
+] as const;
+
+/* ---------- The cats video, as the app shows it ---------- */
 
 export const CATS_TOPIC = "Why cats almost always land on their feet";
-export const CATS_VOICE = { src: "/marketing/editor/voice.m4a", label: "Heart" } as const;
+export const CATS_STYLE: Style = "toon-3d";
+export const CATS_THUMBNAIL = "/marketing/editor/thumbnail.jpg";
 
-export interface MockScene {
+interface MockScene {
   start: number;
   end: number;
   /** How the editor names the scene's visual. */
@@ -89,41 +80,29 @@ export const CATS_SCENES: MockScene[] = [
 ];
 
 export const sceneThumb = (i: number) => `/marketing/editor/scene-${String(i + 1).padStart(2, "0")}.jpg`;
-export const sceneClip = (i: number) => `/marketing/editor/scene-${String(i + 1).padStart(2, "0")}.mp4`;
 
 /** The real edit in this video's history: scene 3's on-screen title, changed and re-rendered alone. */
 export const CATS_EDIT = { scene: 2, before: "Floor 7", after: "The strange part" } as const;
 
-/** A few of the voices the editor offers (Kokoro voices), the first one in use. */
-export const MOCK_VOICES = ["Heart", "Michael", "George", "Bella"] as const;
+/** Three lines of the real script with the sources their facts came from (research.json). */
+export const SCRIPT_LINES = [
+  { line: "On floor 32, one cat chipped a tooth.", source: "Whitney and Mehlhaff, JAVMA, 1987" },
+  { line: "The halves spun opposite ways, canceling each other.", source: "Kane and Scher, 1969" },
+  { line: "In about a tenth of a second, it landed.", source: "Wikipedia, Cat righting reflex" },
+] as const;
 
-/** The first two sentences of the narration with the voice's real word timings (ms), for the voice sample. */
-export const CATS_WORDS: Array<{ text: string; start: number; end: number }> = [
-  { text: "In", start: 200, end: 300 },
-  { text: "this", start: 300, end: 400 },
-  { text: "town,", start: 400, end: 720 },
-  { text: "cats", start: 1040, end: 1260 },
-  { text: "never", start: 1260, end: 1620 },
-  { text: "landed", start: 1620, end: 1960 },
-  { text: "on", start: 1960, end: 2200 },
-  { text: "their", start: 2200, end: 2320 },
-  { text: "backs.", start: 2320, end: 2520 },
-  { text: "Everyone", start: 3500, end: 3540 },
-  { text: "called", start: 3540, end: 3820 },
-  { text: "it", start: 3820, end: 4060 },
-  { text: "a", start: 4060, end: 4120 },
-  { text: "magic", start: 4120, end: 4380 },
-  { text: "reflex.", start: 4380, end: 4760 },
-  { text: "On", start: 5667, end: 5807 },
-  { text: "floor", start: 5807, end: 5987 },
-  { text: "1,", start: 5987, end: 6407 },
-  { text: "a", start: 6587, end: 6787 },
-  { text: "30", start: 6787, end: 7027 },
-  { text: "centimeter", start: 7027, end: 7507 },
-  { text: "drop", start: 7507, end: 7847 },
-  { text: "was", start: 7847, end: 8047 },
-  { text: "enough.", start: 8047, end: 8267 },
-];
+/** The titles Strix wrote for this video (meta.json). */
+export const CATS_TITLES = [
+  "The Night a Cat Fell Upside Down on Camera",
+  "How Cats Twist Mid-Air in a Tenth of a Second",
+  "It's Not Magic: The Physics of Cat Landings",
+] as const;
 
-/** The AI harnesses Strix runs on (phase-3.md §5), as plain names. */
-export const HARNESSES = ["Claude Code", "Codex", "Gemini"] as const;
+/** A few of the voices the app offers (Kokoro voices); the first is the one this video uses. */
+export const MOCK_VOICES = [
+  { name: "Heart", note: "American English" },
+  { name: "Michael", note: "American English" },
+  { name: "George", note: "British English" },
+  { name: "Bella", note: "American English" },
+] as const;
+

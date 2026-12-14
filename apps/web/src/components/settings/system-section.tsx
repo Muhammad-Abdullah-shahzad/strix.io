@@ -47,7 +47,7 @@ export function SystemSection() {
         <div role="status" aria-label="Checking the system">
           {["Strix", "FFmpeg", "Voice service", "Queue"].map((label) => (
             <SettingsRow key={label} label={label}>
-              <span className="block h-5 w-48 animate-pulse rounded-md bg-raised" />
+              <span className="block h-5 w-48 skeleton rounded-md bg-sand" />
             </SettingsRow>
           ))}
         </div>
@@ -122,10 +122,10 @@ export function SystemSection() {
 }
 
 const DOT: Record<Tone, string> = {
-  ok: "#7ED37A",
-  down: "#FF3B5C",
-  busy: "#FFC24B",
-  idle: "#B8A79C",
+  ok: "#1E8A4C",
+  down: "#D42A1E",
+  busy: "#ED7207",
+  idle: "#A8988A",
 };
 
 function Row({
@@ -154,10 +154,8 @@ function Row({
               backgroundColor: DOT[tone],
               boxShadow:
                 tone === "busy"
-                  ? ["0 0 0 0 rgba(255,194,75,.7)", "0 0 0 7px rgba(255,194,75,0)"]
-                  : tone === "idle"
-                    ? "0 0 0 0 rgba(0,0,0,0)"
-                    : `0 0 8px 1px ${DOT[tone]}88`,
+                  ? ["0 0 0 0 rgba(237,114,7,.45)", "0 0 0 7px rgba(237,114,7,0)"]
+                  : `0 0 0 3px ${DOT[tone]}1f`,
             }}
             transition={{ duration: tone === "busy" ? 1.2 : 0.3, repeat: tone === "busy" ? Infinity : 0 }}
           />

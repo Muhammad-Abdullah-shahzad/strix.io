@@ -120,7 +120,7 @@ export function DefaultsSection({ settings }: { settings: AppSettings }) {
             <motion.div key="save-bar" {...collapse} className="overflow-clip">
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-5">
                 <p className="mr-auto text-[14px] text-muted-foreground" aria-live="polite">
-                  <SwapText className={!dirty && saved ? "text-flame" : undefined}>
+                  <SwapText className={!dirty && saved ? "text-orange-ink" : undefined}>
                     {dirty ? "You have unsaved changes" : saved ? "Saved. New videos start with these." : " "}
                   </SwapText>
                 </p>

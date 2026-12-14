@@ -31,7 +31,7 @@ export function fieldLabel(key: string): string {
 }
 
 const field =
-  "w-full rounded-[12px] bg-background/60 px-3.5 py-2.5 text-[15px] text-foreground ring-1 ring-input outline-none transition-shadow duration-200 placeholder:text-muted-foreground focus:ring-2 focus:ring-flame/70 aria-invalid:ring-destructive";
+  "w-full rounded-[12px] bg-card px-3.5 py-2.5 text-[15px] text-foreground ring-1 ring-input outline-none transition-shadow duration-200 placeholder:text-muted-foreground focus:ring-2 focus:ring-orange/70 aria-invalid:ring-destructive";
 
 export function SceneEditForm({
   videoId,
@@ -163,7 +163,7 @@ export function SceneEditForm({
 
         <motion.p
           layout
-          className="mt-6 rounded-[14px] bg-raised/70 px-4 py-3 text-[14px] leading-relaxed text-pretty text-muted-foreground ring-1 ring-border"
+          className="mt-6 rounded-[14px] bg-background px-4 py-3 text-[14px] leading-relaxed text-pretty text-muted-foreground ring-1 ring-border"
           aria-live="polite"
         >
           <AnimatePresence mode="popLayout" initial={false}>

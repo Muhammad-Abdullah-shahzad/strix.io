@@ -82,7 +82,7 @@ export function QualityPanel({ qa, steps }: { qa: QAReport | null; steps: VideoD
         <Block label="Fixed on its own" className="mt-8">
           <ul className="grid gap-2">
             {qa.fixes.map((f, i) => (
-              <li key={i} className="rounded-[14px] bg-raised/50 px-3.5 py-3 text-[14px] text-pretty ring-1 ring-border">
+              <li key={i} className="rounded-[14px] bg-background px-3.5 py-3 text-[14px] text-pretty ring-1 ring-border">
                 Try {f.attempt}: redid scene{f.scenes.length === 1 ? "" : "s"} {f.scenes.map((s) => s + 1).join(", ")}. {f.reason}
               </li>
             ))}
@@ -95,7 +95,7 @@ export function QualityPanel({ qa, steps }: { qa: QAReport | null; steps: VideoD
           <p className="-mt-1 mb-3 text-[13px] text-pretty text-muted-foreground">Subscription CLIs report no tokens and no cost.</p>
           <div className="overflow-x-auto rounded-[14px] ring-1 ring-border">
             <table className="w-full text-[13px]">
-              <thead className="bg-raised/60 text-left text-muted-foreground">
+              <thead className="bg-sand/60 text-left text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-normal">
                     Step
@@ -137,7 +137,7 @@ export function QualityPanel({ qa, steps }: { qa: QAReport | null; steps: VideoD
                   );
                 })}
               </tbody>
-              <tfoot className="border-t border-border bg-raised/60 tabular-nums">
+              <tfoot className="border-t border-border bg-sand/60 tabular-nums">
                 <tr>
                   <th scope="row" className="px-3 py-2 text-left font-medium">
                     Total

@@ -124,7 +124,7 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
       <p className="relative mb-6 max-w-[60ch] pl-5 text-[15px] text-pretty text-foreground/80">
         <span
           aria-hidden
-          className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-gradient-to-b from-flame to-coal shadow-[0_0_12px_1px_rgba(255,77,26,.5)]"
+          className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-orange"
         />
         Strix uses the AI you&apos;re logged in to on this computer. It never sees, copies or stores your
         password or tokens. Each person uses their own plan.
@@ -185,12 +185,12 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
 function RowPlaceholder() {
   return (
     <div className="flex items-start gap-4 py-5" aria-hidden>
-      <span className="mt-1 size-5 shrink-0 rounded-full bg-raised" />
+      <span className="mt-1 size-5 shrink-0 rounded-full bg-sand" />
       <span className="grid flex-1 gap-2.5">
-        <span className="h-5 w-40 animate-pulse rounded-md bg-raised" />
-        <span className="h-4 w-72 animate-pulse rounded-md bg-raised/70" />
+        <span className="h-5 w-40 skeleton rounded-md bg-sand" />
+        <span className="h-4 w-72 skeleton rounded-md bg-sand/70" />
       </span>
-      <span className="h-4 w-28 animate-pulse rounded-md bg-raised/70" />
+      <span className="h-4 w-28 skeleton rounded-md bg-sand/70" />
     </div>
   );
 }
@@ -229,12 +229,12 @@ function HarnessRow({
   return (
     <div className={cn("relative rounded-[20px]", !h.available && "opacity-50")}>
       {live && (
-        // One glow that slides from row to row, so a switch reads as a move.
+        // One white card that slides from row to row, so a switch reads as a move.
         <motion.div
           layoutId="harness-halo"
           transition={SPRING}
           aria-hidden
-          className="ember-halo absolute inset-0 rounded-[20px] bg-[linear-gradient(100deg,rgba(255,77,26,.10),rgba(42,31,26,.7)_45%)]"
+          className="ember-halo absolute inset-0 rounded-[20px] bg-card"
         />
       )}
       <RadioGroup.Item
@@ -243,16 +243,16 @@ function HarnessRow({
         aria-labelledby={titleId}
         aria-describedby={`${descId} ${stateId}`}
         className={cn(
-          "relative flex w-full items-start gap-4 rounded-[20px] px-5 py-5 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-glow/70",
+          "relative flex w-full items-start gap-4 rounded-[20px] px-5 py-5 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange/70",
           h.available ? "cursor-pointer" : "cursor-not-allowed",
-          !live && h.available && "hover:bg-raised/40",
+          !live && h.available && "hover:bg-sand/50",
         )}
       >
         <span
           aria-hidden
           className={cn(
             "mt-[5px] grid size-5 shrink-0 place-items-center rounded-full ring-1 transition-[box-shadow] duration-200",
-            live ? "ring-flame/70" : "ring-[rgba(255,180,140,.28)]",
+            live ? "ring-orange-deep" : "ring-foreground/25",
           )}
         >
           <AnimatePresence initial={false}>
@@ -263,14 +263,14 @@ function HarnessRow({
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={SPRING}
-                className="size-2.5 rounded-full bg-ember shadow-[0_0_10px_2px_rgba(255,77,26,.75)]"
+                className="size-2.5 rounded-full bg-orange"
               />
             )}
           </AnimatePresence>
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span id={titleId} className="display text-[22px] leading-tight">
+            <span id={titleId} className="display text-[19px] leading-tight">
               {h.label}
             </span>
             <AnimatePresence initial={false}>
@@ -281,7 +281,7 @@ function HarnessRow({
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -6 }}
                   transition={{ duration: 0.2, ease: EASE }}
-                  className="text-[14px] text-flame"
+                  className="text-[14px] text-orange-ink"
                 >
                   <SwapText>{saving ? "Switching" : "In use"}</SwapText>
                 </motion.span>
@@ -344,7 +344,7 @@ function HarnessState({
   const login = loginWords(h, checking, wasChecked);
   return (
     <>
-      <span className={cn("block", h.installed ? "text-foreground/85" : "text-glow")}>
+      <span className={cn("block", h.installed ? "text-foreground/85" : "text-orange-ink")}>
         {h.installed ? (h.version ? `Installed, version ${shortVersion(h.version)}` : "Installed") : "Not installed"}
       </span>
       {h.installed && <LandingLine text={login.text} tone={login.tone} delay={index * 0.09} />}
@@ -353,9 +353,9 @@ function HarnessState({
 }
 
 const DOT: Record<Tone, string | null> = {
-  ok: "bg-success shadow-[0_0_8px_1px_rgba(126,211,122,.55)]",
-  warn: "bg-glow shadow-[0_0_8px_1px_rgba(255,194,75,.55)]",
-  busy: "bg-flame",
+  ok: "bg-success",
+  warn: "bg-warning",
+  busy: "bg-orange",
   muted: null,
 };
 
@@ -373,7 +373,7 @@ function LandingLine({ text, tone, delay }: { text: string; tone: Tone; delay: n
           transition={{ ...SPRING, delay: tone === "busy" ? 0 : delay }}
           className={cn(
             "flex items-center gap-2 whitespace-nowrap",
-            tone === "warn" ? "text-glow" : tone === "muted" ? "text-muted-foreground" : "text-foreground/85",
+            tone === "warn" ? "text-orange-ink" : tone === "muted" ? "text-muted-foreground" : "text-foreground/85",
           )}
         >
           {dot && (
@@ -420,7 +420,7 @@ function SetupArea({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="rounded-[6px] text-[14px] text-muted-foreground underline decoration-[rgba(255,138,43,.35)] decoration-1 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow/70"
+        className="rounded-[6px] text-[14px] text-muted-foreground underline decoration-orange/60 decoration-1 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange/70"
       >
         <SwapText>{open ? "Hide the steps" : installed ? "How to log in" : "How to set it up"}</SwapText>
       </button>

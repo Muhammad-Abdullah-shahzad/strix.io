@@ -7,10 +7,11 @@
  * out to the side (poles held forward, or behind the shoulder when the head comes forward, as in a bow).
  */
 import type { CartoonAction, HandheldProp } from "@strix/shared";
+import { withEverydayHeld } from "@strix/shared";
 import { type ArmJ, type Dims, fk, type ItemMode, type Pose, poseAt, type Pt, solve } from "./pose";
 
 /** Extent of each held prop in its own frame (grip at 0,0, pointing up = −y), held-prop art units. */
-export const HELD_BOX: Record<HandheldProp, [number, number, number, number]> = {
+export const HELD_BOX: Record<HandheldProp, [number, number, number, number]> = withEverydayHeld({
   coin: [-17, -33, 17, 1],
   "money-bag": [-48, -62, 48, 10],
   scroll: [-18, -69, 18, 19],
@@ -25,7 +26,7 @@ export const HELD_BOX: Record<HandheldProp, [number, number, number, number]> = 
   "test-tube": [-14, -84, 14, 8],
   lightbulb: [-24, -76, 24, -8],
   bread: [-30, -68, 30, 24],
-};
+});
 
 const deg = (d: number) => (d * Math.PI) / 180;
 

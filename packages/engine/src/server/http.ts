@@ -48,6 +48,13 @@ export function paywallError(reason: PaywallReason, plan: PlanId, opts: { style?
       return new PaywallHttpError("Videos without the Strix watermark need Premium.", paywall);
     case "channel-limit":
       return new PaywallHttpError(`The ${PLANS[plan].label} plan has ${limits.channels === 1 ? "1 channel" : `${limits.channels} channels`}. Upgrade to Premium for more.`, paywall);
+    case "youtube-channel":
+      return new PaywallHttpError(
+        `The ${PLANS[plan].label} plan posts to ${limits.youtubeChannels === 1 ? "1 YouTube channel" : `${limits.youtubeChannels} YouTube channels`}. Upgrade to Premium to connect more.`,
+        paywall,
+      );
+    case "schedule":
+      return new PaywallHttpError("Scheduling a post needs Premium. Free posts right away.", paywall);
   }
 }
 

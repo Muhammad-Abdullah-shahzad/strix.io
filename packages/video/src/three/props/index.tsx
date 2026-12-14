@@ -1,5 +1,5 @@
 /**
- * Props for the 3D looks: the 36 scene props (scene.tsx) and the 14 hand-held props (held.tsx), with each
+ * Props for the 3D looks: the scene props (scene.tsx) and the hand-held props (held.tsx), with each
  * scene prop's natural size at "medium" and its depth layer. Base centre at the origin, front +z.
  */
 import React from "react";
@@ -51,6 +51,26 @@ export const PROP3D_SIZE: Record<SceneProp, Size> = {
   wheat: S(0.9, 0.4, 1.1),
   barrel: S(0.62, 0.62, 0.86),
   fire: S(1.0, 1.0, 0.9),
+  desk: S(1.4, 0.7, 1.3),
+  sofa: S(2.1, 0.9, 0.95),
+  bed: S(2.0, 1.4, 1.2),
+  package: S(0.5, 0.4, 0.38),
+  "package-pile": S(1.6, 0.6, 1.45),
+  "shopping-bags": S(0.95, 0.35, 0.7),
+  "shopping-cart": S(1.1, 0.6, 1.05),
+  speaker: S(0.5, 0.4, 0.96),
+  microphone: S(0.4, 0.4, 1.55),
+  camera: S(0.75, 0.75, 1.45),
+  tv: S(1.5, 0.45, 1.4),
+  plant: S(0.9, 0.9, 1.15),
+  lamp: S(0.5, 0.5, 1.7),
+  fridge: S(0.8, 0.7, 1.8),
+  car: S(3.6, 1.6, 1.4),
+  bike: S(1.75, 0.5, 1.0),
+  "paper-pile": S(0.5, 0.4, 0.9),
+  "trash-bin": S(0.6, 0.5, 0.8),
+  whiteboard: S(1.5, 0.5, 1.8),
+  dumbbells: S(0.8, 0.5, 0.24),
 };
 
 /** Where a prop sits relative to the actors: behind them (big set pieces), level with them, or in front (small items). */
@@ -91,11 +111,34 @@ export const PROP3D_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
   wheat: "front",
   barrel: "mid",
   fire: "mid",
+  desk: "mid",
+  sofa: "mid",
+  bed: "back",
+  package: "front",
+  "package-pile": "mid",
+  "shopping-bags": "front",
+  "shopping-cart": "mid",
+  speaker: "mid",
+  microphone: "mid",
+  camera: "mid",
+  tv: "back",
+  plant: "mid",
+  lamp: "mid",
+  fridge: "back",
+  car: "back",
+  bike: "mid",
+  "paper-pile": "mid",
+  "trash-bin": "front",
+  whiteboard: "back",
+  dumbbells: "front",
 };
 
 /** One scene prop in the look's style. Base centre at the origin, front toward +z. */
-export const Prop3D: React.FC<Prop3DProps> = ({ look, kind, frame, fps, seed, theme, time }) => (
+export const Prop3D: React.FC<Prop3DProps> = ({ look, kind, frame, fps, seed, theme, time, fill }) => (
   <LookCtx.Provider value={look}>
-    <SceneItem kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} time={time} />
+    <SceneItem kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} time={time} fill={fill} />
   </LookCtx.Provider>
 );
+
+/** Props that pile up item by item when they "grow", instead of scaling up. */
+export const PILE_PROPS: ReadonlySet<SceneProp> = new Set<SceneProp>(["package-pile", "paper-pile"]);

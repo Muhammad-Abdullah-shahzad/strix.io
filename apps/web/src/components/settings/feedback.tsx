@@ -83,7 +83,7 @@ export function InlineMessage({
 /** A thin bar with a flame sweeping along it: "working on it", for waits with no known length. */
 export function WorkingBar({ className }: { className?: string }) {
   return (
-    <div className={cn("relative h-[2px] overflow-hidden rounded-full bg-raised", className)} aria-hidden>
+    <div className={cn("relative h-[2px] overflow-hidden rounded-full bg-sand", className)} aria-hidden>
       <motion.div
         className="fire-bar absolute inset-y-0 w-1/3 rounded-full"
         initial={{ x: "-100%" }}

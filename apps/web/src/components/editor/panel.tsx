@@ -6,7 +6,7 @@ export function PanelLayout({ children, footer, className }: { children: React.R
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-6", className)}>{children}</div>
-      {footer && <div className="shrink-0 border-t border-border bg-card/60 px-6 py-4">{footer}</div>}
+      {footer && <div className="shrink-0 border-t border-border bg-background/60 px-6 py-4">{footer}</div>}
     </div>
   );
 }

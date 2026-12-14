@@ -24,7 +24,11 @@ export function Question({
   return (
     <div className={cn(wide ? "max-w-[1100px]" : "max-w-[900px]")}>
       <h1 className="display fire-text pb-2 text-[clamp(40px,5.6vw,84px)] leading-[1.0]">{title}</h1>
-      {line && <p className="mt-4 max-w-[58ch] text-[clamp(17px,1.4vw,20px)] text-pretty text-muted-foreground">{line}</p>}
+      {line && (
+        <p className="mt-4 max-w-[58ch] text-[clamp(17px,1.4vw,20px)] text-pretty text-muted-foreground">
+          {line}
+        </p>
+      )}
       <div className="mt-12">{children}</div>
     </div>
   );
@@ -55,7 +59,7 @@ export function Actions({
         whileTap={disabled ? undefined : { scale: 0.97 }}
         transition={SPRING}
         className={cn(
-          "fire display h-[60px] min-w-[170px] rounded-[18px] px-9 text-[20px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-background",
+          "fire display h-[60px] min-w-[170px] rounded-[18px] px-9 text-[20px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-background",
           disabled && "opacity-55",
         )}
       >
@@ -65,7 +69,7 @@ export function Actions({
         <button
           type="button"
           onClick={onBack}
-          className="rounded-[8px] text-[16px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="rounded-[8px] text-[16px] text-muted-foreground underline decoration-ink/20 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           Back
         </button>
@@ -79,7 +83,7 @@ export function Actions({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="text-[15px] text-glow"
+            className="text-[15px] text-orange-ink"
           >
             {note}
           </motion.span>

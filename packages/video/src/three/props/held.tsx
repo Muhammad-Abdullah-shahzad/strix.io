@@ -1,5 +1,5 @@
 /**
- * The 14 hand-held props, hand-sized, for every look. Grip at the origin, the item pointing up (+y);
+ * The hand-held props (14 classic, 15 everyday), hand-sized, for every look. Grip at the origin, the item pointing up (+y);
  * a flat item (shield, phone, coin, book) faces +z. Flames and bulbs glow and flicker from the frame.
  */
 import React from "react";
@@ -202,6 +202,142 @@ const Item: React.FC<{ kind: HandheldProp; frame: number; seed: number; accent: 
           {[-0.06, 0, 0.06].map((x) => (
             <Box key={x} s={[0.012, 0.02, 0.09]} p={[x, 0.05, 0]} r={[0, 0.5, 0]} c="#EBC48A" />
           ))}
+        </group>
+      );
+    /* ---------- Everyday things ---------- */
+    case "laptop":
+      // Closed, carried under the arm.
+      return (
+        <group position={[0, 0.12, 0.02]}>
+          <Box s={[0.3, 0.21, 0.022]} c="#C9CED6" round={0.006} o={{ metal: 0.3, rough: 0.4 }} />
+          <Ball s={[0.035, 0.035, 0.004]} p={[0, 0, 0.012]} c={accent} round />
+        </group>
+      );
+    case "tablet":
+      return (
+        <group position={[0, 0.1, 0.015]}>
+          <Box s={[0.17, 0.23, 0.012]} c="#26232B" round={0.008} />
+          <Box s={[0.15, 0.2, 0.002]} p={[0, 0, 0.0065]} c="#8FD3FF" o={{ glow: 0.6 }} round={0} />
+          <Box s={[0.1, 0.02, 0.002]} p={[0, 0.06, 0.008]} c={accent} o={{ glow: 0.4 }} round={0} />
+        </group>
+      );
+    case "cup":
+      return (
+        <group position={[0, 0.02, 0.03]}>
+          <Cyl s={[0.085, 0.1, 0.085]} taper={0.85} p={[0, 0.03, 0]} c="#F4F0E8" />
+          <Cyl s={[0.07, 0.01, 0.07]} p={[0, 0.076, 0]} c="#6B4226" />
+          <Ring s={0.06} tube={0.2} p={[0.05, 0.03, 0]} c="#F4F0E8" />
+          <Box s={[0.086, 0.03, 0.002]} p={[0, 0.03, 0.04]} c={accent} round={0} />
+        </group>
+      );
+    case "package":
+      return (
+        <group position={[0.12, 0.09, 0.06]}>
+          <Box s={[0.34, 0.24, 0.26]} c="#C99A5B" round={0.01} />
+          <Box s={[0.345, 0.05, 0.265]} p={[0, 0.04, 0]} c="#E6D3A8" round={0} />
+          <Box s={[0.06, 0.245, 0.265]} c="#E6D3A8" round={0} />
+          <Box s={[0.09, 0.06, 0.004]} p={[-0.09, -0.05, 0.132]} c={accent} round={0} />
+        </group>
+      );
+    case "shopping-bag":
+      return (
+        <group position={[0, -0.2, 0.02]}>
+          <Box s={[0.24, 0.26, 0.1]} c={accent} round={0.008} />
+          <Box s={[0.24, 0.05, 0.102]} p={[0, 0.105, 0]} c="#FFFFFF" o={{ opacity: 0.25, raw: true }} round={0} shadow={false} />
+          <Ring s={[0.12, 0.14, 1]} tube={0.07} arc={Math.PI} p={[0, 0.13, 0]} c="#3A3640" />
+        </group>
+      );
+    case "microphone":
+      return (
+        <group>
+          <Cyl s={[0.03, 0.17, 0.03]} p={[0, 0.03, 0]} c="#2B2E35" />
+          <Ball s={[0.065, 0.075, 0.065]} p={[0, 0.15, 0]} c="#9AA3AE" o={{ metal: 0.4, rough: 0.35 }} round />
+          <Cyl s={[0.045, 0.012, 0.045]} p={[0, 0.115, 0]} c={accent} />
+        </group>
+      );
+    case "camera":
+      return (
+        <group position={[0, 0.09, 0.03]}>
+          <Box s={[0.17, 0.11, 0.07]} c="#2B2E35" round={0.01} />
+          <Cyl s={[0.075, 0.06, 0.075]} r={[Math.PI / 2, 0, 0]} p={[0, -0.005, 0.06]} c="#3A3E46" />
+          <Cyl s={[0.05, 0.062, 0.05]} r={[Math.PI / 2, 0, 0]} p={[0, -0.005, 0.062]} c="#7FB7E8" o={{ glow: 0.2 }} />
+          <Box s={[0.04, 0.02, 0.04]} p={[-0.05, 0.062, 0]} c={accent} />
+        </group>
+      );
+    case "card":
+      return (
+        <group position={[0, 0.06, 0.02]}>
+          <Box s={[0.11, 0.07, 0.004]} c={accent} round={0.004} o={{ metal: 0.2, rough: 0.4 }} />
+          <Box s={[0.11, 0.012, 0.005]} p={[0, 0.014, 0]} c="#26232B" round={0} />
+          <Box s={[0.02, 0.015, 0.005]} p={[-0.03, -0.012, 0]} c={GOLD} round={0} />
+        </group>
+      );
+    case "notebook":
+      return (
+        <group position={[0, 0.1, 0.02]}>
+          <Box s={[0.16, 0.22, 0.02]} c={accent} round={0.004} />
+          <Box s={[0.15, 0.21, 0.022]} p={[0.008, 0, 0]} c="#F8F4E6" round={0} />
+          {[0.06, 0.03, 0, -0.03].map((y) => (
+            <Box key={y} s={[0.1, 0.005, 0.001]} p={[0.008, y, 0.0115]} c="#9AA3AE" round={0} />
+          ))}
+        </group>
+      );
+    case "pen":
+      return (
+        <group>
+          <Cyl s={[0.014, 0.15, 0.014]} p={[0, 0.03, 0]} c={accent} />
+          <Cone s={[0.014, 0.03, 0.014]} p={[0, -0.06, 0]} r={[Math.PI, 0, 0]} c="#2B2E35" />
+        </group>
+      );
+    case "dumbbell":
+      return (
+        <group rotation={[0, 0, Math.PI / 2]}>
+          <Cyl s={[0.03, 0.2, 0.03]} c="#9AA3AE" o={{ metal: 0.4, rough: 0.35 }} />
+          {[-1, 1].map((k) => (
+            <Cyl key={k} s={[0.11, 0.06, 0.11]} p={[0, k * 0.11, 0]} c="#2B2E35" />
+          ))}
+          {[-1, 1].map((k) => (
+            <Cyl key={`a${k}`} s={[0.112, 0.012, 0.112]} p={[0, k * 0.11, 0]} c={accent} />
+          ))}
+        </group>
+      );
+    case "pan": {
+      const f = frame / 30;
+      return (
+        <group position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <Cyl s={[0.03, 0.2, 0.03]} p={[0, -0.02, 0]} c="#3A3640" />
+          <group position={[0, 0.2, 0.0]} rotation={[Math.PI / 2, 0, 0]}>
+            <Cyl s={[0.26, 0.04, 0.26]} taper={0.85} c="#3A3E46" o={{ metal: 0.3, rough: 0.4 }} />
+            <Cyl s={[0.22, 0.01, 0.22]} p={[0, 0.018, 0]} c="#2B2E35" />
+            <Ball s={[0.1, 0.04, 0.09]} p={[0.02 * Math.sin(f * 3 + seed), 0.035, 0.02 * Math.cos(f * 3 + seed)]} c="#F2C14E" />
+            <Ball s={[0.05, 0.03, 0.05]} p={[-0.05, 0.035, -0.03]} c="#D9534F" />
+          </group>
+        </group>
+      );
+    }
+    case "wrench":
+      return (
+        <group>
+          <Box s={[0.03, 0.24, 0.012]} p={[0, 0.08, 0]} c={STEEL} o={{ metal: 0.4, rough: 0.3 }} />
+          <Ring s={0.07} tube={0.3} arc={Math.PI * 1.5} r={[0, 0, Math.PI * 0.75]} p={[0, 0.22, 0]} c={STEEL} o={{ metal: 0.4, rough: 0.3 }} />
+        </group>
+      );
+    case "key":
+      return (
+        <group position={[0, 0.05, 0.02]}>
+          <Ring s={0.06} tube={0.22} p={[0, 0.07, 0]} c={GOLD} o={{ metal: 0.4, rough: 0.3 }} />
+          <Box s={[0.016, 0.11, 0.01]} p={[0, -0.01, 0]} c={GOLD} o={{ metal: 0.4, rough: 0.3 }} />
+          <Box s={[0.035, 0.014, 0.01]} p={[0.018, -0.05, 0]} c={GOLD} o={{ metal: 0.4, rough: 0.3 }} />
+          <Box s={[0.03, 0.014, 0.01]} p={[0.015, -0.025, 0]} c={GOLD} o={{ metal: 0.4, rough: 0.3 }} />
+        </group>
+      );
+    case "bottle":
+      return (
+        <group position={[0, 0.0, 0.02]}>
+          <Cyl s={[0.07, 0.16, 0.07]} p={[0, 0.05, 0]} c={accent} o={{ opacity: 0.85 }} />
+          <Cyl s={[0.035, 0.05, 0.035]} p={[0, 0.155, 0]} c={accent} />
+          <Cyl s={[0.04, 0.02, 0.04]} p={[0, 0.185, 0]} c="#F4F0E8" />
+          <Box s={[0.072, 0.05, 0.072]} p={[0, 0.05, 0]} c="#F4F0E8" round={0} />
         </group>
       );
   }

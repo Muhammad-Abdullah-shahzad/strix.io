@@ -5,6 +5,7 @@
  * walls stand on row WALL.
  */
 import type { CartoonSet } from "@strix/shared";
+import { withEverydaySets } from "@strix/shared";
 import { drawFlame } from "./held";
 import { LIGHT, MAT, darken, desat, lighten, mix } from "./palette";
 import { type Grid, bayer, cid, hash01 } from "./raster";
@@ -1122,7 +1123,7 @@ function home(c: SCtx): Built {
   return { sky: blankSky(c), mid, ground, glow: c.time !== "day" ? glow : undefined, depth: { mid: 0.75 } };
 }
 
-export const PLACES: Record<CartoonSet, (c: SCtx) => Built> = {
+export const PLACES: Record<CartoonSet, (c: SCtx) => Built> = withEverydaySets({
   "ancient-city": ancientCity,
   palace: (c) => palace(indoors(c)),
   battlefield,
@@ -1141,4 +1142,4 @@ export const PLACES: Record<CartoonSet, (c: SCtx) => Built> = {
   factory: (c) => factory(indoors(c)),
   space,
   home: (c) => home(indoors(c)),
-};
+});

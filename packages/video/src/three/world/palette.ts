@@ -131,6 +131,11 @@ export const INDOOR_SETS: ReadonlySet<CartoonSet> = new Set([
   "lab",
   "factory",
   "home",
+  "bedroom",
+  "kitchen",
+  "cafe",
+  "gym",
+  "shop",
 ]);
 
 /** Fog tuned per look: lowpoly gets the gentle atmosphere, blocky stays crisp. */

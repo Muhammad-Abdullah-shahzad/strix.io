@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Make the video": a big fire button that morphs into a small progress panel while the engine takes
+ * "Make the video": a big orange button that morphs into a small progress panel while the engine takes
  * the job, then the page moves on to the video's progress stage. Problems show next to the button.
  */
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -41,7 +41,7 @@ export function MakeArea({
               whileTap={{ scale: 0.97 }}
               transition={SPRING}
               style={{ borderRadius: 18 }}
-              className="fire display h-[62px] px-9 text-[20px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="fire display h-[62px] px-9 text-[20px] outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
               Make the video
             </motion.button>
@@ -92,7 +92,7 @@ export function MakeArea({
             layoutId="nv-make"
             transition={SOFT}
             style={{ borderRadius: 22 }}
-            className="ember-edge w-full max-w-[600px] overflow-hidden bg-card p-5 shadow-[0_30px_70px_-30px_rgba(255,77,26,.6)]"
+            className="ember-edge w-full max-w-[600px] overflow-hidden bg-card p-5 shadow-lift"
             role="status"
             aria-live="polite"
           >
@@ -104,7 +104,7 @@ export function MakeArea({
                 <SwapText value={phase === "sending" ? "Handing it to the engine" : "Opening its progress"} />
               </div>
               <p className="mt-1 truncate text-[14px] text-muted-foreground">{title}</p>
-              <div className="relative mt-4 h-[6px] overflow-hidden rounded-full bg-raised">
+              <div className="relative mt-4 h-[6px] overflow-hidden rounded-full bg-sand">
                 <motion.div
                   className="fire-bar absolute inset-y-0 left-0 w-2/5 rounded-full"
                   initial={{ x: "-100%" }}

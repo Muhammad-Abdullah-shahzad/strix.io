@@ -9,21 +9,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Hono, type Context } from "hono";
-import { eq, ensureUserProject, recordEvent, secretsMatch, usageSummary, users, videos as videosTable, type DB } from "@strix/db";
+import { eq, secretsMatch, usageSummary, users, videos as videosTable, type DB } from "@strix/db";
 import {
   CreateVideoRequestSchema,
   DuplicateRequestSchema,
   EditSceneRequestSchema,
   InputValidationError,
-  PLANS,
+  ProductBriefSchema,
   SwapVoiceRequestSchema,
   parseVideoInput,
-  planAllowsStyle,
   type AppSettings,
   type HarnessId,
   type HarnessStatus,
   type JobState,
-  type Style,
   type StyleCard,
   type SystemStatus,
   type Voice,
@@ -31,7 +29,9 @@ import {
 import { Cache } from "../cache";
 import type { EngineConfig } from "../config";
 import { loadSceneSources, planSceneEdit, sceneCount, SceneEditError } from "../edit";
-import { inputProblems, prepareRun } from "../orchestrator";
+import { registerCalendarRoutes, type CalendarPlanner } from "../calendar";
+import { registerProductRoutes } from "../product/routes";
+import { registerYouTubeRoutes, type YouTubeSetup } from "../publish";
 import type { AudioServiceClient } from "../providers/audio-service";
 import { KokoroTTSProvider } from "../providers/tts";
 import { FFMPEG } from "../util/ffmpeg";
@@ -41,6 +41,7 @@ import { run } from "../util/proc";
 import { parseVoices, sampleLine, styleCards, voiceLang, voiceSpeaks, type HarnessCache } from "./catalog";
 import type { ChannelService } from "./channels";
 import { ensureSceneThumb, fileResponse, resolvePreview, resolveRunFile } from "./files";
+import { createVideoForUser, llmParamsOf, withUserLock } from "./create-video";
 import { errorBody, HttpError, inputError, isSafeId, issuesFromZod, paywallError, readBody, readJsonObject } from "./http";
 import type { JobQueue } from "./queue";
 import type { SettingsStore } from "./settings";
@@ -65,6 +66,10 @@ export interface ServerDeps {
   previewsDir: string;
   /** Called when Settings switch to another harness. */
   onHarnessChange?: (harness: HarnessId) => void;
+  /** YouTube publishing (docs/decisions/phase-5.md §7); without it the /api/youtube routes don't exist. */
+  youtube?: YouTubeSetup;
+  /** The content calendar's planner (docs/decisions/phase-5.md §9); without it the /api/calendar routes don't exist. */
+  calendar?: CalendarPlanner;
 }
 
 const ACTIVE = new Set(["queued", "running"]);
@@ -116,50 +121,9 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
 
   const uid = (c: Context<AppEnv>) => c.get("userId");
 
-  // One plan check and creation at a time per user, so two quick requests can't both take the last video.
-  const userLocks = new Map<string, Promise<unknown>>();
-  const withUserLock = async <T>(userId: string, fn: () => Promise<T>): Promise<T> => {
-    const run = (userLocks.get(userId) ?? Promise.resolve()).then(fn, fn);
-    const tail = run.catch(() => undefined);
-    userLocks.set(userId, tail);
-    try {
-      return await run;
-    } finally {
-      if (userLocks.get(userId) === tail) userLocks.delete(userId);
-    }
-  };
-
-  /**
-   * The plan rules for a new video or a duplicate (docs/decisions/phase-5.md §3), in the order the upgrade
-   * popup names them: the video count, the style, then the watermark. Returns whether to burn the
-   * watermark in: always on Free (asking for none is a 402), off on Premium unless asked for.
-   */
-  const checkNewVideo = async (userId: string, style: Style, askedWatermark: boolean | null): Promise<boolean> => {
-    const usage = await usageSummary(db, userId);
-    const limits = PLANS[usage.plan].limits;
-    if (limits.videos !== null && usage.videosUsed >= limits.videos) throw paywallError("video-limit", usage.plan, { resetsAt: usage.periodEnd });
-    if (!planAllowsStyle(usage.plan, style)) throw paywallError("locked-style", usage.plan, { style });
-    if (limits.watermark && askedWatermark === false) throw paywallError("watermark", usage.plan);
-    return limits.watermark || askedWatermark === true;
-  };
-
-  /** The input's style, after the same checks prepareRun makes (a bad input is a 400 before any plan rule). */
-  const styleOfInput = (input: unknown, prefix = ""): Style => {
-    try {
-      const parsed = parseVideoInput(input);
-      const problems = inputProblems(cfg, parsed);
-      if (problems.length) throw new InputValidationError(problems);
-      return parsed.style;
-    } catch (e) {
-      if (e instanceof InputValidationError) throw inputError(e, prefix);
-      throw e;
-    }
-  };
-
-  const llmParams = () => {
-    const s = settings.get();
-    return { harness: s.harness, ...(s.model ? { model: s.model } : {}) };
-  };
+  // New videos (the form, duplicates, the calendar) all go through createVideoForUser: one lock, one set of plan rules.
+  const creating = { cfg, db, queue, settings };
+  const llmParams = () => llmParamsOf(settings);
 
   let audioStarting: Promise<void> | null = null;
   const audioDown = (): never => {
@@ -312,29 +276,10 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const sent = await readJsonObject(c);
     const parsed = CreateVideoRequestSchema.safeParse(sent);
     if (!parsed.success) throw new HttpError(400, "The request has problems", issuesFromZod(parsed.error));
-    const s = settings.get();
-    let raw = parsed.data.input;
-    // The Settings voice when the input names none.
-    if (raw && typeof raw === "object" && !Array.isArray(raw) && !("voice" in raw)) raw = { ...raw, voice: s.defaultVoice };
-    const style = styleOfInput(raw);
     // Only a watermark the request names explicitly is "asked for"; the schema's default is not.
     const asked = typeof sent.watermark === "boolean" ? sent.watermark : null;
-    return withUserLock(userId, async () => {
-      const watermark = await checkNewVideo(userId, style, asked);
-      const projectId = await ensureUserProject(db, userId);
-      let runId: string;
-      let format: string;
-      try {
-        const run = await prepareRun({ input: raw, watermark, projectId }, db);
-        [runId, format] = [run.runId, run.input.format];
-      } catch (e) {
-        if (e instanceof InputValidationError) throw inputError(e);
-        throw e;
-      }
-      const job = await queue.enqueue(runId, "generate", llmParams());
-      await recordEvent(db, userId, "video_generated", { videoId: runId, style, format, watermark });
-      return c.json({ id: runId, job }, 201);
-    });
+    const made = await createVideoForUser(creating, userId, parsed.data.input, { watermark: asked });
+    return c.json({ id: made.id, job: made.job }, 201);
   });
 
   app.get("/api/videos/:id", async (c) => c.json(await videos.detail(videoId(c), uid(c))));
@@ -354,24 +299,14 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const body = await readBody(c, DuplicateRequestSchema);
     const source = readJson<Record<string, unknown>>(path.join(videos.dir(id), "input.json"));
     const input = { ...source, ...body.patch };
-    const style = styleOfInput(input, "patch");
-    return withUserLock(userId, async () => {
-      // A duplicate is a new video: it counts, and follows the plan now (not the source's watermark).
-      const watermark = await checkNewVideo(userId, style, null);
-      const projectId = await ensureUserProject(db, userId);
-      let runId: string;
-      let format: string;
-      try {
-        const run = await prepareRun({ input, watermark, projectId }, db);
-        [runId, format] = [run.runId, run.input.format];
-      } catch (e) {
-        if (e instanceof InputValidationError) throw inputError(e, "patch");
-        throw e;
-      }
-      const job = await queue.enqueue(runId, "duplicate", { fresh: body.fresh, from: id, ...llmParams() });
-      await recordEvent(db, userId, "video_generated", { videoId: runId, style, format, watermark, duplicateOf: id });
-      return c.json({ id: runId, job }, 201);
+    // A duplicate is a new video: it counts, and follows the plan now (not the source's watermark).
+    const made = await createVideoForUser(creating, userId, input, {
+      kind: "duplicate",
+      params: { fresh: body.fresh, from: id },
+      event: { duplicateOf: id },
+      issuePrefix: "patch",
     });
+    return c.json({ id: made.id, job: made.job }, 201);
   });
 
   app.post("/api/videos/:id/scenes/:idx/regenerate", async (c) => {
@@ -462,6 +397,38 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     await channels.remove(c.req.param("id"), uid(c));
     return c.body(null, 204);
   });
+
+  /* ---------- YouTube ---------- */
+
+  if (deps.youtube) registerYouTubeRoutes(app, { db, videos, ...deps.youtube });
+
+  /* ---------- Calendar ---------- */
+
+  if (deps.calendar) {
+    registerCalendarRoutes(app, {
+      cfg,
+      db,
+      videos,
+      settings,
+      planner: deps.calendar,
+      // Product days read the page through the product reader's own route, when it exists.
+      readProduct: async (userId, url) => {
+        const res = await app.request(`http://127.0.0.1:${deps.port}/api/product/preview`, {
+          method: "POST",
+          headers: { "x-strix-internal": deps.internalKey, "x-strix-user": userId, "content-type": "application/json" },
+          body: JSON.stringify({ url }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!res.ok) return null;
+        const brief = ProductBriefSchema.safeParse(await res.json().catch(() => null));
+        return brief.success ? brief.data : null;
+      },
+    });
+  }
+
+  /* ---------- Product pages (docs/decisions/phase-5.md §8) ---------- */
+
+  registerProductRoutes(app, { cfg, db, settings, videos });
 
   /* ---------- Files ---------- */
 

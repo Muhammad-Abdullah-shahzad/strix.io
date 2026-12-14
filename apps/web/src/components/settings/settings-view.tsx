@@ -9,9 +9,6 @@ import { HarnessSection } from "./harness-section";
 import { SettingsRow, SettingsSection } from "./section";
 import { SystemSection } from "./system-section";
 
-/** One calm, centred column. */
-const COLUMN = "max-w-[800px]";
-
 export function SettingsView() {
   const qc = useQueryClient();
   const settings = useQuery({ queryKey: qk.settings, queryFn: api.settings });
@@ -24,12 +21,13 @@ export function SettingsView() {
 
   return (
     <>
+      {/* One calm, narrower column (800px). The account and plan are in the sidebar. */}
       <PageHeader
-        className={COLUMN}
+        width="narrow"
         title="Settings"
         description="The AI that writes your videos, what new videos start with, and how this computer is doing."
       />
-      <PageBody className={COLUMN}>
+      <PageBody width="narrow">
         {/* Once loaded, keep showing the settings through a failed refresh (the engine restarting); System says it's offline. */}
         {settings.data ? (
           <>
@@ -63,7 +61,7 @@ function SectionPlaceholder({ id, index, title, rows }: { id: string; index: num
       <div role="status" aria-label={`Loading ${title.toLowerCase()}`}>
         {rows.map((label, i) => (
           <SettingsRow key={i} label={label}>
-            <span className="block h-10 w-full max-w-[420px] animate-pulse rounded-[10px] bg-raised" />
+            <span className="block h-10 w-full max-w-[420px] skeleton rounded-[10px] bg-sand" />
           </SettingsRow>
         ))}
       </div>

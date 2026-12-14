@@ -128,7 +128,7 @@ function friendly(field: FieldKey | "form", code: string, fallback: string): str
     case "handle":
       return code === "too_big" ? "Keep the handle to 30 characters or fewer" : fallback;
     case "accent":
-      return "Use a hex colour like #FF5A1F";
+      return "Use a hex colour like #ED7207";
     case "bannedTopics":
       return code === "too_big" ? "Add up to 50 topics" : "Topics can't be empty";
     default:
@@ -287,7 +287,7 @@ export function ChannelForm({
 
   return (
     <form ref={formRef} id={`${formKey}-form`} noValidate onSubmit={onSubmit} className="relative px-8 pt-8 pb-7 sm:px-11">
-      <p className="text-[14px] text-flame">{profile ? "Editing this channel" : "New channel"}</p>
+      <p className="text-[14px] text-orange-ink">{profile ? "Editing this channel" : "New channel"}</p>
 
       {/* The name: the banner's title, now editable. */}
       <label htmlFor={fieldId("name")} className="sr-only">
@@ -305,9 +305,9 @@ export function ChannelForm({
         }}
         placeholder="Name your channel"
         autoComplete="off"
-        className="display mt-1 block w-full bg-transparent text-[clamp(32px,3.2vw,44px)] leading-[1.15] caret-ember outline-none placeholder:text-muted-foreground/35"
+        className="display mt-1 block w-full bg-transparent text-[clamp(26px,2.4vw,32px)] leading-[1.15] caret-ember outline-none placeholder:text-muted-foreground/55"
       />
-      <div className="relative mt-2 h-[2px] overflow-hidden rounded-full bg-[rgba(255,180,140,.14)]">
+      <div className="relative mt-2 h-[2px] overflow-hidden rounded-full bg-foreground/8">
         <motion.div
           className={cn("absolute inset-0 origin-left", !nameError && "fire-bar")}
           style={nameError ? { background: "var(--destructive)" } : undefined}
@@ -328,7 +328,7 @@ export function ChannelForm({
         onBlur={() => touch("niche")}
         placeholder="What it's about, in a line (optional)"
         autoComplete="off"
-        className="mt-4 block w-full max-w-[64ch] bg-transparent text-[17px] text-foreground/85 caret-ember outline-none placeholder:text-muted-foreground/50"
+        className="mt-4 block w-full max-w-[64ch] bg-transparent text-[17px] text-foreground/85 caret-ember outline-none placeholder:text-muted-foreground/75"
       />
       <FieldMessage id={fieldId("niche")} error={nicheError} />
 

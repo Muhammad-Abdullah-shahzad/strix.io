@@ -4,6 +4,7 @@
  * flame frames and glow at night; other colours take the set's time-of-day palette swap.
  */
 import React from "react";
+import { withEverydayProps } from "@strix/shared";
 import { SCENE_PROPS, type SceneProp, type TimeOfDay } from "@strix/shared";
 import type { HeldPropProps, PropArtProps } from "../../types";
 import { PX, pixelShadow } from "./character";
@@ -13,7 +14,7 @@ import { tickOf } from "./poses";
 import { Grid, cid, gridPaths, hash01, Lru, PixelPaths, type PathPart } from "./raster";
 
 /** Nominal size in art pixels (outline included). */
-export const ART_SIZE: Record<SceneProp, [number, number]> = {
+export const ART_SIZE: Record<SceneProp, [number, number]> = withEverydayProps({
   "coin-pile": [12, 6],
   "money-bag": [10, 12],
   "treasure-chest": [16, 13],
@@ -50,13 +51,13 @@ export const ART_SIZE: Record<SceneProp, [number, number]> = {
   gate: [46, 48],
   rocket: [28, 74],
   planet: [62, 36],
-};
+});
 
 export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = Object.fromEntries(
   SCENE_PROPS.map((k) => [k, { width: ART_SIZE[k][0] * PX, height: ART_SIZE[k][1] * PX }]),
 ) as Record<SceneProp, { width: number; height: number }>;
 
-export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
+export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = withEverydayProps({
   "coin-pile": "front",
   "money-bag": "front",
   "treasure-chest": "front",
@@ -93,7 +94,7 @@ export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
   gate: "back",
   rocket: "back",
   planet: "back",
-};
+});
 
 /** Props that give light (glow at night, flame frames). */
 const LIGHTS: Partial<Record<SceneProp, { x: number; y: number; r: number }>> = {
@@ -174,7 +175,7 @@ function glassWindow(c: Ctx, x: number, y: number, w: number, h: number, frame: 
 
 /* ---------------------------------------------------------------- the props */
 
-const DRAW: Record<SceneProp, (c: Ctx) => void> = {
+const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
   "coin-pile": (c) => {
     const G = rampOf(c, MAT.gold);
     art(c, ["....YYGG....", "..YGGgGGGg..", ".YGgGGGgGGg.", "YGGGgGGGGgGg", "gGgggGggGggg"], -6, -6, { Y: G.l, G: G.b, g: G.d });
@@ -837,7 +838,7 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = {
       c.g.rect(cx + x, cy + y, 1, 2, Math.abs(x) > 24 ? Rg.d : x < 0 ? Rg.l : Rg.b);
     }
   },
-};
+});
 
 /** Little star glints (coins, gold, lightbulb). */
 function sparkle(c: Ctx, a: readonly [number, number], b: readonly [number, number]): void {

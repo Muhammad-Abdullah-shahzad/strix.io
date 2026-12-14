@@ -1,4 +1,5 @@
 import React from "react";
+import { withEverydayHeld, withEverydayProps } from "@strix/shared";
 import type { HandheldProp, SceneProp } from "@strix/shared";
 import type { HeldPropProps, PropArtProps } from "../types";
 import { HELD_ART } from "./held";
@@ -30,7 +31,7 @@ import {
  * drawn silhouette's bounding box, base centre at (0,0). Ambient effects (smoke, glow, flag wave, sparks)
  * may reach a little beyond it.
  */
-export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = {
+export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = withEverydayProps({
   // small, at the actors' feet
   "coin-pile": { width: 130, height: 56 },
   "money-bag": { width: 96, height: 116 },
@@ -70,10 +71,10 @@ export const PROP_SIZE: Record<SceneProp, { width: number; height: number }> = {
   gate: { width: 568, height: 602 },
   rocket: { width: 340, height: 912 },
   planet: { width: 760, height: 440 },
-};
+});
 
 /** Depth layer: "back" behind the actors, "mid" beside them, "front" at their feet (drawn over them). */
-export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
+export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = withEverydayProps({
   "coin-pile": "front",
   "money-bag": "front",
   "treasure-chest": "front",
@@ -110,9 +111,9 @@ export const PROP_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
   gate: "back",
   rocket: "back",
   planet: "back",
-};
+});
 
-const SCENE_ART: Record<SceneProp, Art> = {
+const SCENE_ART: Record<SceneProp, Art> = withEverydayProps({
   "coin-pile": CoinPile,
   "money-bag": MoneyBag,
   "treasure-chest": TreasureChest,
@@ -149,7 +150,7 @@ const SCENE_ART: Record<SceneProp, Art> = {
   wheat: Wheat,
   barrel: Barrel,
   fire: Fire,
-};
+});
 
 /** A scene prop in stage units, base centre at (0,0), y up is negative. Ambient motion comes from `frame`. */
 export const PropArt: React.FC<PropArtProps> = ({ kind, frame, fps, seed, theme, time }) => {
@@ -167,7 +168,7 @@ export const HeldProp: React.FC<HeldPropProps> = (props) => {
 };
 
 /** Held props whose face covers the hand: draw the fist before (behind) the prop. */
-export const HELD_HAND_BEHIND: Record<HandheldProp, boolean> = {
+export const HELD_HAND_BEHIND: Record<HandheldProp, boolean> = withEverydayHeld({
   coin: false,
   "money-bag": false,
   scroll: false,
@@ -182,4 +183,4 @@ export const HELD_HAND_BEHIND: Record<HandheldProp, boolean> = {
   "test-tube": false,
   lightbulb: false,
   bread: false,
-};
+});

@@ -6,6 +6,7 @@
  * motion (clouds of smoke, water shimmer, fireflies, gears) is a few elements per frame.
  */
 import React from "react";
+import { withEverydaySets } from "@strix/shared";
 import { AbsoluteFill } from "remotion";
 import type { CartoonSet } from "@strix/shared";
 import type { Camera, SetProps } from "../../types";
@@ -14,7 +15,7 @@ import { type Builder, type Built, makeGeo, MOODS, type SC, wallTone, WALLS } fr
 import { classroom, factory, home, lab, office, palace } from "./sets_in";
 import { ancientCity, battlefield, countryside, desert, forest, harbor, market, modernCity, mountains, ocean, space, village } from "./sets_out";
 
-const BUILDERS: Record<CartoonSet, Builder> = {
+const BUILDERS: Record<CartoonSet, Builder> = withEverydaySets({
   "ancient-city": ancientCity,
   palace,
   battlefield,
@@ -33,7 +34,7 @@ const BUILDERS: Record<CartoonSet, Builder> = {
   factory,
   space,
   home,
-};
+});
 
 const INSIDE = new Set<CartoonSet>(["palace", "office", "classroom", "lab", "factory", "home"]);
 const DEPTH = { sky: 0.1, far: 0.3, mid: 0.6, ground: 1, fore: 1 } as const;

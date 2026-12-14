@@ -1,7 +1,7 @@
 /**
  * POST /api/billing/checkout/:id/confirm: the test checkout's "Confirm test upgrade". Writes a subscription
  * (provider "test", Premium, active, one month or year from now), records subscription_started and
- * answers with the updated MeResponse.
+ * answers with the updated MeResponse. Confirming the same checkout again changes nothing.
  */
 import { recordEvent } from "@strix/db";
 import { buildMe } from "@/lib/server/account";
@@ -14,8 +14,9 @@ export function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const { id } = await ctx.params;
     const provider = paymentProvider();
     const confirmed = await provider.confirmCheckout({ userId: user.id, checkoutId: id });
-    await startSubscription(db, user.id, provider.id, confirmed);
-    await recordEvent(db, user.id, "subscription_started", { plan: "premium", interval: confirmed.interval, provider: provider.id });
+    if (await startSubscription(db, user.id, provider.id, confirmed)) {
+      await recordEvent(db, user.id, "subscription_started", { plan: "premium", interval: confirmed.interval, provider: provider.id });
+    }
     return json(await buildMe(db, user.id));
   });
 }

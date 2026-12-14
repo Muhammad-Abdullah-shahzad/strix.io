@@ -29,7 +29,17 @@ export function queueLabel(position: number | null): string {
   return `${ordinal(position)} in line`;
 }
 
-export const stepLabel = (step: string): string => STEP_LABELS[step as StepId] ?? step;
+/** Labels that replace STEP_LABELS for one video (product videos read the product page in the research slot). */
+export type StepLabels = Partial<Record<string, string>>;
+
+/** Product videos (scriptMode "ai-product"): the first step reads the product page instead of researching. */
+export const PRODUCT_STEP_LABELS: StepLabels = { research: "Reading the product page" };
+
+/** The step labels for a video, from its input (unknown or older videos: the usual labels). */
+export const stepLabelsFor = (input: { scriptMode?: string } | null | undefined): StepLabels | undefined =>
+  input?.scriptMode === "ai-product" ? PRODUCT_STEP_LABELS : undefined;
+
+export const stepLabel = (step: string, labels?: StepLabels): string => labels?.[step] ?? STEP_LABELS[step as StepId] ?? step;
 
 /** What a step does to one scene, for "scene 2/11" progress labels. */
 const SCENE_VERBS: Partial<Record<string, string>> = {
@@ -148,12 +158,12 @@ export interface TimelineRow extends StepState {
 }
 
 /** The 11 timeline steps (meta folded into package). Jobs other than "generate" show only their own steps. */
-export function timelineRows(steps: readonly StepState[]): TimelineRow[] {
+export function timelineRows(steps: readonly StepState[], labels?: StepLabels): TimelineRow[] {
   const byStep = new Map(steps.map((s) => [s.step, s]));
   const meta = byStep.get("meta") ?? null;
   return TIMELINE_STEPS.filter((step) => !steps.length || byStep.has(step)).map((step) => ({
     ...(byStep.get(step) ?? waiting(step)),
-    label: STEP_LABELS[step],
+    label: stepLabel(step, labels),
     meta: step === "package" && meta && meta.status !== "waiting" && meta.status !== "skipped" ? meta : null,
   }));
 }
@@ -214,7 +224,7 @@ export interface LogLine {
   text: string;
 }
 
-export function logLines(events: readonly ProgressEvent[]): LogLine[] {
+export function logLines(events: readonly ProgressEvent[], labels?: StepLabels): LogLine[] {
   const lines: LogLine[] = [];
   // Progress ticks are frequent (render workers run in parallel): log one line per 10% per step.
   const lastBucket = new Map<string, number>();
@@ -233,7 +243,7 @@ export function logLines(events: readonly ProgressEvent[]): LogLine[] {
           });
         break;
       case "step": {
-        const label = stepLabel(e.step);
+        const label = stepLabel(e.step, labels);
         const msg = e.message ? `: ${e.message}` : "";
         if (e.status === "started") {
           lastBucket.delete(e.step);
@@ -260,8 +270,8 @@ export function logLines(events: readonly ProgressEvent[]): LogLine[] {
           tone: "info",
           step: e.step,
           text: plain
-            ? `${plain}, ${stepLabel(e.step).toLowerCase()} at ${clampPct(e.pct)}%`
-            : `${stepLabel(e.step)} at ${clampPct(e.pct)}%`,
+            ? `${plain}, ${stepLabel(e.step, labels).toLowerCase()} at ${clampPct(e.pct)}%`
+            : `${stepLabel(e.step, labels)} at ${clampPct(e.pct)}%`,
         });
         break;
       }

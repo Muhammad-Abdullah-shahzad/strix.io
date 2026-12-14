@@ -1,0 +1,25 @@
+{
+  "templateId": "product",
+  "hookType": "question",
+  "hook": "Why do your new habits always fall apart by day four?",
+  "body": [
+    "Big goals are heavy, and one missed day feels like failure.",
+    "Brightloop breaks every habit into one small daily loop.",
+    "You check it off in one tap, straight from your home screen.",
+    "A calendar colours in every day you kept it, so your streak is right there.",
+    "Each habit gets one quiet reminder at the time you pick, never a flood.",
+    "It works offline, and you can share a loop with a friend to keep each other going.",
+    "Every loop lives on your phone and on your desktop."
+  ],
+  "payoff": "Small loops, kept daily, add up to the habit you actually wanted.",
+  "cta": "Start your free trial of Brightloop today.",
+  "fullText": "Why do your new habits always fall apart by day four? Big goals are heavy, and one missed day feels like failure. Brightloop breaks every habit into one small daily loop. You check it off in one tap, straight from your home screen. A calendar colours in every day you kept it, so your streak is right there. Each habit gets one quiet reminder at the time you pick, never a flood. It works offline, and you can share a loop with a friend to keep each other going. Every loop lives on your phone and on your desktop. Small loops, kept daily, add up to the habit you actually wanted. Start your free trial of Brightloop today.",
+  "factRefs": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

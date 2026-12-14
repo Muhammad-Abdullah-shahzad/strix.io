@@ -1,53 +1,51 @@
 /**
- * The hero: a fire-lit outcome headline, one line under it, the prompt box (the product's first step),
- * and the turning row of real Strix videos beneath, rising out of the ember light.
- * The headline is server-rendered and animates with CSS, so it paints before any JavaScript runs.
+ * The hero: centered poster headline and subtitle under a React Bits Aurora curtain in cobalt and
+ * sky blue.
  */
-import type { CSSProperties } from "react";
-import { HeroFan } from "./hero-fan";
-import { HeroPrompt } from "./hero-prompt";
+import { Fragment } from "react";
+import { HeroBackdrop } from "./hero-backdrop";
+import { HeroStage } from "./hero-stage";
 
-const LINES = [["One", "sentence", "in."], ["A", "finished", "video", "out."]];
+const WORDS: Array<{ w: string; hot?: boolean }> = [
+  { w: "One" },
+  { w: "sentence" },
+  { w: "in." },
+  { w: "Finished", hot: true },
+  { w: "video", hot: true },
+  { w: "out.", hot: true },
+];
 
 export function Hero() {
-  let n = 0;
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 sm:pt-32">
-      {/* The ember light behind the phones. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[78%]"
-        style={{
-          background:
-            "radial-gradient(52% 62% at 50% 100%, rgba(255,77,26,.5), rgba(179,32,15,.2) 46%, transparent 76%), radial-gradient(34% 40% at 18% 100%, rgba(255,138,43,.2), transparent 70%), radial-gradient(34% 40% at 84% 100%, rgba(255,138,43,.18), transparent 70%)",
-        }}
-      />
-      <div className="mx-auto max-w-[1180px] px-5 text-center sm:px-8">
-        <h1 id="hero-title" className="display text-[clamp(44px,7.6vw,112px)] leading-[0.94] tracking-[-0.045em]">
-          {LINES.map((line, li) => (
-            <span key={li} className="block">
-              {line.map((word, wi) => (
-                <span key={wi}>
-                  <span className="mk-word fire-text pb-[0.08em]" style={{ "--i": n++ } as CSSProperties}>
-                    {word}
-                  </span>
-                  {wi < line.length - 1 ? " " : null}
-                </span>
-              ))}
-            </span>
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -bottom-[20%] -z-10">
+        <HeroBackdrop />
+      </div>
+
+      <HeroStage>
+        <h1
+          id="hero-title"
+          className="poster mk-words text-[clamp(36px,4.3vw,74px)] leading-[0.94] text-balance text-[#09133a] lg:whitespace-nowrap"
+        >
+          {WORDS.map(({ w, hot }, i) => (
+            <Fragment key={w}>
+              <span
+                style={{ "--i": i } as React.CSSProperties}
+                className={hot ? "bg-[linear-gradient(120deg,#1e3fd8_0%,#2563eb_55%,#0284c7_100%)] bg-clip-text text-transparent" : undefined}
+              >
+                {w}
+              </span>
+              {i < WORDS.length - 1 ? " " : null}
+            </Fragment>
           ))}
         </h1>
         <p
-          className="mk-after mx-auto mt-5 max-w-[62ch] text-[clamp(17px,1.6vw,21px)] leading-snug text-balance text-muted-foreground"
-          style={{ "--d": "0.55s" } as CSSProperties}
+          className="mk-in mt-5 max-w-[38ch] text-[clamp(16px,1.4vw,19.5px)] leading-relaxed text-pretty text-[#2f467d] sm:mt-6"
+          style={{ "--d": "0.25s" } as React.CSSProperties}
         >
-          Script, voice and every drawn scene, made on the AI you already use.
+          Type a topic. Strix writes, voices and draws a faceless video on the AI you already use.
         </p>
-        <div className="mk-after mx-auto mt-8 max-w-[760px]" style={{ "--d": "0.7s" } as CSSProperties}>
-          <HeroPrompt />
-        </div>
-      </div>
-      <HeroFan />
+      </HeroStage>
     </section>
   );
 }

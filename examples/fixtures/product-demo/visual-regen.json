@@ -1,0 +1,170 @@
+{
+  "s1": {
+    "visualPrompt": "The product's name over its promise",
+    "onScreenText": "",
+    "transition": "zoom",
+    "sfx": "hit",
+    "visual": {
+      "component": "BulletReveal",
+      "props": {
+        "title": "Brightloop",
+        "bullets": [
+          "Small daily loops",
+          "One tap a day"
+        ],
+        "icon": "Repeat"
+      }
+    }
+  },
+  "s2": {
+    "visualPrompt": "Heavy goals against one missed day",
+    "onScreenText": "The usual way",
+    "transition": "wipe",
+    "sfx": "whoosh",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "items": [
+          {
+            "icon": "Mountain",
+            "label": "Big goals"
+          },
+          {
+            "icon": "CalendarX",
+            "label": "One missed day"
+          }
+        ]
+      }
+    }
+  },
+  "s3": {
+    "visualPrompt": "One small loop",
+    "onScreenText": "",
+    "transition": "zoom",
+    "sfx": "none",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "title": "One small daily loop",
+        "icon": "Repeat"
+      }
+    }
+  },
+  "s4": {
+    "visualPrompt": "One tap from the home screen",
+    "onScreenText": "One tap",
+    "transition": "slide-up",
+    "sfx": "pop",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "title": "One tap",
+        "subtitle": "From your home screen",
+        "icon": "Smartphone"
+      }
+    }
+  },
+  "s5": {
+    "visualPrompt": "The streak calendar",
+    "onScreenText": "",
+    "transition": "slide-left",
+    "sfx": "none",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "items": [
+          {
+            "icon": "Calendar",
+            "label": "Every kept day"
+          },
+          {
+            "icon": "Flame",
+            "label": "Your streak"
+          }
+        ]
+      }
+    }
+  },
+  "s6": {
+    "visualPrompt": "One quiet reminder",
+    "onScreenText": "Reminders",
+    "transition": "fade",
+    "sfx": "click",
+    "visual": {
+      "component": "BulletReveal",
+      "props": {
+        "title": "Reminders",
+        "bullets": [
+          "One per habit",
+          "At the time you pick"
+        ],
+        "icon": "Bell"
+      }
+    }
+  },
+  "s7": {
+    "visualPrompt": "Offline and shared",
+    "onScreenText": "",
+    "transition": "blur",
+    "sfx": "none",
+    "visual": {
+      "component": "IconGrid",
+      "props": {
+        "items": [
+          {
+            "icon": "WifiOff",
+            "label": "Works offline"
+          },
+          {
+            "icon": "Users",
+            "label": "Share a loop"
+          }
+        ]
+      }
+    }
+  },
+  "s8": {
+    "visualPrompt": "Phone and desktop",
+    "onScreenText": "Everywhere",
+    "transition": "slide-left",
+    "sfx": "pop",
+    "visual": {
+      "component": "TitleCard",
+      "props": {
+        "title": "Phone and desktop",
+        "icon": "Monitor"
+      }
+    }
+  },
+  "s9": {
+    "visualPrompt": "Small loops add up",
+    "onScreenText": "",
+    "transition": "fade",
+    "sfx": "riser",
+    "visual": {
+      "component": "BulletReveal",
+      "props": {
+        "title": "Small loops add up",
+        "bullets": [
+          "Kept daily",
+          "The habit you wanted"
+        ],
+        "icon": "TrendingUp"
+      }
+    }
+  },
+  "s10": {
+    "visualPrompt": "The call to action",
+    "onScreenText": "",
+    "transition": "zoom",
+    "sfx": "none",
+    "visual": {
+      "component": "Outro",
+      "props": {
+        "cta": "Try Brightloop",
+        "subtext": "Small loops, kept daily",
+        "icon": "Rocket"
+      }
+    }
+  }
+}

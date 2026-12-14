@@ -1,6 +1,6 @@
 /**
  * Home's numbers, all derived from the person's own library (docs/decisions/phase-5.md §4):
- * this week's count against the weekly goal, the streak, the video to continue, milestones, win-back.
+ * this week's count against the weekly goal, the streak, the video to continue, win-back.
  *
  * A week runs Monday to Sunday in local time. Failed and cancelled videos don't count (as with the
  * plan limits). A week is part of the streak when it met the goal; the week in progress only joins
@@ -35,20 +35,13 @@ export interface HomeStats {
   winBack: boolean;
   /** The video to continue: the one being made, else the newest. */
   continueWith: VideoSummary | null;
-  milestones: Milestone[];
 }
 
-export interface Milestone {
-  id: "first" | "five" | "streak";
-  label: string;
-  done: boolean;
-  /** 0–1 toward it. */
-  progress: number;
-  /** What's left, in words ("2 to go"). */
-  left: string;
-}
-
-export function homeStats(videos: readonly VideoSummary[], goalPerWeek: number | undefined, now = Date.now()): HomeStats {
+export function homeStats(
+  videos: readonly VideoSummary[],
+  goalPerWeek: number | undefined,
+  now = Date.now(),
+): HomeStats {
   const goal = Math.max(1, goalPerWeek ?? 3);
   const counted = videos.filter(counts);
   const byWeek = new Map<number, number>();
@@ -74,30 +67,16 @@ export function homeStats(videos: readonly VideoSummary[], goalPerWeek: number |
   const daysAway = newest === null ? null : Math.floor((now - newest) / DAY);
 
   const sorted = videos.slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  const making = (v: VideoSummary) => beingMade(v) || (isJobActive(v.job) && (v.job.kind === "generate" || v.job.kind === "duplicate"));
+  const making = (v: VideoSummary) =>
+    beingMade(v) || (isJobActive(v.job) && (v.job.kind === "generate" || v.job.kind === "duplicate"));
   // The one running now beats ones waiting in line.
-  const active = sorted.find((v) => making(v) && (v.job?.status === "running" || (v.status === "generating" && !isJobActive(v.job)))) ?? sorted.find(making);
+  const active =
+    sorted.find(
+      (v) => making(v) && (v.job?.status === "running" || (v.status === "generating" && !isJobActive(v.job))),
+    ) ?? sorted.find(making);
   const continueWith = active ?? sorted[0] ?? null;
 
   const made = videos.filter(finished).length;
-  const milestones: Milestone[] = [
-    { id: "first", label: "First video", done: made >= 1, progress: Math.min(1, made), left: "your first one" },
-    {
-      id: "five",
-      label: "5 videos",
-      done: made >= 5,
-      // Toward 5 from the first one (the trail's stops sit at 1 and 5).
-      progress: Math.min(1, Math.max(0, (made - 1) / 4)),
-      left: `${Math.max(0, 5 - made)} to go`,
-    },
-    {
-      id: "streak",
-      label: "4-week streak",
-      done: streak >= 4,
-      progress: Math.min(1, streak / 4),
-      left: `${Math.max(0, 4 - streak)} ${4 - streak === 1 ? "week" : "weeks"} to go`,
-    },
-  ];
 
   return {
     thisWeek,
@@ -108,7 +87,6 @@ export function homeStats(videos: readonly VideoSummary[], goalPerWeek: number |
     daysAway,
     winBack: daysAway !== null && daysAway >= 7 && !active,
     continueWith,
-    milestones,
   };
 }
 
@@ -119,4 +97,59 @@ export function greeting(name: string | null, hour = new Date().getHours()): str
   if (hour < 12) return `Good morning${who}.`;
   if (hour < 18) return `Good afternoon${who}.`;
   return `Good evening${who}.`;
+}
+
+/* ---------- The dashboard's numbers ---------- */
+
+export interface GrowthPoint {
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  /** Videos started that day. */
+  made: number;
+  /** Videos in the library by the end of that day. */
+  total: number;
+}
+
+const localDate = (t: number) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** The library's size day by day over the last `days` days (today last). Failed and cancelled videos don't count. */
+export function libraryGrowth(videos: readonly VideoSummary[], days: number, now = Date.now()): GrowthPoint[] {
+  const perDay = new Map<string, number>();
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  let total = 0;
+  for (const v of videos) {
+    if (!counts(v)) continue;
+    const t = Date.parse(v.createdAt);
+    if (Number.isNaN(t)) continue;
+    if (t < start.getTime()) total += 1;
+    else perDay.set(localDate(t), (perDay.get(localDate(t)) ?? 0) + 1);
+  }
+  const out: GrowthPoint[] = [];
+  const day = new Date(start);
+  for (let i = 0; i < days; i++) {
+    const date = localDate(day.getTime());
+    const made = perDay.get(date) ?? 0;
+    total += made;
+    out.push({ date, made, total });
+    day.setDate(day.getDate() + 1);
+  }
+  return out;
+}
+
+/** How the library splits right now: finished, being made, and the ones that didn't finish. */
+export function libraryCounts(videos: readonly VideoSummary[]) {
+  let ready = 0;
+  let making = 0;
+  let stopped = 0;
+  for (const v of videos) {
+    if (finished(v)) ready += 1;
+    else if (beingMade(v)) making += 1;
+    else stopped += 1;
+  }
+  return { ready, making, stopped };
 }

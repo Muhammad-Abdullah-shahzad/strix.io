@@ -36,6 +36,7 @@ import {
   queueLabel,
   runningStep,
   stepLabel,
+  stepLabelsFor,
   timelineRows,
   type Phase,
 } from "./progress-model";
@@ -101,12 +102,16 @@ function ProgressSession({
     return applyEvents(job.steps, log.slice(from));
   }, [job, log, mark.last]);
 
+  // Product videos call their first step "Reading the product page" (the input says which kind this is).
+  const detail = useQuery({ queryKey: qk.video(id), queryFn: () => api.video(id), staleTime: 60_000 });
+  const labels = stepLabelsFor(detail.data?.input);
+
   const phase = phaseOf(job, summary, done, stream.state === "error");
-  const rows = useMemo(() => timelineRows(steps), [steps]);
+  const rows = useMemo(() => timelineRows(steps, labels), [steps, labels]);
   const current = runningStep(job, steps);
   const failedStep = steps.find((s) => s.status === "failed") ?? null;
   const pct = phase === "done" ? 100 : overallProgress(steps, job?.progress ?? 0);
-  const lines = useMemo(() => logLines(log), [log]);
+  const lines = useMemo(() => logLines(log, labels), [log, labels]);
 
   const live = phase === "running" || phase === "queued";
   const now = useNow(live && !!job?.startedAt);
@@ -164,12 +169,12 @@ function ProgressSession({
       ? `Queued. ${queueLabel(job?.queuePosition ?? null)}.`
       : phase === "running"
         ? current
-          ? `${stepLabel(current.step)} in progress.`
+          ? `${stepLabel(current.step, labels)} in progress.`
           : "Working."
         : phase === "done"
           ? "Done. Your video is ready."
           : phase === "failed"
-            ? `Stopped${failedStep ? ` at ${stepLabel(failedStep.step)}` : ""}.`
+            ? `Stopped${failedStep ? ` at ${stepLabel(failedStep.step, labels)}` : ""}.`
             : phase === "cancelled"
               ? "Cancelled."
               : "";
@@ -188,7 +193,7 @@ function ProgressSession({
         ? queueLabel(job?.queuePosition ?? null)
         : phase === "running"
           ? current
-            ? (plainStepMessage(current.step, current.message) ?? stepLabel(current.step))
+            ? (plainStepMessage(current.step, current.message) ?? stepLabel(current.step, labels))
             : "Starting"
           : phase === "done"
             ? "Loading the new version"
@@ -228,7 +233,7 @@ function ProgressSession({
             />
           </span>
           {live && (
-            <span className="display w-14 shrink-0 text-right text-[20px] leading-none text-glow">
+            <span className="display w-14 shrink-0 text-right text-[20px] leading-none text-orange-ink">
               <AnimatedNumber value={pct} format={(n) => `${Math.round(n)}%`} />
             </span>
           )}
@@ -288,10 +293,10 @@ function ProgressSession({
         {announcement}
       </span>
 
-      {/* The fire behind the stage: warmer while it works, cooler when it stops. */}
+      {/* The sunrise behind the stage: warmer while it works, cooler when it stops. */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 -z-10 h-[720px] w-[min(1200px,100vw)] bg-[radial-gradient(50%_45%_at_35%_50%,rgba(255,77,26,.20),rgba(255,138,43,.06)_55%,transparent_75%)]"
+        className="pointer-events-none absolute -top-40 -left-40 -z-10 h-[720px] w-[min(1200px,100vw)] bg-[radial-gradient(50%_45%_at_35%_50%,rgb(237_114_7/14%),rgb(255_178_90/6%)_55%,transparent_75%)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: heat }}
         transition={{ duration: 1.2, ease: EASE }}
@@ -318,7 +323,7 @@ function ProgressSession({
                 title={
                   phase === "running"
                     ? current
-                      ? stepLabel(current.step)
+                      ? stepLabel(current.step, labels)
                       : steps.some((s) => s.status !== "waiting" && s.status !== "skipped")
                         ? "Working"
                         : "Starting"
@@ -328,7 +333,7 @@ function ProgressSession({
                         ? "Your video is ready"
                         : phase === "failed"
                           ? failedStep
-                            ? `Stopped at ${stepLabel(failedStep.step).toLowerCase()}`
+                            ? `Stopped at ${stepLabel(failedStep.step, labels).toLowerCase()}`
                             : "Stopped before finishing"
                           : phase === "cancelled"
                             ? "Cancelled"
@@ -389,7 +394,7 @@ function ProgressSession({
               <motion.div key="failed" {...reveal} className="overflow-clip">
                 <div
                   role="alert"
-                  className="mt-8 flex max-w-[680px] flex-col gap-5 rounded-[22px] bg-[rgba(255,59,92,.06)] p-6 ring-1 ring-destructive/30"
+                  className="mt-8 flex max-w-[680px] flex-col gap-5 rounded-[22px] bg-card p-6 shadow-card ring-1 ring-destructive/30"
                 >
                   <p className="text-[16px] leading-relaxed break-words text-foreground/90">
                     {tidy(job?.error ?? failedStep?.message ?? "Something went wrong.")}
@@ -470,7 +475,7 @@ function PhaseLine({
     <p
       className={cn(
         "flex items-center gap-2.5 text-[15px] transition-colors duration-300",
-        phase === "failed" ? "text-destructive" : phase === "done" ? "text-glow" : "text-muted-foreground",
+        phase === "failed" ? "text-destructive" : phase === "done" ? "text-orange-ink" : "text-muted-foreground",
       )}
     >
       <AnimatePresence initial={false}>{phase === "running" && <LiveDot key="dot" />}</AnimatePresence>
@@ -482,7 +487,7 @@ function PhaseLine({
             initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -6 }}
-            className="text-muted-foreground/70"
+            className="text-muted-foreground"
           >
             , reconnecting
           </motion.span>
@@ -519,9 +524,9 @@ function BigFigure({ phase, pct, queuePosition }: { phase: Phase; pct: number; q
             className={cn(
               "display flex items-start pb-[0.06em] transition-colors duration-500",
               phase === "failed"
-                ? "text-destructive/75"
+                ? "text-destructive"
                 : phase === "cancelled" || phase === "connecting"
-                  ? "text-muted-foreground/60"
+                  ? "text-muted-foreground"
                   : "fire-text",
             )}
           >
@@ -587,16 +592,16 @@ function LiveDot() {
       className="relative flex size-2.5 shrink-0"
     >
       <motion.span
-        className="absolute inset-0 rounded-full bg-glow"
+        className="absolute inset-0 rounded-full bg-orange/50"
         animate={{ opacity: [0.85, 0.35, 0.85], scale: [1, 1.9, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
       />
-      <span className="relative size-2.5 rounded-full bg-glow shadow-[0_0_10px_rgba(255,194,75,.9)]" />
+      <span className="relative size-2.5 rounded-full bg-orange" />
     </motion.span>
   );
 }
 
-/** The thick fire bar. While running a soft light travels along the lit part; when done it flashes once. */
+/** The thick orange bar. While running a soft light travels along the lit part; when done it flashes once. */
 function FireBar({
   value,
   label,
@@ -624,7 +629,7 @@ function FireBar({
       aria-valuemax={100}
       aria-valuenow={Math.round(v)}
       className={cn(
-        "relative overflow-hidden rounded-full bg-raised/90 ring-1 ring-[rgba(255,180,140,.08)]",
+        "relative overflow-hidden rounded-full bg-sand ring-1 ring-border",
         size === "thick" ? "h-3.5" : "h-1.5",
         className,
       )}
@@ -632,18 +637,18 @@ function FireBar({
       <motion.div
         className={cn(
           "relative h-full overflow-hidden rounded-full",
-          tone === "live" ? "fire-bar" : tone === "error" ? "bg-destructive/80" : "bg-muted-foreground/40",
+          tone === "live" ? "fire-bar" : tone === "error" ? "bg-destructive" : "bg-muted-foreground/40",
         )}
         initial={false}
         animate={
           flash && !reduce
             ? {
                 width: `${v}%`,
-                filter: ["brightness(1)", "brightness(1.9)", "brightness(1.15)"],
+                filter: ["brightness(1)", "brightness(1.35)", "brightness(1)"],
                 boxShadow: [
-                  "0 0 14px rgba(255,100,30,.55)",
-                  "0 0 46px 6px rgba(255,194,75,.9)",
-                  "0 0 20px rgba(255,138,43,.6)",
+                  "0 0 0 0 rgba(237,114,7,0)",
+                  "0 0 0 5px rgba(237,114,7,.22)",
+                  "0 0 0 0 rgba(237,114,7,0)",
                 ],
               }
             : { width: `${v}%` }
@@ -653,7 +658,7 @@ function FireBar({
         {running && !reduce && (
           <motion.span
             aria-hidden
-            className="absolute inset-y-0 w-1/3 bg-[linear-gradient(90deg,transparent,rgba(255,240,200,.55),transparent)]"
+            className="absolute inset-y-0 w-1/3 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/55%),transparent)]"
             initial={{ left: "-35%" }}
             animate={{ left: "105%" }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.4 }}
@@ -688,7 +693,7 @@ function StyleGlimpse({ style, format, pct, phase }: { style: Style; format: For
     >
       <div
         className={cn(
-          "ember-edge relative overflow-hidden rounded-[26px] bg-card shadow-[0_40px_90px_-30px_rgba(255,77,26,.55)]",
+          "relative overflow-hidden rounded-[26px] bg-ink shadow-lift ring-1 ring-black/10",
           short ? "h-[460px] w-[259px]" : "h-[253px] w-[450px]",
         )}
       >
@@ -716,7 +721,7 @@ function StyleGlimpse({ style, format, pct, phase }: { style: Style; format: For
             still && <img src={still} alt="" className="size-full object-cover" />
           )}
         </motion.div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(transparent,rgba(18,13,11,.75))]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(transparent,rgb(27_18_12/60%))]" />
       </div>
       <figcaption className="max-w-[300px] text-[14px] text-muted-foreground">
         A sample of {card.label.toLowerCase()}.
@@ -846,11 +851,11 @@ function ProgressSkeleton({ className }: { className?: string }) {
         animate={{ opacity: [0.5, 0.85, 0.5] }}
         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
       >
-        <span className="h-4 w-36 rounded-full bg-card" />
-        <span className="mt-5 h-12 w-[min(640px,80%)] rounded-[12px] bg-card" />
-        <span className="mt-3 h-5 w-72 rounded-full bg-card" />
-        <span className="mt-12 h-[120px] w-[260px] rounded-[20px] bg-card" />
-        <span className="mt-6 h-3.5 w-full rounded-full bg-card" />
+        <span className="h-4 w-36 rounded-full bg-sand" />
+        <span className="mt-5 h-12 w-[min(640px,80%)] rounded-[12px] bg-sand" />
+        <span className="mt-3 h-5 w-72 rounded-full bg-sand" />
+        <span className="mt-12 h-[120px] w-[260px] rounded-[20px] bg-sand" />
+        <span className="mt-6 h-3.5 w-full rounded-full bg-sand" />
       </motion.div>
     </div>
   );

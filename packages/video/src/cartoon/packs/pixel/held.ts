@@ -3,6 +3,7 @@
  * (sword, spear, torch, flag) are drawn procedurally along a direction so swings stay pixel-clean.
  */
 import type { HandheldProp } from "@strix/shared";
+import { withEverydayHeld } from "@strix/shared";
 import { CLOTH, INK, MAT, WHITE, darken, lighten } from "./palette";
 import { type Grid, cid } from "./raster";
 
@@ -199,7 +200,7 @@ export function drawHeld(g: Grid, kind: HandheldProp, x: number, y: number, dir:
 }
 
 /** Height in art pixels a held item reaches above the grip when upright (for the HeldProp preview box). */
-export const HELD_EXTENT: Record<HandheldProp, number> = {
+export const HELD_EXTENT: Record<HandheldProp, number> = withEverydayHeld({
   coin: 4,
   "money-bag": 8,
   scroll: 9,
@@ -214,4 +215,4 @@ export const HELD_EXTENT: Record<HandheldProp, number> = {
   "test-tube": 8,
   lightbulb: 8,
   bread: 4,
-};
+});

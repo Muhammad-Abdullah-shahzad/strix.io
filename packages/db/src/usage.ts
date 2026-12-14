@@ -6,7 +6,7 @@
 import { PLANS, type BillingInterval, type PlanId, type SubscriptionInfo, type UsageSummary } from "@strix/shared";
 import { and, count, desc, eq, gte, inArray, lt, notInArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "./schema";
+import type * as schema from "./schema";
 import { channelProfiles, projects, subscriptions, users, videos } from "./schema";
 
 type Db = LibSQLDatabase<typeof schema>;

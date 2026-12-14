@@ -47,7 +47,7 @@ export function VideoScreen({ id }: { id: string }) {
     // Never finished: the progress view shows the steps, or the error and "Try again".
     view = "progress";
     body = (
-      <div className="mx-auto w-full max-w-[1480px] px-6 pt-8 pb-16 sm:px-10">
+      <div className="w-full px-6 pt-8 pb-16 sm:px-10">
         <BackLink />
         <ProgressView id={id} className="mt-4" />
       </div>
@@ -91,7 +91,7 @@ function BackLink({ className }: { className?: string }) {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-[1480px] px-6 pt-8 pb-16 sm:px-10">
+    <div className="w-full px-6 pt-8 pb-16 sm:px-10">
       <BackLink />
       <div className="flex min-h-[60dvh] max-w-[620px] flex-col justify-center">{children}</div>
     </div>
@@ -101,7 +101,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 function NotFound() {
   return (
     <Centered>
-      <h1 className="display fire-text pb-1 text-[clamp(34px,4vw,56px)] leading-[1.04]">This video isn&apos;t here.</h1>
+      <h1 className="display pb-1 text-[clamp(30px,3.3vw,42px)] leading-[1.06]">This video isn&apos;t here.</h1>
       <p className="mt-3 text-[17px] text-pretty text-muted-foreground">It may have been deleted, or the link is wrong. Everything you&apos;ve made is in the library.</p>
       <div className="mt-8">
         <Button asChild className="h-12 rounded-[14px] px-6 text-[16px]">
@@ -116,7 +116,7 @@ function LoadError({ message, onRetry, retrying }: { message: string; onRetry: (
   return (
     <Centered>
       <div role="alert">
-        <h1 className="display text-[clamp(30px,3.4vw,46px)] leading-[1.05]">Couldn&apos;t load this video.</h1>
+        <h1 className="display text-[clamp(30px,3.3vw,42px)] leading-[1.06]">Couldn&apos;t load this video.</h1>
         <p className="mt-3 text-[16px] text-pretty text-muted-foreground">{message}</p>
         <Button variant="outline" className="mt-7 h-11 rounded-[14px] px-5" onClick={onRetry} disabled={retrying}>
           {retrying ? "Trying again" : "Try again"}
@@ -128,18 +128,18 @@ function LoadError({ message, onRetry, retrying }: { message: string; onRetry: (
 
 function EditorSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading the video" className="mx-auto w-full max-w-[1480px] px-6 sm:px-10">
+    <div aria-busy="true" aria-label="Loading the video" className="w-full px-6 sm:px-10">
       <div className="pt-8 pb-6">
-        <Skeleton className="h-4 w-14 bg-card" />
-        <Skeleton className="mt-3 h-11 w-2/3 max-w-2xl rounded-[12px] bg-card" />
-        <Skeleton className="mt-3 h-5 w-96 bg-card" />
+        <Skeleton className="h-4 w-14 bg-sand/70" />
+        <Skeleton className="mt-3 h-11 w-2/3 max-w-2xl rounded-[12px] bg-sand/70" />
+        <Skeleton className="mt-3 h-5 w-96 max-w-full bg-sand/50" />
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
-        <Skeleton className="h-[clamp(400px,calc(100dvh-392px),820px)] rounded-[28px] bg-card" />
-        <Skeleton className="hidden h-[clamp(400px,calc(100dvh-392px),820px)] rounded-[28px] bg-card lg:block" />
+        <Skeleton className="h-[clamp(400px,calc(100dvh-392px),820px)] rounded-[28px] bg-ink/90" />
+        <Skeleton className="hidden h-[clamp(400px,calc(100dvh-392px),820px)] rounded-[28px] bg-sand/50 lg:block" />
         <div className="flex h-[76px] gap-1.5 pt-0 lg:col-span-2 lg:mt-10">
           {Array.from({ length: 10 }, (_, i) => (
-            <Skeleton key={i} className="h-full flex-1 rounded-[10px] bg-card" />
+            <Skeleton key={i} className="h-full flex-1 rounded-[10px] bg-sand/50" />
           ))}
         </div>
       </div>

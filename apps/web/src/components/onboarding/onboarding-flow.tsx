@@ -2,19 +2,14 @@
 
 /**
  * /onboarding (docs/decisions/phase-5.md §4, SPEC §10 "fast first win"): full screen, one question
- * at a time in big display type, an ember line across the top for progress. Welcome → niche → weekly
+ * at a time in big display type, an orange line across the top for progress. Welcome → niche → weekly
  * goal → style → voice → first video. Each step is saved as it's answered, so a reload resumes; Back
  * always works. The last step opens Make with the topic and the answers filled in.
  */
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  ONBOARDING_STEPS,
-  type OnboardingAnswers,
-  type OnboardingStep,
-  type Style,
-} from "@strix/shared";
+import { ONBOARDING_STEPS, type OnboardingAnswers, type OnboardingStep, type Style } from "@strix/shared";
 import { firstName, track, useMe, useSaveOnboarding } from "@/lib/account";
 import { StrixMark } from "@/components/shell/strix-mark";
 import { Actions, Question } from "./parts";
@@ -47,7 +42,10 @@ export function OnboardingFlow() {
   const saved = me.data?.user.onboardingStep;
   const [step, setStep] = useState<Step>(() => (saved && saved !== "done" ? saved : "welcome"));
   const [dir, setDir] = useState(1);
-  const [answers, setAnswers] = useState<Answers>(() => ({ ...DEFAULTS, ...(me.data?.user.onboarding ?? {}) }));
+  const [answers, setAnswers] = useState<Answers>(() => ({
+    ...DEFAULTS,
+    ...(me.data?.user.onboarding ?? {}),
+  }));
   const [saveError, setSaveError] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [landingTopic] = useState<string | null>(() => {
@@ -118,7 +116,8 @@ export function OnboardingFlow() {
         },
       },
     );
-    if (to !== "home" && to.topic && to.idea) track("idea_used", { topic: to.topic, niche: a.niche ?? null, from: "onboarding" });
+    if (to !== "home" && to.topic && to.idea)
+      track("idea_used", { topic: to.topic, niche: a.niche ?? null, from: "onboarding" });
   };
 
   const name = firstName(me.data);
@@ -132,7 +131,8 @@ export function OnboardingFlow() {
             line={
               landingTopic ? (
                 <>
-                  Four quick choices, then your idea, <span className="text-foreground">{landingTopic}</span>, is ready to make.
+                  Four quick choices, then your idea, <span className="text-foreground">{landingTopic}</span>,
+                  is ready to make.
                 </>
               ) : (
                 "Four quick choices, then Strix starts drawing."
@@ -143,19 +143,31 @@ export function OnboardingFlow() {
           </Question>
         );
       case "niche":
+        return <NicheStep value={answers.niche} onNext={(niche) => forward({ niche })} onBack={back} />;
+      case "goal":
         return (
-          <NicheStep
-            value={answers.niche}
-            onNext={(niche) => forward({ niche })}
+          <GoalStep
+            value={answers.goalPerWeek ?? DEFAULTS.goalPerWeek}
+            onNext={(goalPerWeek) => forward({ goalPerWeek })}
             onBack={back}
           />
         );
-      case "goal":
-        return <GoalStep value={answers.goalPerWeek ?? DEFAULTS.goalPerWeek} onNext={(goalPerWeek) => forward({ goalPerWeek })} onBack={back} />;
       case "style":
-        return <StyleStep value={answers.style ?? DEFAULTS.style} onNext={(style) => forward({ style })} onBack={back} />;
+        return (
+          <StyleStep
+            value={answers.style ?? DEFAULTS.style}
+            onNext={(style) => forward({ style })}
+            onBack={back}
+          />
+        );
       case "voice":
-        return <VoiceStep value={answers.voiceId ?? DEFAULTS.voiceId} onNext={(voiceId) => forward({ voiceId, language: "en" })} onBack={back} />;
+        return (
+          <VoiceStep
+            value={answers.voiceId ?? DEFAULTS.voiceId}
+            onNext={(voiceId) => forward({ voiceId, language: "en" })}
+            onBack={back}
+          />
+        );
       case "first-video":
         return (
           <FirstVideoStep
@@ -173,8 +185,8 @@ export function OnboardingFlow() {
 
   return (
     <div className="relative min-h-dvh">
-      {/* Progress: an ember line burning across the top. */}
-      <div className="fixed inset-x-0 top-0 z-30 h-[3px] bg-[rgba(255,180,140,.08)]" aria-hidden>
+      {/* Progress: an orange line across the top. */}
+      <div className="fixed inset-x-0 top-0 z-30 h-[3px] bg-ink/[0.06]" aria-hidden>
         <motion.div
           className="fire-bar h-full origin-left rounded-r-full"
           initial={{ scaleX: 0 }}
@@ -200,7 +212,7 @@ export function OnboardingFlow() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => finish("home")}
-              className="rounded-[8px] text-[14px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow"
+              className="rounded-[8px] text-[14px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
             >
               Skip for now
             </motion.button>
@@ -236,7 +248,7 @@ export function OnboardingFlow() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, ease: EASE }}
-              className="mt-10 max-w-[60ch] text-[14px] text-glow"
+              className="mt-10 max-w-[60ch] text-[14px] text-orange-ink"
             >
               That step didn&apos;t save. Your answers are kept here and go with the next one.
             </motion.p>

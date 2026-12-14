@@ -115,7 +115,7 @@ export function AdvancedSection({
           aria-expanded={open}
           aria-controls={drawerId}
           onClick={() => onOpenChange(!open)}
-          className="rounded-[6px] text-[15px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[6px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="rounded-[6px] text-[15px] text-muted-foreground underline decoration-foreground/25 underline-offset-[6px] outline-none transition-colors duration-200 hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           <SwapText value={open ? "Fewer options" : "More options"} />
         </button>
@@ -127,7 +127,7 @@ export function AdvancedSection({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -6 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className={errorCount > 0 ? "text-[14px] text-destructive" : "text-[14px] text-muted-foreground/80"}
+              className={errorCount > 0 ? "text-[14px] text-destructive" : "text-[14px] text-muted-foreground"}
             >
               <SwapText value={summary} />
             </motion.span>
@@ -362,20 +362,20 @@ export function AdvancedSection({
                   hint="Optional. Used for highlights in the video."
                 >
                   <div className="flex items-center gap-2.5">
-                    <label className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-[12px] bg-card ring-1 ring-border transition-shadow hover:ring-flame/50 focus-within:ring-2 focus-within:ring-glow">
+                    <label className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-[12px] bg-card ring-1 ring-border transition-shadow hover:ring-orange/50 focus-within:ring-2 focus-within:ring-orange">
                       <span className="sr-only">Pick a colour</span>
                       <motion.span
                         className="absolute inset-[5px] rounded-[8px]"
                         initial={false}
                         animate={{
-                          backgroundColor: HEX.test(state.brandAccent) ? state.brandAccent : "rgba(42,31,26,1)",
+                          backgroundColor: HEX.test(state.brandAccent) ? state.brandAccent : "#F6EADC",
                         }}
                         transition={{ duration: 0.25, ease: EASE }}
                         aria-hidden
                       />
                       <input
                         type="color"
-                        value={HEX.test(state.brandAccent) ? state.brandAccent.toLowerCase() : "#ff4d1a"}
+                        value={HEX.test(state.brandAccent) ? state.brandAccent.toLowerCase() : "#ed7207"}
                         onChange={(e) => patch({ brandAccent: e.target.value.toUpperCase() })}
                         className="absolute inset-0 size-full cursor-pointer opacity-0"
                       />
@@ -405,7 +405,7 @@ export function AdvancedSection({
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.7 }}
                           transition={{ duration: 0.16, ease: EASE }}
-                          className="flex size-9 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow"
+                          className="flex size-9 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-sand hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
                         >
                           <X className="size-4" aria-hidden />
                         </motion.button>

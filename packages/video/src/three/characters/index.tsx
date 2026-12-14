@@ -39,7 +39,7 @@ export type HeadMetrics3D = {
 };
 
 /** Frame timing for an exact, posed head (persons); omitted, the head of the action's first frame. */
-export type HeadAt = Pick<Character3DProps, "frame" | "fps" | "durationInFrames" | "seed" | "holding">;
+export type HeadAt = Pick<Character3DProps, "frame" | "fps" | "durationInFrames" | "seed" | "holding" | "seat">;
 
 const v3 = (v: THREE.Vector3): [number, number, number] => [v.x, v.y, v.z];
 

@@ -11,6 +11,13 @@ import type {
   AppSettings,
   PaywallError,
   AppSettingsUpdate,
+  CalendarEntry,
+  CalendarSettings,
+  CalendarSettingsInput,
+  CalendarView,
+  EntryInput,
+  EntryPatch,
+  PlanRequest,
   ChannelProfile,
   ChannelProfileInput,
   CreateVideoRequest,
@@ -19,6 +26,8 @@ import type {
   EditSceneRequest,
   HarnessStatus,
   JobResponse,
+  ProductBrief,
+  ProductPreviewRequest,
   StyleCard,
   SwapVoiceRequest,
   SystemStatus,
@@ -46,6 +55,8 @@ export class ApiRequestError extends Error {
     readonly status: number,
     readonly issues: ApiError["issues"] = [],
     readonly paywall?: PaywallError["paywall"],
+    /** A machine-readable cause some routes send with the error (the product reader: ProductReadError). */
+    readonly reason?: string,
   ) {
     super(message);
     this.name = "ApiRequestError";
@@ -66,7 +77,7 @@ function toLogin(): void {
 /** Most calls answer in milliseconds; a stuck connection must not leave the UI waiting forever. */
 const DEFAULT_TIMEOUT_MS = 20_000;
 
-async function request<T>(method: string, path: string, body?: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, timeoutMs = DEFAULT_TIMEOUT_MS, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -74,9 +85,11 @@ async function request<T>(method: string, path: string, body?: unknown, timeoutM
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
+    // The caller stopped waiting (e.g. a newer request replaced this one): not an engine problem.
+    if (signal?.aborted) throw err;
     if (err instanceof DOMException && err.name === "TimeoutError") {
       throw new ApiRequestError("The Strix engine didn't answer in time. Try again in a moment.", 408);
     }
@@ -90,7 +103,8 @@ async function request<T>(method: string, path: string, body?: unknown, timeoutM
     // The forwarder couldn't reach the engine: the same "offline" the UI showed before the forwarder.
     if (res.headers.get("x-strix-offline")) throw new ApiRequestError("Can't reach the Strix engine. Is it running? Start everything with `pnpm dev`.", 0);
     if (res.status === 401) toLogin();
-    throw new ApiRequestError(err.error ?? `Request failed (${res.status})`, res.status, err.issues ?? [], res.status === 402 ? err.paywall : undefined);
+    const reason = typeof (data as { reason?: unknown } | undefined)?.reason === "string" ? (data as { reason: string }).reason : undefined;
+    throw new ApiRequestError(err.error ?? `Request failed (${res.status})`, res.status, err.issues ?? [], res.status === 402 ? err.paywall : undefined, reason);
   }
   return data as T;
 }
@@ -130,6 +144,19 @@ export const api = {
   createChannel: (input: ChannelProfileInput) => request<ChannelProfile>("POST", "/api/channels", input),
   updateChannel: (id: string, input: ChannelProfileInput) => request<ChannelProfile>("PUT", `/api/channels/${enc(id)}`, input),
   deleteChannel: (id: string) => request<void>("DELETE", `/api/channels/${enc(id)}`),
+
+  // Content calendar (packages/shared/src/calendar.ts). Planning asks the AI for a month: it gets 4 minutes.
+  calendar: () => request<CalendarView>("GET", "/api/calendar"),
+  saveCalendarSettings: (input: CalendarSettingsInput) => request<CalendarSettings>("PUT", "/api/calendar/settings", input),
+  planCalendar: (req: PlanRequest) => request<CalendarEntry[]>("POST", "/api/calendar/plan", req, 240_000),
+  addCalendarDay: (input: EntryInput) => request<CalendarEntry>("POST", "/api/calendar/entries", input),
+  updateCalendarDay: (id: string, patch: EntryPatch) => request<CalendarEntry>("PATCH", `/api/calendar/entries/${enc(id)}`, patch),
+  deleteCalendarDay: (id: string) => request<void>("DELETE", `/api/calendar/entries/${enc(id)}`),
+  makeCalendarDayNow: (id: string) => request<CalendarEntry>("POST", `/api/calendar/entries/${enc(id)}/make-now`, {}),
+
+  // Product videos (packages/shared/src/product.ts): reading a page and summing it up takes up to a few minutes.
+  productPreview: (url: string, signal?: AbortSignal) =>
+    request<ProductBrief>("POST", "/api/product/preview", { url } satisfies ProductPreviewRequest, 240_000, signal),
 };
 
 /** TanStack Query keys, in one place so invalidation stays consistent. */
@@ -142,4 +169,5 @@ export const qk = {
   videos: ["videos"] as const,
   video: (id: string) => ["video", id] as const,
   channels: ["channels"] as const,
+  calendar: ["calendar"] as const,
 };

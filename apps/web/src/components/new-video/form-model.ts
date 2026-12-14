@@ -27,7 +27,8 @@ export type HookStyle = (typeof HookStyleSchema.options)[number];
 export type Pacing = (typeof PacingSchema.options)[number];
 export type CaptionStyle = (typeof CaptionStyleSchema.options)[number];
 export type CaptionPosition = (typeof CaptionPositionSchema.options)[number];
-export type SourceMode = "topic" | "script";
+/** What the video is made from: a topic, the user's own script, or a product page (scriptMode "ai-product"). */
+export type SourceMode = "topic" | "script" | "product";
 
 /** Allowed target lengths per format (VideoInputSchema's refinement). */
 export const DURATION_RANGE: Record<Format, { min: number; max: number; step: number }> = {
@@ -61,6 +62,8 @@ export interface FormState {
   source: SourceMode;
   topic: string;
   script: string;
+  /** The product page a product video is made from. */
+  productUrl: string;
   format: Format;
   /** Remembered per format, so flipping the toggle doesn't lose a chosen length. */
   durations: Record<Format, number>;
@@ -93,6 +96,7 @@ export function initialFormState(): FormState {
     source: "topic",
     topic: "",
     script: "",
+    productUrl: "",
     format: "short",
     durations: { short: DEFAULT_DURATION_SEC.short, long: DEFAULT_DURATION_SEC.long },
     style: SCHEMA_DEFAULTS.style,
@@ -182,15 +186,34 @@ export function estimateScriptSec(words: number, speed: number): number {
   return (words / (WORDS_PER_MINUTE * (speed || 1))) * 60;
 }
 
-/** The length to send: the slider for topics, the script's own length (clamped to the format) for scripts. */
+/** The length to send: the slider for topics and products, the script's own length (clamped to the format) for scripts. */
 export function targetSec(s: FormState): number {
-  if (s.source === "topic") return s.durations[s.format];
+  if (s.source !== "script") return s.durations[s.format];
   const { min, max } = DURATION_RANGE[s.format];
   const est = Math.round(estimateScriptSec(countWords(s.script), s.voice.speed));
   return Math.min(max, Math.max(min, est));
 }
 
 /* ---------- Building the input ---------- */
+
+/** A pasted product link as sent: trimmed, and "example.com/x" gets https:// in front. "" when empty. */
+export function normalizeProductUrl(raw: string): string {
+  const t = raw.trim();
+  if (!t) return "";
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : `https://${t}`;
+}
+
+/** Whether a link is worth reading yet: a full http(s) address with a dotted host. */
+export function isReadableProductUrl(raw: string): boolean {
+  const t = normalizeProductUrl(raw);
+  if (!t || t.length > 2000) return false;
+  try {
+    const u = new URL(t);
+    return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".") && !u.hostname.endsWith(".");
+  } catch {
+    return false;
+  }
+}
 
 /** English with a British voice is sent as en-GB, so the voice reads with its own accent. */
 export function submitLanguage(s: FormState, voices: Voice[] | undefined): string {
@@ -209,11 +232,14 @@ export function buildInput(s: FormState, voices: Voice[] | undefined): VideoInpu
   const hasBrand = Object.values(brand).some((v) => v !== undefined && v !== "");
   const topic = s.topic.trim();
   const script = s.script.trim();
+  const productUrl = normalizeProductUrl(s.productUrl);
 
   return {
     ...(s.source === "topic"
       ? { scriptMode: "ai-full" as const, topic: topic || undefined }
-      : { scriptMode: "user-script" as const, script: script || undefined }),
+      : s.source === "product"
+        ? { scriptMode: "ai-product" as const, productUrl: productUrl || undefined }
+        : { scriptMode: "user-script" as const, script: script || undefined }),
     format: s.format,
     style: s.style,
     language: submitLanguage(s, voices),
@@ -239,6 +265,7 @@ export function buildInput(s: FormState, voices: Voice[] | undefined): VideoInpu
 export type FieldKey =
   | "topic"
   | "script"
+  | "productUrl"
   | "duration"
   | "style"
   | "language"
@@ -290,6 +317,8 @@ export function fieldForPath(path: ReadonlyArray<PropertyKey> | string): {
     case "script":
     case "scriptMode":
       return { key: "script", index };
+    case "productUrl":
+      return { key: "productUrl", index };
     case "targetDurationSec":
     case "format":
       return { key: "duration", index };
@@ -321,6 +350,9 @@ function friendly(key: FieldKey, code: string | undefined, index: number | null,
       if (code === "too_big") return "Keep the topic under 200 characters.";
       if (code === "custom") return "Write a topic first.";
       return "Add a bit more: at least 3 characters.";
+    case "productUrl":
+      if (code === "custom") return "Paste a link to the product's page first.";
+      return "That isn't a full web address. Paste the product page's link, starting with https://";
     case "script":
       if (code === "too_big") return "Scripts can be up to 20,000 characters.";
       if (code === "custom") return "Paste or write your script first.";
@@ -335,7 +367,7 @@ function friendly(key: FieldKey, code: string | undefined, index: number | null,
     case "avoid":
       return code === "too_big" ? "Up to 20 keywords." : "Keywords can't be empty.";
     case "brandAccent":
-      return "Use a hex colour like #FF8A2B.";
+      return "Use a hex colour like #ED7207.";
     case "brandHandle":
       return "Keep the handle under 30 characters.";
     case "cta":
@@ -359,6 +391,9 @@ export function validateForm(s: FormState, voices: Voice[] | undefined): FieldEr
       if (errors[key]) continue;
       errors[key] = friendly(key, issue.code, index, issue.message);
     }
+  }
+  if (s.source === "product" && !errors.productUrl && s.productUrl.trim() && !isReadableProductUrl(s.productUrl)) {
+    errors.productUrl = friendly("productUrl", "invalid_format", null, "");
   }
   if (!errors.style && !IMPLEMENTED_STYLES.includes(s.style)) {
     errors.style = "That style is coming soon. Pick one of the others.";

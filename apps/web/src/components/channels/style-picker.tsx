@@ -121,10 +121,10 @@ export function StylePicker({
               onMouseLeave={() => setHot(null)}
               onFocus={() => setHot(o.id)}
               onBlur={() => setHot(null)}
-              className="relative w-[58px] shrink-0 rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-glow/80 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="relative w-[58px] shrink-0 rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-orange/80 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <motion.span
-                className="relative block overflow-hidden rounded-[12px] bg-raised"
+                className="relative block overflow-hidden rounded-[12px] bg-sand shadow-card"
                 style={{ aspectRatio: "9 / 16" }}
                 initial={false}
                 animate={{ opacity: selected || playing ? 1 : 0.5 }}
@@ -148,7 +148,7 @@ export function StylePicker({
                 <motion.span
                   layoutId={`${layoutKey}-ring`}
                   transition={SPRING}
-                  className="pointer-events-none absolute -inset-[3px] rounded-[15px] ring-2 ring-ember shadow-[0_0_20px_-2px_rgba(255,77,26,.75)]"
+                  className="pointer-events-none absolute -inset-[3px] rounded-[15px] ring-2 ring-orange-deep"
                 />
               )}
             </button>

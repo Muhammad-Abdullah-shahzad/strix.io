@@ -25,6 +25,7 @@ import {
 import { VideoStatusBadge, isJobActive } from "@/components/video-status-badge";
 import { EASE, InlineMessage, SwapText } from "./feedback";
 import { StyleTag } from "./style-tag";
+import { paywallOf } from "@/lib/paywall";
 import { BUILT_STYLES, downloadFile, errorText, formatWords, lengthWords, slugify, styleLabel, worldColor } from "./video-utils";
 
 const rise = (delay: number) => ({
@@ -42,7 +43,7 @@ export function EditorHeader({ detail, versioned }: { detail: VideoDetail; versi
 
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-7 pb-5">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[min(100%,22rem)] flex-1">
         <motion.div {...rise(0)}>
           <Link
             href="/library"
@@ -146,6 +147,11 @@ function DuplicateMenu({ detail, onError }: { detail: VideoDetail; onError: (mes
       router.push(`/videos/${encodeURIComponent(res.id)}`);
     },
     onError: (err) => {
+      // A plan refusal opens the upgrade popup (lib/paywall.ts), so it needs no error text of its own.
+      if (paywallOf(err)) {
+        setStyleOpen(false);
+        return;
+      }
       if (!styleOpen) onError(`Couldn't duplicate: ${errorText(err)}`);
     },
   });
@@ -181,7 +187,7 @@ function DuplicateMenu({ detail, onError }: { detail: VideoDetail; onError: (mes
         current={detail.summary.style}
         format={detail.summary.format}
         pending={duplicate.isPending || opening}
-        error={duplicate.isError ? errorText(duplicate.error) : null}
+        error={duplicate.isError && !paywallOf(duplicate.error) ? errorText(duplicate.error) : null}
         onPick={(style) => duplicate.mutate({ fresh: false, patch: { style } })}
       />
     </>
@@ -240,11 +246,11 @@ function StyleDialog({
                 transition={{ ...SPRING, delay: i * 0.035 }}
                 className="w-[92px] shrink-0 rounded-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="relative block aspect-[9/16] overflow-hidden rounded-[16px] bg-raised">
+                <span className="relative block aspect-[9/16] overflow-hidden rounded-[16px] bg-sand shadow-card">
                   {o.still && (
                     <img src={o.still} alt="" className={cn("absolute inset-0 size-full object-cover transition-opacity duration-300", on ? "opacity-100" : "opacity-60")} />
                   )}
-                  {on && <motion.span layoutId="another-style" className="absolute inset-0 rounded-[16px] ring-2 ring-ember ring-inset" transition={SPRING} />}
+                  {on && <motion.span layoutId="another-style" className="absolute inset-0 rounded-[16px] ring-2 ring-orange-deep ring-inset" transition={SPRING} />}
                 </span>
                 <span className="mt-2 flex items-center gap-1.5 text-[13px] leading-tight">
                   <span aria-hidden className="size-[7px] shrink-0 rounded-full" style={{ background: worldColor(o.id) }} />

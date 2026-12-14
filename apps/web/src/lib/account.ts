@@ -34,7 +34,12 @@ export class AccountError extends Error {
 
 const TIMEOUT_MS = 20_000;
 
-async function call<T>(schema: { parse: (v: unknown) => T }, method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(
+  schema: { parse: (v: unknown) => T },
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
@@ -62,7 +67,10 @@ async function call<T>(schema: { parse: (v: unknown) => T }, method: string, pat
   }
   if (!res.ok) {
     const message = (data as { error?: unknown } | undefined)?.error;
-    throw new AccountError(typeof message === "string" ? message : `Request failed (${res.status})`, res.status);
+    throw new AccountError(
+      typeof message === "string" ? message : `Request failed (${res.status})`,
+      res.status,
+    );
   }
   return schema.parse(data);
 }
@@ -83,13 +91,14 @@ export const account = {
 
 /* ---------- Hooks ---------- */
 
-/** The signed-in account (null data while loading). Shared by the dock, gating lines and every account screen. */
+/** The signed-in account (null data while loading). Shared by the sidebar, gating lines and every account screen. */
 export function useMe() {
   return useQuery({
     queryKey: meKey,
     queryFn: account.me,
     staleTime: 30_000,
-    retry: (count, err) => !(err instanceof AccountError && (err.status === 401 || err.status === 404)) && count < 2,
+    retry: (count, err) =>
+      !(err instanceof AccountError && (err.status === 401 || err.status === 404)) && count < 2,
   });
 }
 
@@ -97,10 +106,16 @@ export function useMe() {
 export function useSaveOnboarding() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ step, answers }: { step: OnboardingStep; answers: OnboardingAnswers }) => account.saveOnboarding(step, answers),
+    mutationFn: ({ step, answers }: { step: OnboardingStep; answers: OnboardingAnswers }) =>
+      account.saveOnboarding(step, answers),
     onMutate: ({ step, answers }) => {
       qc.setQueryData<MeResponse>(meKey, (me) =>
-        me ? { ...me, user: { ...me.user, onboardingStep: step, onboarding: { ...me.user.onboarding, ...answers } } } : me,
+        me
+          ? {
+              ...me,
+              user: { ...me.user, onboardingStep: step, onboarding: { ...me.user.onboarding, ...answers } },
+            }
+          : me,
       );
     },
     onSuccess: (me) => qc.setQueryData(meKey, me),
@@ -108,7 +123,9 @@ export function useSaveOnboarding() {
 }
 
 export function useStartCheckout() {
-  return useMutation<CheckoutResponse, Error, BillingInterval>({ mutationFn: (interval) => account.checkout(interval) });
+  return useMutation<CheckoutResponse, Error, BillingInterval>({
+    mutationFn: (interval) => account.checkout(interval),
+  });
 }
 
 /** Confirming a checkout moves the plan; every screen that shows usage reads the same cache. */
@@ -171,7 +188,7 @@ export function canUseStyle(me: MeResponse | undefined, style: Style): boolean {
   return !me || planAllowsStyle(me.usage.plan, style);
 }
 
-/** The dock's quiet plan word: "Free, 2 left", "Free, none left" or "Premium". */
+/** The sidebar plan card's word: "Free, 2 left", "Free, none left" or "Premium". */
 export function planWord(me: MeResponse): string {
   if (me.usage.plan === "premium") return "Premium";
   const left = videosLeft(me.usage);

@@ -6,6 +6,8 @@ import { KineticVisualView } from "../components/kinetic";
 import { Chip, chipHeight } from "../ui/surfaces";
 import { fadeIn, springAt } from "../lib/motion";
 import { TransitionIn } from "./TransitionIn";
+import { pictureAt, useProduct } from "../product/context";
+import { ProductHero } from "../product/ProductHero";
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -28,6 +30,27 @@ export const SceneView: React.FC<{
   const chipSpace = showChip ? chipHeight(u) + 32 * u : 0;
   const compBox = { x: box.x, y: box.y + chipSpace, width: box.width, height: box.height - chipSpace };
   const chipIn = springAt(frame, fps, 0, "pop");
+  // Product videos open and close on the product hero (its main picture, name and price).
+  const product = useProduct();
+  const heroPic = scene.productShot === "hero" ? pictureAt(product, 0) : null;
+
+  if (product && heroPic) {
+    return (
+      <TransitionIn type={scene.transition} theme={theme}>
+        <AbsoluteFill>
+          <ProductHero
+            scene={scene}
+            theme={theme}
+            layout={layout}
+            box={box}
+            pic={heroPic}
+            name={product.name}
+            price={product.price}
+          />
+        </AbsoluteFill>
+      </TransitionIn>
+    );
+  }
 
   return (
     <TransitionIn type={scene.transition} theme={theme}>

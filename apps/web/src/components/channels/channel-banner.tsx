@@ -53,7 +53,7 @@ export function ChannelBanner({
       <div className="relative grid gap-x-10 gap-y-7 px-8 py-8 sm:px-11 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id={headingId} className="display min-w-0 text-[clamp(32px,3.2vw,44px)] leading-[1.15] break-words">
+            <h2 id={headingId} className="display min-w-0 text-[clamp(26px,2.4vw,32px)] leading-[1.15] break-words">
               {channel.name}
             </h2>
             {handle && <span className="text-[16px] text-muted-foreground">{handle}</span>}
@@ -93,7 +93,7 @@ export function ChannelBanner({
               variant="ghost"
               onClick={onEdit}
               aria-label={`Edit ${channel.name}`}
-              className={justSaved ? "h-10 min-w-16 text-flame" : "h-10 min-w-16 text-muted-foreground hover:text-foreground"}
+              className={justSaved ? "h-10 min-w-16 text-orange-ink" : "h-10 min-w-16 text-muted-foreground hover:text-foreground"}
             >
               <SwapText>{justSaved ? "Saved" : "Edit"}</SwapText>
             </Button>
@@ -182,10 +182,10 @@ function ConfirmDelete({
             onKeep();
           }
         }}
-        initial={{ boxShadow: "0 0 0 1px rgba(255,59,92,0)" }}
-        animate={{ boxShadow: "0 0 0 1px rgba(255,59,92,.35), 0 0 30px -12px rgba(255,59,92,.5)" }}
+        initial={{ boxShadow: "0 0 0 1px rgba(212,42,30,0), 0 12px 30px -16px rgba(27,18,12,0)" }}
+        animate={{ boxShadow: "0 0 0 1px rgba(212,42,30,.4), 0 12px 30px -16px rgba(27,18,12,.28)" }}
         transition={{ duration: 0.3, ease: EASE }}
-        className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[16px] bg-[rgba(38,16,19,.88)] px-5 py-4 backdrop-blur-sm"
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[16px] bg-card px-5 py-4"
       >
         <p id={titleId} className="mr-auto min-w-0 flex-1 basis-80 text-[15px] text-pretty">
           Delete this channel?{" "}

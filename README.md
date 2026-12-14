@@ -68,6 +68,13 @@ The defaults work for local development. The settings that matter:
 | `RUNS_DIR` | `./runs` | Job folders and the cache |
 | `RENDER_CONCURRENCY` | your logical CPU count | Total browser tabs while rendering, spread over up to 4 browsers |
 | `AUDIO_SERVICE_URL` | `http://127.0.0.1:8765` | The engine starts the audio service itself if it isn't running |
+| `BETTER_AUTH_SECRET` | made into `.strix/auth.secret` | Signs login cookies (see [Accounts](#accounts)) |
+| `STRIX_INTERNAL_KEY` | made into `.strix/internal.key` | The key the web app's server sends the engine |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | Both set = "Continue with Google" on the log-in and sign-up pages |
+| `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | empty | Both set = post to YouTube through Google (see [YouTube posting](#youtube-posting)) |
+| `STRIX_YOUTUBE` | empty | `fake` = a pretend YouTube for building and testing, when the two above are empty |
+| `STRIX_TOKEN_KEY` | made into `.strix/token.key` | Encrypts YouTube tokens at rest |
+| `STRIX_PUBLIC_URL` | `http://localhost:3200` | Where Strix is opened; Google's redirect URI is built from it |
 
 ### 3. Log in to Claude Code (for `LLM_PROVIDER=claude-code`)
 
@@ -133,6 +140,7 @@ $env:LLM_PROVIDER="fixture"; pnpm gen --input examples/short-history.json
 | `pnpm gen --input x.json --host owl` | Adds the animated owl host (see below). `--host none` removes it. Works on an existing job too: `pnpm gen --job <jobId> --host owl` re-renders the scenes and reuses the script, voice and timing. |
 | `pnpm gen --input x.json --watermark` | Burns in the free-tier watermark. |
 | `pnpm strix jobs` | Lists recent jobs. |
+| `pnpm strix accounts:purge-test` | Deletes every `@strix.test` account (see [Accounts](#accounts)). |
 
 ### Input
 
@@ -196,7 +204,7 @@ LLM_PROVIDER=fixture pnpm gen --input examples/short-cartoon.json
 
 ### Engine server
 
-The web app (Phase 3) talks to a local HTTP server that queues and runs jobs. Start it alone with:
+The web app's server talks to a local HTTP server that queues and runs jobs. Start it alone with:
 
 ```bash
 pnpm engine
@@ -205,9 +213,11 @@ pnpm engine
 `pnpm dev` starts it too, together with the web app and the audio service.
 
 - It listens on `http://127.0.0.1:8787` only. Change the port with `STRIX_SERVER_PORT`.
-- Only the web app's origins may call it: `http://localhost:3200` and `http://127.0.0.1:3200`. Override with `STRIX_WEB_ORIGIN` (comma-separated).
+- The browser never calls it. The web app forwards `/api/engine/*` to it with the signed-in person's id (`x-strix-user`) and the internal key (`x-strix-internal`, from `STRIX_INTERNAL_KEY` or `.strix/internal.key`). Without the key every route but `GET /api/health` and `/previews/*` answers 401.
+- Every video, file, live stream and channel belongs to one account; anyone else's is a 404. The plan rules (video count, styles, watermark, channels) are checked here and answer 402 with a `paywall` reason.
+- Requests from browser origins other than the web app's (`http://localhost:3200`, `http://127.0.0.1:3200`; override with `STRIX_WEB_ORIGIN`, comma-separated) are refused.
 - One job runs at a time; the others wait in order. The queue is the `jobs` table, so it survives a restart, and a job that was running is resumed.
-- Settings from the web app (AI harness, default voice and style) are saved in `.strix/settings.json`.
+- Settings from the web app (AI harness, default voice and style) are saved in `.strix/settings.json`, one set for this computer.
 - On start it makes a still (`<style>.jpg`) for each clip in `assets/style-previews/` that has none.
 
 | Endpoints | What |
@@ -218,9 +228,28 @@ pnpm engine
 | `POST /api/videos/:id/duplicate`, `…/scenes/:idx/regenerate`, `…/voice`, `…/cancel`, `…/retry`, `PATCH …/scenes/:idx` | Changes; each queues a job |
 | `GET /api/videos/:id/events`, `GET /api/events` | Live progress (server-sent events) |
 | `/api/channels` | Channel presets |
+| `GET /api/youtube`, `…/connect`, `…/callback`, `DELETE /api/youtube/connections/:id`, `POST /api/videos/:id/publish`, `GET /api/videos/:id/publishes`, `GET /api/publishes/:id/events`, `POST /api/publishes/:id/cancel` | YouTube connections and posts (`packages/shared/src/youtube.ts`) |
 | `GET /files/:id/:name`, `GET /previews/:style.mp4` (and `.jpg`) | Videos (with Range), thumbnails, captions, style preview clips and stills |
 
 The full contract is in [docs/decisions/phase-3.md](docs/decisions/phase-3.md) §2 and `packages/shared/src/api.ts`.
+
+### Accounts
+
+Strix has accounts (email and password, plus Google when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set), kept in the same SQLite database. Sign up at http://localhost:3200/signup.
+
+- The first real account made on this computer becomes its owner and takes over every video and channel made before accounts existed (including `pnpm gen` runs). Later accounts start empty.
+- Plans and limits are in `packages/shared/src/plans.ts`. Upgrades use a clearly labelled test checkout that takes no payment.
+- Accounts with an `@strix.test` email are for testing: they never become the owner. `pnpm strix accounts:purge-test` deletes all of them with their sessions, videos (and `runs/` folders), channels, subscriptions and events. It refuses while one of their videos is still being made; `--force` deletes anyway (stop `pnpm dev` first).
+- Secrets live in `.strix/` (git-ignored): `auth.secret` signs login cookies, `internal.key` lets the web app's server call the engine, `token.key` encrypts YouTube tokens. Delete `auth.secret` to sign everyone out.
+
+### YouTube posting
+
+"Connect YouTube" signs in with Google on Google's own page, and Strix uploads through the official YouTube Data API v3 ([docs/decisions/phase-5.md](docs/decisions/phase-5.md) §7). Strix never drives YouTube's website.
+
+- **Fake mode** (`STRIX_YOUTUBE=fake`, no Google project needed): connecting adds a pretend "Test channel" at once, and posting goes through every step (upload with real byte progress, processing, published or scheduled) without anything leaving this computer.
+- **Real Google:** make a Google Cloud project, enable the YouTube Data API v3, set up the OAuth consent screen (External, Testing, yourself as a test user) and create a "Web application" client with the redirect URI `http://localhost:3200/api/engine/api/youtube/callback`. Put `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` in `.env` and restart `pnpm dev`. Open Strix at `http://localhost:3200` (the address in `STRIX_PUBLIC_URL`), not `127.0.0.1`, so Google's redirect finds your login. While the consent screen is in Testing, Google ends the grant after 7 days: Strix then asks you to reconnect.
+- Uploads run one at a time in their own queue, separate from video making, and resume after an engine restart. Refresh tokens and upload sessions are encrypted in the database with `STRIX_TOKEN_KEY` (else `.strix/token.key`).
+- Free connects one channel and posts right away; Premium connects any number and schedules (YouTube itself publishes at the chosen time).
 
 ### Dev tools
 

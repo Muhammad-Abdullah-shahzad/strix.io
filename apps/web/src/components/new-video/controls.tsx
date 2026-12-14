@@ -43,7 +43,7 @@ export function Token({
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onClick={onToggle}
-      className="relative mx-[3px] inline-flex rounded-[10px] px-[7px] font-medium text-foreground outline-none transition-colors duration-200 hover:bg-raised/80 focus-visible:ring-2 focus-visible:ring-glow"
+      className="relative mx-[3px] inline-flex rounded-[10px] px-[7px] font-medium text-foreground outline-none transition-colors duration-200 hover:bg-sand focus-visible:ring-2 focus-visible:ring-orange"
     >
       <motion.span
         key={shake}
@@ -58,13 +58,9 @@ export function Token({
         className="absolute inset-x-[7px] bottom-[5px] h-[2px] origin-left rounded-full"
         initial={false}
         animate={{
-          backgroundColor: invalid ? "#FF3B5C" : open ? "#FF4D1A" : "rgba(255,138,43,.6)",
+          backgroundColor: invalid ? "#D42A1E" : open ? "#ED7207" : "rgba(237,114,7,.45)",
           scaleX: open || invalid ? 1 : 0.86,
-          boxShadow: open
-            ? "0 0 12px 1px rgba(255,77,26,.8)"
-            : invalid
-              ? "0 0 10px 0px rgba(255,59,92,.6)"
-              : "0 0 6px 0px rgba(255,100,30,.25)",
+          height: open || invalid ? 3 : 2,
         }}
         transition={{ duration: 0.25, ease: EASE }}
       />
@@ -135,7 +131,7 @@ export function Segmented<T extends string>({
       aria-describedby={describedBy}
       onKeyDown={onKey}
       className={cn(
-        "inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-card/85 p-1 ring-1 ring-border backdrop-blur-sm",
+        "inline-flex max-w-full flex-wrap gap-1 rounded-[14px] bg-sand/80 p-1 ring-1 ring-border backdrop-blur-sm",
         className,
       )}
     >
@@ -153,14 +149,14 @@ export function Segmented<T extends string>({
             tabIndex={on || (selected === -1 && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
-              "group relative rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-glow",
+              "group relative rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-orange",
               size === "lg" ? "h-11 px-4 text-[15px]" : "h-9 px-3.5 text-[14px]",
             )}
           >
             {on && (
               <motion.span
                 layoutId={`${layoutId}-on`}
-                className="absolute inset-0 rounded-[10px] bg-raised ring-1 ring-flame/40 shadow-[0_0_20px_-8px_rgba(255,77,26,.75)]"
+                className="absolute inset-0 rounded-[10px] bg-card shadow-card ring-1 ring-orange/45"
                 transition={SPRING}
               />
             )}
@@ -210,9 +206,9 @@ export function TextLine({
       {...props}
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-11 w-full rounded-[12px] bg-card/85 px-3.5 text-[15px] text-foreground ring-1 ring-border backdrop-blur-sm outline-none",
+        "h-11 w-full rounded-[12px] bg-card px-3.5 text-[15px] text-foreground shadow-[0_1px_2px_rgb(27_18_12/4%)] ring-1 ring-input outline-none",
         "transition-[box-shadow,background-color] duration-200 placeholder:text-muted-foreground/55",
-        "hover:ring-[rgba(255,180,140,.24)] focus:bg-card focus:ring-2 focus:ring-flame/60",
+        "hover:ring-foreground/25 focus:ring-2 focus:ring-orange/70",
         "aria-invalid:ring-2 aria-invalid:ring-destructive/70",
         className,
       )}

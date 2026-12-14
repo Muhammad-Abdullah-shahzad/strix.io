@@ -6,13 +6,14 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import type { CastMember, Theme } from "@strix/shared";
+import { SeatFurniture } from "../props/furniture";
 import { HeldProp3D } from "../props/held";
 import type { Character3DProps, Look3D } from "../types";
 import { personPose } from "./actions";
 import { faceShell, faceTexture, LAYOUT_PUBLIC, type FaceKey } from "./face";
 import { CLOTH, GOLD, HAIR, INK, IRIS, SECOND, SKIN, WOOD } from "./palette";
 import { Ball, Box, Cap, Cyl, Frustum, LookCtx, M, ReceiveShadowCtx, Ring, geom, latheGeo, mixHex, useLook, type V3 } from "./parts";
-import { makeDims, type ArmXf, type Dims, type HandShape, type LegXf } from "./rig";
+import { anchor, makeDims, type ArmXf, type Dims, type HandShape, type LegXf } from "./rig";
 import { FacialHair, Glasses, Hair, Headwear, facePoint, isFeminine, wearOf, type Wear } from "./wardrobe";
 
 
@@ -233,11 +234,41 @@ export const Stool: React.FC<{ h: number }> = ({ h }) => {
   );
 };
 
+/** Over-ear headphones in head space (head base at the origin, the head W × H × Dp). */
+export const Headphones: React.FC<{ W: number; H: number; c: string }> = ({ W, H, c }) => (
+  <group>
+    <Ring s={[W * 1.1, H * 1.42, W * 1.1]} tube={0.045} arc={Math.PI} p={[0, H * 0.5, 0]} c={INK} />
+    {[-1, 1].map((k) => (
+      <group key={k} position={[k * W * 0.53, H * 0.46, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <Cyl s={[H * 0.4, W * 0.14, H * 0.4]} c={INK} />
+        <Cyl s={[H * 0.3, W * 0.16, H * 0.3]} c={c} o={{ glow: 0.15 }} />
+      </group>
+    ))}
+  </group>
+);
+
+/** The furniture under a seated character (its own stool when the stage names no seat). */
+export const SeatUnder: React.FC<{ seat: Character3DProps["seat"]; d: Dims; hip: number; under: number; theme: Theme }> = ({ seat, d, hip, under, theme }) => {
+  if (!seat) return <Stool h={hip - under} />;
+  const belly = anchor(d, "belly");
+  return (
+    <group scale={d.s}>
+      <SeatFurniture
+        seat={seat}
+        h={(hip - under) / d.s}
+        hands={{ y: (hip + d.chestY + belly[1]) / d.s + 0.04, z: belly[2] / d.s + 0.25 + (d.hand * 0.5) / d.s }}
+        legs={((d.thigh + d.shin) * 0.97) / d.s}
+        theme={theme}
+      />
+    </group>
+  );
+};
+
 /* ---------- Head ---------- */
 
 const lowHeadGeo = () => geom("head-low", () => new THREE.SphereGeometry(0.5, 10, 7));
 
-const Head: React.FC<{ d: Dims; m: CastMember; theme: Theme; face: [THREE.Texture, THREE.Texture]; frame: number; sway: number }> = ({ d, m, theme, face, frame, sway }) => {
+const Head: React.FC<{ d: Dims; m: CastMember; theme: Theme; face: [THREE.Texture, THREE.Texture]; frame: number; sway: number; phones: boolean }> = ({ d, m, theme, face, frame, sway, phones }) => {
   const look = useLook();
   const skin = SKIN[m.skin];
   const { headW: W, headH: H, headD: Dp } = d;
@@ -267,6 +298,7 @@ const Head: React.FC<{ d: Dims; m: CastMember; theme: Theme; face: [THREE.Textur
       <FacialHair m={m} d={d} />
       {m.accessory === "glasses" ? <Glasses d={d} /> : null}
       <Headwear m={m} d={d} theme={theme} frame={frame} />
+      {phones ? <Headphones W={W} H={H} c={theme.accent} /> : null}
     </group>
   );
 };
@@ -307,7 +339,7 @@ export const Person: React.FC<Character3DProps> = (props) => {
     <LookCtx.Provider value={look}>
       <ReceiveShadowCtx.Provider value={look === "blocky"}>
       <group rotation={[0, yaw, 0]}>
-        {seated ? <Stool h={pose.seat - d.pelvisH * (look === "toon" ? 0.55 : 0.5)} /> : null}
+        {seated ? <SeatUnder seat={props.seat} d={d} hip={pose.seat} under={d.pelvisH * (look === "toon" ? 0.55 : 0.5)} theme={theme} /> : null}
         <group position={xf.root} scale={[1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)]}>
           <group position={xf.hips.p} rotation={xf.hips.r}>
             {look === "blocky" ? (
@@ -373,7 +405,7 @@ export const Person: React.FC<Character3DProps> = (props) => {
                 <Arm a={xf.arms[0]} d={d} w={w} holdKind={holding} coins={false} props={props} stripe={w.stripe} />
                 <Arm a={xf.arms[1]} d={d} w={w} coins={coins} props={props} stripe={w.stripe} />
                 <group position={[0, top + d.neck, 0]} rotation={xf.head}>
-                  <Head d={d} m={m} theme={theme} face={face} frame={frame} sway={sway} />
+                  <Head d={d} m={m} theme={theme} face={face} frame={frame} sway={sway} phones={m.accessory === "headphones" || action === "listen"} />
                 </group>
               </group>
             </group>

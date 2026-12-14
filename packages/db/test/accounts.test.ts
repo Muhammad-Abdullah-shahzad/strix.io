@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   accountPlan,
   ActiveTestJobsError,
+  calendarEntries,
+  calendarSettings,
   addMonths,
   adoptLocalLibrary,
   billingMonth,
@@ -28,6 +30,9 @@ import {
   userProjectId,
   users,
   videos,
+  publishes,
+  youtubeConnections,
+  youtubeOauthStates,
   type DB,
 } from "../src";
 
@@ -120,9 +125,19 @@ describe("purge of test accounts", () => {
     await db.insert(sessions).values({ id: "s-t", userId: "t1", token: "tok", expiresAt: iso("2030-01-01") });
     await recordEvent(db, "t1", "signup");
     await recordEvent(db, "alice", "signup");
+    for (const [u, id] of [["t1", "ytc-t"], ["alice", "ytc-a"]] as const) {
+      await db.insert(youtubeConnections).values({ id, userId: u, provider: "fake", channelId: "UC1", title: "Test channel", refreshTokenEnc: "v1.x" });
+      await db.insert(youtubeOauthStates).values({ id: `st-${u}`, userId: u, provider: "fake", codeVerifierEnc: "v1.x", returnTo: "/home", expiresAt: iso("2030-01-01") });
+    }
+    const req = { title: "t" };
+    await db.insert(publishes).values({ id: "pub-t", videoId: doomed, userId: "t1", connectionId: "ytc-t", channelTitle: "Test channel", privacy: "public", status: "published", requestJson: req });
+    await db.insert(publishes).values({ id: "pub-a", videoId: keep, userId: "alice", connectionId: "ytc-a", channelTitle: "Test channel", privacy: "public", status: "published", requestJson: req });
 
     const res = await purgeTestAccounts(db);
-    expect(res).toMatchObject({ emails: ["one@strix.test"], videoIds: [doomed], channels: 1, subscriptions: 1, events: 1, sessions: 1, handedBack: false });
+    expect(res).toMatchObject({ emails: ["one@strix.test"], videoIds: [doomed], channels: 1, subscriptions: 1, events: 1, sessions: 1, youtubeConnections: 1, publishes: 1, handedBack: false });
+    expect((await db.select().from(youtubeConnections)).map((c) => c.id)).toEqual(["ytc-a"]);
+    expect((await db.select().from(youtubeOauthStates)).map((c) => c.userId)).toEqual(["alice"]);
+    expect((await db.select().from(publishes)).map((c) => c.id)).toEqual(["pub-a"]);
     expect((await db.select().from(users)).map((u) => u.id).sort()).toEqual(["alice", "local-dev"]);
     expect((await db.select().from(videos)).map((v) => v.id)).toEqual([keep]);
     expect(await db.select().from(jobs)).toEqual([]);
@@ -131,12 +146,51 @@ describe("purge of test accounts", () => {
     expect(await purgeTestAccounts(db)).toMatchObject({ emails: [], videoIds: [] });
   });
 
+  it("removes test accounts' calendar days and settings (docs/decisions/phase-5.md §9), and keeps everyone else's", async () => {
+    const mine = await addUser("alice", "alice@example.com");
+    const keep = await addVideo(mine);
+    const p = await addUser("t1", "cal@strix.test");
+    const doomed = await addVideo(p);
+    await db.insert(channelProfiles).values({ id: "ch-t", userId: "t1", name: "Test" });
+    for (const [u, ch] of [["t1", "ch-t"], ["alice", null]] as const) {
+      await db.insert(calendarSettings).values({ userId: u, timezone: "Asia/Karachi", style: "kinetic-explainer", madeForKids: false, channelProfileId: ch });
+    }
+    const day = (id: string, userId: string, date: string, videoId: string | null, status = "planned") => ({
+      id,
+      userId,
+      date,
+      publishAt: `${date}T13:00:00.000Z`,
+      topic: `Topic ${id}`,
+      status,
+      videoId,
+    });
+    await db.insert(calendarEntries).values([
+      day("cal-t1", "t1", "2026-12-14", null),
+      day("cal-t2", "t1", "2026-12-15", doomed, "ready"),
+      day("cal-a", "alice", "2026-12-14", keep, "ready"),
+    ]);
+
+    const res = await purgeTestAccounts(db);
+    expect(res).toMatchObject({ emails: ["cal@strix.test"], videoIds: [doomed], calendarEntries: 2, calendarSettings: 1 });
+    expect((await db.select().from(calendarEntries)).map((e) => e.id)).toEqual(["cal-a"]);
+    expect((await db.select().from(calendarSettings)).map((s) => s.userId)).toEqual(["alice"]);
+    expect((await db.select().from(videos)).map((v) => v.id)).toEqual([keep]);
+  });
+
   it("refuses while a test video is being made (unless forced)", async () => {
     const p = await addUser("t1", "one@strix.test");
     const v = await addVideo(p, { status: "generating" });
     await db.insert(jobs).values({ id: `${v}#1`, videoId: v, status: "running" });
     await expect(purgeTestAccounts(db)).rejects.toBeInstanceOf(ActiveTestJobsError);
     expect((await purgeTestAccounts(db, { force: true })).videoIds).toEqual([v]);
+  });
+
+  it("refuses while a test video is being posted to YouTube (unless forced)", async () => {
+    const p = await addUser("t2", "two@strix.test");
+    const v = await addVideo(p);
+    await db.insert(publishes).values({ id: "pub-up", videoId: v, userId: "t2", channelTitle: "Test channel", privacy: "public", status: "uploading", requestJson: {} });
+    await expect(purgeTestAccounts(db)).rejects.toBeInstanceOf(ActiveTestJobsError);
+    expect(await purgeTestAccounts(db, { force: true })).toMatchObject({ videoIds: [v], publishes: 1 });
   });
 
   it("a test account that had adopted the library hands it back to local-dev, so the owner's first account adopts it", async () => {

@@ -108,7 +108,7 @@ export function Timeline({
         <span>
           Scene <SwapText value={String(active + 1)} className="text-foreground tabular-nums" /> of {scenes.length}
           {redoing !== null && (
-            <span className="ml-4 text-flame">
+            <span className="ml-4 text-orange-ink">
               Redoing scene {redoing + 1}
             </span>
           )}
@@ -170,7 +170,7 @@ export function Timeline({
               style={{ flexGrow: Math.max(0.25, s.endSec - s.startSec) }}
               className="group relative min-w-3 basis-0 rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <span className="absolute inset-0 overflow-hidden rounded-[10px] bg-raised">
+              <span className="absolute inset-0 overflow-hidden rounded-[10px] bg-sand ring-1 ring-border">
                 <AnimatePresence initial={false}>
                   {thumb && (
                     <motion.img
@@ -189,14 +189,14 @@ export function Timeline({
                 {isRedoing && (
                   <motion.span
                     aria-hidden
-                    className="absolute inset-0 bg-[radial-gradient(90%_90%_at_50%_100%,rgba(255,77,26,.65),rgba(179,32,15,.25)_60%,transparent)]"
+                    className="absolute inset-0 bg-[radial-gradient(90%_90%_at_50%_100%,rgb(237_114_7/60%),rgb(237_114_7/18%)_60%,transparent)]"
                     animate={{ opacity: [0.55, 1, 0.55] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
                   />
                 )}
                 <span
                   className={cn(
-                    "absolute bottom-1 left-1.5 text-[12px] leading-none tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,.9)] transition-colors duration-200",
+                    "absolute bottom-1 left-1 rounded-[5px] bg-card/90 px-1 py-[3px] text-[11px] leading-none tabular-nums transition-colors duration-200",
                     isActive ? "text-foreground" : "text-foreground/70",
                   )}
                 >
@@ -208,7 +208,7 @@ export function Timeline({
                 <motion.span
                   layoutId="timeline-current"
                   aria-hidden
-                  className="pointer-events-none absolute -inset-[3px] rounded-[13px] ring-2 ring-flame shadow-[0_0_24px_-2px_rgba(255,77,26,.65)]"
+                  className="pointer-events-none absolute -inset-[3px] rounded-[13px] ring-2 ring-orange-deep"
                   transition={SPRING}
                 />
               )}
@@ -219,9 +219,9 @@ export function Timeline({
         <div
           ref={headRef}
           aria-hidden
-          className="pointer-events-none absolute -top-2.5 -bottom-2.5 left-0 z-10 w-[2px] -translate-x-px rounded-full bg-glow shadow-[0_0_10px_2px_rgba(255,194,75,.7),0_0_26px_6px_rgba(255,77,26,.45)]"
+          className="pointer-events-none absolute -top-2.5 -bottom-2.5 left-0 z-10 w-[2px] -translate-x-px rounded-full bg-ink shadow-[0_0_0_1px_rgb(255_255_255/75%)]"
         >
-          <span className="absolute -top-1 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-glow shadow-[0_0_12px_3px_rgba(255,194,75,.8)]" />
+          <span className="absolute -top-1 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-orange ring-2 ring-card" />
         </div>
       </div>
     </section>

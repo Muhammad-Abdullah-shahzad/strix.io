@@ -51,7 +51,7 @@ export function ChannelsView() {
   function startCreating() {
     // Free includes one channel: ask before the form opens, not after it's filled in.
     if (!creating && channelsFull(me.data?.usage)) {
-      upgrade.open("channel-limit", { from: "channels" });
+      upgrade.open("channel-limit", { from: "channels", onUpgraded: () => setCreating(`new-${Date.now().toString(36)}`) });
       return;
     }
     if (creating) {
@@ -182,12 +182,12 @@ function BannerItem({ index, children }: { index: number; children: React.ReactN
 
 function BannerPlaceholder() {
   return (
-    <div className="rounded-[26px] bg-card/60 px-11 py-8 ring-1 ring-border" aria-hidden>
-      <span className="block h-10 w-64 animate-pulse rounded-[10px] bg-raised" />
-      <span className="mt-3 block h-4 w-96 max-w-full animate-pulse rounded-md bg-raised/70" />
+    <div className="rounded-[26px] bg-card px-11 py-8 shadow-card ring-1 ring-border" aria-hidden>
+      <span className="block h-10 w-64 skeleton rounded-[10px] bg-sand" />
+      <span className="mt-3 block h-4 w-96 max-w-full skeleton rounded-md bg-sand/70" />
       <span className="mt-8 flex gap-10">
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="block h-8 w-24 animate-pulse rounded-md bg-raised/70" />
+          <span key={i} className="block h-8 w-24 skeleton rounded-md bg-sand/70" />
         ))}
       </span>
     </div>
@@ -197,7 +197,7 @@ function BannerPlaceholder() {
 /** No channels yet: an empty banner that says what a channel is, and the one thing to do. */
 function EmptyState({ onCreate, still }: { onCreate: () => void; still: string | null }) {
   return (
-    <div className="relative isolate overflow-hidden rounded-[26px] border border-dashed border-[rgba(255,180,140,.2)] px-8 py-12 sm:px-11">
+    <div className="relative isolate overflow-hidden rounded-[26px] border border-dashed border-foreground/20 bg-card px-8 py-12 shadow-card sm:px-11">
       {still && (
         <motion.img
           src={still}
@@ -212,14 +212,14 @@ function EmptyState({ onCreate, still }: { onCreate: () => void; still: string |
       <span
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[70%] opacity-[.16]"
-        style={{ background: "radial-gradient(55% 130% at 0% 50%, #FF8A2B, transparent 72%)" }}
+        style={{ background: "radial-gradient(55% 130% at 0% 50%, var(--orange), transparent 72%)" }}
       />
       <span
         aria-hidden
-        className="absolute top-10 bottom-10 left-0 w-[3px] rounded-r-full bg-flame shadow-[0_0_22px_2px_#FF8A2B]"
+        className="absolute top-10 bottom-10 left-0 w-[3px] rounded-r-full bg-orange"
       />
-      <h2 className="display text-[clamp(30px,3vw,40px)] leading-[1.1]">No channels yet</h2>
-      <p className="mt-3 max-w-[58ch] text-[17px] text-pretty text-muted-foreground">
+      <h2 className="display text-[clamp(24px,2.4vw,30px)] leading-[1.1]">No channels yet</h2>
+      <p className="mt-3 max-w-[58ch] text-[16px] text-pretty text-muted-foreground">
         A channel is a preset for a series you make often, like Tiny History or Night Owl Facts. It remembers the
         niche, audience, tone, language, voice, style and brand, so each new video starts filled in.
       </p>

@@ -27,6 +27,7 @@ import type {
   Expression,
   HandheldProp,
   SceneProp,
+  Seat,
   StoryLook,
   Theme,
   TimeOfDay,
@@ -52,6 +53,8 @@ export type Character3DProps = {
   expression: Expression;
   facing: "left" | "right" | "front";
   holding?: HandheldProp;
+  /** Furniture the character sits on while doing the action (drawn with the character). */
+  seat?: Seat;
   /** Mouth openness 0..1 (lip sync); 0 when not speaking. */
   mouth: number;
   /** 0 open .. 1 closed. */
@@ -71,6 +74,8 @@ export type Prop3DProps = {
   seed: number;
   theme: Theme;
   time: TimeOfDay;
+  /** How full a pile is, 0..1 (piles stack up item by item as they grow); 1 when omitted. */
+  fill?: number;
 };
 
 /** Grip point at the origin, the item pointing up (+y). */

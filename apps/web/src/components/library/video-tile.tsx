@@ -3,7 +3,7 @@
 /**
  * One video on the library wall, at its real aspect ratio. The tile is the thumbnail; hovering plays the
  * video muted. Live state sits on the tile itself: a queued video shows its place in line, a running job
- * burns an ember line along the bottom edge with its percentage, and a finished video that needs a look
+ * runs an orange line along the bottom edge with its percentage, and a finished video that needs a look
  * says so in plain words with a small colour mark.
  */
 import { useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MoreHorizontal } from "lucide-react";
 import { STEP_LABELS, type StepName, type VideoSummary } from "@strix/shared";
 import { api, assetUrl, qk } from "@/lib/api";
+import { paywallOf } from "@/lib/paywall";
 import { formatDuration, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
     >
       <div
         className={cn(
-          "relative size-full overflow-hidden rounded-[14px] bg-raised shadow-[0_10px_30px_-14px_rgba(0,0,0,.9)] ring-1 ring-[rgba(255,180,140,.08)] transition-[box-shadow,opacity] duration-300",
+          "relative size-full overflow-hidden rounded-[14px] bg-ink shadow-card ring-1 ring-ink/5 transition-[box-shadow,opacity] duration-300 group-hover:shadow-lift",
           running && "ember-halo",
           // A run that was stopped before it made anything steps back.
           video.status === "cancelled" && !thumb && "opacity-60 group-hover:opacity-100 group-focus-within:opacity-100",
@@ -93,7 +94,7 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
 
           {/* No picture to show: the title becomes a title card. */}
           {titleCard && (
-            <p aria-hidden className={cn("display absolute inset-x-4 top-[40%] -translate-y-1/2 line-clamp-4 leading-[1.08] text-pretty text-foreground/75", wide ? "text-[26px]" : box.w >= 160 ? "text-[20px]" : "text-[17px]")}>
+            <p aria-hidden className={cn("display absolute inset-x-4 top-[40%] -translate-y-1/2 line-clamp-4 leading-[1.08] text-pretty text-on-ink/85", wide ? "text-[26px]" : box.w >= 160 ? "text-[20px]" : "text-[17px]")}>
               {video.title}
             </p>
           )}
@@ -102,12 +103,12 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
             <div className="absolute inset-x-3 top-[38%] -translate-y-1/2 text-center">
               {queued ? (
                 <>
-                  <span className="display block text-[34px] leading-none text-foreground">{formatOrdinal(job?.queuePosition ?? 1)}</span>
-                  <span className="mt-1 block text-[13px] text-muted-foreground">in line</span>
+                  <span className="display block text-[34px] leading-none text-on-ink">{formatOrdinal(job?.queuePosition ?? 1)}</span>
+                  <span className="mt-1 block text-[13px] text-on-ink/70">in line</span>
                 </>
               ) : (
                 <>
-                  <span className="display block text-[20px] leading-tight text-foreground">Making it</span>
+                  <span className="display block text-[20px] leading-tight text-on-ink">Making it</span>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={job?.currentStep ?? "start"}
@@ -115,7 +116,7 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.2, ease: EASE }}
-                      className="mt-1 block text-[13px] text-muted-foreground"
+                      className="mt-1 block text-[13px] text-on-ink/70"
                     >
                       {job?.currentStep ? (STEP_LABELS[job.currentStep as StepName] ?? job.currentStep) : "Starting"}
                     </motion.span>
@@ -125,16 +126,16 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
             </div>
           )}
 
-          {/* Soot gradient under the words. */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-[linear-gradient(180deg,transparent,rgba(18,13,11,.72)_38%,rgba(18,13,11,.97)_78%)]" />
+          {/* The picture stays a dark stage: an ink gradient under the words keeps them readable. */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-[linear-gradient(180deg,transparent,rgba(27,18,12,.7)_38%,rgba(27,18,12,.95)_78%)]" />
 
           <div className="absolute inset-x-0 bottom-0 px-3 pt-2 pb-3">
-            <h3 className={cn("line-clamp-2 leading-[1.25] font-medium text-pretty text-foreground", wide ? "text-[15px]" : "text-[14px]", titleCard && "sr-only")}>{video.title}</h3>
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
-              <StyleTag style={video.style} />
+            <h3 className={cn("line-clamp-2 leading-[1.25] font-medium text-pretty text-on-ink", wide ? "text-[15px]" : "text-[14px]", titleCard && "sr-only")}>{video.title}</h3>
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-on-ink/70">
+              <StyleTag style={video.style} dotClassName="ring-1 ring-on-ink/50" />
               <span className="shrink-0 tabular-nums">
                 {progress !== null ? (
-                  <span className="display text-[15px] text-flame">{progress}%</span>
+                  <span className="display text-[15px] text-glow">{progress}%</span>
                 ) : video.durationSec !== null ? (
                   formatDuration(video.durationSec)
                 ) : null}
@@ -161,7 +162,7 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.22, ease: EASE }}
               className={cn(
-                "absolute inset-x-2 bottom-2 rounded-[10px] bg-[rgba(18,13,11,.94)] px-3 py-2 text-[13px] leading-snug text-pretty ring-1 ring-border backdrop-blur-md",
+                "absolute inset-x-2 bottom-2 rounded-[10px] bg-card/95 px-3 py-2 text-[13px] leading-snug text-pretty shadow-card backdrop-blur-md",
                 note.tone === "error" ? "text-destructive" : "text-foreground",
               )}
             >
@@ -178,11 +179,11 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
 
 function BlankFrame({ heat }: { heat: number | null }) {
   return (
-    <div aria-hidden className="absolute inset-0 bg-[linear-gradient(165deg,#2A1F1A,#1C1512_62%)]">
+    <div aria-hidden className="absolute inset-0 bg-[linear-gradient(165deg,#2B1D14,#1B120C_62%)]">
       {heat !== null && (
         <motion.div
           className="absolute inset-0"
-          style={{ background: "radial-gradient(90% 60% at 50% 100%, rgba(255,77,26,.42), rgba(179,32,15,.12) 55%, transparent 80%)" }}
+          style={{ background: "radial-gradient(90% 60% at 50% 100%, rgba(237,114,7,.45), rgba(199,90,0,.12) 55%, transparent 80%)" }}
           initial={{ opacity: 0.25 }}
           animate={{ opacity: 0.25 + heat * 0.75 }}
           transition={{ duration: 0.8, ease: EASE }}
@@ -192,11 +193,11 @@ function BlankFrame({ heat }: { heat: number | null }) {
   );
 }
 
-/** The ember line burning across the bottom edge while a job runs. */
+/** The orange line running across the bottom edge while a job runs. */
 function BurningLine({ progress }: { progress: number }) {
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-[rgba(255,138,43,.14)]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-on-ink/15"
       role="progressbar"
       aria-label="Progress"
       aria-valuenow={progress}
@@ -208,9 +209,7 @@ function BurningLine({ progress }: { progress: number }) {
         initial={false}
         animate={{ width: `${Math.max(3, progress)}%` }}
         transition={{ type: "spring", stiffness: 110, damping: 24 }}
-      >
-        <span aria-hidden className="absolute top-1/2 right-0 h-[9px] w-7 -translate-y-1/2 rounded-full bg-glow/80 blur-[6px]" />
-      </motion.div>
+      />
     </div>
   );
 }
@@ -290,7 +289,9 @@ function TileMenu({ video, href, onNote }: { video: VideoSummary; href: string; 
       void qc.invalidateQueries({ queryKey: qk.videos });
       say({ text: "New take added under Today.", tone: "muted" }, 4000);
     },
-    onError: (err) => say({ text: `Couldn't duplicate: ${errorText(err)}`, tone: "error" }, 6000),
+    // A plan refusal opens the upgrade popup (global hook); the tile just stops saying it's working.
+    onError: (err) =>
+      say(paywallOf(err) ? null : { text: `Couldn't duplicate: ${errorText(err)}`, tone: "error" }, 6000),
   });
 
   return (
@@ -300,7 +301,7 @@ function TileMenu({ video, href, onNote }: { video: VideoSummary; href: string; 
           <Button
             variant="ghost"
             size="icon-sm"
-            className="size-8 rounded-full bg-[rgba(18,13,11,.72)] text-foreground backdrop-blur-md hover:bg-[rgba(18,13,11,.92)]"
+            className="size-8 rounded-full bg-card/90 text-foreground shadow-card backdrop-blur-md hover:bg-card"
             aria-label={`Actions for ${video.title}`}
           >
             <MoreHorizontal />

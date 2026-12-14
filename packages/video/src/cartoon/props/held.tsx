@@ -3,6 +3,7 @@
  * hand ~28 units wide. The character rotates the group with the forearm and draws its fist over the grip.
  */
 import React from "react";
+import { withEverydayHeld } from "@strix/shared";
 import type { HandheldProp } from "@strix/shared";
 import type { HeldPropProps } from "../types";
 import { BulbShape } from "./scene-things";
@@ -172,7 +173,7 @@ const Bread: HeldArt = () => {
   );
 };
 
-export const HELD_ART: Record<HandheldProp, HeldArt> = {
+export const HELD_ART: Record<HandheldProp, HeldArt> = withEverydayHeld({
   coin: Coin,
   "money-bag": MoneyBag,
   scroll: Scroll,
@@ -187,4 +188,4 @@ export const HELD_ART: Record<HandheldProp, HeldArt> = {
   "test-tube": TestTube,
   lightbulb: Lightbulb,
   bread: Bread,
-};
+});

@@ -3,6 +3,7 @@
  * (centre of the fist) at (0,0), pointing up (−y), sized for a stick hand next to a 400-unit adult.
  */
 import React from "react";
+import { withEverydayHeld } from "@strix/shared";
 import type { HandheldProp } from "@strix/shared";
 import type { HeldPropProps } from "../../types";
 import { ell, type Grads, poly, rrect, shade, smooth, Stroke, tint, useGrads } from "./draw";
@@ -62,7 +63,7 @@ export const Flame: React.FC<{ g: Grads; x: number; y: number; s: number; t: num
   );
 };
 
-const ART: Record<HandheldProp, HArt> = {
+const ART: Record<HandheldProp, HArt> = withEverydayHeld({
   coin: ({ g }) => <Coin g={g} x={0} y={-16} r={17} />,
   "money-bag": ({ g }) => (
     <g>
@@ -181,7 +182,7 @@ const ART: Record<HandheldProp, HArt> = {
       ))}
     </g>
   ),
-};
+});
 
 /** Kinds whose face covers the hand (draw the hand first). */
 export const HAND_BEHIND: ReadonlySet<HandheldProp> = new Set(["shield"]);

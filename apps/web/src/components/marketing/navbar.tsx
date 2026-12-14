@@ -1,40 +1,36 @@
 "use client";
 
 /**
- * The landing navbar: full width over the hero, then it condenses into a floating pill (like the app's
- * dock) once the page scrolls. An ember underline follows the section on screen. A signed-in visitor
- * (GET /api/me answers 200) sees "Open Strix" instead of "Log in" and "Start free".
+ * The landing navbar: a crisp white floating glass pill on the white + blue shade canvas.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { cn } from "@/lib/utils";
-import { StrixMark } from "@/components/shell/strix-mark";
-import { FireLink, QuietLink } from "./fire-link";
+import { InkDot, inkClass } from "./buttons";
+import { Owl } from "./owl";
 
 const LINKS = [
+  { id: "features", label: "Features" },
   { id: "styles", label: "Styles" },
-  { id: "how", label: "How it works" },
   { id: "pricing", label: "Pricing" },
+  { id: "faq", label: "FAQ" },
 ] as const;
 
-const SPRING = { type: "spring", stiffness: 380, damping: 34 } as const;
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** Any answer but 200 (signed out, not built yet, offline) counts as signed out. */
-function useSignedIn(): boolean {
-  const [signedIn, setSignedIn] = useState(false);
+function useSignedIn(): boolean | null {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/me", { signal: ctrl.signal, credentials: "same-origin", cache: "no-store" })
-      .then((r) => setSignedIn(r.ok))
-      .catch(() => {});
-    return () => ctrl.abort();
+    let alive = true;
+    fetch("/api/auth/get-session", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ user?: { id?: string } } | null>) : null))
+      .then((body) => alive && setSignedIn(Boolean(body?.user?.id)))
+      .catch(() => alive && setSignedIn(false));
+    return () => {
+      alive = false;
+    };
   }, []);
   return signedIn;
 }
 
-/** The section nearest the middle of the screen, among the navbar's links. */
 function useActiveSection(): string | null {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
@@ -56,95 +52,79 @@ function useActiveSection(): string | null {
 }
 
 export function Navbar() {
-  const { scrollY } = useScroll();
-  const [condensed, setCondensed] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setCondensed(y > 40));
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 24);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
   const signedIn = useSignedIn();
   const active = useActiveSection();
-  const [hover, setHover] = useState<string | null>(null);
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-4">
-      <motion.nav
+      <nav
         aria-label="Main"
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1, maxWidth: condensed ? 880 : 1280 }}
-        transition={{ y: { duration: 0.7, ease: EASE }, opacity: { duration: 0.7 }, maxWidth: SPRING }}
         className={cn(
-          "pointer-events-auto flex w-full items-center gap-1 rounded-full py-1.5 pr-1.5 pl-2 transition-[background-color,box-shadow,backdrop-filter] duration-500",
-          condensed
-            ? "bg-[rgba(28,21,18,.82)] shadow-[0_18px_50px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,160,100,.16),0_0_40px_-10px_rgba(255,77,26,.35)] backdrop-blur-xl"
-            : "bg-transparent shadow-[0_0_0_1px_rgba(255,160,100,0)]",
+          "mk-nav pointer-events-auto flex w-full max-w-[960px] items-center gap-2 rounded-full border border-[rgb(30_63_216/12%)] py-1.5 pr-1.5 pl-3 backdrop-blur-xl transition-[box-shadow,background-color] duration-500 sm:pl-4",
+          scrolled ? "bg-[rgb(255_255_255/94%)] shadow-[var(--shadow-lift)]" : "bg-[rgb(255_255_255/86%)] shadow-[var(--shadow-card)]",
         )}
       >
-        <Link
-          href="#top"
-          aria-label="Strix, back to the top"
-          className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1.5 focus-visible:outline-2 focus-visible:outline-glow"
-        >
-          <StrixMark className="size-[30px]" />
-          <span className="display text-[19px]">Strix</span>
+        <Link href="#top" className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-2 focus-visible:outline-2 focus-visible:outline-[#1e3fd8]">
+          <Owl className="size-[28px]" />
+          <span className="display text-[18px] text-[#09133a]">Strix</span>
         </Link>
 
-        <ul className="mx-auto hidden items-center gap-0.5 md:flex" onMouseLeave={() => setHover(null)}>
-          {LINKS.map((l) => (
-            <li key={l.id}>
-              <a
-                href={`#${l.id}`}
-                onMouseEnter={() => setHover(l.id)}
-                onFocus={() => setHover(l.id)}
-                onBlur={() => setHover(null)}
-                aria-current={active === l.id ? "location" : undefined}
-                className="relative flex h-10 items-center rounded-full px-4 text-[14.5px] focus-visible:outline-2 focus-visible:outline-glow"
-              >
-                {hover === l.id && <motion.span layoutId="mk-nav-hover" className="absolute inset-0 rounded-full bg-raised" transition={SPRING} />}
-                <span className={cn("relative transition-colors duration-200", active === l.id ? "text-foreground" : "text-muted-foreground")}>
+        <ul className="mx-auto hidden items-center gap-0.5 md:flex">
+          {LINKS.map((l) => {
+            const on = active === l.id;
+            return (
+              <li key={l.id}>
+                <a
+                  href={`#${l.id}`}
+                  aria-current={on ? "true" : undefined}
+                  className={cn(
+                    "relative flex h-10 items-center rounded-full px-4 text-[14.5px] transition-colors duration-200 hover:bg-[#e8f1ff] focus-visible:outline-2 focus-visible:outline-[#1e3fd8]",
+                    on ? "text-[#09133a]" : "text-[#2f467d] hover:text-[#09133a]",
+                  )}
+                >
                   {l.label}
-                </span>
-                {active === l.id && (
-                  <motion.span
-                    layoutId="mk-nav-active"
-                    className="fire-bar absolute right-4 -bottom-0.5 left-4 h-[2px] rounded-full"
-                    transition={SPRING}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute bottom-[6px] left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[#1e3fd8] transition-[opacity,transform] duration-300",
+                      on ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                    )}
                   />
-                )}
-              </a>
-            </li>
-          ))}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {signedIn ? (
-              <motion.div
-                key="in"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={SPRING}
+        <div className={cn("ml-auto flex shrink-0 items-center gap-1 transition-opacity duration-300 md:ml-0", signedIn === null && "opacity-0")}>
+          {signedIn ? (
+            <Link href="/home" className={inkClass("sm")}>
+              <InkDot />
+              Open Strix
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden h-10 items-center rounded-full px-4 text-[14.5px] text-[#09133a] transition-colors hover:bg-[#e8f1ff] focus-visible:outline-2 focus-visible:outline-[#1e3fd8] min-[380px]:flex"
               >
-                <FireLink href="/home" size="sm" magnet={false}>
-                  Open Strix
-                </FireLink>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="out"
-                className="flex items-center gap-1"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={SPRING}
-              >
-                <QuietLink href="/login">Log in</QuietLink>
-                <FireLink href="/signup" size="sm" magnet={false}>
-                  Start free
-                </FireLink>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                Log in
+              </Link>
+              <Link href="/signup" className={inkClass("sm")}>
+                <InkDot />
+                Start free
+              </Link>
+            </>
+          )}
         </div>
-      </motion.nav>
+      </nav>
     </header>
   );
 }

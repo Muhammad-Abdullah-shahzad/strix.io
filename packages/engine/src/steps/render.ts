@@ -9,6 +9,7 @@ import { linkOrCopy, moveFile, toPosix } from "../util/fs";
 import { ffmpeg, probe } from "../util/ffmpeg";
 import { fmtMs } from "../util/log";
 import type { ComposeOutput } from "./compose";
+import { serveUrlFor } from "../product/render";
 
 export interface RenderOutput {
   final: string;
@@ -59,6 +60,8 @@ export function segmentHash(props: VideoProps, index: number, bundleHash: string
           prevPlace: prevStage ? [prevStage.set, prevStage.time] : null,
         }
       : {}),
+    // Product videos: the product's name, price and pictures (by content hash). Only then, so other videos keep their keys.
+    ...(props.product ? { product: props.product } : {}),
   });
 }
 
@@ -83,6 +86,8 @@ export async function renderStep(ctx: JobContext, compose: ComposeOutput): Promi
       const started = Date.now();
       rec.log("Bundling video templates…");
       const bundleInfo = await getBundle(ctx.cfg.root, ctx.cache, (p) => rec.progress(p * 0.1, "bundling"));
+      // Product videos render from a folder that also holds the run's pictures (src/product/render.ts).
+      const serveUrl = serveUrlFor(bundleInfo, ctx.dir, props.product);
       const par = renderParallelism(ctx.cfg.env.RENDER_CONCURRENCY);
       const segDir = path.join(ctx.dir, "segments");
       fs.mkdirSync(segDir, { recursive: true });
@@ -112,7 +117,7 @@ export async function renderStep(ctx: JobContext, compose: ComposeOutput): Promi
           browsers.push(...(await Promise.all(Array.from({ length: workers - 1 }, () => openRenderBrowser(undefined, gl)))));
           const composition = await selectComposition({
             timeoutInMilliseconds: REMOTION_TIMEOUT_MS,
-            serveUrl: bundleInfo.serveUrl,
+            serveUrl,
             id: COMPOSITION_IDS.video,
             inputProps: props,
             puppeteerInstance: browsers[0],
@@ -135,7 +140,7 @@ export async function renderStep(ctx: JobContext, compose: ComposeOutput): Promi
                 await renderMedia({
                   timeoutInMilliseconds: REMOTION_TIMEOUT_MS,
                   composition,
-                  serveUrl: bundleInfo.serveUrl,
+                  serveUrl,
                   inputProps: props,
                   codec: RENDER_SETTINGS.codec,
                   crf: RENDER_SETTINGS.crf,

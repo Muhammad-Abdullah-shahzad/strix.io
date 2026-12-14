@@ -10,6 +10,8 @@ import type { AlignOutput } from "./align";
 import type { VoiceOutput } from "./voice";
 import type { VisualsOutput } from "./visuals";
 import type { StoryboardOutput } from "./storyboard";
+import { briefFingerprint, loadRunProduct } from "../product/steps";
+import { withProduct } from "../product/render";
 
 export interface ComposeOutput {
   props: VideoProps;
@@ -46,6 +48,8 @@ export async function composeStep(
   storyboard: StoryboardOutput | null = null,
 ): Promise<ComposeOutput> {
   const { input } = ctx;
+  // Product videos: the product's pictures, hero and card (src/product/render.ts).
+  const product = input.scriptMode === "ai-product" ? loadRunProduct(ctx.dir) : null;
   return runStep(ctx, "compose", {
     inputs: {
       align,
@@ -53,6 +57,7 @@ export async function composeStep(
       seed: ctx.seed,
       host: input.host?.character ?? "none",
       ...(storyboard ? { storyboard: { cast: storyboard.cast, scenes: storyboard.scenes } } : {}),
+      ...(product ? { product: briefFingerprint(product), accent: input.brandKit?.accent ?? null } : {}),
     },
     version: "2",
     cache: "none",
@@ -118,6 +123,7 @@ export async function composeStep(
         props.host = { character: "owl" };
         props.voiceLevels = levels();
       }
+      if (product) Object.assign(props, withProduct(props, product, ctx.dir, input.style));
 
       const tracks = loadMusicLibrary(ctx.cfg.assetsDir);
       const track = input.music.volume > 0 ? pickMusic(tracks, input.music.mood, ctx.seed) : null;

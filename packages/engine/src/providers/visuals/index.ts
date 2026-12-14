@@ -7,9 +7,24 @@ export interface VisualResult {
 }
 
 /** Builds the per-scene visual for a style (spec step 6). Every style is drawn in code: no stock footage, no images. */
+export interface PrepareOptions {
+  imageProvider: string;
+  /** Product videos: the ids of the run's own product pictures ("p1"…"p8"). */
+  productImages?: readonly string[];
+}
+
 export interface VisualProvider {
   readonly style: Style;
-  prepare(scene: ScenePlanItem, opts: { imageProvider: string }): Promise<VisualResult>;
+  prepare(scene: ScenePlanItem, opts: PrepareOptions): Promise<VisualResult>;
+}
+
+/**
+ * An ImageFrame shows only a picture of this run, named by id ("p1"…), which the renderer loads from the
+ * render's own folder. Anything else (a web address, a path) is dropped and the frame draws its icon art:
+ * a render never fetches from the network.
+ */
+export function pictureSrcAllowed(src: string, productImages: readonly string[] = []): boolean {
+  return productImages.includes(src);
 }
 
 /**
@@ -20,14 +35,15 @@ export interface VisualProvider {
 export class KineticVisualProvider implements VisualProvider {
   constructor(readonly style: Style = "kinetic-explainer") {}
 
-  async prepare(scene: ScenePlanItem, opts: { imageProvider: string }): Promise<VisualResult> {
+  async prepare(scene: ScenePlanItem, opts: PrepareOptions): Promise<VisualResult> {
     const warnings: string[] = [];
     const visual = structuredClone(scene.visual) as KineticVisual;
 
     fixIcons(visual.props as Record<string, unknown>, warnings, scene.id);
 
-    if (visual.component === "ImageFrame" && opts.imageProvider === "none" && visual.props.src) {
-      // No image provider yet: the frame renders its icon illustration instead of a broken image.
+    if (visual.component === "ImageFrame" && visual.props.src !== undefined && !pictureSrcAllowed(visual.props.src, opts.productImages)) {
+      // Not one of this run's pictures (no image provider yet; never an address): the icon illustration instead.
+      if (/^[a-z][a-z0-9+.-]*:|^\/\/|[/\\]/i.test(visual.props.src)) warnings.push(`${scene.id}: ImageFrame src "${visual.props.src.slice(0, 60)}" is not a picture of this video; drawing the illustration instead`);
       delete visual.props.src;
       if (!visual.props.icon) visual.props.icon = "Image";
     }

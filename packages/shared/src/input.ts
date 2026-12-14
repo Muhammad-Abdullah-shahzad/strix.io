@@ -75,7 +75,8 @@ export const IMPLEMENTED_STYLES: readonly Style[] = [
 ];
 
 export const HookStyleSchema = z.enum(["auto", "question", "shocking-fact", "story", "contrarian"]);
-export const ScriptModeSchema = z.enum(["ai-full", "ai-from-outline", "user-script"]);
+/** "ai-product": a product video written only from the product page at `productUrl` (phase-5.md §8). */
+export const ScriptModeSchema = z.enum(["ai-full", "ai-from-outline", "user-script", "ai-product"]);
 export const PacingSchema = z.enum(["fast", "medium", "slow"]);
 export type Pacing = z.infer<typeof PacingSchema>;
 
@@ -139,6 +140,8 @@ const VideoInputBase = z.object({
   outline: z.array(z.string().trim().min(1)).min(1).max(30).optional(),
   script: z.string().trim().min(20, "Script is too short").max(20000).optional(),
   sourceUrl: z.url().optional(),
+  /** The product page a product video is made from (scriptMode "ai-product"). http(s) only. */
+  productUrl: z.url({ protocol: /^https?$/ }).optional(),
 
   format: FormatSchema,
   style: StyleSchema,
@@ -176,6 +179,9 @@ export const VideoInputSchema = VideoInputBase.superRefine((v, ctx) => {
   }
   if (v.scriptMode === "ai-from-outline" && !v.outline?.length) {
     ctx.addIssue({ code: "custom", path: ["outline"], message: 'scriptMode "ai-from-outline" needs an "outline"' });
+  }
+  if (v.scriptMode === "ai-product" && !v.productUrl) {
+    ctx.addIssue({ code: "custom", path: ["productUrl"], message: 'scriptMode "ai-product" needs a "productUrl"' });
   }
   if (v.scriptMode === "ai-full" && !v.topic && !v.sourceUrl) {
     ctx.addIssue({ code: "custom", path: ["topic"], message: 'Give a "topic" or a "sourceUrl"' });

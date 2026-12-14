@@ -9,6 +9,7 @@ import { alpha, mix } from "../../lib/color";
 import { BoxFrame, glassStyle } from "../../ui/surfaces";
 import { FittedText, blurIn } from "../../ui/text";
 import { Glyph } from "../../ui/Glyph";
+import { pictureById, useProduct } from "../../product/context";
 
 type Motion = NonNullable<KineticSceneProps<"ImageFrame">["motion"]>;
 const MOTIONS: Motion[] = ["zoom-in", "zoom-out", "pan-left", "pan-right"];
@@ -28,9 +29,11 @@ function kenBurns(motion: Motion, p: number): string {
 }
 
 /**
- * A framed image with Ken Burns motion and a caption. Without `src` (Phase 1 has no image provider)
- * it draws a stylised illustration: gradient field, rings, a big drawn-on Lucide icon and a faint icon
- * pattern, moved by the same camera motion. Variants: 0 caption below · 1 caption overlaid · 2 tilted print.
+ * A framed image with Ken Burns motion and a caption. `src` is a picture id of a product video ("p1"…),
+ * resolved to the render's own copy (src/product/context.tsx); a web address or anything else is never
+ * loaded. Without a picture it draws a stylised illustration: gradient field, rings, a big drawn-on Lucide
+ * icon and a faint icon pattern, moved by the same camera motion.
+ * Variants: 0 caption below · 1 caption overlaid · 2 tilted print.
  */
 export const ImageFrame: React.FC<KineticSceneProps<"ImageFrame">> = ({
   src,
@@ -50,7 +53,8 @@ export const ImageFrame: React.FC<KineticSceneProps<"ImageFrame">> = ({
   const u = layout.scale;
   const variant = variantOf(seed, sceneIndex, "ImageFrame", 3);
   const [failed, setFailed] = useState(false);
-  const hasImage = !!src && src.trim() !== "" && !failed;
+  const picture = pictureById(useProduct(), src);
+  const hasImage = Boolean(picture) && !failed;
   const mv: Motion = motion ?? MOTIONS[variantOf(seed, sceneIndex, "ImageFrame-motion", 4)] ?? "zoom-in";
 
   const overlay = variant === 1;
@@ -89,11 +93,52 @@ export const ImageFrame: React.FC<KineticSceneProps<"ImageFrame">> = ({
           ...(variant === 2 ? { border: `${12 * u}px solid ${mix(theme.surface, "#ffffff", 0.08)}` } : {}),
         }}
       >
-        <div style={{ position: "absolute", inset: 0, transform: kenBurns(mv, p), transformOrigin: "50% 50%" }}>
-          {hasImage ? (
-            <Img src={src as string} onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div
+          style={{ position: "absolute", inset: 0, transform: kenBurns(mv, p), transformOrigin: "50% 50%" }}
+        >
+          {hasImage && picture ? (
+            <>
+              {/* The whole picture (product shots and screenshots must not be cropped) over a blurred fill of itself. */}
+              <Img
+                src={picture.url}
+                onError={() => setFailed(true)}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  filter: `blur(${28 * u}px) saturate(1.2)`,
+                  opacity: 0.7,
+                  transform: "scale(1.15)",
+                }}
+              />
+              <Img
+                src={picture.url}
+                onError={() => setFailed(true)}
+                style={{
+                  position: "absolute",
+                  left: "4%",
+                  top: "4%",
+                  width: "92%",
+                  height: "92%",
+                  objectFit: "contain",
+                  filter: `drop-shadow(0 ${10 * u}px ${30 * u}px ${alpha("#000", 0.35)})`,
+                }}
+              />
+            </>
           ) : (
-            <Illustration icon={icon} theme={theme} w={frameW} h={frameH} frame={frame} fps={fps} u={u} seed={seed} sceneIndex={sceneIndex} />
+            <Illustration
+              icon={icon}
+              theme={theme}
+              w={frameW}
+              h={frameH}
+              frame={frame}
+              fps={fps}
+              u={u}
+              seed={seed}
+              sceneIndex={sceneIndex}
+            />
           )}
         </div>
         {/* light sweep */}
@@ -101,13 +146,24 @@ export const ImageFrame: React.FC<KineticSceneProps<"ImageFrame">> = ({
           style={{
             position: "absolute",
             inset: 0,
-            background: `linear-gradient(115deg, transparent ${lerp(frame % Math.round(4 * fps), [0, 1.2 * fps], [-30, 130]) - 18}%, ${alpha("#fff", 0.12)} ${
-              lerp(frame % Math.round(4 * fps), [0, 1.2 * fps], [-30, 130])
-            }%, transparent ${lerp(frame % Math.round(4 * fps), [0, 1.2 * fps], [-30, 130]) + 18}%)`,
+            background: `linear-gradient(115deg, transparent ${lerp(frame % Math.round(4 * fps), [0, 1.2 * fps], [-30, 130]) - 18}%, ${alpha("#fff", 0.12)} ${lerp(
+              frame % Math.round(4 * fps),
+              [0, 1.2 * fps],
+              [-30, 130],
+            )}%, transparent ${lerp(frame % Math.round(4 * fps), [0, 1.2 * fps], [-30, 130]) + 18}%)`,
           }}
         />
         {overlay ? (
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: capBlock + 120 * u, background: `linear-gradient(180deg, transparent, ${alpha(theme.background, 0.92)})` }} />
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: capBlock + 120 * u,
+              background: `linear-gradient(180deg, transparent, ${alpha(theme.background, 0.92)})`,
+            }}
+          />
         ) : null}
       </div>
       <div
@@ -122,7 +178,12 @@ export const ImageFrame: React.FC<KineticSceneProps<"ImageFrame">> = ({
           gap: 8 * u,
         }}
       >
-        <FittedText fit={capFit} type={capType} color={theme.text} wordStyle={({ index }) => blurIn(frame, 6 + index * 1.2, { blurPx: 8 * u, distanceEm: 0.2 })} />
+        <FittedText
+          fit={capFit}
+          type={capType}
+          color={theme.text}
+          wordStyle={({ index }) => blurIn(frame, 6 + index * 1.2, { blurPx: 8 * u, distanceEm: 0.2 })}
+        />
         {credit ? (
           <div
             style={{
@@ -179,7 +240,9 @@ const Illustration: React.FC<{
             style={{
               position: "absolute",
               left: r("x") * w - s / 2,
-              top: ((((r("y") * h - (frame / fps) * (6 + r("v") * 10) * u) % (h + s)) + h + s) % (h + s)) - s / 2,
+              top:
+                ((((r("y") * h - (frame / fps) * (6 + r("v") * 10) * u) % (h + s)) + h + s) % (h + s)) -
+                s / 2,
               transform: `rotate(${(r("r") - 0.5) * 50}deg)`,
               opacity: 0.08 + r("o") * 0.06,
             }}
@@ -190,7 +253,7 @@ const Illustration: React.FC<{
       })}
       {/* rings */}
       {Array.from({ length: ringCount }, (_, i) => {
-        const t = ((frame / fps / 3.2 + i / ringCount) % 1 + 1) % 1;
+        const t = (((frame / fps / 3.2 + i / ringCount) % 1) + 1) % 1;
         const d = m * (0.5 + t * 0.9);
         return (
           <div
@@ -229,7 +292,13 @@ const Illustration: React.FC<{
           transform: `scale(${0.85 + 0.15 * springAt(frame, fps, 0, "pop")})`,
         }}
       >
-        <Glyph name={icon} size={iconSize} color={mix(theme.accent, "#ffffff", 0.35)} strokeWidth={1.4} draw={draw} />
+        <Glyph
+          name={icon}
+          size={iconSize}
+          color={mix(theme.accent, "#ffffff", 0.35)}
+          strokeWidth={1.4}
+          draw={draw}
+        />
       </div>
     </div>
   );

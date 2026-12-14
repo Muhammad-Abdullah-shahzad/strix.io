@@ -41,7 +41,7 @@ export function EngineOffline({
     <div
       role="alert"
       className={cn(
-        "ember-edge flex flex-col gap-5 rounded-[22px] bg-card/90 p-6 shadow-[0_30px_70px_-30px_rgba(255,77,26,.5)] backdrop-blur-md",
+        "ember-edge flex flex-col gap-5 rounded-[22px] bg-card p-6 shadow-lift",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function EngineOffline({
       <div className="flex flex-wrap items-center gap-3">
         <code className="flex h-11 items-center gap-4 rounded-[12px] bg-background pr-1.5 pl-4 font-mono text-[15px] text-foreground ring-1 ring-border">
           <span ref={commandRef}>pnpm dev</span>
-          <Button type="button" variant="ghost" size="sm" onClick={copy} className="min-w-[80px] font-sans text-flame">
+          <Button type="button" variant="ghost" size="sm" onClick={copy} className="min-w-[80px] font-sans text-orange-ink">
             <SwapText value={copied === "copied" ? "Copied" : copied === "selected" ? "Selected" : "Copy"} />
           </Button>
         </code>

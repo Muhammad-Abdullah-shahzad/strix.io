@@ -20,6 +20,8 @@ import { HarnessCache } from "./catalog";
 import { ChannelService } from "./channels";
 import { ensureStyleStills } from "./files";
 import { createExecutor } from "./executor";
+import { CalendarPlanner } from "../calendar";
+import { createYouTube } from "../publish";
 import { JobQueue } from "./queue";
 import { SettingsStore } from "./settings";
 import { VideoService } from "./videos";
@@ -72,6 +74,14 @@ async function main(): Promise<void> {
     }
   };
 
+  const youtube = createYouTube(cfg, db);
+  // The content calendar's planner (docs/decisions/phase-5.md §9): starts once the queues have resumed.
+  const calendar = new CalendarPlanner({
+    db,
+    creating: { cfg, db, queue, settings },
+    videos,
+    youtube: youtube.mode === "off" ? null : { queue: youtube.queue, mode: youtube.mode },
+  });
   const app = createApp({
     cfg,
     db,
@@ -87,6 +97,8 @@ async function main(): Promise<void> {
     version: readVersion(cfg.root),
     previewsDir: path.join(cfg.assetsDir, "style-previews"),
     onHarnessChange: (h) => void warn(h),
+    youtube,
+    calendar,
   });
 
   const server = serve({ fetch: app.fetch, port, hostname: "127.0.0.1" }, (info) => {
@@ -105,13 +117,18 @@ async function main(): Promise<void> {
 
   const requeued = await queue.start();
   if (requeued) console.log(`Re-queued ${requeued} job(s) left running by the last server.`);
+  const posts = await youtube.queue.start();
+  if (youtube.mode !== "off") console.log(`YouTube posting: ${youtube.mode === "fake" ? "fake (STRIX_YOUTUBE=fake: nothing goes to YouTube)" : "Google"}`);
+  if (posts) console.log(`Resuming ${posts} YouTube post(s).`);
+  calendar.start();
 
   let stopping = false;
   const stop = async () => {
     if (stopping) process.exit(1);
     stopping = true;
     console.log("Stopping (a running job goes back to the queue)…");
-    await queue.shutdown();
+    await calendar.shutdown();
+    await Promise.all([queue.shutdown(), youtube.queue.shutdown()]);
     server.close();
     audio.stop();
     db.$client.close();

@@ -11,6 +11,7 @@ import {
 } from "@strix/shared";
 import { and, eq, scenes as scenesTable, sql } from "@strix/db";
 import { runStep, StepRecorder, type JobContext } from "../job";
+import { loadRunProduct } from "../product/steps";
 import { loadPrompt, renderPrompt } from "../prompts";
 import { readJson, writeJson } from "../util/fs";
 import { formatFacts } from "./script";
@@ -47,8 +48,10 @@ export function loadOverrides(ctx: JobContext): Overrides {
 /** Step 6: the per-scene visual (kinetic props now; stock clips / generated images in Phase 2). */
 export async function visualsStep(ctx: JobContext, plan: ScenePlan): Promise<VisualsOutput> {
   const overrides = loadOverrides(ctx);
+  // Product videos: ImageFrame may name the run's own pictures by id (src/product).
+  const productImages = ctx.input.scriptMode === "ai-product" ? (loadRunProduct(ctx.dir)?.images.map((i) => i.id) ?? []) : [];
   return runStep(ctx, "visuals", {
-    inputs: { plan: plan.scenes, overrides, image: ctx.cfg.env.IMAGE_PROVIDER, style: ctx.input.style },
+    inputs: { plan: plan.scenes, overrides, image: ctx.cfg.env.IMAGE_PROVIDER, style: ctx.input.style, ...(productImages.length ? { productImages } : {}) },
     version: "1",
     summary: (v) => {
       const regen = v.scenes.filter((s) => s.regenCount > 0).length;
@@ -62,7 +65,7 @@ export async function visualsStep(ctx: JobContext, plan: ScenePlan): Promise<Vis
         const effective = o
           ? { ...scene, visual: o.visual, visualType: o.visual.component, visualPrompt: o.visualPrompt, onScreenText: o.onScreenText, transition: o.transition, sfx: o.sfx }
           : scene;
-        const { visual, warnings } = await ctx.visuals.prepare(effective, { imageProvider: ctx.cfg.env.IMAGE_PROVIDER });
+        const { visual, warnings } = await ctx.visuals.prepare(effective, { imageProvider: ctx.cfg.env.IMAGE_PROVIDER, productImages });
         warnings.forEach((w) => rec.log(w, "warn"));
         out.push({
           index: i,

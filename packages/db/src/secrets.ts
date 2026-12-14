@@ -1,6 +1,6 @@
 /**
- * Strix's own local secrets (docs/decisions/phase-5.md §1): the internal key the web server sends the
- * engine, and Better Auth's signing secret. Taken from the environment when set; otherwise generated once
+ * Strix's own local secrets (docs/decisions/phase-5.md §1, §7): the internal key the web server sends the
+ * engine, Better Auth's signing secret and the YouTube token key. Taken from the environment when set; otherwise generated once
  * into <repo>/.strix/ (git-ignored) and read from there by every process. Never printed or logged.
  */
 import crypto from "node:crypto";
@@ -9,6 +9,8 @@ import path from "node:path";
 
 export const INTERNAL_KEY_FILE = "internal.key";
 export const AUTH_SECRET_FILE = "auth.secret";
+/** Encrypts YouTube refresh tokens and upload sessions at rest (docs/decisions/phase-5.md §7). */
+export const TOKEN_KEY_FILE = "token.key";
 
 /**
  * The value of `envValue` when set, else the contents of `<root>/.strix/<file>`, created with 32 random

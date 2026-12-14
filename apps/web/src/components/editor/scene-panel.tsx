@@ -242,7 +242,7 @@ function SceneDetails({ scene, count }: { scene: SceneDetail; count: number }) {
         <Block label="On-screen text">
           <dl className="grid gap-2.5">
             {texts.map(([k, v]) => (
-              <div key={k} className="rounded-[12px] bg-raised/60 px-3.5 py-2.5 ring-1 ring-border">
+              <div key={k} className="rounded-[12px] bg-background px-3.5 py-2.5 ring-1 ring-border">
                 <dt className="text-[12px] text-muted-foreground">{fieldLabel(k)}</dt>
                 <dd className="mt-0.5 text-[15px] text-pretty text-foreground">{v}</dd>
               </div>

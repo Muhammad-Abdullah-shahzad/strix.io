@@ -11,12 +11,12 @@ import { ChannelForm } from "./channel-form";
 import { isHexColor } from "./color";
 import { styleStill } from "./style-picker";
 
-/** Channels without an accent glow in Strix's own flame. */
-const NO_ACCENT = "#FF8A2B";
+/** Channels without an accent are tinted in Strix's own orange. */
+const NO_ACCENT = "#ED7207";
 
 /**
  * One channel's place in the list. It shows the banner, and opens into the form in place: the frame
- * stays, its height follows the content, and the glow on its left edge follows the accent colour as
+ * stays, its height follows the content, and the tint on its left edge follows the accent colour as
  * you type it. A new channel starts here as an open form and settles into its banner once created.
  */
 export function ChannelSlot({
@@ -93,16 +93,16 @@ export function ChannelSlot({
       aria-labelledby={editing ? undefined : headingId}
       aria-label={editing ? (shown ? `Editing ${shown.name}` : "New channel") : undefined}
       className={cn(
-        "relative isolate scroll-mt-10 overflow-hidden rounded-[26px] bg-card/75 ring-1 ring-border",
-        editing && "ember-edge bg-card/90",
+        "relative isolate scroll-mt-10 overflow-hidden rounded-[26px] bg-card shadow-card ring-1 ring-border transition-shadow duration-300",
+        editing && "ember-edge shadow-lift",
       )}
     >
-      {/* A soft glow of the channel's colour from the left edge: a tint, never a fill. */}
+      {/* A soft wash of the channel's colour from the left edge: a tint, never a fill. */}
       <motion.span
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[75%]"
         initial={false}
-        animate={{ color: glow, opacity: editing ? 0.16 : 0.24 }}
+        animate={{ color: glow, opacity: editing ? 0.07 : 0.12 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
         style={{ background: "radial-gradient(55% 130% at 0% 50%, currentColor, transparent 72%)" }}
       />
@@ -110,7 +110,7 @@ export function ChannelSlot({
         aria-hidden
         className="pointer-events-none absolute top-8 bottom-8 left-0 w-[3px] rounded-r-full"
         initial={false}
-        animate={{ backgroundColor: glow, boxShadow: `0 0 22px 2px ${glow}` }}
+        animate={{ backgroundColor: glow }}
         transition={{ duration: 0.45, ease: "easeOut" }}
       />
       {/* The channel's world, faint on the right, like a banner image. */}
@@ -122,10 +122,10 @@ export function ChannelSlot({
             alt=""
             aria-hidden
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.2 }}
+            animate={{ opacity: 0.13 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[42%] object-cover object-[50%_18%] [mask-image:linear-gradient(90deg,transparent,#000_70%)]"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[42%] object-cover object-[50%_18%] sepia-[.55] [mask-image:linear-gradient(90deg,transparent,#000_70%)]"
           />
         )}
       </AnimatePresence>

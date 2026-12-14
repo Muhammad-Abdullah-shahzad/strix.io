@@ -1,0 +1,17 @@
+{
+  "isProduct": true,
+  "name": "Brightloop",
+  "siteName": "Brightloop",
+  "tagline": "Build habits that stick, one small loop at a time",
+  "summary": "Brightloop is a habit tracker for your phone and desktop. You set small daily loops, check them off in one tap, and watch your streaks grow on a calendar.",
+  "features": [
+    { "title": "One-tap check-ins", "detail": "Mark a habit done from your home screen widget without opening the app." },
+    { "title": "Streak calendar", "detail": "See every day you kept a habit on a colour-coded calendar." },
+    { "title": "Gentle reminders", "detail": "Pick a time for each habit and get one quiet nudge, never a flood." },
+    { "title": "Works offline", "detail": "Your loops save on your device and sync when you're back online." },
+    { "title": "Shared loops", "detail": "Invite a friend to the same habit and see each other's check-ins." }
+  ],
+  "price": "$4/month",
+  "audience": "People who want to build small daily habits",
+  "cta": "Start free trial"
+}

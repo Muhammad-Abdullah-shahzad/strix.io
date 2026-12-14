@@ -51,8 +51,8 @@ export function ChipInput({
       layout
       transition={SPRING}
       className={cn(
-        "flex min-h-11 w-full max-w-[520px] flex-wrap items-center gap-1.5 rounded-[12px] bg-card/85 px-2 py-1.5 ring-1 ring-border backdrop-blur-sm",
-        "transition-[box-shadow] duration-200 focus-within:ring-2 focus-within:ring-flame/60",
+        "flex min-h-11 w-full max-w-[520px] flex-wrap items-center gap-1.5 rounded-[12px] bg-card px-2 py-1.5 shadow-[0_1px_2px_rgb(27_18_12/4%)] ring-1 ring-input",
+        "transition-[box-shadow] duration-200 focus-within:ring-2 focus-within:ring-orange/70",
         invalid && "ring-2 ring-destructive/70",
       )}
     >
@@ -65,12 +65,12 @@ export function ChipInput({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={SPRING}
-            className="flex h-8 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-[14px] text-foreground ring-1 ring-flame/25"
+            className="flex h-8 items-center gap-1 rounded-full bg-orange-soft/70 pr-1 pl-3 text-[14px] text-foreground ring-1 ring-orange/25"
           >
             {chip}
             <button
               type="button"
-              className="flex size-6 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow"
+              className="flex size-6 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
               aria-label={`Remove ${label} ${chip}`}
               onClick={() => onChange(value.filter((c) => c !== chip))}
             >
@@ -168,7 +168,7 @@ export function LinkListInput({
                   type="button"
                   aria-label={`Remove link ${i + 1}`}
                   onClick={() => remove(i)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-sand hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
                 >
                   <X className="size-4" aria-hidden />
                 </button>
@@ -181,7 +181,7 @@ export function LinkListInput({
         <button
           type="button"
           onClick={() => onChange([...rows, ""])}
-          className="self-start rounded-[6px] text-[14px] text-flame underline decoration-flame/30 underline-offset-[5px] outline-none transition-colors hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="self-start rounded-[6px] text-[14px] text-orange-ink underline decoration-orange/40 underline-offset-[5px] outline-none transition-colors hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           Add a link
         </button>

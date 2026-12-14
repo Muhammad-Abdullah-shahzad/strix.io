@@ -3,24 +3,22 @@
 /**
  * /account (docs/decisions/phase-5.md §3): the plan in big type beside what it's using, the billing
  * period, Upgrade on Free, and on Premium the test subscription with a cancel flow that offers to keep
- * it first, asks why (optional), and cancels at the end of the period. Sign out at the foot.
+ * it first, asks why (optional), and cancels at the end of the period. Then the YouTube channels Strix
+ * posts to (phase-5.md §7), and sign out at the foot.
  */
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { PLANS, type MeResponse } from "@strix/shared";
-import {
-  formatDate,
-  useCancelSubscription,
-  useMe,
-  useResumeSubscription,
-} from "@/lib/account";
+import { formatDate, useCancelSubscription, useMe, useResumeSubscription } from "@/lib/account";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { SwapText } from "@/components/motion/swap-text";
 import { AutoHeight } from "@/components/channels/auto-height";
 import { useUpgrade } from "@/components/upgrade/upgrade-provider";
 import { errorText } from "@/components/editor/video-utils";
+import { YouTubeSection } from "@/components/youtube/youtube-section";
+import { Page } from "@/components/shell/page-header";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
@@ -28,47 +26,40 @@ const SOFT = { type: "spring", stiffness: 260, damping: 30 } as const;
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 18, filter: "blur(8px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } },
   transition: { delay, duration: 0.7, ease: EASE },
 });
 
 const QUIET =
-  "rounded-[8px] text-[15px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow disabled:opacity-60";
+  "rounded-[8px] text-[15px] text-muted-foreground underline decoration-ink/20 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
 const OUTLINE =
-  "inline-flex h-12 items-center rounded-[14px] bg-raised px-6 text-[15px] text-foreground ring-1 ring-border outline-none transition-[box-shadow] duration-200 hover:ring-flame/50 focus-visible:ring-2 focus-visible:ring-glow disabled:opacity-60";
+  "inline-flex h-12 items-center rounded-[14px] bg-card px-6 text-[15px] font-medium text-foreground shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-1 ring-border outline-none transition-[box-shadow] duration-200 hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
 
 export function AccountView() {
   const me = useMe();
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 sm:px-10">
-      <header className="pt-16">
-        <motion.h1 {...rise(0)} className="display fire-text pb-1 text-[clamp(36px,4.4vw,56px)] leading-[1.02]">
-          Account
-        </motion.h1>
-        {me.data && (
-          <motion.p {...rise(0.1)} className="mt-2 text-[16px] text-muted-foreground">
-            {me.data.user.email}
-          </motion.p>
-        )}
-      </header>
-
+    <Page title="Account" description="Your plan, what it's using, and the YouTube channels Strix posts to.">
       {me.data ? (
         <>
           <PlanSection me={me.data} />
+          {/* It reads ?youtube= (back from Google), which needs a Suspense boundary on a static page. */}
+          <Suspense fallback={null}>
+            <YouTubeSection />
+          </Suspense>
           <SignOut email={me.data.user.email} />
         </>
       ) : me.isError ? (
-        <p role="alert" className="mt-16 max-w-[60ch] text-[16px] text-destructive">
+        <p role="alert" className="max-w-[60ch] text-[16px] text-destructive">
           Couldn&apos;t load your account. {errorText(me.error)}
         </p>
       ) : (
-        <div className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" aria-busy="true" aria-label="Loading">
-          <div className="h-24 w-64 animate-pulse rounded-[16px] bg-card" />
-          <div className="h-40 animate-pulse rounded-[16px] bg-card/70" />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" aria-busy="true" aria-label="Loading">
+          <div className="h-24 w-64 skeleton rounded-[16px] bg-sand" />
+          <div className="h-40 skeleton rounded-[16px] bg-sand/70" />
         </div>
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -85,7 +76,7 @@ function PlanSection({ me }: { me: MeResponse }) {
     <motion.section
       {...rise(0.18)}
       aria-labelledby="plan-name"
-      className="mt-14 grid gap-x-16 gap-y-10 border-t border-[rgba(255,180,140,.1)] pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="paper grid gap-x-16 gap-y-10 rounded-[28px] p-7 sm:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <div>
         <p className="text-[15px] text-muted-foreground">Your plan</p>
@@ -97,13 +88,18 @@ function PlanSection({ me }: { me: MeResponse }) {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
               transition={SOFT}
-              className={cn("display inline-block pb-2 text-[clamp(64px,8vw,112px)]", premium ? "fire-text" : "text-foreground")}
+              className={cn(
+                "display inline-block pb-2 text-[clamp(44px,4.6vw,64px)]",
+                premium ? "fire-text" : "text-foreground",
+              )}
             >
               {PLANS[u.plan].label}
             </motion.span>
           </AnimatePresence>
         </h2>
-        <p className="mt-2 max-w-[34ch] text-[16px] text-pretty text-muted-foreground">{PLANS[u.plan].pitch}</p>
+        <p className="mt-2 max-w-[34ch] text-[16px] text-pretty text-muted-foreground">
+          {PLANS[u.plan].pitch}
+        </p>
       </div>
 
       <div className="min-w-0">
@@ -123,7 +119,11 @@ function PlanSection({ me }: { me: MeResponse }) {
           label="Channels"
           used={u.channelsUsed}
           limit={u.channelsLimit}
-          words={u.channelsLimit === null ? `${u.channelsUsed}, no limit` : `${u.channelsUsed} of ${u.channelsLimit}`}
+          words={
+            u.channelsLimit === null
+              ? `${u.channelsUsed}, no limit`
+              : `${u.channelsUsed} of ${u.channelsLimit}`
+          }
           thin
         />
 
@@ -140,12 +140,13 @@ function PlanSection({ me }: { me: MeResponse }) {
                 <>Free counts {u.videosLimit} videos in total, and they carry the Strix watermark.</>
               ) : cancelling && sub ? (
                 <>
-                  <span className="text-foreground">Premium until {formatDate(sub.periodEnd)}.</span> Then this account moves to Free.
+                  <span className="text-foreground">Premium until {formatDate(sub.periodEnd)}.</span> Then
+                  this account moves to Free.
                 </>
               ) : sub ? (
                 <>
-                  Renews on <span className="text-foreground">{formatDate(sub.periodEnd)}</span>, billed {sub.interval === "year" ? "yearly" : "monthly"} at $
-                  {PLANS.premium.price[sub.interval]}.
+                  Renews on <span className="text-foreground">{formatDate(sub.periodEnd)}</span>, billed{" "}
+                  {sub.interval === "year" ? "yearly" : "monthly"} at ${PLANS.premium.price[sub.interval]}.
                 </>
               ) : (
                 <>Premium, with no billing on this computer.</>
@@ -165,7 +166,7 @@ function PlanSection({ me }: { me: MeResponse }) {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={SPRING}
-              className="fire display h-14 rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="fire display h-14 rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
               Upgrade
             </motion.button>
@@ -180,20 +181,38 @@ function PlanSection({ me }: { me: MeResponse }) {
   );
 }
 
-/** A thick fire bar for what's used; "no limit" shows a calm full-width line instead. */
-function Meter({ label, used, limit, words, thin }: { label: string; used: number; limit: number | null; words: string; thin?: boolean }) {
+/** A thick orange bar for what's used; "no limit" shows a calm full-width line instead. */
+function Meter({
+  label,
+  used,
+  limit,
+  words,
+  thin,
+}: {
+  label: string;
+  used: number;
+  limit: number | null;
+  words: string;
+  thin?: boolean;
+}) {
   const share = limit === null ? null : limit === 0 ? 1 : Math.min(1, used / limit);
   const full = share !== null && share >= 1;
   return (
     <div className={cn(thin ? "mt-7" : "")}>
       <div className="flex items-baseline justify-between gap-6">
         <span className={cn("text-muted-foreground", thin ? "text-[15px]" : "text-[16px]")}>{label}</span>
-        <span className={cn("tabular-nums", thin ? "text-[15px]" : "display text-[24px]", full ? "text-flame" : "text-foreground")}>
+        <span
+          className={cn(
+            "tabular-nums",
+            thin ? "text-[15px]" : "display text-[24px]",
+            full ? "text-orange-ink" : "text-foreground",
+          )}
+        >
           <SwapText value={words} />
         </span>
       </div>
       <div
-        className={cn("relative mt-3 overflow-hidden rounded-full bg-raised", thin ? "h-[4px]" : "h-[10px]")}
+        className={cn("relative mt-3 overflow-hidden rounded-full bg-sand", thin ? "h-[4px]" : "h-[10px]")}
         role="meter"
         aria-label={label}
         aria-valuemin={0}
@@ -225,7 +244,7 @@ function ResumeButton() {
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.97 }}
         transition={SPRING}
-        className="fire display h-14 rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-background disabled:opacity-80"
+        className="fire display h-14 rounded-[16px] px-9 text-[19px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-background disabled:opacity-80"
       >
         <SwapText value={resume.isPending ? "Resuming" : "Resume Premium"} />
       </motion.button>
@@ -236,7 +255,13 @@ function ResumeButton() {
 
 /* ---------- Cancelling: keep it first, then why, then cancel at period end ---------- */
 
-const REASONS = ["It costs too much", "I'm not making videos right now", "Something I need is missing", "The videos aren't what I want", "Something else"];
+const REASONS = [
+  "It costs too much",
+  "I'm not making videos right now",
+  "Something I need is missing",
+  "The videos aren't what I want",
+  "Something else",
+];
 
 type CancelStep = "closed" | "offer" | "reason";
 
@@ -268,7 +293,11 @@ function CancelFlow({ me }: { me: MeResponse }) {
           className="flex flex-wrap items-center gap-x-7 gap-y-3"
         >
           {monthly && (
-            <button type="button" className={OUTLINE} onClick={() => upgrade.checkout("year", { from: "account" })}>
+            <button
+              type="button"
+              className={OUTLINE}
+              onClick={() => upgrade.checkout("year", { from: "account" })}
+            >
               Switch to yearly, 2 months free
             </button>
           )}
@@ -283,7 +312,7 @@ function CancelFlow({ me }: { me: MeResponse }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={SOFT}
-          className="ember-edge rounded-[22px] bg-card/80 p-7"
+          className="ember-edge rounded-[22px] bg-sand/55 p-7"
         >
           <h3 className="display text-[28px] leading-tight">Before you go</h3>
           <p className="mt-2 max-w-[52ch] text-[16px] text-pretty text-muted-foreground">
@@ -302,12 +331,16 @@ function CancelFlow({ me }: { me: MeResponse }) {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 transition={SPRING}
-                className="fire display h-12 rounded-[14px] px-6 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-card"
+                className="fire display h-12 rounded-[14px] px-6 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-card"
               >
                 Switch to yearly
               </motion.button>
             )}
-            <button type="button" className={monthly ? OUTLINE : cn(OUTLINE, "fire ring-0")} onClick={() => setStep("closed")}>
+            <button
+              type="button"
+              className={monthly ? OUTLINE : cn(OUTLINE, "fire ring-0")}
+              onClick={() => setStep("closed")}
+            >
               Keep Premium
             </button>
             <button type="button" className={QUIET} onClick={() => setStep("reason")}>
@@ -322,7 +355,7 @@ function CancelFlow({ me }: { me: MeResponse }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={SOFT}
-          className="rounded-[22px] bg-card/80 p-7 ring-1 ring-border"
+          className="rounded-[22px] bg-sand/55 p-7"
         >
           <h3 className="display text-[28px] leading-tight">What made you cancel?</h3>
           <p className="mt-2 text-[15px] text-muted-foreground">Optional. It helps us make Strix better.</p>
@@ -337,11 +370,19 @@ function CancelFlow({ me }: { me: MeResponse }) {
                   aria-checked={on}
                   onClick={() => setReason(on ? null : r)}
                   className={cn(
-                    "relative h-10 rounded-full px-4 text-[14px] ring-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-glow",
-                    on ? "text-foreground ring-transparent" : "text-muted-foreground ring-border hover:text-foreground",
+                    "relative h-10 rounded-full px-4 text-[14px] ring-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange",
+                    on
+                      ? "text-foreground ring-transparent"
+                      : "bg-card text-muted-foreground ring-border hover:text-foreground",
                   )}
                 >
-                  {on && <motion.span layoutId="cancel-reason" className="absolute inset-0 rounded-full bg-raised ring-1 ring-flame/50" transition={SPRING} />}
+                  {on && (
+                    <motion.span
+                      layoutId="cancel-reason"
+                      className="absolute inset-0 rounded-full bg-orange-soft ring-1 ring-orange/50"
+                      transition={SPRING}
+                    />
+                  )}
                   <span className="relative">{r}</span>
                 </button>
               );
@@ -357,7 +398,7 @@ function CancelFlow({ me }: { me: MeResponse }) {
             maxLength={400}
             rows={2}
             placeholder="Anything else (optional)"
-            className="mt-5 w-full resize-none rounded-[12px] bg-background/60 px-3.5 py-3 text-[15px] text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground/60 focus:ring-2 focus:ring-flame/60"
+            className="mt-5 w-full resize-none rounded-[12px] bg-card px-3.5 py-3 text-[15px] text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground/60 focus:ring-2 focus:ring-orange/60"
           />
           <InlineError message={cancel.isError ? `Couldn't cancel. ${errorText(cancel.error)}` : null} />
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -369,11 +410,18 @@ function CancelFlow({ me }: { me: MeResponse }) {
             >
               <SwapText value={cancel.isPending ? "Cancelling" : "Cancel at period end"} />
             </button>
-            <button type="button" className={QUIET} onClick={() => setStep("closed")} disabled={cancel.isPending}>
+            <button
+              type="button"
+              className={QUIET}
+              onClick={() => setStep("closed")}
+              disabled={cancel.isPending}
+            >
               Keep Premium
             </button>
           </div>
-          <p className="mt-4 text-[14px] text-muted-foreground">Premium stays until {formatDate(sub.periodEnd)}. You can resume any time before then.</p>
+          <p className="mt-4 text-[14px] text-muted-foreground">
+            Premium stays until {formatDate(sub.periodEnd)}. You can resume any time before then.
+          </p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -419,7 +467,7 @@ function SignOut({ email }: { email: string }) {
     <motion.section
       {...rise(0.3)}
       aria-label="Sign out"
-      className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-[rgba(255,180,140,.1)] pt-8"
+      className="mt-12 flex flex-wrap items-center justify-between gap-6 px-1"
     >
       <p className="text-[16px] text-muted-foreground">
         Signed in as <span className="text-foreground">{email}</span>.

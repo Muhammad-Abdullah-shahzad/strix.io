@@ -83,11 +83,13 @@ const isLive = (row: { status: string; periodEnd: string | null }, now: Date) =>
 
 /**
  * Premium from now for one interval. A user who already has Premium switches interval and starts a new
- * period (no proration in the test checkout); otherwise a new subscription row is written.
+ * period (no proration in the test checkout); otherwise a new subscription row is written. Confirming the
+ * same checkout twice changes nothing and returns false.
  */
-export async function startSubscription(db: DB, userId: string, providerId: string, confirmed: ConfirmedCheckout, now: Date = new Date()): Promise<void> {
+export async function startSubscription(db: DB, userId: string, providerId: string, confirmed: ConfirmedCheckout, now: Date = new Date()): Promise<boolean> {
   const periodEnd = periodEndFrom(now, confirmed.interval).toISOString();
   const current = await latestSubscription(db, userId);
+  if (current?.providerSubId === confirmed.providerSubId) return false;
   if (current && isLive(current, now)) {
     await db
       .update(subscriptions)
@@ -108,6 +110,7 @@ export async function startSubscription(db: DB, userId: string, providerId: stri
     });
   }
   await db.update(users).set({ plan: "premium", updatedAt: isoNow() }).where(eq(users.id, userId));
+  return true;
 }
 
 /** The user's live subscription (Premium, period not over), or a 409 in plain words. */

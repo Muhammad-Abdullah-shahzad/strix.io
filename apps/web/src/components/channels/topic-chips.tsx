@@ -46,8 +46,8 @@ export function TopicChips({
   return (
     <div
       className={cn(
-        "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[10px] border border-input bg-background/55 px-2 py-1.5 transition-[border-color,box-shadow] hover:border-[rgba(255,180,140,.24)]",
-        "focus-within:border-glow/60 focus-within:ring-[3px] focus-within:ring-glow/20",
+        "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[10px] border border-input bg-card px-2 py-1.5 transition-[border-color,box-shadow] hover:border-foreground/20",
+        "focus-within:border-orange/60 focus-within:ring-[3px] focus-within:ring-orange/20",
         invalid && "border-destructive ring-destructive/30",
       )}
       onClick={(e) => {
@@ -64,14 +64,14 @@ export function TopicChips({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
               transition={SPRING}
-              className="flex h-7 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-[13px] ring-1 ring-border"
+              className="flex h-7 items-center gap-1 rounded-full bg-orange-soft/70 pr-1 pl-3 text-[13px] ring-1 ring-orange/25"
             >
               <span className="max-w-48 truncate">{topic}</span>
               <button
                 type="button"
                 onClick={() => remove(i)}
                 aria-label={`Remove ${topic}`}
-                className="grid size-5 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-destructive/20 hover:text-destructive focus-visible:ring-2 focus-visible:ring-glow/70"
+                className="grid size-5 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-destructive/20 hover:text-destructive focus-visible:ring-2 focus-visible:ring-orange/70"
               >
                 <X className="size-3" aria-hidden />
               </button>

@@ -8,7 +8,7 @@ import type { EventName } from "@strix/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type { Client } from "@libsql/client";
-import * as schema from "./schema";
+import type * as schema from "./schema";
 import { events, jobs, projects, users } from "./schema";
 
 type Db = LibSQLDatabase<typeof schema> & { $client: Client };
@@ -74,13 +74,19 @@ export interface PurgeResult {
   subscriptions: number;
   events: number;
   sessions: number;
+  /** Connected YouTube channels (their grants at Google are not revoked: test accounts use the fake). */
+  youtubeConnections: number;
+  publishes: number;
+  /** Calendar days and calendar settings (docs/decisions/phase-5.md §9). */
+  calendarEntries: number;
+  calendarSettings: number;
   /** A test account that had adopted the library (before @strix.test was never-owner) handed it back. */
   handedBack: boolean;
 }
 
 export class ActiveTestJobsError extends Error {
   constructor(readonly videoIds: string[]) {
-    super(`${videoIds.length} test video(s) are still queued or being made: ${videoIds.join(", ")}`);
+    super(`${videoIds.length} test video(s) are still being made or posted to YouTube: ${videoIds.join(", ")}`);
     this.name = "ActiveTestJobsError";
   }
 }
@@ -91,7 +97,7 @@ const TEST_VIDEOS = `SELECT id FROM videos WHERE project_id IN (${TEST_PROJECTS}
 
 /**
  * Delete every @strix.test account with its sessions, sign-in methods, videos (rows, jobs, scenes),
- * projects, channels, subscriptions and events, in one write transaction. A test account that owns the
+ * projects, channels, subscriptions, events, YouTube connections, publishes and calendar, in one write transaction. A test account that owns the
  * adopted library first hands it back to local-dev, so the owner's own first account can adopt it.
  * Refuses (ActiveTestJobsError) while a test video is queued or being made, unless `force`.
  */
@@ -100,7 +106,19 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
     .select({ id: users.id, email: users.email, owner: users.owner })
     .from(users)
     .where(and(sql`lower(${users.email}) LIKE ${`%${TEST_EMAIL_DOMAIN}`}`, sql`${users.id} <> ${LOCAL_DEV_ID}`));
-  const empty: PurgeResult = { emails: [], videoIds: [], channels: 0, subscriptions: 0, events: 0, sessions: 0, handedBack: false };
+  const empty: PurgeResult = {
+    emails: [],
+    videoIds: [],
+    channels: 0,
+    subscriptions: 0,
+    events: 0,
+    sessions: 0,
+    youtubeConnections: 0,
+    publishes: 0,
+    calendarEntries: 0,
+    calendarSettings: 0,
+    handedBack: false,
+  };
   if (!list.length) return empty;
   const owners = list.filter((u) => u.owner).map((u) => u.id);
 
@@ -124,28 +142,40 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
       .selectDistinct({ id: jobs.videoId })
       .from(jobs)
       .where(and(inArray(jobs.videoId, videoIds), inArray(jobs.status, ["queued", "running"])));
-    if (active.length) throw new ActiveTestJobsError(active.map((a) => a.id));
+    const posting = await db.$client.execute(`SELECT DISTINCT video_id FROM publishes WHERE user_id IN (${TEST_USERS}) AND status IN ('queued', 'uploading', 'processing')`);
+    const ids = new Set([...active.map((a) => a.id), ...posting.rows.map((r) => String(r[0]))]);
+    if (ids.size) throw new ActiveTestJobsError([...ids]);
   }
   const counts = {
     channels: await n(`SELECT count(*) FROM channel_profiles WHERE user_id IN (${TEST_USERS})`),
     subscriptions: await n(`SELECT count(*) FROM subscriptions WHERE user_id IN (${TEST_USERS})`),
     events: await n(`SELECT count(*) FROM events WHERE user_id IN (${TEST_USERS})`),
     sessions: await n(`SELECT count(*) FROM sessions WHERE user_id IN (${TEST_USERS})`),
+    youtubeConnections: await n(`SELECT count(*) FROM youtube_connections WHERE user_id IN (${TEST_USERS})`),
+    publishes: await n(`SELECT count(*) FROM publishes WHERE user_id IN (${TEST_USERS}) OR video_id IN (${TEST_VIDEOS})`),
+    calendarEntries: await n(`SELECT count(*) FROM calendar_entries WHERE user_id IN (${TEST_USERS})`),
+    calendarSettings: await n(`SELECT count(*) FROM calendar_settings WHERE user_id IN (${TEST_USERS})`),
   };
 
   await db.$client.batch(
     [
+      // Calendar days point at videos and posts: they go first.
+      `DELETE FROM calendar_entries WHERE user_id IN (${TEST_USERS}) OR video_id IN (${TEST_VIDEOS})`,
+      `DELETE FROM calendar_settings WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM video_metrics WHERE video_id IN (${TEST_VIDEOS})`,
       `DELETE FROM credits_ledger WHERE video_id IN (${TEST_VIDEOS}) OR user_id IN (${TEST_USERS})`,
       `DELETE FROM scenes WHERE video_id IN (${TEST_VIDEOS})`,
       `DELETE FROM job_steps WHERE job_id IN (SELECT id FROM jobs WHERE video_id IN (${TEST_VIDEOS}))`,
       `DELETE FROM jobs WHERE video_id IN (${TEST_VIDEOS})`,
+      `DELETE FROM publishes WHERE video_id IN (${TEST_VIDEOS}) OR user_id IN (${TEST_USERS})`,
       `DELETE FROM videos WHERE id IN (${TEST_VIDEOS})`,
       `DELETE FROM projects WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM channel_profiles WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM subscriptions WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM events WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM sessions WHERE user_id IN (${TEST_USERS})`,
+      `DELETE FROM youtube_oauth_states WHERE user_id IN (${TEST_USERS})`,
+      `DELETE FROM youtube_connections WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM accounts WHERE user_id IN (${TEST_USERS})`,
       `DELETE FROM verifications WHERE lower(identifier) LIKE '%${TEST_EMAIL_DOMAIN}'`,
       `DELETE FROM users WHERE id IN (${TEST_USERS})`,

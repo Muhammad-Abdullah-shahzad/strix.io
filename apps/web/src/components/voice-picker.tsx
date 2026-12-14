@@ -11,7 +11,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { Loader2, Play, Square } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import type { Voice, VoiceConfig } from "@strix/shared";
 import { api, ApiRequestError, qk } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -248,11 +248,11 @@ export function VoiceSampleButton({
       tabIndex={tabIndex}
       disabled={disabled}
       className={cn(
-        "group/sample relative flex shrink-0 items-center justify-center rounded-full bg-card text-flame ring-1 ring-border outline-none",
-        "transition-[background-color,box-shadow,color] duration-200 hover:bg-background hover:ring-flame/50 focus-visible:ring-2 focus-visible:ring-glow",
+        "group/sample relative flex shrink-0 items-center justify-center rounded-full bg-card text-orange-ink ring-1 ring-border outline-none",
+        "transition-[background-color,box-shadow,color] duration-200 hover:bg-background hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange",
         "disabled:pointer-events-none disabled:opacity-50",
         SAMPLE_SIZES[size],
-        mine && "text-glow ring-flame/60 shadow-[0_0_18px_-3px_rgba(255,77,26,.65)]",
+        mine && "bg-ink text-on-ink ring-ink hover:bg-ink",
         failed && "text-destructive ring-destructive/50",
         className,
       )}
@@ -276,7 +276,7 @@ export function VoiceSampleButton({
           transition={{ duration: 0.16, ease: EASE }}
         >
           {icon === "loading" ? (
-            <Loader2 className="animate-spin" aria-hidden />
+            <span aria-hidden className="skeleton block size-3.5 rounded-full" />
           ) : icon === "playing" ? (
             <>
               <span className="group-hover/sample:hidden group-focus-visible/sample:hidden">
@@ -355,7 +355,7 @@ function VoiceNotes({
         </motion.p>
       )}
       {!fitsLanguage && selected && (
-        <motion.p key="lang-warning" role="status" {...reveal} className="overflow-hidden text-[13px] text-glow">
+        <motion.p key="lang-warning" role="status" {...reveal} className="overflow-hidden text-[13px] text-orange-ink">
           {voiceName(selected)} doesn&apos;t speak {langLabel}. Pick a {langLabel} voice.
         </motion.p>
       )}
@@ -480,7 +480,7 @@ export function VoiceRows({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${langLabel} voices`}
             autoComplete="off"
-            className="h-10 w-64 rounded-[12px] bg-card/80 px-3.5 text-[14px] ring-1 ring-border outline-none transition-shadow duration-200 placeholder:text-muted-foreground/60 focus:ring-2 focus:ring-flame/60"
+            className="h-10 w-64 rounded-[12px] bg-card px-3.5 text-[14px] ring-1 ring-input outline-none transition-shadow duration-200 placeholder:text-muted-foreground/80 focus:ring-2 focus:ring-orange/70"
           />
         </div>
       )}
@@ -530,7 +530,7 @@ export function VoiceRows({
                       {on && (
                         <motion.span
                           layoutId={`${layoutId}-voice`}
-                          className="absolute inset-0 rounded-[14px] bg-raised ring-1 ring-flame/35 shadow-[0_0_26px_-10px_rgba(255,77,26,.7)]"
+                          className="absolute inset-0 rounded-[14px] bg-card shadow-card ring-1 ring-orange/45"
                           transition={SPRING}
                         />
                       )}
@@ -546,7 +546,7 @@ export function VoiceRows({
                           else refs.current.delete(v.id);
                         }}
                         onClick={() => onChange({ ...value, voiceId: v.id })}
-                        className="relative min-w-0 flex-1 rounded-[8px] py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-glow"
+                        className="relative min-w-0 flex-1 rounded-[8px] py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange"
                       >
                         <span
                           className={cn(
@@ -629,9 +629,9 @@ export function VoicePicker({
               aria-label={`Voice: ${selectedName}`}
               disabled={disabled}
               className={cn(
-                "flex h-11 min-w-0 flex-1 items-center gap-3 rounded-[12px] bg-card/80 px-3.5 text-left text-[15px] ring-1 ring-border transition-[box-shadow,background-color] duration-200 outline-none",
-                "hover:bg-card hover:ring-flame/40 focus-visible:ring-2 focus-visible:ring-glow disabled:cursor-not-allowed disabled:opacity-50",
-                !fitsLanguage && "ring-glow/60",
+                "flex h-11 min-w-0 flex-1 items-center gap-3 rounded-[12px] bg-card px-3.5 text-left text-[15px] ring-1 ring-input transition-[box-shadow,background-color] duration-200 outline-none",
+                "hover:ring-orange/40 focus-visible:ring-2 focus-visible:ring-orange disabled:cursor-not-allowed disabled:opacity-50",
+                !fitsLanguage && "ring-orange/60",
               )}
             >
               {voices.isPending ? (
@@ -657,12 +657,12 @@ export function VoicePicker({
                   </AnimatePresence>
                 </span>
               )}
-              <span className="shrink-0 text-[13px] text-flame">Change</span>
+              <span className="shrink-0 text-[13px] text-orange-ink">Change</span>
             </button>
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-(--radix-popover-trigger-width) min-w-72 overflow-hidden rounded-[16px] border-0 p-0 ring-1 ring-border shadow-[0_24px_60px_-18px_rgba(0,0,0,.85)]"
+            className="w-(--radix-popover-trigger-width) min-w-72 overflow-hidden rounded-[16px] border-0 p-0 ring-1 ring-border shadow-lift"
           >
             <VoiceList
               rows={rows}
@@ -802,7 +802,7 @@ function VoiceList({
           }}
           placeholder="Search voices"
           autoComplete="off"
-          className="h-11 w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground/70"
+          className="h-11 w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground/80"
         />
       </div>
 
@@ -850,7 +850,7 @@ function VoiceList({
               const isSelected = v.id === value.voiceId;
               const name = voiceName(v);
               return (
-                <li key={v.id} className="isolate flex items-center gap-1 rounded-[10px] pr-1 hover:bg-accent/60">
+                <li key={v.id} className="isolate flex items-center gap-1 rounded-[10px] pr-1 hover:bg-sand/60">
                   <button
                     type="button"
                     ref={(el) => {
@@ -863,20 +863,20 @@ function VoiceList({
                     onClick={() => onPick(v)}
                     onFocus={() => setFocus({ row: idx, col: 0 })}
                     className={cn(
-                      "relative flex h-9 min-w-0 flex-1 items-center rounded-[10px] px-2.5 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-glow",
+                      "relative flex h-9 min-w-0 flex-1 items-center rounded-[10px] px-2.5 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange",
                       isSelected ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId={`${layoutId}-selected`}
-                        className="absolute inset-0 -z-10 rounded-[10px] bg-raised ring-1 ring-flame/30"
+                        className="absolute inset-0 -z-10 rounded-[10px] bg-orange-soft/60 ring-1 ring-orange/30"
                         transition={SPRING}
                       />
                     )}
                     <span className="truncate">{name}</span>
                     {isSelected && (
-                      <span className="ml-auto pl-2 text-[12px] font-normal text-flame">Chosen</span>
+                      <span className="ml-auto pl-2 text-[12px] font-normal text-orange-ink">Chosen</span>
                     )}
                   </button>
                   <VoiceSampleButton

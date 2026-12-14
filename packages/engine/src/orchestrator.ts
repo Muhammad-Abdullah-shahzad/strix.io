@@ -44,6 +44,8 @@ import { measureVoiceWpm } from "./voice-rate";
 import { packageStep } from "./steps/package";
 import { applyStageOverrides, loadStageOverrides, restageScene, storyboardStep, type StoryboardOutput } from "./steps/storyboard";
 import { getBundle } from "./remotion";
+import { researchFromBrief } from "./product/brief";
+import { productMetaStep, productScenesStep, productScriptStep, productStep, withProductAccent } from "./product/steps";
 
 export interface GenerateOptions {
   /** Raw input (validated here). Required for a new job. */
@@ -251,13 +253,22 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     // Learn how fast this voice talks (cached per voice) so the script is sized for it.
     const voiceWpmPromise =
       input.scriptMode === "user-script" || keepText ? Promise.resolve(null) : audioReady.then(() => measureVoiceWpm(ctx), () => null);
+    // Product videos (scriptMode "ai-product"): the product page replaces research, and script, scenes and
+    // meta are written from its brief (src/product). The page's brand colour is the accent unless one is set.
+    const brief = input.scriptMode === "ai-product" ? await productStep(ctx) : null;
+    if (brief) ctx.input = withProductAccent(ctx.input, brief);
     // keepText: the text steps' files as they are (each step still runs if its file is missing).
-    const research = (keepText && (await keptStep<Research>(ctx, "research"))) || (await researchStep(ctx));
-    const script = (keepText && (await keptStep<Script>(ctx, "script"))) || (await scriptStep(ctx, research, await voiceWpmPromise));
-    const plan = (keepText && (await keptStep<ScenePlan>(ctx, "scenes"))) || (await scenesStep(ctx, script, research));
+    const research = brief ? researchFromBrief(brief) : (keepText && (await keptStep<Research>(ctx, "research"))) || (await researchStep(ctx));
+    const script =
+      (keepText && (await keptStep<Script>(ctx, "script"))) ||
+      (brief ? await productScriptStep(ctx, brief, research, await voiceWpmPromise) : await scriptStep(ctx, research, await voiceWpmPromise));
+    const plan =
+      (keepText && (await keptStep<ScenePlan>(ctx, "scenes"))) ||
+      (brief ? await productScenesStep(ctx, script, brief, research) : await scenesStep(ctx, script, research));
+    const writeMeta = () => (brief ? productMetaStep(ctx, script, brief, research) : metaStep(ctx, script));
     const metaPromise: Promise<MetaLLM> = keepText
-      ? keptStep<MetaLLM>(ctx, "meta", { file: "meta-llm.json" }).then((m) => m ?? metaStep(ctx, script))
-      : metaStep(ctx, script);
+      ? keptStep<MetaLLM>(ctx, "meta", { file: "meta-llm.json" }).then((m) => m ?? writeMeta())
+      : writeMeta();
     metaPromise.catch(() => undefined);
     // Story styles: the storyboard needs only the scene plan, so it runs while the voice is made.
     const story = usesStoryboard(input.style);
@@ -339,7 +350,8 @@ function newRunId(cfg: EngineConfig, input: VideoInput): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
   const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-  const base = `${stamp}-${slugify(input.topic ?? input.script?.slice(0, 40) ?? "video", 32)}`;
+  const site = input.productUrl ? new URL(input.productUrl).hostname.replace(/^www\./, "") : undefined;
+  const base = `${stamp}-${slugify(input.topic ?? input.script?.slice(0, 40) ?? site ?? "video", 32)}`;
   // Two videos on the same topic in the same second get -2, -3…
   let id = base;
   for (let n = 2; fs.existsSync(path.join(cfg.runsDir, id)); n++) id = `${base}-${n}`;

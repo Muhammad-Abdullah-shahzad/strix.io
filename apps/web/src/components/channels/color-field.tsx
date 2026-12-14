@@ -30,10 +30,10 @@ export function ColorField({
     <div className="flex items-center gap-2.5">
       <label
         className={cn(
-          "relative grid size-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[10px] border border-input transition-[box-shadow,background-color] duration-300",
-          "focus-within:ring-[3px] focus-within:ring-glow/30",
+          "relative grid size-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[10px] border border-input bg-card transition-[box-shadow,background-color] duration-300",
+          "focus-within:ring-[3px] focus-within:ring-orange/30",
         )}
-        style={valid ? { backgroundColor: value, boxShadow: `0 0 22px -4px ${value}` } : undefined}
+        style={valid ? { backgroundColor: value } : undefined}
       >
         {!valid && (
           // Empty or not a colour yet: a diagonal "none" mark.
@@ -45,7 +45,7 @@ export function ColorField({
         <span className="sr-only">Pick the accent colour</span>
         <input
           type="color"
-          value={valid ? value.toLowerCase() : "#ff4d1a"}
+          value={valid ? value.toLowerCase() : "#ed7207"}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           className="absolute inset-0 size-full cursor-pointer opacity-0"
         />
@@ -59,7 +59,7 @@ export function ColorField({
           if (next !== value) onChange(next);
           onBlur?.();
         }}
-        placeholder="#FF5A1F"
+        placeholder="#ED7207"
         spellCheck={false}
         autoComplete="off"
         aria-invalid={invalid || undefined}
@@ -76,7 +76,7 @@ export function ColorField({
             exit={{ opacity: 0, x: -6 }}
             transition={{ duration: 0.16 }}
             onClick={() => onChange("")}
-            className="rounded-[8px] px-2 py-1 text-[14px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-glow/70"
+            className="rounded-[8px] px-2 py-1 text-[14px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange/70"
           >
             Clear
           </motion.button>

@@ -174,7 +174,7 @@ function StyleOption({
     >
       <span className="relative block">
         <motion.span
-          className="relative block overflow-hidden rounded-[16px] bg-raised ring-1 ring-border group-focus-visible:ring-2 group-focus-visible:ring-glow"
+          className="relative block overflow-hidden rounded-[16px] bg-raised ring-1 ring-border group-focus-visible:ring-2 group-focus-visible:ring-orange"
           style={{ aspectRatio: "9 / 16" }}
           initial={false}
           animate={{ opacity: checked || hot ? 1 : locked ? 0.42 : 0.6, y: hot && !checked ? -3 : 0 }}
@@ -199,10 +199,10 @@ function StyleOption({
         </motion.span>
         {locked && <PremiumMark className="absolute top-2 left-2" />}
         {checked && (
-          // One ember ring that slides from card to card as the choice changes.
+          // One orange ring that slides from card to card as the choice changes.
           <motion.span
             layoutId="nv-style-ring"
-            className="ember-halo pointer-events-none absolute inset-0 rounded-[16px] ring-2 ring-ember ring-inset"
+            className="ember-halo pointer-events-none absolute inset-0 rounded-[16px] ring-2 ring-orange ring-inset"
             transition={SPRING}
             aria-hidden
           />

@@ -1,0 +1,245 @@
+{
+  "scenes": [
+    {
+      "id": "s1",
+      "narration": "Why do your new habits always fall apart by day four?",
+      "durationHint": 4,
+      "visualType": "TitleCard",
+      "visualPrompt": "The product hero: Brightloop's main picture with its name and price",
+      "onScreenText": "",
+      "emphasisWords": [
+        "four"
+      ],
+      "transition": "cut",
+      "sfx": "hit",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "kicker": "Brightloop",
+          "title": "Habits that last past day four",
+          "icon": "Sparkles"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "narration": "Big goals are heavy, and one missed day feels like failure.",
+      "durationHint": 4,
+      "visualType": "Comparison",
+      "visualPrompt": "Big goals against small loops",
+      "onScreenText": "The usual way",
+      "emphasisWords": [
+        "heavy"
+      ],
+      "transition": "wipe",
+      "sfx": "whoosh",
+      "visual": {
+        "component": "Comparison",
+        "props": {
+          "left": {
+            "label": "Big goals",
+            "points": [
+              "Heavy to start",
+              "One miss feels like failure"
+            ],
+            "icon": "Mountain"
+          },
+          "right": {
+            "label": "Small loops",
+            "points": [
+              "One tap a day",
+              "Easy to keep"
+            ],
+            "icon": "Repeat"
+          }
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "narration": "Brightloop breaks every habit into one small daily loop.",
+      "durationHint": 4,
+      "visualType": "ImageFrame",
+      "visualPrompt": "Brightloop's own product picture",
+      "onScreenText": "",
+      "emphasisWords": [
+        "loop"
+      ],
+      "transition": "zoom",
+      "sfx": "none",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "src": "p1",
+          "caption": "One small loop a day",
+          "icon": "Repeat",
+          "motion": "zoom-in"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "narration": "You check it off in one tap, straight from your home screen.",
+      "durationHint": 4,
+      "visualType": "IconGrid",
+      "visualPrompt": "The home screen widget and a one-tap check-in",
+      "onScreenText": "One tap",
+      "emphasisWords": [
+        "tap"
+      ],
+      "transition": "slide-up",
+      "sfx": "pop",
+      "visual": {
+        "component": "IconGrid",
+        "props": {
+          "items": [
+            {
+              "icon": "Smartphone",
+              "label": "Home screen widget"
+            },
+            {
+              "icon": "CheckCircle2",
+              "label": "One-tap check-in"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "narration": "A calendar colours in every day you kept it, so your streak is right there.",
+      "durationHint": 5,
+      "visualType": "BulletReveal",
+      "visualPrompt": "What the streak calendar shows",
+      "onScreenText": "",
+      "emphasisWords": [
+        "streak"
+      ],
+      "transition": "slide-left",
+      "sfx": "none",
+      "visual": {
+        "component": "BulletReveal",
+        "props": {
+          "title": "Streak calendar",
+          "bullets": [
+            "Every kept day coloured in",
+            "Your streak at a glance"
+          ],
+          "icon": "Calendar"
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "narration": "Each habit gets one quiet reminder at the time you pick, never a flood.",
+      "durationHint": 5,
+      "visualType": "TitleCard",
+      "visualPrompt": "One quiet reminder per habit",
+      "onScreenText": "Reminders",
+      "emphasisWords": [
+        "quiet"
+      ],
+      "transition": "fade",
+      "sfx": "click",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "title": "One quiet nudge",
+          "subtitle": "At the time you pick",
+          "icon": "Bell"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "narration": "It works offline, and you can share a loop with a friend to keep each other going.",
+      "durationHint": 5,
+      "visualType": "ImageFrame",
+      "visualPrompt": "The product picture again, slowly pulling back",
+      "onScreenText": "",
+      "emphasisWords": [
+        "friend"
+      ],
+      "transition": "blur",
+      "sfx": "none",
+      "visual": {
+        "component": "ImageFrame",
+        "props": {
+          "src": "p1",
+          "caption": "Offline, and shared with a friend",
+          "icon": "Users",
+          "motion": "zoom-out"
+        }
+      }
+    },
+    {
+      "id": "s8",
+      "narration": "Every loop lives on your phone and on your desktop.",
+      "durationHint": 4,
+      "visualType": "IconGrid",
+      "visualPrompt": "The same loops on a phone and a desktop",
+      "onScreenText": "Everywhere",
+      "emphasisWords": [
+        "desktop"
+      ],
+      "transition": "slide-left",
+      "sfx": "pop",
+      "visual": {
+        "component": "IconGrid",
+        "props": {
+          "items": [
+            {
+              "icon": "Smartphone",
+              "label": "Phone"
+            },
+            {
+              "icon": "Monitor",
+              "label": "Desktop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s9",
+      "narration": "Small loops, kept daily, add up to the habit you actually wanted.",
+      "durationHint": 4,
+      "visualType": "TitleCard",
+      "visualPrompt": "The payoff line",
+      "onScreenText": "",
+      "emphasisWords": [
+        "habit"
+      ],
+      "transition": "fade",
+      "sfx": "riser",
+      "visual": {
+        "component": "TitleCard",
+        "props": {
+          "title": "Small loops add up",
+          "icon": "Repeat"
+        }
+      }
+    },
+    {
+      "id": "s10",
+      "narration": "Start your free trial of Brightloop today.",
+      "durationHint": 3,
+      "visualType": "Outro",
+      "visualPrompt": "The call to action with the product",
+      "onScreenText": "",
+      "emphasisWords": [
+        "free"
+      ],
+      "transition": "zoom",
+      "sfx": "none",
+      "visual": {
+        "component": "Outro",
+        "props": {
+          "cta": "Start your free trial",
+          "subtext": "Brightloop",
+          "icon": "Rocket"
+        }
+      }
+    }
+  ]
+}

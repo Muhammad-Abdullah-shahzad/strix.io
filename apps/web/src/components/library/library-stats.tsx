@@ -29,7 +29,8 @@ export function librarySummary(videos: VideoSummary[]) {
   return { made: done.length, seconds, minutes: Math.round(seconds / 60), styles: new Set(done.map((v) => v.style)).size };
 }
 
-export function LibrarySentence({ videos, className }: { videos: VideoSummary[]; className?: string }) {
+/** The sentence as a heading (h1, with "Library:" for screen readers) or as the page header's line (p). */
+export function LibrarySentence({ videos, className, as: Tag = "p" }: { videos: VideoSummary[]; className?: string; as?: "h1" | "p" }) {
   const s = useMemo(() => librarySummary(videos), [videos]);
   const film = s.minutes >= 1 ? { n: s.minutes, unit: plural(s.minutes, "minute") } : { n: Math.round(s.seconds), unit: plural(Math.round(s.seconds), "second") };
   const spoken = s.made
@@ -37,8 +38,8 @@ export function LibrarySentence({ videos, className }: { videos: VideoSummary[];
     : "Nothing finished yet.";
 
   return (
-    <h1 className={className}>
-      <span className="sr-only">Library: {spoken}</span>
+    <Tag className={className}>
+      <span className="sr-only">{Tag === "h1" ? `Library: ${spoken}` : spoken}</span>
       <span aria-hidden>
         {s.made ? (
           <>
@@ -49,6 +50,6 @@ export function LibrarySentence({ videos, className }: { videos: VideoSummary[];
           "Nothing finished yet."
         )}
       </span>
-    </h1>
+    </Tag>
   );
 }

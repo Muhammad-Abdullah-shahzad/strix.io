@@ -31,12 +31,12 @@ export function CommandBlock({ command, className }: { command: string; classNam
   return (
     <div className={className}>
       <motion.div
-        className="flex items-center gap-2 rounded-[12px] bg-background/80 py-1 pr-1 pl-4"
+        className="flex items-center gap-2 rounded-[12px] bg-sand/60 py-1 pr-1 pl-4"
         initial={false}
         animate={{
           boxShadow: copied
-            ? "0 0 0 1px rgba(255,138,43,.55), 0 0 22px -6px rgba(255,77,26,.6)"
-            : "0 0 0 1px rgba(255,180,140,.11), 0 0 0 0 rgba(255,77,26,0)",
+            ? "0 0 0 1.5px rgba(237,114,7,.7), 0 10px 24px -14px rgba(237,114,7,.5)"
+            : "0 0 0 1px rgba(27,18,12,.08), 0 10px 24px -14px rgba(237,114,7,0)",
         }}
         transition={{ duration: 0.25 }}
       >
@@ -51,8 +51,8 @@ export function CommandBlock({ command, className }: { command: string; classNam
           onClick={copy}
           aria-label={`Copy ${command}`}
           className={cn(
-            "h-9 min-w-20 shrink-0 rounded-[9px] px-3 text-[14px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-glow/70",
-            copied ? "text-flame" : "text-muted-foreground hover:bg-raised hover:text-foreground",
+            "h-9 min-w-20 shrink-0 rounded-[9px] px-3 text-[14px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange/70",
+            copied ? "text-orange-ink" : "text-muted-foreground hover:bg-sand hover:text-foreground",
           )}
         >
           <SwapText>{copied ? "Copied" : failed ? "Selected" : "Copy"}</SwapText>
@@ -73,7 +73,7 @@ export function CommandBlock({ command, className }: { command: string; classNam
 /** Inline code for a short command inside a sentence. */
 export function Cmd({ children }: { children: React.ReactNode }) {
   return (
-    <code className="rounded-[6px] bg-raised px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
+    <code className="rounded-[6px] bg-sand px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
   );
 }
 

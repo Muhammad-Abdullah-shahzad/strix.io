@@ -41,7 +41,7 @@ export function EngineErrorState({
     >
       <span
         aria-hidden
-        className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-destructive shadow-[0_0_14px_1px_rgba(255,59,92,.55)]"
+        className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-destructive"
       />
       <p className="display text-[24px] leading-tight">
         {offline ? "The Strix engine isn't running" : `Couldn't load ${what}`}

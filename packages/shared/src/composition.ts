@@ -22,6 +22,31 @@ export const ThemeSchema = z.object({
 });
 export type Theme = z.infer<typeof ThemeSchema>;
 
+/**
+ * Product videos (docs/decisions/phase-5.md §8): the product's name, price and the run's own pictures.
+ * `file` is a path under the render's public folder (staticFile), never a URL: the engine copies the
+ * pictures into a per-render folder, so the renderer loads them offline and nothing else is reachable.
+ */
+export const ProductVisualSchema = z.object({
+  name: z.string(),
+  price: z.string().nullable(),
+  images: z.array(
+    z.object({
+      id: z.string().regex(/^p[1-8]$/),
+      file: z.string().regex(/^product\/[a-z0-9-]+\.(jpg|png|webp)$/),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      /** Content hash, so a changed picture changes the scene's render cache key. */
+      hash: z.string(),
+    }),
+  ),
+});
+export type ProductVisual = z.infer<typeof ProductVisualSchema>;
+
+/** How a product video shows the product in one scene: the big hero (kinetic: first and last), or the card over a story stage. */
+export const ProductShotSchema = z.enum(["hero", "card"]);
+export type ProductShot = z.infer<typeof ProductShotSchema>;
+
 export const VideoSceneSchema = z.object({
   id: z.string(),
   index: z.number().int().min(0),
@@ -36,6 +61,8 @@ export const VideoSceneSchema = z.object({
   hostPose: HostPoseSchema.optional(),
   /** cartoon-story: the scene's set, actors, props and camera. */
   stage: StageSchema.optional(),
+  /** Product videos: draw the product hero (kinetic) or the product card over the stage (story styles). */
+  productShot: ProductShotSchema.optional(),
 });
 export type VideoScene = z.infer<typeof VideoSceneSchema>;
 
@@ -74,6 +101,8 @@ export const VideoPropsSchema = z.object({
   cast: z.array(CastMemberSchema).optional(),
   /** Story styles: which art pack draws the stages (flat, stick, pixel: 2D; blocky, lowpoly, toon: 3D). Default flat. */
   storyLook: StoryLookSchema.optional(),
+  /** Product videos: the product and its pictures (ImageFrame src "p1"… resolves against these). */
+  product: ProductVisualSchema.nullable().optional(),
 });
 export type VideoProps = z.infer<typeof VideoPropsSchema>;
 
@@ -95,6 +124,8 @@ export const ThumbnailPropsSchema = z.object({
   stage: StageSchema.nullable().optional(),
   cast: z.array(CastMemberSchema).optional(),
   storyLook: StoryLookSchema.optional(),
+  /** Product videos: the product picture is the hero graphic. */
+  product: ProductVisualSchema.nullable().optional(),
 });
 export type ThumbnailProps = z.infer<typeof ThumbnailPropsSchema>;
 

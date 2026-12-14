@@ -63,12 +63,12 @@ export const describeStatus = (status: VideoStatus, job?: JobState | null): stri
 
 /** The small colour mark beside the words. */
 export const TONE_COLOR: Record<Tone, string> = {
-  live: "var(--flame)",
+  live: "var(--orange)",
   neutral: "var(--muted-foreground)",
   success: "var(--success)",
-  warning: "var(--glow)",
+  warning: "var(--warning)",
   danger: "var(--destructive)",
-  muted: "rgb(184 167 156 / 55%)",
+  muted: "rgb(27 18 12 / 26%)",
 };
 
 const TEXT: Record<Tone, string> = {
@@ -91,12 +91,7 @@ export function ToneMark({ tone, className }: { tone: Tone; className?: string }
       initial={false}
       animate={{
         backgroundColor: TONE_COLOR[tone],
-        boxShadow:
-          tone === "live"
-            ? ["0 0 0 0 rgba(255,138,43,.65)", "0 0 0 6px rgba(255,138,43,0)"]
-            : tone === "warning" || tone === "danger"
-              ? `0 0 8px 0 ${tone === "warning" ? "rgba(255,194,75,.55)" : "rgba(255,59,92,.5)"}`
-              : "0 0 0 0 rgba(0,0,0,0)",
+        boxShadow: tone === "live" ? ["0 0 0 0 rgba(237,114,7,.5)", "0 0 0 6px rgba(237,114,7,0)"] : "0 0 0 0 rgba(237,114,7,0)",
       }}
       transition={{ duration: tone === "live" ? 1.3 : 0.25, repeat: tone === "live" ? Infinity : 0 }}
     />
@@ -107,7 +102,7 @@ export type { Tone as StatusTone };
 
 /**
  * A video's state in plain words with a small colour mark (no pill, no icon).
- * `surface` puts it on a soft soot backing, for use over a picture.
+ * `surface` puts it on a small white pill with a soft shadow, for use over a picture.
  */
 export function VideoStatusBadge({ status, job, showReady = true, surface = false, className }: VideoStatusBadgeProps & { surface?: boolean }) {
   const { label, tone } = statusInfo(status, job);
@@ -120,7 +115,7 @@ export function VideoStatusBadge({ status, job, showReady = true, surface = fals
       transition={{ duration: 0.2, ease: EASE }}
       className={cn(
         "inline-flex h-6 shrink-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap tabular-nums",
-        surface && "rounded-full bg-[rgba(18,13,11,.72)] pr-2.5 pl-2 backdrop-blur-md",
+        surface && "rounded-full bg-card/92 pr-2.5 pl-2 shadow-card backdrop-blur-md",
         TEXT[tone],
         className,
       )}

@@ -86,9 +86,9 @@ function StepItem({ row, index, next }: { row: TimelineRow; index: number; next:
       {/* The fuse: from this node to the next one. */}
       <div className="relative flex h-6 items-center">
         {!last && (
-          <span aria-hidden className="absolute top-1/2 right-0 left-3 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-raised">
+          <span aria-hidden className="absolute top-1/2 right-0 left-3 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-sand">
             <motion.span
-              className={cn("absolute inset-y-0 left-0 rounded-full", row.status === "failed" ? "bg-destructive/70" : "fire-bar")}
+              className={cn("absolute inset-y-0 left-0 rounded-full", row.status === "failed" ? "bg-destructive" : "fire-bar")}
               initial={false}
               animate={{ width: `${row.status === "failed" ? 0 : fill}%` }}
               transition={SPRING}
@@ -121,7 +121,7 @@ function StepItem({ row, index, next }: { row: TimelineRow; index: number; next:
                 ? "font-medium text-foreground"
                 : burnt(row.status) && row.status !== "skipped"
                   ? "text-foreground/85"
-                  : "text-muted-foreground/70",
+                  : "text-muted-foreground",
           )}
         >
           {row.label}
@@ -138,8 +138,8 @@ function StepItem({ row, index, next }: { row: TimelineRow; index: number; next:
                 transition={{ duration: 0.2, ease: EASE }}
                 className={cn(
                   "block truncate",
-                  running && "text-glow",
-                  row.status === "cached" && "text-flame",
+                  running && "text-orange-ink",
+                  row.status === "cached" && "text-orange-ink",
                   row.status === "failed" && "text-destructive/90",
                 )}
               >
@@ -161,25 +161,22 @@ function Node({ status }: { status: StepState["status"] }) {
       return (
         <motion.span
           aria-hidden
-          className="block size-3.5 rounded-full bg-glow"
+          className="block size-3.5 rounded-full bg-orange"
           animate={{
-            boxShadow: [
-              "0 0 0 0 rgba(255,194,75,.75), 0 0 14px 2px rgba(255,138,43,.7)",
-              "0 0 0 8px rgba(255,194,75,0), 0 0 22px 4px rgba(255,138,43,.9)",
-            ],
+            boxShadow: ["0 0 0 0 rgba(237,114,7,.45)", "0 0 0 8px rgba(237,114,7,0)"],
           }}
           transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut" }}
         />
       );
     case "done":
-      return <span aria-hidden className="block size-3 rounded-full bg-ember shadow-[0_0_10px_1px_rgba(255,77,26,.7)]" />;
+      return <span aria-hidden className="block size-3 rounded-full bg-ink" />;
     case "cached":
-      return <span aria-hidden className="block size-3 rounded-full border-2 border-flame shadow-[0_0_8px_rgba(255,138,43,.5)]" />;
+      return <span aria-hidden className="block size-3 rounded-full border-2 border-ink bg-card" />;
     case "failed":
-      return <span aria-hidden className="block size-3.5 rounded-full bg-destructive shadow-[0_0_14px_2px_rgba(255,59,92,.65)]" />;
+      return <span aria-hidden className="block size-3.5 rounded-full bg-destructive ring-4 ring-destructive/15" />;
     case "skipped":
       return <span aria-hidden className="block h-[3px] w-3 rounded-full bg-muted-foreground/40" />;
     default:
-      return <span aria-hidden className="block size-2.5 rounded-full border-[1.5px] border-[rgba(247,237,230,.28)] bg-background" />;
+      return <span aria-hidden className="block size-2.5 rounded-full border-[1.5px] border-foreground/25 bg-background" />;
   }
 }

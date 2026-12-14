@@ -8,6 +8,7 @@
  * it finishes, the player loads the new file where it was.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
@@ -19,6 +20,7 @@ import { ProgressView } from "@/components/progress/progress-view";
 import { isJobActive, ToneMark } from "@/components/video-status-badge";
 import { EditorHeader } from "./editor-header";
 import { EASE, InlineMessage, SwapText } from "./feedback";
+import { useYouTubeReturn } from "@/components/youtube/use-youtube-return";
 import { PublishPanel } from "./publish-panel";
 import { QualityPanel } from "./quality-panel";
 import { ScenePanel, type Redoing } from "./scene-panel";
@@ -51,7 +53,11 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
   const id = summary.id;
   const busy = !!active;
   const player = usePlayer(scenes);
-  const [tab, setTab] = useState<Tab>("scene");
+  // Back from connecting YouTube (?youtube=…), or sent here to post (?tab=publish, from Home):
+  // open on Publish.
+  const youtubeReturn = useYouTubeReturn("video");
+  const params = useSearchParams();
+  const [tab, setTab] = useState<Tab>(youtubeReturn || params.get("tab") === "publish" ? "publish" : "scene");
   const [dir, setDir] = useState(1);
   const [editing, setEditing] = useState<number | null>(null);
   const [working, setWorking] = useState<Redoing | null>(null);
@@ -126,7 +132,7 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
 
         <aside
           aria-label="Details"
-          className="order-3 flex h-[var(--stage-h)] min-h-[520px] flex-col overflow-hidden rounded-[28px] bg-card/85 ring-1 ring-border backdrop-blur-xl lg:order-none lg:min-h-0"
+          className="order-3 flex h-[var(--stage-h)] min-h-[520px] flex-col overflow-hidden rounded-[28px] bg-card shadow-card ring-1 ring-border lg:order-none lg:min-h-0"
         >
           <PanelSwitch value={tab} onChange={pick} failedQa={failedQa} />
           <div className="relative min-h-0 flex-1">
@@ -163,7 +169,14 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
                 )}
                 {tab === "voice" && <VoicePanel videoId={id} current={detail.input.voice} language={detail.input.language} busy={busy} onJob={onJob} />}
                 {tab === "publish" && (
-                  <PublishPanel videoId={id} meta={detail.meta} format={summary.format} thumbnail={versioned(detail.files.thumbnail)} fallbackTitle={summary.title} />
+                  <PublishPanel
+                    videoId={id}
+                    meta={detail.meta}
+                    format={summary.format}
+                    thumbnail={versioned(detail.files.thumbnail)}
+                    fallbackTitle={summary.title}
+                    returned={youtubeReturn}
+                  />
                 )}
                 {tab === "quality" && <QualityPanel qa={detail.qa} steps={detail.steps} />}
               </motion.div>
@@ -182,7 +195,7 @@ function PanelSwitch({ value, onChange, failedQa }: { value: Tab; onChange: (t: 
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   return (
     <div className="shrink-0 px-4 pt-4">
-      <div role="tablist" aria-label="Panels" className="grid grid-cols-4 gap-1 rounded-[14px] bg-background/50 p-1 ring-1 ring-border">
+      <div role="tablist" aria-label="Panels" className="grid grid-cols-4 gap-1 rounded-[14px] bg-sand/70 p-1 ring-1 ring-border">
         {TABS.map((t, i) => {
           const on = value === t.id;
           return (
@@ -208,10 +221,10 @@ function PanelSwitch({ value, onChange, failedQa }: { value: Tab; onChange: (t: 
                 onChange(target.id);
                 refs.current[next]?.focus();
               }}
-              className="relative flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              {on && <motion.span layoutId="editor-panel" className="absolute inset-0 rounded-[10px] bg-raised ring-1 ring-[rgba(255,180,140,.16)]" transition={SPRING} />}
-              <span className={cn("relative transition-colors duration-200", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{t.label}</span>
+              {on && <motion.span layoutId="editor-panel" className="absolute inset-0 rounded-[10px] bg-ink shadow-card" transition={SPRING} />}
+              <span className={cn("relative transition-colors duration-200", on ? "text-on-ink" : "text-muted-foreground hover:text-foreground")}>{t.label}</span>
               {t.id === "quality" && failedQa > 0 && (
                 <span className="relative">
                   <ToneMark tone="warning" />
@@ -226,7 +239,7 @@ function PanelSwitch({ value, onChange, failedQa }: { value: Tab; onChange: (t: 
   );
 }
 
-/** The change in progress, fire-lined, kept in view while it runs. */
+/** The change in progress, orange-lined, kept in view while it runs. */
 function LiveBanner({ id, onHeight }: { id: string; onHeight: (h: number) => void }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -247,11 +260,11 @@ function LiveBanner({ id, onHeight }: { id: string; onHeight: (h: number) => voi
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ duration: 0.3, ease: EASE }}
-      // Clip while it grows and folds away; the padding leaves room for its glow.
+      // Clip while it grows and folds away; the padding leaves room for its shadow.
       className="sticky top-0 z-30 -mx-6 overflow-hidden px-6 sm:-mx-10 sm:px-10"
     >
       <div className="pt-3 pb-5">
-        <div className="relative overflow-hidden rounded-[18px] bg-[rgba(28,21,18,.9)] shadow-[0_0_0_1px_rgba(255,138,43,.28),0_0_44px_-12px_rgba(255,77,26,.55)] backdrop-blur-xl">
+        <div className="relative overflow-hidden rounded-[18px] bg-card/95 shadow-lift ring-1 ring-border backdrop-blur-xl">
           <span aria-hidden className="fire-bar absolute inset-x-0 top-0 h-[2px]" />
           <div className="px-4 pt-3.5 pb-3">
             <ProgressView id={id} compact className="border-0 bg-transparent px-0 py-0 shadow-none" />

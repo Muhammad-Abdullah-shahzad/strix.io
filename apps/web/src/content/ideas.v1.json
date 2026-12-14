@@ -4,7 +4,23 @@
     {
       "id": "history",
       "label": "History",
-      "keywords": ["history", "historical", "ancient", "medieval", "empire", "war", "rome", "roman", "egypt", "viking", "pirate", "king", "queen", "castle", "century"],
+      "keywords": [
+        "history",
+        "historical",
+        "ancient",
+        "medieval",
+        "empire",
+        "war",
+        "rome",
+        "roman",
+        "egypt",
+        "viking",
+        "pirate",
+        "king",
+        "queen",
+        "castle",
+        "century"
+      ],
       "ideas": [
         "The 38-minute war, the shortest war in history",
         "Why Napoleon was once chased off by a swarm of rabbits",
@@ -27,7 +43,19 @@
     {
       "id": "science",
       "label": "Science",
-      "keywords": ["science", "physics", "chemistry", "biology", "experiment", "nature", "element", "lab", "atom", "light", "energy"],
+      "keywords": [
+        "science",
+        "physics",
+        "chemistry",
+        "biology",
+        "experiment",
+        "nature",
+        "element",
+        "lab",
+        "atom",
+        "light",
+        "energy"
+      ],
       "ideas": [
         "Why you can't tickle yourself",
         "Why ice floats when almost every other solid sinks",
@@ -49,7 +77,21 @@
     {
       "id": "space",
       "label": "Space",
-      "keywords": ["space", "astronomy", "planet", "moon", "mars", "star", "galaxy", "universe", "nasa", "astronaut", "rocket", "black hole", "cosmos"],
+      "keywords": [
+        "space",
+        "astronomy",
+        "planet",
+        "moon",
+        "mars",
+        "star",
+        "galaxy",
+        "universe",
+        "nasa",
+        "astronaut",
+        "rocket",
+        "black hole",
+        "cosmos"
+      ],
       "ideas": [
         "What would happen if you fell into a black hole",
         "A day on Venus is longer than its year",
@@ -71,7 +113,21 @@
     {
       "id": "mysteries",
       "label": "Mysteries",
-      "keywords": ["mystery", "mysteries", "unsolved", "crime", "heist", "con", "scam", "code", "cipher", "secret", "conspiracy", "unexplained", "forgery"],
+      "keywords": [
+        "mystery",
+        "mysteries",
+        "unsolved",
+        "crime",
+        "heist",
+        "con",
+        "scam",
+        "code",
+        "cipher",
+        "secret",
+        "conspiracy",
+        "unexplained",
+        "forgery"
+      ],
       "ideas": [
         "How a con man sold the Eiffel Tower twice",
         "The handwritten book that nobody can read",
@@ -93,7 +149,21 @@
     {
       "id": "animals",
       "label": "Animals",
-      "keywords": ["animal", "animals", "wildlife", "nature", "pet", "pets", "dog", "cat", "bird", "fish", "ocean", "insect", "zoo"],
+      "keywords": [
+        "animal",
+        "animals",
+        "wildlife",
+        "nature",
+        "pet",
+        "pets",
+        "dog",
+        "cat",
+        "bird",
+        "fish",
+        "ocean",
+        "insect",
+        "zoo"
+      ],
       "ideas": [
         "The octopus has three hearts and blue blood",
         "Why cats almost always land on their feet",
@@ -116,7 +186,20 @@
     {
       "id": "money",
       "label": "Money",
-      "keywords": ["money", "finance", "personal finance", "economics", "economy", "business", "wealth", "budget", "saving", "investing", "bank", "inflation"],
+      "keywords": [
+        "money",
+        "finance",
+        "personal finance",
+        "economics",
+        "economy",
+        "business",
+        "wealth",
+        "budget",
+        "saving",
+        "investing",
+        "bank",
+        "inflation"
+      ],
       "ideas": [
         "When a single tulip cost as much as a house",
         "How compound interest turns pocket money into a fortune",
@@ -138,7 +221,21 @@
     {
       "id": "tech",
       "label": "Tech",
-      "keywords": ["tech", "technology", "computer", "computers", "internet", "phone", "software", "coding", "programming", "ai", "gadget", "gadgets", "engineering"],
+      "keywords": [
+        "tech",
+        "technology",
+        "computer",
+        "computers",
+        "internet",
+        "phone",
+        "software",
+        "coding",
+        "programming",
+        "ai",
+        "gadget",
+        "gadgets",
+        "engineering"
+      ],
       "ideas": [
         "How a missing hyphen sent a rocket off course",
         "Why your phone battery dies faster in the cold",
@@ -160,7 +257,19 @@
     {
       "id": "psychology",
       "label": "Psychology",
-      "keywords": ["psychology", "mind", "brain", "behaviour", "behavior", "habits", "self improvement", "self-improvement", "productivity", "motivation", "emotion"],
+      "keywords": [
+        "psychology",
+        "mind",
+        "brain",
+        "behaviour",
+        "behavior",
+        "habits",
+        "self improvement",
+        "self-improvement",
+        "productivity",
+        "motivation",
+        "emotion"
+      ],
       "ideas": [
         "Why you remember embarrassing moments for years",
         "Nobody is watching you as much as you think",
@@ -182,7 +291,18 @@
     {
       "id": "health-myths",
       "label": "Health myths",
-      "keywords": ["health", "myth", "myths", "body", "fitness", "nutrition", "wellness", "sleep", "medicine", "diet"],
+      "keywords": [
+        "health",
+        "myth",
+        "myths",
+        "body",
+        "fitness",
+        "nutrition",
+        "wellness",
+        "sleep",
+        "medicine",
+        "diet"
+      ],
       "ideas": [
         "Do we really use only 10% of our brains?",
         "Does cracking your knuckles cause arthritis?",
@@ -204,7 +324,20 @@
     {
       "id": "geography",
       "label": "Geography",
-      "keywords": ["geography", "travel", "countries", "country", "maps", "map", "world", "places", "cities", "city", "earth", "island"],
+      "keywords": [
+        "geography",
+        "travel",
+        "countries",
+        "country",
+        "maps",
+        "map",
+        "world",
+        "places",
+        "cities",
+        "city",
+        "earth",
+        "island"
+      ],
       "ideas": [
         "The country with more pyramids than Egypt",
         "Why Russia has eleven time zones",
@@ -226,7 +359,19 @@
     {
       "id": "food",
       "label": "Food",
-      "keywords": ["food", "cooking", "recipe", "recipes", "kitchen", "chef", "eat", "eating", "drink", "baking", "snacks"],
+      "keywords": [
+        "food",
+        "cooking",
+        "recipe",
+        "recipes",
+        "kitchen",
+        "chef",
+        "eat",
+        "eating",
+        "drink",
+        "baking",
+        "snacks"
+      ],
       "ideas": [
         "Why honey never goes off",
         "When ketchup was sold as medicine",
@@ -248,7 +393,21 @@
     {
       "id": "sports",
       "label": "Sports trivia",
-      "keywords": ["sport", "sports", "football", "soccer", "basketball", "baseball", "tennis", "golf", "olympics", "olympic", "running", "athlete", "fitness"],
+      "keywords": [
+        "sport",
+        "sports",
+        "football",
+        "soccer",
+        "basketball",
+        "baseball",
+        "tennis",
+        "golf",
+        "olympics",
+        "olympic",
+        "running",
+        "athlete",
+        "fitness"
+      ],
       "ideas": [
         "Why golf balls have dimples",
         "How the marathon ended up 26.2 miles long",
@@ -270,7 +429,16 @@
     {
       "id": "what-if",
       "label": "What if",
-      "keywords": ["what if", "hypothetical", "imagine", "fiction", "story", "stories", "scenario", "thought experiment"],
+      "keywords": [
+        "what if",
+        "hypothetical",
+        "imagine",
+        "fiction",
+        "story",
+        "stories",
+        "scenario",
+        "thought experiment"
+      ],
       "ideas": [
         "What if you never needed to sleep",
         "What if the Earth stopped spinning for one second",

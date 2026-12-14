@@ -1,6 +1,7 @@
 /**
  * Page guard (docs/decisions/phase-5.md §2). Signed-out visitors to an app page go to /login?next=<page>;
- * signed-in visitors to /login or /signup go to /home (or the login's `next`). The session is checked for
+ * signed-in visitors to /login go to its `next` (or /home), and to /signup go to Make with their topic, /account
+ * for `?plan=premium`, or /home. The session is checked for
  * real (Better Auth's get-session over loopback, so this file stays free of the database), and a
  * refreshed session cookie is passed on. Onboarding redirects are the pages' own job (GET /api/me).
  */
@@ -26,6 +27,14 @@ async function session(req: NextRequest): Promise<{ signedIn: boolean; setCookie
   }
 }
 
+/** Where a signed-in visitor to /signup belongs: a topic from the landing hero goes straight to Make. */
+function signedInSignupTarget(params: URLSearchParams): string {
+  const topic = params.get("topic")?.trim();
+  if (topic) return `/new?topic=${encodeURIComponent(topic.slice(0, 300))}`;
+  if (params.get("plan") === "premium") return "/account";
+  return "/home";
+}
+
 function withCookies(res: NextResponse, cookies: string[]): NextResponse {
   for (const c of cookies) res.headers.append("set-cookie", c);
   return res;
@@ -36,7 +45,7 @@ export async function proxy(req: NextRequest) {
   const { signedIn, setCookies } = await session(req);
   if (AUTH_PAGES.has(pathname)) {
     if (!signedIn) return withCookies(NextResponse.next(), setCookies);
-    const to = pathname === "/login" ? safeNext(searchParams.get("next")) : "/home";
+    const to = pathname === "/login" ? safeNext(searchParams.get("next")) : signedInSignupTarget(searchParams);
     return withCookies(NextResponse.redirect(new URL(to, req.url)), setCookies);
   }
   if (!signedIn) {

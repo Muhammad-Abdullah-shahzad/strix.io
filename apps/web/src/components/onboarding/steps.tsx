@@ -29,7 +29,14 @@ function useEnter(onEnter: () => void) {
       if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       const t = e.target as HTMLElement | null;
       // A focused button or choice answers Enter itself.
-      if (t && (t.tagName === "TEXTAREA" || t.tagName === "BUTTON" || t.tagName === "A" || t.getAttribute("role") === "radio")) return;
+      if (
+        t &&
+        (t.tagName === "TEXTAREA" ||
+          t.tagName === "BUTTON" ||
+          t.tagName === "A" ||
+          t.getAttribute("role") === "radio")
+      )
+        return;
       if (document.querySelector("[role=dialog]")) return;
       e.preventDefault();
       ref.current();
@@ -41,7 +48,15 @@ function useEnter(onEnter: () => void) {
 
 /* ---------- Niche ---------- */
 
-export function NicheStep({ value, onNext, onBack }: { value?: string; onNext: (niche: string) => void; onBack: () => void }) {
+export function NicheStep({
+  value,
+  onNext,
+  onBack,
+}: {
+  value?: string;
+  onNext: (niche: string) => void;
+  onBack: () => void;
+}) {
   const known = NICHES.some((n) => n.id === value);
   const [chip, setChip] = useState<string | null>(known ? (value ?? null) : null);
   const [own, setOwn] = useState(known ? "" : (value ?? ""));
@@ -78,14 +93,16 @@ export function NicheStep({ value, onNext, onBack }: { value?: string; onNext: (
                 setNote(null);
               }}
               className={cn(
-                "relative h-12 rounded-full px-5 text-[17px] ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-glow",
-                on ? "text-foreground ring-transparent" : "bg-card/60 text-muted-foreground ring-border hover:text-foreground hover:ring-flame/40",
+                "relative h-12 rounded-full px-5 text-[17px] ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange",
+                on
+                  ? "text-foreground ring-transparent"
+                  : "bg-card text-muted-foreground shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-border hover:text-foreground hover:ring-orange/40",
               )}
             >
               {on && (
                 <motion.span
                   layoutId="onboarding-niche"
-                  className="ember-halo absolute inset-0 rounded-full bg-raised"
+                  className="ember-halo absolute inset-0 rounded-full bg-orange-soft"
                   transition={SPRING}
                 />
               )}
@@ -113,7 +130,7 @@ export function NicheStep({ value, onNext, onBack }: { value?: string; onNext: (
           placeholder="Or in your own words, like woodworking or chess openings"
           className="h-12 w-full bg-transparent text-[19px] text-foreground outline-none placeholder:text-muted-foreground/60"
         />
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-[rgba(255,180,140,.18)]" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-ink/10" />
         <motion.span
           aria-hidden
           className="fire-bar absolute inset-x-0 bottom-0 h-px origin-left"
@@ -141,7 +158,15 @@ const GOAL_WORDS: Record<number, string> = {
   7: "A video a day, or more.",
 };
 
-export function GoalStep({ value, onNext, onBack }: { value: number; onNext: (goal: number) => void; onBack: () => void }) {
+export function GoalStep({
+  value,
+  onNext,
+  onBack,
+}: {
+  value: number;
+  onNext: (goal: number) => void;
+  onBack: () => void;
+}) {
   const [goal, setGoal] = useState(Math.min(7, Math.max(1, value)));
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   useEnter(() => onNext(goal));
@@ -153,7 +178,12 @@ export function GoalStep({ value, onNext, onBack }: { value: number; onNext: (go
         aria-label="Videos a week"
         className="flex flex-wrap items-end gap-x-2 gap-y-4"
         onKeyDown={(e) => {
-          const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+          const d =
+            e.key === "ArrowRight" || e.key === "ArrowUp"
+              ? 1
+              : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                ? -1
+                : 0;
           if (!d) return;
           e.preventDefault();
           const n = Math.min(7, Math.max(1, goal + d));
@@ -178,10 +208,13 @@ export function GoalStep({ value, onNext, onBack }: { value: number; onNext: (go
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING, delay: 0.1 + i * 0.04 }}
-              className="group relative grid h-[118px] w-[96px] place-items-center rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-glow"
+              className="group relative grid h-[118px] w-[96px] place-items-center rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-orange"
             >
               <motion.span
-                className={cn("display leading-none", on ? "fire-text" : "text-muted-foreground/60 group-hover:text-foreground")}
+                className={cn(
+                  "display leading-none",
+                  on ? "fire-text" : "text-muted-foreground group-hover:text-foreground",
+                )}
                 animate={{ fontSize: on ? "80px" : "52px" }}
                 transition={SPRING}
               >
@@ -191,7 +224,7 @@ export function GoalStep({ value, onNext, onBack }: { value: number; onNext: (go
                 <motion.span
                   layoutId="onboarding-goal"
                   aria-hidden
-                  className="absolute bottom-1 left-1/2 -ml-6 h-[3px] w-12 rounded-full bg-ember shadow-[0_0_14px_2px_rgba(255,77,26,.75)]"
+                  className="absolute bottom-1 left-1/2 -ml-6 h-[3px] w-12 rounded-full bg-orange"
                   transition={SPRING}
                 />
               )}
@@ -223,7 +256,15 @@ const FALLBACK: StyleCard[] = StyleSchema.options.map((id) => ({
   stillUrl: null,
 }));
 
-export function StyleStep({ value, onNext, onBack }: { value: Style; onNext: (style: Style) => void; onBack: () => void }) {
+export function StyleStep({
+  value,
+  onNext,
+  onBack,
+}: {
+  value: Style;
+  onNext: (style: Style) => void;
+  onBack: () => void;
+}) {
   const me = useMe();
   const upgrade = useUpgrade();
   const styles = useQuery({ queryKey: qk.styles, queryFn: api.styles, staleTime: 5 * 60_000 });
@@ -243,7 +284,9 @@ export function StyleStep({ value, onNext, onBack }: { value: Style; onNext: (st
         format="short"
         size="lg"
         locked={(s) => !canUseStyle(me.data, s)}
-        onLocked={(s) => upgrade.open("locked-style", { style: s, from: "onboarding", onUpgraded: () => setStyle(s) })}
+        onLocked={(s) =>
+          upgrade.open("locked-style", { style: s, from: "onboarding", onUpgraded: () => setStyle(s) })
+        }
       />
       <div className="mt-3 min-h-7 text-[16px] text-muted-foreground">
         <AnimatePresence mode="wait" initial={false}>
@@ -265,7 +308,15 @@ export function StyleStep({ value, onNext, onBack }: { value: Style; onNext: (st
 
 /* ---------- Voice ---------- */
 
-export function VoiceStep({ value, onNext, onBack }: { value: string; onNext: (voiceId: string) => void; onBack: () => void }) {
+export function VoiceStep({
+  value,
+  onNext,
+  onBack,
+}: {
+  value: string;
+  onNext: (voiceId: string) => void;
+  onBack: () => void;
+}) {
   const [voiceId, setVoiceId] = useState(value);
   const next = () => {
     stopVoiceSample();
@@ -316,9 +367,15 @@ export function FirstVideoStep({
 }) {
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const ideas = freshIdeas(niche, 5, { seed: `${seed}:${round}`, exclude: landingTopic ? [landingTopic] : [] });
+  const ideas = freshIdeas(niche, 5, {
+    seed: `${seed}:${round}`,
+    exclude: landingTopic ? [landingTopic] : [],
+  });
   const match = nicheFor(niche);
-  const items = [...(landingTopic ? [{ topic: landingTopic, mine: true }] : []), ...ideas.map((topic) => ({ topic, mine: false }))];
+  const items = [
+    ...(landingTopic ? [{ topic: landingTopic, mine: true }] : []),
+    ...ideas.map((topic) => ({ topic, mine: false })),
+  ];
 
   const pick = (topic: string, mine: boolean) => {
     if (leaving) return;
@@ -351,10 +408,10 @@ export function FirstVideoStep({
                   type="button"
                   disabled={leaving}
                   onClick={() => pick(it.topic, it.mine)}
-                  className="group relative flex w-full items-baseline justify-between gap-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+                  className="group relative flex w-full items-baseline justify-between gap-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                 >
                   <span className="min-w-0">
-                    {it.mine && <span className="mb-1 block text-[14px] text-flame">Your idea</span>}
+                    {it.mine && <span className="mb-1 block text-[14px] text-orange-ink">Your idea</span>}
                     <span
                       className={cn(
                         "display relative block text-[clamp(24px,2.4vw,34px)] leading-[1.12] transition-colors duration-200",
@@ -386,7 +443,7 @@ export function FirstVideoStep({
           type="button"
           disabled={leaving}
           onClick={() => setRound((r) => r + 1)}
-          className="rounded-[8px] text-foreground/85 underline decoration-[rgba(255,138,43,.45)] underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="rounded-[8px] text-foreground/85 underline decoration-orange/50 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           More ideas
         </button>
@@ -394,7 +451,7 @@ export function FirstVideoStep({
           type="button"
           disabled={leaving}
           onClick={onOwn}
-          className="rounded-[8px] text-foreground/85 underline decoration-[rgba(255,138,43,.45)] underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="rounded-[8px] text-foreground/85 underline decoration-orange/50 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           I&apos;ll write my own
         </button>
@@ -402,7 +459,7 @@ export function FirstVideoStep({
           type="button"
           disabled={leaving}
           onClick={onBack}
-          className="rounded-[8px] text-muted-foreground underline decoration-[rgba(255,180,140,.25)] underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-flame focus-visible:ring-2 focus-visible:ring-glow"
+          className="rounded-[8px] text-muted-foreground underline decoration-ink/20 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
         >
           Back
         </button>

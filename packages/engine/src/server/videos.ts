@@ -137,7 +137,7 @@ export class VideoService {
     const format = FormatSchema.safeParse(row.format);
     return {
       id: row.id,
-      title: meta?.titles?.[0] ?? input.topic ?? (scriptText ? firstWords(scriptText) : row.id),
+      title: meta?.titles?.[0] ?? input.topic ?? (input.productUrl ? productTitle(dir, input.productUrl) : null) ?? (scriptText ? firstWords(scriptText) : row.id),
       topic: input.topic ?? null,
       status: videoStatus(row.status, jobState, Boolean(video)),
       style: style.success ? style.data : "kinetic-explainer",
@@ -223,5 +223,16 @@ export class VideoService {
       });
     }
     return out;
+  }
+}
+
+/** A product video before its titles exist: the product's name once the page is read, else the site. */
+function productTitle(dir: string, url: string): string {
+  const name = readIf<{ name?: string }>(path.join(dir, "product.json"))?.name;
+  if (name) return name;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
   }
 }
