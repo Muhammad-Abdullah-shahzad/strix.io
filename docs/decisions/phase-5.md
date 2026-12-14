@@ -336,6 +336,26 @@ Owner: "add product link and it crawls the website and makes a product video for
 - **Honesty and rights.** The form says "Use a product you own or have the right to promote." Videos carry the user's CTA or the page's own.
 - **Plans:** a product video is a normal video (same limits and styles).
 
+### 8.1 Product stories and script-grounded storyboards (added 2026-12-14)
+
+Owner: videos came out "random persons doing whatever". The characters, objects and places must come from the script, and a product video must act out the product, in every style the user picks. Runs showed two causes. First, a calendar day's planned title never reached the product prompts, so every product day was the same generic advert. Second, the storyboard knew nothing about the product, so it staged stock reactions with lightbulbs, scrolls, coins and an invented owl mascot.
+
+- **Planned title.** A product video's `input.topic` (the calendar passes the day's topic) is its angle. `script.product`, `scenes.product` and `meta.product` serve that angle (title 1 keeps the planned title), and it is part of their cache keys. The calendar prompt asks for one feature or benefit per product day.
+- **World first, every story style.** The storyboard model writes `world` (hero, setting, objects from the script) and a `shows` line per scene before staging it, and stages exactly that. There are no mascots, pets or symbols standing in for ideas. Real models must write the plan; the offline fixtures predate it. The plan is kept in storyboard.json.
+- **Product stories** (`src/product/story.ts`, `prompts/storyboard.product.v1.md`):
+  - The cast are the product's customers in today's clothes.
+  - The product itself is on stage: `holding: "product"`, prop `"product"` (on a glowing stand), or `stage.screen` (a phone or laptop close-up). It is in at least 40% of the scenes and always in the last one.
+  - Things from other eras and fantasy are refused unless the brief names them.
+  - Patched and rule-based stages get the product added by rules.
+- **Product form.** The brief has `form`: app (a phone app), software (a desktop program or web app used on a computer), box or bottle. The model names it, and old briefs get it guessed from their words. Software is a laptop in the hand (never waved or danced with), a monitor on its stand and a laptop on screen; a live run showed Audacity "on her phone" before this split.
+- **Per style.**
+  - 3D looks draw the real object with the product's own picture: a phone or monitor for an app, a box with the picture on its front, a bottle with the picture as its label. Screens are a device close-up whose canvas fills in line by line.
+  - The product card shows only where the narration names the product but the stage doesn't show it, and on the last scene. When the product's stand is on stage, the shot planner opens wide and gives it the insert.
+  - 2D looks (flat, stick, pixel) show the product card on every scene with the product. An app stays in the hand as a phone.
+  - Other videos never get the product vocabulary: it is left out of their library and dropped by normalisation.
+- **Seats** (`StageActor.seat`) are now passed to the 3D characters (typing at a desk, relaxing on a sofa).
+- **2D held items.** The 2D packs draw only the classic held items. An everyday item is drawn as its stand-in (a laptop as a book), or as an empty hand when it has none. Before this, a microphone, cup, camera or bottle was drawn as a gold coin, which is where many "random" coins came from.
+
 ## 9. Content calendar and auto-posting (added 2026-12-13)
 
 Owner: "give me a 30 days calendar, and I can schedule videos for uploading and it automatically uploads to YouTube for me". Contract: `packages/shared/src/calendar.ts`.

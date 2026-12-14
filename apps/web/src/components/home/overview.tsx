@@ -53,8 +53,8 @@ export function Overview({
               <motion.span
                 key={i}
                 className="h-3.5 w-[3px] rounded-full"
-                initial={{ backgroundColor: "rgb(27 18 12 / 0.16)" }}
-                animate={{ backgroundColor: i < thisWeek ? "#ed7207" : "rgb(27 18 12 / 0.16)" }}
+                initial={{ backgroundColor: "rgb(11 20 48 / 0.16)" }}
+                animate={{ backgroundColor: i < thisWeek ? "#2350ff" : "rgb(11 20 48 / 0.16)" }}
                 transition={{ delay: 0.3 + i * 0.08 }}
               />
             ))}
@@ -96,16 +96,16 @@ export function Overview({
           </dl>
         </div>
 
-        {/* ----- Growth, on the orange card ----- */}
-        <div className="flex min-h-[220px] flex-col rounded-[18px] bg-[linear-gradient(165deg,#f68a2a_0%,#ed7207_52%,#e06700_100%)] px-5 pt-4 pb-3 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_18px_36px_-22px_rgb(237_114_7/0.75)]">
+        {/* ----- Growth, on the blue card ----- */}
+        <div className="flex min-h-[220px] flex-col rounded-[18px] bg-[radial-gradient(120%_90%_at_100%_0%,rgb(134_180_255/42%),transparent_60%),linear-gradient(170deg,#3d7bff,#2350ff_55%,#1d50c0)] px-5 pt-4 pb-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_18px_36px_-22px_rgb(35_80_255/0.75)]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-medium text-ink/80">Videos in your library</p>
+              <p className="text-[13px] font-medium text-white/80">Videos in your library</p>
               <p className="mt-0.5 flex items-center gap-2.5">
                 <span className="display text-[clamp(28px,2.4vw,36px)] leading-none">
                   <Count value={stats.total} />
                 </span>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-ink tabular-nums">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#2350ff] tabular-nums">
                   {gained > 0 ? `+${gained} ${chosen.words}` : `None ${chosen.words}`}
                 </span>
               </p>
@@ -119,13 +119,13 @@ export function Overview({
                   aria-label={`Last ${r.days} days`}
                   onClick={() => setRange(r.id)}
                   className={cn(
-                    "relative h-8 rounded-[8px] px-2.5 text-[12.5px] font-semibold outline-none transition-colors focus-visible:shadow-[0_0_0_2px_rgb(27_18_12/0.6)]",
-                    r.id === range ? "text-ink" : "text-ink/60 hover:text-ink",
+                    "relative h-8 rounded-[8px] px-2.5 text-[12.5px] font-semibold outline-none transition-colors focus-visible:shadow-[0_0_0_2px_rgb(255_255_255/0.7)]",
+                    r.id === range ? "text-white" : "text-white/60 hover:text-white",
                   )}
                 >
                   {r.id}
                   {r.id === range && (
-                    <motion.span layoutId="home-range" className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-ink" transition={SPRING} />
+                    <motion.span layoutId="home-range" className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-white" transition={SPRING} />
                   )}
                 </button>
               ))}
@@ -144,7 +144,7 @@ function Tile({ label, value, color, delay }: { label: string; value: number; co
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING, delay: 0.15 + delay * 0.06 }}
-      className="rounded-[14px] bg-[#fbf6f0] px-3.5 py-3"
+      className="rounded-[14px] bg-[#f3f7ff] px-3.5 py-3"
     >
       <dt className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
         <span aria-hidden className="h-3 w-[3px] rounded-full" style={{ background: color }} />

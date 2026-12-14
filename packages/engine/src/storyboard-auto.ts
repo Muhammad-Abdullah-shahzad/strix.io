@@ -440,6 +440,22 @@ const ALT_ACTION: Record<CartoonAction, CartoonAction> = {
   bow: "nod",
   sit: "think",
   "count-money": "give",
+  // Everyday actions (product stories): a variant keeps the same activity in another form.
+  "use-phone": "type",
+  type: "use-phone",
+  listen: "dance",
+  dance: "cheer",
+  carry: "give",
+  drink: "relax",
+  eat: "relax",
+  stressed: "think",
+  search: "think",
+  photo: "use-phone",
+  relax: "listen",
+  exercise: "cheer",
+  write: "type",
+  sleep: "relax",
+  cook: "eat",
 };
 
 const ALT_EXPRESSION: Record<Expression, Expression> = {

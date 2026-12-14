@@ -51,6 +51,8 @@ import {
   type StagePlan3D,
 } from "./plan";
 import { shotRigAt, solveShot, type Blocker, type ShotRig, type ShotView, type Subject } from "./shots3d";
+import { ScreenShot3D } from "./ScreenShot3D";
+import { ProductContext, useProduct } from "../../product/context";
 
 /** Head-top height (m) of a cast member doing an action, in a look (matches the 3D characters). */
 export function headTop3D(look: Look3D, member: CastMember, action: CartoonAction): number {
@@ -66,8 +68,10 @@ const SPREAD: Record<Look3D, { tall: number; wide: number }> = {
   lowpoly: { tall: 1, wide: 1 },
   toon: { tall: 1, wide: 1 },
 };
-const spreadOf = (look: Look3D, width: number, height: number): number => (width > height * 1.2 ? SPREAD[look].wide : SPREAD[look].tall);
-const spreadFrame = <T extends StageFrame>(sf: T, k: number): T => (k === 1 ? sf : { ...sf, personPx: sf.personPx / k });
+const spreadOf = (look: Look3D, width: number, height: number): number =>
+  width > height * 1.2 ? SPREAD[look].wide : SPREAD[look].tall;
+const spreadFrame = <T extends StageFrame>(sf: T, k: number): T =>
+  k === 1 ? sf : { ...sf, personPx: sf.personPx / k };
 
 /** Half the stage width (m) the world keeps clear: the plain stage band at the plain camera. */
 function stageHalfWidthOf(cl: CartoonLayout, width: number, height: number, look: Look3D): number {
@@ -220,7 +224,11 @@ const StageContent: React.FC<{
               d={p.d * 1.25 * Math.max(0.2, m.s)}
               opacity={0.32 * m.shadow}
             />
-            <group position={[p.x + m.dx, m.dy, p.z]} rotation={[0, 0, m.rot]} scale={p.s * Math.max(0.001, m.s)}>
+            <group
+              position={[p.x + m.dx, m.dy, p.z]}
+              rotation={[0, 0, m.rot]}
+              scale={p.s * Math.max(0.001, m.s)}
+            >
               <Prop
                 look={look}
                 kind={p.prop.kind}
@@ -237,7 +245,10 @@ const StageContent: React.FC<{
       {plan.actors.map((a) => {
         const now = actorAt(a, frame, fps, durationInFrames, edges);
         if (!now.visible) return null;
-        const w = a.member.kind === "person" ? Math.max(0.75, a.width * 0.6) : 0.6 * KIND_HEIGHT_3D[a.member.kind] * 2;
+        const w =
+          a.member.kind === "person"
+            ? Math.max(0.75, a.width * 0.6)
+            : 0.6 * KIND_HEIGHT_3D[a.member.kind] * 2;
         return (
           <React.Fragment key={a.key}>
             <ContactShadow x={now.x} z={0.02} w={w} d={w * 0.62} opacity={0.38} />
@@ -249,6 +260,7 @@ const StageContent: React.FC<{
                 expression={expressionOf(a)}
                 facing={now.facing}
                 holding={a.actor.holding ?? undefined}
+                seat={a.actor.seat}
                 mouth={mouthOf(a)}
                 blink={blinkOf(a)}
                 frame={frame}
@@ -287,7 +299,9 @@ function headAnchor(
   head?: PosedHead,
 ): HeadAnchor & { cy: number } {
   const dir = facing === "left" ? -1 : facing === "right" ? 1 : 0;
-  const c: [number, number, number] = head ? [x + head.c[0], head.c[1], head.c[2]] : [x + dir * a.headR * 0.3, a.height - a.headR, 0.05];
+  const c: [number, number, number] = head
+    ? [x + head.c[0], head.c[1], head.c[2]]
+    : [x + dir * a.headR * 0.3, a.height - a.headR, 0.05];
   const top = project(rig, c[0], head ? head.top : a.top, c[2]);
   const centre = project(rig, c[0], c[1], c[2]);
   const r = Math.max(4, (centre.y - top.y) * 0.85);
@@ -301,7 +315,14 @@ function headAnchor(
 }
 
 /** Face rect on screen (bubble obstacle). */
-function faceRectOn(a: ActorPlan3D, x: number, facing: string, rig: Rig, width: number, head?: PosedHead): Rect {
+function faceRectOn(
+  a: ActorPlan3D,
+  x: number,
+  facing: string,
+  rig: Rig,
+  width: number,
+  head?: PosedHead,
+): Rect {
   const h = headAnchor(a, x, facing, rig, width, head);
   return { x: h.x - h.r * 1.1, y: h.top, width: h.r * 2.2, height: h.r * 2.3 };
 }
@@ -322,8 +343,22 @@ export type Scene3DProps = {
   newSet?: boolean;
 };
 
-/** One 3D cartoon-story scene (drop-in for CartoonScene on 3D looks). */
-export const Scene3D: React.FC<Scene3DProps> = ({
+/**
+ * One 3D cartoon-story scene (drop-in for CartoonScene on 3D looks): the actors on their set, or, for a
+ * product-screen stage (stage.screen), the device close-up.
+ */
+export const Scene3D: React.FC<Scene3DProps> = (props) => {
+  const { width, height } = useVideoConfig();
+  const { cl, look, stage } = props;
+  const sw = useMemo(() => stageHalfWidthOf(cl, width, height, look), [cl, width, height, look]);
+  return stage.screen ? (
+    <ScreenShot3D {...props} screen={stage.screen} stageHalfWidth={sw} />
+  ) : (
+    <StageScene3D {...props} />
+  );
+};
+
+const StageScene3D: React.FC<Scene3DProps> = ({
   scene,
   stage,
   cast,
@@ -338,6 +373,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 }) => {
   const frame = useSceneFrame();
   const { fps, width, height } = useVideoConfig();
+  const product = useProduct();
   const dur = scene.durationInFrames;
   const abs = scene.startFrame + frame;
   const u = cl.layout.scale;
@@ -429,7 +465,14 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     [look, stage.set, stage.time, sw, theme, seed],
   );
   const headAt = (a: ActorPlan3D, f: number, facing: Facing) =>
-    headMetrics3D(look, a.member, facing, a.actor.action, { frame: f, fps, durationInFrames: dur, seed: a.seed, holding: a.actor.holding });
+    headMetrics3D(look, a.member, facing, a.actor.action, {
+      frame: f,
+      fps,
+      durationInFrames: dur,
+      seed: a.seed,
+      holding: a.actor.holding,
+      seat: a.actor.seat,
+    });
   const posed = (a: ActorPlan3D, f: number, facing: Facing): PosedHead => {
     const m = headAt(a, f, facing);
     return { c: m.center, top: m.top + headExtra(look, a.member) };
@@ -507,7 +550,22 @@ export const Scene3D: React.FC<Scene3DProps> = ({
         i,
       );
     });
-  }, [shots, plan, fps, dur, edges, cam, stage, view, colliders, focusX, seed, scene.index, bubbleSizes, tail]);
+  }, [
+    shots,
+    plan,
+    fps,
+    dur,
+    edges,
+    cam,
+    stage,
+    view,
+    colliders,
+    focusX,
+    seed,
+    scene.index,
+    bubbleSizes,
+    tail,
+  ]);
 
   const rigAtFrame = (f: number): { rig: Rig; shot: Shot; index: number } => {
     const shot = shotAt(shots, f);
@@ -561,7 +619,10 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           for (const o of plan.actors) {
             const on = actorAt(o, ref, fps, dur, edges);
             if (on.visible)
-              obstacles.push({ rect: faceRectOn(o, on.x, on.facing, r, width, posed(o, ref, on.facing)), weight: o === a ? 3 : 2 });
+              obstacles.push({
+                rect: faceRectOn(o, on.x, on.facing, r, width, posed(o, ref, on.facing)),
+                weight: o === a ? 3 : 2,
+              });
           }
           const g = chooseBubble(size, head, sf.bubbleSafe, tail, obstacles);
           boxes.push(g.box);
@@ -592,35 +653,37 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Canvas3D width={width} height={height} rig={rig}>
-        <World3D
-          look={look}
-          set={stage.set}
-          time={stage.time}
-          stageHalfWidth={sw}
-          frame={frame}
-          fps={fps}
-          absFrame={abs}
-          seed={seed}
-          theme={theme}
-        />
-        <StageContent
-          plan={plan}
-          look={look}
-          kit={kit}
-          stage={stage}
-          theme={theme}
-          frame={frame}
-          absFrame={abs}
-          fps={fps}
-          durationInFrames={dur}
-          edges={edges}
-          glowScale={glowScale}
-          sw={sw}
-          seed={seed}
-          mouthOf={(a) => (a.actor.speaking ? level : 0)}
-          blinkOf={(a) => blinkAt(abs, fps, seedOf(`blink:${seed}:${a.member.id}`))}
-          expressionOf={(a) => a.actor.expression}
-        />
+        <ProductContext.Provider value={product}>
+          <World3D
+            look={look}
+            set={stage.set}
+            time={stage.time}
+            stageHalfWidth={sw}
+            frame={frame}
+            fps={fps}
+            absFrame={abs}
+            seed={seed}
+            theme={theme}
+          />
+          <StageContent
+            plan={plan}
+            look={look}
+            kit={kit}
+            stage={stage}
+            theme={theme}
+            frame={frame}
+            absFrame={abs}
+            fps={fps}
+            durationInFrames={dur}
+            edges={edges}
+            glowScale={glowScale}
+            sw={sw}
+            seed={seed}
+            mouthOf={(a) => (a.actor.speaking ? level : 0)}
+            blinkOf={(a) => blinkAt(abs, fps, seedOf(`blink:${seed}:${a.member.id}`))}
+            expressionOf={(a) => a.actor.expression}
+          />
+        </ProductContext.Provider>
       </Canvas3D>
       {stage.overlay ? (
         <SkyDim card={cl.withOverlay.card} side={cl.withOverlay.side} width={width} height={height} />
@@ -702,6 +765,7 @@ export const Scene3DStill: React.FC<{
   fps?: number;
 }> = ({ stage, cast, look, theme, sf, seed, width, height, at = 54, fps = 30 }) => {
   const kit = KITS_3D[look];
+  const product = useProduct();
   const dur = 150;
   const { cam, band } = useMemo(
     () => stageGeometry(stage, null, sf, width, height, look),
@@ -727,35 +791,37 @@ export const Scene3DStill: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Canvas3D width={width} height={height} rig={rig}>
-        <World3D
-          look={look}
-          set={stage.set}
-          time={stage.time}
-          stageHalfWidth={sw}
-          frame={at}
-          fps={fps}
-          absFrame={at}
-          seed={seed}
-          theme={theme}
-        />
-        <StageContent
-          plan={plan}
-          look={look}
-          kit={kit}
-          stage={stage}
-          theme={theme}
-          frame={at}
-          absFrame={at}
-          fps={fps}
-          durationInFrames={dur}
-          edges={edges}
-          glowScale={height / (2 * Math.tan(((rig.fov / 2) * Math.PI) / 180))}
-          sw={sw}
-          seed={seed}
-          mouthOf={(a) => (a.actor.speaking ? 0.55 : 0)}
-          blinkOf={() => 0}
-          expressionOf={(a) => (a.actor.expression === "neutral" ? "surprised" : a.actor.expression)}
-        />
+        <ProductContext.Provider value={product}>
+          <World3D
+            look={look}
+            set={stage.set}
+            time={stage.time}
+            stageHalfWidth={sw}
+            frame={at}
+            fps={fps}
+            absFrame={at}
+            seed={seed}
+            theme={theme}
+          />
+          <StageContent
+            plan={plan}
+            look={look}
+            kit={kit}
+            stage={stage}
+            theme={theme}
+            frame={at}
+            absFrame={at}
+            fps={fps}
+            durationInFrames={dur}
+            edges={edges}
+            glowScale={height / (2 * Math.tan(((rig.fov / 2) * Math.PI) / 180))}
+            sw={sw}
+            seed={seed}
+            mouthOf={(a) => (a.actor.speaking ? 0.55 : 0)}
+            blinkOf={() => 0}
+            expressionOf={(a) => (a.actor.expression === "neutral" ? "surprised" : a.actor.expression)}
+          />
+        </ProductContext.Provider>
       </Canvas3D>
     </AbsoluteFill>
   );

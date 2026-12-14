@@ -2,11 +2,10 @@
 @import "tw-animate-css";
 
 /*
- * Strix design tokens: clean warm light + orange (docs/decisions/phase-5.md "Look v3", owner 2026-12-13).
- * References for patterns only: resumazed.app and 8x.careers. Cream paper, near-black ink, and one loud colour,
- * orange #ED7207, for main actions, progress, live state, focus and the sunrise light behind key moments.
- * Orange is never used for small text on cream (3:1); text that must read as orange uses --orange-ink (4.7:1).
- * The old token names (coal, ember, flame, glow, on-fire) stay so every screen moves to the new palette at once.
+ * Strix design tokens: the landing's 8x.social-style blue (owner, 2026-12-14: "same color scheme" for the app).
+ * Ice paper, near-black ink, navy chrome, and one loud colour, blue #2350FF, for main actions, progress, live
+ * state and focus. White text on blue (5.6:1). The old token names (orange, coal, ember, flame, glow, on-fire,
+ * sand) stay and now hold blues, so every screen moves to the new palette at once.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -15,67 +14,67 @@
   --radius: 0.75rem;
 
   /* Surfaces: cream paper, white cards, sand for quiet fills. */
-  --background: #fff8f1;
-  --foreground: #1b120c;
+  --background: #f3f7ff;
+  --foreground: #0b0b0c;
   --card: #ffffff;
-  --card-foreground: #1b120c;
-  --raised: #fff1e3;
+  --card-foreground: #0b0b0c;
+  --raised: #eaf1ff;
   --popover: #ffffff;
-  --popover-foreground: #1b120c;
+  --popover-foreground: #0b0b0c;
 
   /* Ink and orange. */
-  --ink: #1b120c;
-  --on-ink: #fff8f1;
-  --orange: #ed7207;
-  --orange-deep: #c75a00;
-  --orange-ink: #a84b00;
-  --orange-soft: #ffe6cc;
-  --sand: #f6eadc;
+  --ink: #0b0b0c;
+  --on-ink: #f3f7ff;
+  --orange: #2350ff;
+  --orange-deep: #1d50c0;
+  --orange-ink: #2350ff;
+  --orange-soft: #d6e4ff;
+  --sand: #eef3ff;
 
   /* The old fire names, now orange shades (darkest → lightest). */
-  --coal: #9a4300;
-  --ember: #ed7207;
-  --flame: #f68a2a;
-  --glow: #ffb25a;
-  --on-fire: #1b120c;
+  --coal: #1d50c0;
+  --ember: #2350ff;
+  --flame: #3d7bff;
+  --glow: #86b4ff;
+  --on-fire: #ffffff;
 
   --primary: var(--orange);
-  --primary-foreground: var(--ink);
-  --primary-soft: rgb(237 114 7 / 12%);
+  --primary-foreground: #ffffff;
+  --primary-soft: rgb(35 80 255 / 12%);
 
-  --secondary: #f6eadc;
-  --secondary-foreground: #1b120c;
-  --muted: #f6eadc;
+  --secondary: #eef3ff;
+  --secondary-foreground: #0b0b0c;
+  --muted: #eef3ff;
   /* Quiet text on white (6.8:1). The landing and sign-in pages darken it again for their strong gradient (below). */
-  --muted-foreground: #6b5747;
+  --muted-foreground: #5a6072;
   /* shadcn's "accent" is the hover surface, not the brand colour. */
-  --accent: #fbefe2;
-  --accent-foreground: #1b120c;
+  --accent: #edf3ff;
+  --accent-foreground: #0b0b0c;
 
   --destructive: #d42a1e;
   --success: #1e8a4c;
   --warning: #b86e00;
   --info: #1d63d8;
 
-  --border: rgb(27 18 12 / 10%);
-  --input: rgb(27 18 12 / 14%);
+  --border: rgb(11 20 48 / 10%);
+  --input: rgb(11 20 48 / 14%);
   --ring: var(--orange);
 
   /* The app's window: near-white behind the white sidebar and the white page panel (phase-5.md §10). */
-  --window: #fbf8f5;
+  --window: #eef3fc;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #1b120c;
+  --sidebar-foreground: #0b0b0c;
   --sidebar-primary: var(--orange);
-  --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: #fbefe2;
-  --sidebar-accent-foreground: #1b120c;
-  --sidebar-border: rgb(27 18 12 / 9%);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf3ff;
+  --sidebar-accent-foreground: #0b0b0c;
+  --sidebar-border: rgb(11 20 48 / 9%);
   --sidebar-ring: var(--orange);
 
   --chart-1: var(--orange);
-  --chart-2: #f6a04d;
-  --chart-3: #ffd08a;
+  --chart-2: #6f9dff;
+  --chart-3: #c4d8fe;
   --chart-4: #1d63d8;
   --chart-5: #7048c8;
 
@@ -89,8 +88,8 @@
   --world-toon: #7048c8;
 
   /* Soft paper shadows. */
-  --shadow-card: 0 1px 2px rgb(27 18 12 / 4%), 0 10px 30px -14px rgb(27 18 12 / 16%);
-  --shadow-lift: 0 2px 4px rgb(27 18 12 / 5%), 0 22px 50px -20px rgb(27 18 12 / 24%);
+  --shadow-card: 0 1px 2px rgb(11 20 48 / 4%), 0 10px 30px -14px rgb(11 20 48 / 16%);
+  --shadow-lift: 0 2px 4px rgb(11 20 48 / 5%), 0 22px 50px -20px rgb(11 20 48 / 24%);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -190,7 +189,7 @@
    */
   .mk-root,
   [data-page-gradient] {
-    --muted-foreground: #3a2a20;
+    --muted-foreground: #3a4256;
   }
   body:has(.mk-root)::before,
   body:has([data-page-gradient])::before {
@@ -200,15 +199,15 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(70vw 60vh at -8% -10%, rgb(255 150 60 / 95%), transparent 70%),
-      radial-gradient(64vw 60vh at 108% 2%, rgb(237 114 7 / 85%), transparent 68%),
-      radial-gradient(52vw 56vh at -10% 72%, rgb(237 114 7 / 70%), transparent 70%),
-      radial-gradient(52vw 56vh at 110% 76%, rgb(246 138 42 / 75%), transparent 70%),
-      radial-gradient(100vw 55vh at 50% 120%, rgb(216 96 0 / 100%), rgb(237 114 7 / 75%) 45%, transparent 80%),
-      linear-gradient(180deg, #ffcf9e 0%, #ffb46e 48%, #f8973c 100%);
+      radial-gradient(70vw 60vh at -8% -10%, rgb(120 166 255 / 95%), transparent 70%),
+      radial-gradient(64vw 60vh at 108% 2%, rgb(35 80 255 / 85%), transparent 68%),
+      radial-gradient(52vw 56vh at -10% 72%, rgb(35 80 255 / 70%), transparent 70%),
+      radial-gradient(52vw 56vh at 110% 76%, rgb(61 123 255 / 75%), transparent 70%),
+      radial-gradient(100vw 55vh at 50% 120%, rgb(29 80 192 / 100%), rgb(35 80 255 / 75%) 45%, transparent 80%),
+      linear-gradient(180deg, #c4d8fe 0%, #a2c1fd 48%, #78a6ff 100%);
   }
   ::selection {
-    background: rgb(237 114 7 / 22%);
+    background: rgb(35 80 255 / 22%);
     color: var(--ink);
   }
   :focus-visible {
@@ -217,7 +216,7 @@
   /* Thin, warm scrollbars. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(27 18 12 / 18%) transparent;
+    scrollbar-color: rgb(11 20 48 / 18%) transparent;
   }
   h1,
   h2,
@@ -243,18 +242,20 @@
     font-weight: 400;
   }
 
-  /* The orange fill for main actions. Ink text keeps it readable (6:1). */
+  /* The blue pill for main actions, as on the landing: a violet sheen top right over a blue sweep. */
   .fire {
-    background: linear-gradient(180deg, #f68a2a 0%, #ed7207 55%, #de6600 100%);
-    color: var(--ink);
+    background:
+      radial-gradient(90% 140% at 100% 0, rgb(167 155 255 / 55%), transparent 60%),
+      linear-gradient(100deg, #2350ff, #2b5fff 45%, #3d7bff 78%, #6f9dff);
+    color: #ffffff;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 35%),
-      0 8px 22px -10px rgb(237 114 7 / 70%);
+      0 8px 22px -10px rgb(35 80 255 / 70%);
   }
   .fire:hover {
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 45%),
-      0 12px 30px -10px rgb(237 114 7 / 85%);
+      0 12px 30px -10px rgb(35 80 255 / 85%);
   }
 
   /* Disabled main actions: quiet sand, clearly off, still readable (never washed-out orange). */
@@ -270,20 +271,20 @@
   .ink {
     background: var(--ink);
     color: var(--on-ink);
-    box-shadow: 0 8px 22px -12px rgb(27 18 12 / 60%);
+    box-shadow: 0 8px 22px -12px rgb(11 20 48 / 60%);
   }
   .ink:hover {
-    background: #2b1d14;
+    background: #1f2128;
   }
 
   /* Progress and live bars. */
   .fire-bar {
-    background: linear-gradient(90deg, #c75a00, #ed7207 50%, #ffb25a);
+    background: linear-gradient(90deg, #1d50c0, #2350ff 50%, #86b4ff);
   }
 
   /* Headline light: ink at the top warming to deep orange at the base. */
   .fire-text {
-    background: linear-gradient(180deg, #1b120c 0%, #1b120c 50%, #c75a00 100%);
+    background: linear-gradient(180deg, #0b0b0c 0%, #0b0b0c 50%, #1d50c0 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -299,7 +300,7 @@
   /* Sunrise: the warm orange light behind key moments (a hero, a final call, the footer). */
   .sunrise {
     background:
-      radial-gradient(120% 80% at 50% 100%, #ed7207 0%, #f68a2a 32%, rgb(255 178 90 / 55%) 58%, rgb(255 248 241 / 0%) 82%),
+      radial-gradient(120% 80% at 50% 100%, #2350ff 0%, #3d7bff 32%, rgb(134 180 255 / 55%) 58%, rgb(243 247 255 / 0%) 82%),
       var(--background);
   }
 
@@ -314,7 +315,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(180deg, rgb(237 114 7 / 65%), rgb(237 114 7 / 15%) 35%, rgb(27 18 12 / 6%) 70%);
+    background: linear-gradient(180deg, rgb(35 80 255 / 65%), rgb(35 80 255 / 15%) 35%, rgb(11 20 48 / 6%) 70%);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -326,7 +327,7 @@
 
   /*
    * The orange light at the top of every app page, inside the white panel (phase-5.md §10): blooms of
-   * #ED7207, #F68A2A and #FFB25A over a soft wash, faded to white by about 360px. `.page-glow-warm` is the
+   * #2350ff, #3d7bff and #86b4ff over a soft wash, faded to white by about 360px. `.page-glow-warm` is the
    * stronger light while a video is being made; it breathes slowly (still under reduced motion).
    */
   .page-glow,
@@ -341,17 +342,17 @@
   }
   .page-glow {
     background:
-      radial-gradient(54% 70% at 50% -24%, rgb(237 114 7 / 50%), transparent 72%),
-      radial-gradient(36% 72% at 0% -12%, rgb(246 138 42 / 80%), transparent 70%),
-      radial-gradient(40% 76% at 100% -10%, rgb(237 114 7 / 66%), transparent 72%),
-      linear-gradient(180deg, rgb(255 178 90 / 50%) 0%, rgb(255 205 150 / 20%) 42%, rgb(255 255 255 / 0%) 92%);
+      radial-gradient(54% 70% at 50% -24%, rgb(35 80 255 / 50%), transparent 72%),
+      radial-gradient(36% 72% at 0% -12%, rgb(61 123 255 / 80%), transparent 70%),
+      radial-gradient(40% 76% at 100% -10%, rgb(35 80 255 / 66%), transparent 72%),
+      linear-gradient(180deg, rgb(134 180 255 / 50%) 0%, rgb(196 216 254 / 20%) 42%, rgb(255 255 255 / 0%) 92%);
   }
   .page-glow-warm {
     background:
-      radial-gradient(52% 84% at 50% -12%, rgb(237 114 7 / 46%), transparent 74%),
-      radial-gradient(40% 90% at 6% -18%, rgb(246 138 42 / 52%), transparent 72%),
-      radial-gradient(42% 90% at 96% -16%, rgb(237 114 7 / 44%), transparent 74%),
-      linear-gradient(180deg, rgb(255 178 90 / 30%) 0%, rgb(255 255 255 / 0%) 92%);
+      radial-gradient(52% 84% at 50% -12%, rgb(35 80 255 / 46%), transparent 74%),
+      radial-gradient(40% 90% at 6% -18%, rgb(61 123 255 / 52%), transparent 72%),
+      radial-gradient(42% 90% at 96% -16%, rgb(35 80 255 / 44%), transparent 74%),
+      linear-gradient(180deg, rgb(134 180 255 / 30%) 0%, rgb(255 255 255 / 0%) 92%);
     animation: page-glow-breathe 4.2s ease-in-out infinite;
   }
 
@@ -380,11 +381,37 @@
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 35%), transparent);
   }
 
-  /* Soft orange ring for live things (a running job, the selected card). */
+  /*
+   * The app frame: the window's ice on phones; from lg, the landing hero's navy (a pool of light above
+   * centre over #05163f to #082058), with the white page panel floating on it.
+   */
+  .app-frame {
+    background: var(--window);
+  }
+  @media (min-width: 1024px) {
+    .app-frame {
+      background:
+        radial-gradient(60% 55% at 47% 42%, rgb(16 44 112 / 55%), rgb(16 44 112 / 0) 70%),
+        linear-gradient(180deg, #05163f 0%, #082058 100%);
+    }
+  }
+  /* Tokens for anything that sits on the navy frame (the desktop sidebar): white ink, glass fills. */
+  .on-navy {
+    --foreground: #ffffff;
+    --muted-foreground: rgb(255 255 255 / 66%);
+    --border: rgb(255 255 255 / 12%);
+    --card: rgb(255 255 255 / 6%);
+    --sand: rgb(255 255 255 / 10%);
+    --orange: #6f9dff;
+    --orange-soft: rgb(61 123 255 / 30%);
+    --orange-ink: #9cc0ff;
+    color: var(--foreground);
+  }
+  /* Soft blue ring for live things (a running job, the selected card). */
   .ember-halo {
     box-shadow:
-      0 0 0 1.5px rgb(237 114 7 / 70%),
-      0 10px 28px -12px rgb(237 114 7 / 55%);
+      0 0 0 1.5px rgb(35 80 255 / 70%),
+      0 10px 28px -12px rgb(35 80 255 / 55%);
   }
 }
 

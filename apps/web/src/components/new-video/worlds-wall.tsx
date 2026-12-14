@@ -115,7 +115,7 @@ export function WorldsWall({
         className="absolute inset-x-0 bottom-0 h-[70%]"
         style={{
           background:
-            "radial-gradient(60% 78% at 24% 100%, rgb(237 114 7 / 22%), rgb(246 138 42 / 8%) 46%, transparent 74%), radial-gradient(40% 55% at 86% 100%, rgb(255 178 90 / 18%), transparent 70%)",
+            "radial-gradient(60% 78% at 24% 100%, rgb(35 80 255 / 22%), rgb(61 123 255 / 8%) 46%, transparent 74%), radial-gradient(40% 55% at 86% 100%, rgb(134 180 255 / 18%), transparent 70%)",
         }}
         initial={false}
         animate={{ opacity: 0.25 + heat * 0.75 }}
@@ -125,7 +125,7 @@ export function WorldsWall({
         className="absolute inset-x-0 bottom-0 h-px"
         style={{
           background:
-            "linear-gradient(90deg, transparent, rgb(237 114 7 / 35%) 30%, rgb(237 114 7 / 45%) 50%, rgb(237 114 7 / 30%) 70%, transparent)",
+            "linear-gradient(90deg, transparent, rgb(35 80 255 / 35%) 30%, rgb(35 80 255 / 45%) 50%, rgb(35 80 255 / 30%) 70%, transparent)",
         }}
       />
     </div>

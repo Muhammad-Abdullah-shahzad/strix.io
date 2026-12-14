@@ -58,7 +58,7 @@ export function StylePopover({
       <PopoverTrigger
         disabled={disabled}
         aria-label={`Styles: ${stylesWord(value)}`}
-        className="flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-[10px] border border-input bg-white px-3 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 hover:border-orange/40 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.18)] disabled:opacity-60 data-[state=open]:border-orange"
+        className="flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-[10px] border border-input bg-white px-3 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 hover:border-orange/40 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.18)] disabled:opacity-60 data-[state=open]:border-orange"
       >
         <span className="truncate">
           <span className="text-muted-foreground">Styles </span>
@@ -98,7 +98,7 @@ export function StylePopover({
                   disabled={auto && !locked}
                   onClick={() => toggle(s)}
                   className={cn(
-                    "group relative block w-full overflow-hidden rounded-[10px] border text-left outline-none transition-[border-color,box-shadow,opacity] duration-200 focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.3)]",
+                    "group relative block w-full overflow-hidden rounded-[10px] border text-left outline-none transition-[border-color,box-shadow,opacity] duration-200 focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.3)]",
                     on ? "border-orange shadow-[0_0_0_1.5px_var(--orange)]" : "border-border opacity-60 hover:opacity-100",
                     auto && !locked && "cursor-default",
                   )}
@@ -111,7 +111,7 @@ export function StylePopover({
                     ) : null}
                     {on && (
                       <span aria-hidden className="absolute top-1 right-1 grid size-[18px] place-items-center rounded-full bg-orange">
-                        <svg viewBox="0 0 12 12" className="size-[10px]" fill="none" stroke="#1b120c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg viewBox="0 0 12 12" className="size-[10px]" fill="none" stroke="#0b0b0c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="m2.5 6.2 2.3 2.3 4.7-5" />
                         </svg>
                       </span>

@@ -1,6 +1,7 @@
 /**
- * A section's poster headline (Look v3): heavy capitals with one part set on an ink band, rising in as it
- * comes on screen. `aside` is the one short line that sits beside it on wide screens.
+ * A section's title, the same everywhere: centred Archivo capitals at the one section size (`mk-h2`),
+ * the accent words in the page gradient, and one short line under it. Colours come from the tokens, so
+ * it reads right on ice and inside `.mk-dark` navy blocks alike.
  */
 import { cn } from "@/lib/utils";
 
@@ -10,44 +11,26 @@ export function SectionHead({
   hot,
   tail,
   aside,
-  center = false,
-  tone = "ink",
   className,
 }: {
   id: string;
-  /** Words before the orange part. */
+  /** Words before the accent. */
   lead?: string;
-  /** The accent words. */
+  /** The accent words, set in the gradient. */
   hot: string;
-  /** Words after the orange part. */
+  /** Words after the accent. */
   tail?: string;
   aside?: React.ReactNode;
-  center?: boolean;
-  /** "cream" for the dark panel. */
-  tone?: "ink" | "cream";
   className?: string;
 }) {
   return (
-    <div
-      data-reveal
-      className={cn(
-        "flex flex-col gap-x-12 gap-y-5",
-        center ? "items-center text-center" : "lg:flex-row lg:items-end lg:justify-between",
-        className,
-      )}
-    >
-      <h2
-        id={id}
-        className={cn("poster max-w-[16ch] text-[clamp(44px,6.4vw,96px)]", tone === "cream" ? "text-on-ink" : "text-ink", center && "mx-auto")}
-      >
+    <div data-reveal className={cn("flex flex-col items-center gap-6 text-center", className)}>
+      <h2 id={id} className="poster mk-h2 mx-auto max-w-[14ch] text-balance text-foreground">
         {lead && <>{lead} </>}
-        {/* The accent: cream on an ink band (orange text wouldn't keep 3:1 on the deeper page gradient). */}
-        <span className={tone === "cream" ? "text-orange" : "mk-band"}>{hot}</span>
+        <span className="mk-band">{hot}</span>
         {tail && <> {tail}</>}
       </h2>
-      {aside && (
-        <p className={cn("max-w-[34ch] text-[17px] leading-relaxed text-pretty lg:pb-3", tone === "cream" ? "text-[#a5d8ff]" : "text-muted-foreground")}>{aside}</p>
-      )}
+      {aside && <p className="max-w-[44ch] text-[18px] leading-relaxed text-pretty text-muted-foreground">{aside}</p>}
     </div>
   );
 }

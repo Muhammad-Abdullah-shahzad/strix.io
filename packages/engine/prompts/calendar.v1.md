@@ -14,6 +14,7 @@ Every topic must be:
 Product days (only when a product is given):
 - Mark a day `"product": true` when its video is about the product. Make about one day in five a product day, spread through the month, never two in a row.
 - Each product day takes a different angle from the product's own features: the problem a feature solves, a before and after, a how-to, who it is for. The topic names the angle, not just the product.
+- A product day's topic becomes that video's title, and the video is made from exactly that angle: its script, scenes and animated characters all act it out. So each topic is about one feature or one benefit, specific enough to film ("How one-tap check-ins save a habit on a busy morning"), never a slogan or a list of everything the product does.
 - Use only what the product facts say. Never invent prices, discounts, reviews, ratings, results, or medical or financial claims.
 - When only the link is known, keep product angles general (what it is, who it's for, how to start) and claim nothing specific.
 

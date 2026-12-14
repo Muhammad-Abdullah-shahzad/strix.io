@@ -284,7 +284,7 @@ function UpgradeDialog({
                     transition: { duration: 0.2, ease: EASE },
                   }}
                   transition={SOFT}
-                  className="ember-edge pointer-events-auto relative w-full max-w-[600px] overflow-hidden rounded-[28px] bg-card shadow-[0_2px_6px_rgb(27_18_12/0.06),0_40px_100px_-30px_rgb(27_18_12/0.45)] outline-none"
+                  className="ember-edge pointer-events-auto relative w-full max-w-[600px] overflow-hidden rounded-[28px] bg-card shadow-[0_2px_6px_rgb(11_20_48/0.06),0_40px_100px_-30px_rgb(11_20_48/0.45)] outline-none"
                 >
                   {/* A soft sunrise inside the panel; it warms on success. */}
                   <motion.div

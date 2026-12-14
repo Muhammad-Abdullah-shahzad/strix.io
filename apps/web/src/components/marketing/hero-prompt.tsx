@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * The hero's prompt box: white card with a cobalt-to-sky gradient border,
- * displaying the typed topic in display type and a cobalt CTA button.
+ * The hero's prompt box: dark card inside a purple React Bits ElectricBorder,
+ * displaying the typed topic in display type and a purple CTA button.
  */
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import ElectricBorder from "@/components/reactbits/ElectricBorder";
 import Magnet from "@/components/reactbits/Magnet";
 import { cn } from "@/lib/utils";
 import { ArrowChip, fireClass } from "./buttons";
@@ -80,23 +81,23 @@ export function HeroPrompt({ surfaceRef }: { surfaceRef?: React.RefObject<HTMLDi
 
   return (
     <form action="/signup" method="get" onSubmit={submit} noValidate>
-      <div
-        ref={box}
-        onAnimationEnd={() => box.current?.classList.remove("mk-shake")}
-        className="relative rounded-[28px] bg-[linear-gradient(225deg,#38bdf8_0%,#1e3fd8_36%,rgb(165_216_255/55%)_72%,rgb(30_63_216/14%)_100%)] p-[1.5px] text-left shadow-[0_28px_70px_-28px_rgb(30_63_216/35%),var(--shadow-lift)] transition-shadow duration-300 focus-within:shadow-[0_0_0_2px_rgb(56_189_248/55%),0_28px_70px_-28px_rgb(30_63_216/45%)]"
-      >
-        <div className="rounded-[26.5px] bg-[#ffffff] p-2">
+      <ElectricBorder color="#86b4ff" glowColor="#3d7bff" borderRadius={28} speed={1} chaos={0.5} spread={0.6} strands={3} thickness={1.5}>
+        <div
+          ref={box}
+          onAnimationEnd={() => box.current?.classList.remove("mk-shake")}
+          className="relative rounded-[28px] border border-[rgb(134_180_255/22%)] bg-card p-2 text-left shadow-[0_28px_70px_-28px_rgb(35_80_255/45%),var(--shadow-lift)]"
+        >
           <label htmlFor="mk-topic" className="sr-only">
             What should your video be about?
           </label>
           <div className="grid px-4 pt-3 pb-1.5 sm:px-5 sm:pt-4">
             <div aria-hidden className={cn(TYPE, "pointer-events-none col-start-1 row-start-1 min-h-[2.5em] select-none")}>
               {topic ? (
-                <span className="text-[#09133a]">{topic}</span>
+                <span className="text-foreground">{topic}</span>
               ) : (
-                <span className="text-[#4a639d]">
+                <span className="text-muted-foreground">
                   {hint}
-                  {hint !== PLACEHOLDER && <span className="mk-caret ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[0.15em] bg-[#1e3fd8]" />}
+                  {hint !== PLACEHOLDER && <span className="mk-caret ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[0.15em] bg-primary" />}
                 </span>
               )}
               {"\u200B"}
@@ -124,11 +125,11 @@ export function HeroPrompt({ surfaceRef }: { surfaceRef?: React.RefObject<HTMLDi
                   e.currentTarget.form?.requestSubmit();
                 }
               }}
-              className={cn(TYPE, "col-start-1 row-start-1 resize-none overflow-hidden bg-transparent text-transparent caret-[#1e3fd8] outline-none placeholder:text-transparent")}
+              className={cn(TYPE, "col-start-1 row-start-1 resize-none overflow-hidden bg-transparent text-transparent caret-primary outline-none placeholder:text-transparent")}
             />
           </div>
           <div className="flex items-center justify-between gap-3 pl-4 sm:pl-5">
-            <p id="mk-topic-nudge" aria-live="polite" className="min-h-6 min-w-0 flex-1 text-[14.5px] text-[#1e3fd8]">
+            <p id="mk-topic-nudge" aria-live="polite" className="min-h-6 min-w-0 flex-1 text-[14.5px] text-orange-ink">
               {nudge && <span className="mk-swap block">Type a topic first.</span>}
             </p>
             <Magnet padding={60} magnetStrength={5} maxOffset={10} scale={1.03} wrapperClassName="shrink-0">
@@ -139,7 +140,7 @@ export function HeroPrompt({ surfaceRef }: { surfaceRef?: React.RefObject<HTMLDi
             </Magnet>
           </div>
         </div>
-      </div>
+      </ElectricBorder>
     </form>
   );
 }

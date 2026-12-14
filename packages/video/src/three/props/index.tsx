@@ -7,6 +7,7 @@ import type { SceneProp } from "@strix/shared";
 import { LookCtx } from "../characters/parts";
 import type { Prop3DProps } from "../types";
 import { SceneItem } from "./scene";
+import { ProductStand } from "./product";
 
 export { HeldProp3D } from "./held";
 
@@ -71,6 +72,7 @@ export const PROP3D_SIZE: Record<SceneProp, Size> = {
   "trash-bin": S(0.6, 0.5, 0.8),
   whiteboard: S(1.5, 0.5, 1.8),
   dumbbells: S(0.8, 0.5, 0.24),
+  product: S(1.0, 1.0, 1.5),
 };
 
 /** Where a prop sits relative to the actors: behind them (big set pieces), level with them, or in front (small items). */
@@ -131,12 +133,17 @@ export const PROP3D_LAYER: Record<SceneProp, "back" | "mid" | "front"> = {
   "trash-bin": "front",
   whiteboard: "back",
   dumbbells: "front",
+  product: "mid",
 };
 
 /** One scene prop in the look's style. Base centre at the origin, front toward +z. */
 export const Prop3D: React.FC<Prop3DProps> = ({ look, kind, frame, fps, seed, theme, time, fill }) => (
   <LookCtx.Provider value={look}>
-    <SceneItem kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} time={time} fill={fill} />
+    {kind === "product" ? (
+      <ProductStand frame={frame} fps={fps} seed={seed} theme={theme} />
+    ) : (
+      <SceneItem kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} time={time} fill={fill} />
+    )}
   </LookCtx.Provider>
 );
 

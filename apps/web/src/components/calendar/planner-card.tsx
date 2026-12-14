@@ -279,7 +279,7 @@ export function PlannerCard({
                 checked={replace}
                 disabled={running}
                 onChange={(e) => setReplace(e.target.checked)}
-                className="size-4 shrink-0 accent-[#ed7207]"
+                className="size-4 shrink-0 accent-[#2350ff]"
               />
               <span className="truncate">Replace planned</span>
             </label>

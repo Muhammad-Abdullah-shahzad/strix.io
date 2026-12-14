@@ -179,7 +179,7 @@ export function VideoTile({ video, box, delay = 0 }: { video: VideoSummary; box:
 
 function BlankFrame({ heat }: { heat: number | null }) {
   return (
-    <div aria-hidden className="absolute inset-0 bg-[linear-gradient(165deg,#2B1D14,#1B120C_62%)]">
+    <div aria-hidden className="absolute inset-0 bg-[linear-gradient(165deg,#1f2128,#0b0b0c_62%)]">
       {heat !== null && (
         <motion.div
           className="absolute inset-0"

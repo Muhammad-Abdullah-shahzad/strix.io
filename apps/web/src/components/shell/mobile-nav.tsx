@@ -104,7 +104,7 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
         <div key="drawer" className="fixed inset-0 z-50 lg:hidden">
           <motion.div
             aria-hidden
-            className="absolute inset-0 bg-[rgb(27_18_12/0.28)] backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[rgb(11_20_48/0.28)] backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

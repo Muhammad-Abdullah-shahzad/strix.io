@@ -36,7 +36,7 @@ export function Panel({
       aria-labelledby={title ? titleId : undefined}
       {...rest}
       className={cn(
-        "flex min-h-0 min-w-0 flex-col rounded-[22px] border border-border bg-white shadow-[0_1px_2px_rgb(27_18_12/3%),0_12px_32px_-22px_rgb(27_18_12/16%)]",
+        "flex min-h-0 min-w-0 flex-col rounded-[22px] border border-border bg-white shadow-[0_1px_2px_rgb(11_20_48/3%),0_12px_32px_-22px_rgb(11_20_48/16%)]",
         className,
       )}
     >
@@ -57,7 +57,7 @@ export function Panel({
 }
 
 const PILL =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-medium whitespace-nowrap text-foreground outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)] disabled:opacity-50";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-medium whitespace-nowrap text-foreground outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)] disabled:opacity-50";
 
 /** The arrow of a pill that goes somewhere: up and to the right, the control's own mark. */
 function Arrow() {
@@ -93,7 +93,7 @@ export function StepButton({ dir, label, className, ...props }: { dir: "prev" | 
       aria-label={label}
       {...props}
       className={cn(
-        "inline-grid size-8 shrink-0 place-items-center rounded-full border border-border bg-white text-foreground outline-none transition-[border-color,background-color,box-shadow,opacity] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)] disabled:opacity-35",
+        "inline-grid size-8 shrink-0 place-items-center rounded-full border border-border bg-white text-foreground outline-none transition-[border-color,background-color,box-shadow,opacity] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)] disabled:opacity-35",
         className,
       )}
     >

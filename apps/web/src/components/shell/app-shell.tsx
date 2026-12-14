@@ -107,12 +107,12 @@ function Frame({ busy, pathname, children }: { busy: boolean; pathname: string; 
     requestAnimationFrame(() => menuRef.current?.focus());
   };
 
-  if (!hydrated) return <div className="h-dvh bg-window" />;
+  if (!hydrated) return <div className="app-frame h-dvh" />;
 
   return (
     // --chrome-h: the height the frame takes from the viewport around the panel (top bar, or the insets
     // and borders), so a page can fill the panel exactly: min-h-[calc(100dvh-var(--chrome-h))].
-    <div className="flex h-dvh overflow-hidden bg-window [--chrome-h:57px] lg:[--chrome-h:22px]">
+    <div className="app-frame flex h-dvh overflow-hidden [--chrome-h:57px] lg:[--chrome-h:22px]">
       <a
         href="#main"
         className="ink fixed top-3 left-3 z-[60] -translate-y-20 rounded-full px-4 py-2 text-[14px] transition-transform focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
@@ -129,7 +129,7 @@ function Frame({ busy, pathname, children }: { busy: boolean; pathname: string; 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: EASE, delay: 0.05 }}
-          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-white outline-none lg:rounded-[20px] lg:border lg:border-border lg:shadow-[0_1px_2px_rgb(27_18_12/4%),0_14px_40px_-22px_rgb(27_18_12/18%)]"
+          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-white outline-none lg:rounded-[20px] lg:border lg:border-border lg:border-[rgb(255_255_255/14%)] lg:shadow-[0_30px_80px_-30px_rgb(2_10_40/80%)]"
         >
           <PageGlow busy={busy} />
           <div className="relative">{children}</div>

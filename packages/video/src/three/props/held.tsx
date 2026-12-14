@@ -6,6 +6,7 @@ import React from "react";
 import type { HandheldProp } from "@strix/shared";
 import type { HeldProp3DProps } from "../types";
 import { Ball, Box, Cap, Cone, Cyl, Halo, LookCtx, Ring, useLook, type V3 } from "../characters/parts";
+import { HeldProduct } from "./product";
 
 export const GOLD = "#E3B23C";
 export const STEEL = "#C3CBD5";
@@ -74,7 +75,7 @@ const Crown: React.FC<{ r: number; h: number; accent: string }> = ({ r, h, accen
 };
 export { Crown as CrownShape };
 
-const Item: React.FC<{ kind: HandheldProp; frame: number; seed: number; accent: string }> = ({ kind, frame, seed, accent }) => {
+const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; seed: number; accent: string }> = ({ kind, frame, seed, accent }) => {
   const look = useLook();
   switch (kind) {
     case "coin":
@@ -363,7 +364,7 @@ export const Wave: React.FC<{ n: number; w: number; h: number; t: number; seed: 
 
 export const HeldProp3D: React.FC<HeldProp3DProps> = ({ look, kind, frame, seed, theme }) => (
   <LookCtx.Provider value={look}>
-    <Item kind={kind} frame={frame} seed={seed} accent={theme.accent} />
+    {kind === "product" ? <HeldProduct theme={theme} /> : <Item kind={kind} frame={frame} seed={seed} accent={theme.accent} />}
   </LookCtx.Provider>
 );
 

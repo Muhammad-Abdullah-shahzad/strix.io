@@ -120,7 +120,12 @@ export function planShots(input: ShotPlanInput): Shot[] {
   const others = stage.actors.map((_, i) => i).filter((i) => i !== key && still(i));
   // Inserts aim at the resting or offered hand; actions that raise the hand (to the face, overhead, in a
   // fist) would leave the insert on the hip.
-  const holder = allowInserts ? stage.actors.findIndex((a, i) => a.holding && still(i) && HAND_AT_REST.has(a.action)) : -1;
+  const canInsertOn = (a: Stage["actors"][number], i: number) => Boolean(a.holding) && still(i) && HAND_AT_REST.has(a.action);
+  // Product videos: the product is the story's subject. Its stand opens the scene in the wide and gets the
+  // insert; else the hand holding it does.
+  const productProp = stage.props.findIndex((p) => p.kind === "product");
+  const productHolder = allowInserts ? stage.actors.findIndex((a, i) => a.holding === "product" && canInsertOn(a, i)) : -1;
+  const holder = !allowInserts ? -1 : productHolder >= 0 ? productHolder : stage.actors.findIndex((a, i) => canInsertOn(a, i));
   // Inserts only go to story objects: a held-out shot of a table, wall or tree reads as an empty set.
   const props = allowInserts
     ? stage.props.map((_, i) => i).filter((i) => stage.props[i]!.size !== "large" && !SCENERY.has(stage.props[i]!.kind))
@@ -150,10 +155,15 @@ export function planShots(input: ShotPlanInput): Shot[] {
       actor = null;
     } else if (i === 0) {
       const arriving = stage.actors.some((a) => a.action === "walk-in");
-      framing = newSet || arriving || stage.actors.length > 1 || stage.camera === "zoom-in" ? "wide" : "medium";
+      framing = newSet || arriving || stage.actors.length > 1 || stage.camera === "zoom-in" || productProp >= 0 ? "wide" : "medium";
       if (framing === "wide") actor = null;
     } else if (punch) {
       framing = "close";
+    } else if (!usedInsert && allowInserts && productProp >= 0 && to - from >= minLen) {
+      framing = "insert";
+      usedInsert = true;
+      actor = null;
+      prop = productProp;
     } else if (!usedInsert && (holder >= 0 || (props.length && rnd(`ins${i}`) < 0.25)) && to - from >= minLen) {
       framing = "insert";
       usedInsert = true;

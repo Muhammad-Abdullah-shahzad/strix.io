@@ -55,7 +55,7 @@ export function EngineDot({ tone, className }: { tone: EngineTone; className?: s
       className={cn("size-2 shrink-0 rounded-full", className)}
       initial={false}
       animate={{
-        backgroundColor: tone === "down" ? "#D42A1E" : "#ED7207",
+        backgroundColor: tone === "down" ? "#D42A1E" : "#2350ff",
         boxShadow: pulse
           ? ["0 0 0 0 rgba(237,114,7,.5)", "0 0 0 7px rgba(237,114,7,0)"]
           : tone === "busy"
@@ -82,7 +82,7 @@ export function EngineWords({ state }: { state: EngineState }) {
         >
           {state.tone === "busy" ? (
             // React Bits ShinyText: a slow orange shine runs through the words while a video is being made.
-            <ShinyText text={state.text} color="#6B5747" shineColor="#A84B00" speed={2.6} glow={0} />
+            <ShinyText text={state.text} color="#5a6072" shineColor="#2350ff" speed={2.6} glow={0} />
           ) : (
             state.text
           )}

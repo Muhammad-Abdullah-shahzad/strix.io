@@ -37,7 +37,7 @@ export function Splash() {
     <SplashCursor
       theme="light"
       rainbow={false}
-      colors={["#1e3fd8", "#38bdf8", "#a5d8ff"]}
+      colors={["#2350ff", "#3d7bff", "#86b4ff"]}
       intensity={0.45}
       size={0.7}
       force={0.8}

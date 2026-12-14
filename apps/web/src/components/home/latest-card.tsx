@@ -30,7 +30,7 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
   if (!video) {
     return (
       <Panel title="Latest video" titleId="home-latest" className="h-full">
-        <div className="flex flex-1 flex-col justify-end rounded-[16px] bg-[linear-gradient(160deg,#fff1e3,#ffe1c2)] p-5">
+        <div className="flex flex-1 flex-col justify-end rounded-[16px] bg-[linear-gradient(160deg,#eaf1ff,#d6e4ff)] p-5">
           <p className="display text-[20px] leading-tight text-foreground">Your first video shows up here.</p>
           <p className="mt-1.5 text-[13.5px] leading-snug text-muted-foreground">
             Type a topic in the box beside this one. It takes about {minutes} minutes.
@@ -112,15 +112,15 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
                 )}
               </>
             ) : (
-              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,#3a2414,#1b120c)]" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,#0b1a45,#0b0b0c)]" />
             )}
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(20_12_6/0.88)_0%,rgb(20_12_6/0.55)_48%,rgb(20_12_6/0.05)_82%)]" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(5_12_32/0.88)_0%,rgb(5_12_32/0.55)_48%,rgb(5_12_32/0.05)_82%)]" />
           </motion.div>
         </AnimatePresence>
 
         <Link
           href={`/videos/${encodeURIComponent(video.id)}`}
-          className="absolute inset-0 flex flex-col justify-between p-4 text-white outline-none focus-visible:shadow-[inset_0_0_0_3px_rgb(237_114_7/0.9)]"
+          className="absolute inset-0 flex flex-col justify-between p-4 text-white outline-none focus-visible:shadow-[inset_0_0_0_3px_rgb(35_80_255/0.9)]"
         >
           <span className="text-[12.5px] font-medium text-white/85">{kicker}</span>
           <span className="block max-w-[78%]">

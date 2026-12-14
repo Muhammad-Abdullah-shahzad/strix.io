@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "h-10 w-full min-w-0 rounded-[10px] border border-input bg-white px-3 text-[14px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground/80 hover:border-orange/40 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.18)] aria-invalid:border-destructive disabled:opacity-60";
+  "h-10 w-full min-w-0 rounded-[10px] border border-input bg-white px-3 text-[14px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground/80 hover:border-orange/40 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.18)] aria-invalid:border-destructive disabled:opacity-60";
 
 export function Field({
   label,
@@ -134,14 +134,14 @@ export function Choice<T extends string>({
             tabIndex={on || (value === null && o === options[0]) ? 0 : -1}
             data-v={o.value}
             className={cn(
-              "relative min-w-[64px] rounded-[8px] px-3.5 text-[13.5px] font-medium outline-none transition-colors duration-200 focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.3)]",
+              "relative min-w-[64px] rounded-[8px] px-3.5 text-[13.5px] font-medium outline-none transition-colors duration-200 focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.3)]",
               on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {on && (
               <motion.span
                 layoutId={`choice-${name}`}
-                className="absolute inset-0 rounded-[8px] bg-white shadow-[0_1px_2px_rgb(27_18_12/0.08),0_0_0_1px_rgb(237_114_7/0.35)]"
+                className="absolute inset-0 rounded-[8px] bg-white shadow-[0_1px_2px_rgb(11_20_48/0.08),0_0_0_1px_rgb(35_80_255/0.35)]"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

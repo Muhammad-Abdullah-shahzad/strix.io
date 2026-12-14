@@ -33,7 +33,7 @@ const rise = (delay: number) => ({
 const QUIET =
   "rounded-[8px] text-[15px] text-muted-foreground underline decoration-ink/20 underline-offset-[5px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
 const OUTLINE =
-  "inline-flex h-12 items-center rounded-[14px] bg-card px-6 text-[15px] font-medium text-foreground shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-1 ring-border outline-none transition-[box-shadow] duration-200 hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
+  "inline-flex h-12 items-center rounded-[14px] bg-card px-6 text-[15px] font-medium text-foreground shadow-[0_1px_2px_rgb(11_20_48/0.05)] ring-1 ring-border outline-none transition-[box-shadow] duration-200 hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
 
 export function AccountView() {
   const me = useMe();

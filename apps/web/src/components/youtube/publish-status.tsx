@@ -18,7 +18,7 @@ import { failureWords, PRIVACY_WORD, STATUS_WORD } from "./words";
 const SOFT = { type: "spring", stiffness: 260, damping: 32 } as const;
 
 const OUTLINE =
-  "inline-flex h-9 items-center rounded-[11px] bg-card px-4 text-[14px] font-medium text-foreground shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-1 ring-border outline-none transition-shadow hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
+  "inline-flex h-9 items-center rounded-[11px] bg-card px-4 text-[14px] font-medium text-foreground shadow-[0_1px_2px_rgb(11_20_48/0.05)] ring-1 ring-border outline-none transition-shadow hover:ring-orange/50 focus-visible:ring-2 focus-visible:ring-orange disabled:opacity-60";
 
 export function PublishStatus({ publish: p, returnPath }: { publish: Publish; returnPath: string }) {
   const cancel = useCancelPublish();

@@ -41,6 +41,16 @@ export const ProductImageSchema = z.object({
 });
 export type ProductImage = z.infer<typeof ProductImageSchema>;
 
+/**
+ * What the product physically looks like in a story video's 3D world, so characters can hold it and the
+ * set can show it: "app" (software, a website or an online service: drawn as a phone or laptop showing its
+ * picture), "bottle" (drinks, cosmetics, supplements, liquids: a bottle with its picture as the label),
+ * "box" (any other physical product: a box with its picture on the front).
+ */
+/** What the product physically is in a story: a phone app, software used on a computer, a box, a bottle. */
+export const ProductFormSchema = z.enum(["app", "software", "box", "bottle"]);
+export type ProductForm = z.infer<typeof ProductFormSchema>;
+
 export const ProductFeatureSchema = z.object({
   title: z.string().min(1).max(60),
   detail: z.string().max(200),
@@ -65,6 +75,8 @@ export const ProductBriefSchema = z.object({
   cta: z.string().max(60).nullable(),
   /** The site's theme colour (meta theme-color or the logo's main colour), as #rrggbb, or null. */
   brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable(),
+  /** How the product is drawn in story videos; null on briefs read before this existed (guessed from the words). */
+  form: ProductFormSchema.nullable().default(null),
   images: z.array(ProductImageSchema).max(8),
   readAt: z.string(),
 });

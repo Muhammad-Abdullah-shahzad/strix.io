@@ -72,7 +72,7 @@ export function ProductCard({ preview }: { preview: ProductPreview }) {
               </p>
               <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2">
                 {LOOKS_FOR.map(([head, body]) => (
-                  <li key={head} className="flex flex-col justify-center rounded-[12px] bg-[#fbf6f0] px-3 py-2">
+                  <li key={head} className="flex flex-col justify-center rounded-[12px] bg-[#f3f7ff] px-3 py-2">
                     <span className="text-[12.5px] font-semibold text-foreground">{head}</span>
                     <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">{body}</span>
                   </li>
@@ -122,7 +122,7 @@ function Brief({ brief }: { brief: ProductBrief }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.08 + i * 0.05, ease: EASE }}
-            className="flex min-h-0 flex-col justify-center overflow-hidden rounded-[12px] bg-[#fbf6f0] px-3 py-2"
+            className="flex min-h-0 flex-col justify-center overflow-hidden rounded-[12px] bg-[#f3f7ff] px-3 py-2"
           >
             <span className="truncate text-[12.5px] font-semibold text-foreground">{f.title}</span>
             {f.detail && <span className="mt-0.5 truncate text-[11.5px] leading-snug text-muted-foreground">{f.detail}</span>}

@@ -367,7 +367,7 @@ function friendly(key: FieldKey, code: string | undefined, index: number | null,
     case "avoid":
       return code === "too_big" ? "Up to 20 keywords." : "Keywords can't be empty.";
     case "brandAccent":
-      return "Use a hex colour like #ED7207.";
+      return "Use a hex colour like #2350ff.";
     case "brandHandle":
       return "Keep the handle under 30 characters.";
     case "cta":

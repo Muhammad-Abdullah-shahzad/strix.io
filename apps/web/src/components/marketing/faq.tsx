@@ -35,15 +35,15 @@ const FAQ: Array<{ q: string; a: string }> = [
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-[1240px] px-3 py-16 sm:px-8 sm:py-24">
-      <div data-reveal="scale" className="relative isolate overflow-hidden rounded-[40px] border border-[rgb(30_63_216/10%)] bg-[#ffffff] px-5 py-16 shadow-[var(--shadow-card)] sm:px-10 sm:py-24">
+      <div data-reveal="scale" className="relative isolate overflow-hidden rounded-[40px] border border-[rgb(35_80_255/10%)] bg-card px-5 py-16 shadow-[var(--shadow-card)] sm:px-10 sm:py-24">
         {/* Drawn from CSS content: a texture, not text to read. */}
         <span
           aria-hidden
           data-word="FAQ"
-          className="poster pointer-events-none absolute inset-x-0 top-6 -z-10 text-center text-[clamp(160px,30vw,420px)] leading-[0.8] text-[rgb(30_63_216/5%)] select-none before:content-[attr(data-word)]"
+          className="poster pointer-events-none absolute inset-x-0 top-6 -z-10 text-center text-[clamp(160px,30vw,420px)] leading-[0.8] text-[rgb(35_80_255/5%)] select-none before:content-[attr(data-word)]"
         />
         <div className="mx-auto max-w-[760px]">
-          <h2 id="faq-title" className="poster text-center text-[clamp(44px,6vw,88px)] text-ink">
+          <h2 id="faq-title" className="poster mk-h2 text-center text-foreground">
             Good <span className="text-orange-ink">questions.</span>
           </h2>
           <div className="mt-12 sm:mt-16">

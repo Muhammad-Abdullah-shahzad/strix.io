@@ -477,7 +477,7 @@ function Toggle({
           on ? "justify-end bg-orange ring-orange" : "justify-start bg-ink/15 ring-transparent",
         )}
       >
-        <motion.span layout transition={SPRING} className="block size-5 rounded-full bg-card shadow-[0_1px_2px_rgb(27_18_12/0.3)]" />
+        <motion.span layout transition={SPRING} className="block size-5 rounded-full bg-card shadow-[0_1px_2px_rgb(11_20_48/0.3)]" />
       </button>
     </div>
   );

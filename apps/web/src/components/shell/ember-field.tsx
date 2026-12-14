@@ -14,7 +14,7 @@ export function EmberField({ heat = 0.5 }: { heat?: number }) {
       <motion.div
         className="absolute inset-x-0 bottom-0 h-[55vh]"
         style={{
-          background: "radial-gradient(65% 70% at 50% 100%, rgb(237 114 7 / 14%), rgb(255 178 90 / 8%) 45%, rgb(255 248 241 / 0%) 75%)",
+          background: "radial-gradient(65% 70% at 50% 100%, rgb(35 80 255 / 14%), rgb(134 180 255 / 8%) 45%, rgb(243 247 255 / 0%) 75%)",
         }}
         initial={false}
         animate={{ opacity: Math.max(0, heat - 0.45) * 1.8 }}

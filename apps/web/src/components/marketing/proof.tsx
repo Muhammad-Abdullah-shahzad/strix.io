@@ -23,7 +23,7 @@ export function Proof() {
         {words.map(({ w, hot }, i) => (
           <span
             key={i}
-            className={cn("mk-lit-word", hot && "underline decoration-[#1e3fd8] decoration-[0.09em] underline-offset-[0.14em] [text-decoration-skip-ink:none]")}
+            className={cn("mk-lit-word", hot && "underline decoration-primary decoration-[0.09em] underline-offset-[0.14em] [text-decoration-skip-ink:none]")}
             style={{ "--i": i } as React.CSSProperties}
           >
             {w}

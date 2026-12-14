@@ -160,11 +160,18 @@ export type CartoonAction = z.infer<typeof CartoonActionSchema>;
 export const ExpressionSchema = z.enum(["neutral", "happy", "sad", "angry", "surprised", "worried", "smug"]);
 export type Expression = z.infer<typeof ExpressionSchema>;
 
+/**
+ * Product videos (scriptMode "ai-product") have one more thing to hold and to place: "product", the
+ * product itself. The 3D looks draw it in its own form (ProductVisual.form) with the product's own picture
+ * on it: an app on a phone, a box with the picture on its front, a bottle with the picture as its label; as
+ * a scene prop it stands big on a glowing stand. Other videos never use it (the storyboard check drops it).
+ */
+
 /** Small things a character can hold: the classic ones every look draws. */
 export const BASE_HANDHELD = ["coin", "money-bag", "scroll", "book", "sword", "shield", "spear", "torch", "flag", "crown", "phone", "test-tube", "lightbulb", "bread"] as const;
 export type BaseHandheld = (typeof BASE_HANDHELD)[number];
 /** Everyday things to hold (3D; the 2D packs draw the fallback, or an empty hand for null). */
-export const EVERYDAY_HANDHELD = ["laptop", "tablet", "cup", "package", "shopping-bag", "microphone", "camera", "card", "notebook", "pen", "dumbbell", "pan", "wrench", "key", "bottle"] as const;
+export const EVERYDAY_HANDHELD = ["laptop", "tablet", "cup", "package", "shopping-bag", "microphone", "camera", "card", "notebook", "pen", "dumbbell", "pan", "wrench", "key", "bottle", "product"] as const;
 export type EverydayHandheld = (typeof EVERYDAY_HANDHELD)[number];
 export const HANDHELD_FALLBACK: Record<EverydayHandheld, BaseHandheld | null> = {
   laptop: "book",
@@ -182,6 +189,8 @@ export const HANDHELD_FALLBACK: Record<EverydayHandheld, BaseHandheld | null> = 
   wrench: null,
   key: "coin",
   bottle: null,
+  // Product videos: the 2D packs show the product card instead of a stand-in in the hand.
+  product: null,
 };
 export const HANDHELD_PROPS = [...BASE_HANDHELD, ...EVERYDAY_HANDHELD] as const;
 export const HandheldPropSchema = z.enum(HANDHELD_PROPS);
@@ -249,6 +258,7 @@ export const EVERYDAY_SCENE_PROPS = [
   "trash-bin",
   "whiteboard",
   "dumbbells",
+  "product",
 ] as const;
 export type EverydaySceneProp = (typeof EVERYDAY_SCENE_PROPS)[number];
 export const SCENE_PROP_FALLBACK: Record<EverydaySceneProp, BaseSceneProp> = {
@@ -272,6 +282,7 @@ export const SCENE_PROP_FALLBACK: Record<EverydaySceneProp, BaseSceneProp> = {
   "trash-bin": "barrel",
   whiteboard: "chart-board",
   dumbbells: "rock",
+  product: "table",
 };
 export const SCENE_PROPS = [...BASE_SCENE_PROPS, ...EVERYDAY_SCENE_PROPS] as const;
 export const ScenePropSchema = z.enum(SCENE_PROPS);

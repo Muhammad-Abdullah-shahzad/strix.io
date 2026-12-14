@@ -83,14 +83,14 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
           const cur = at ?? n - 1;
           setAt(e.key === "Home" ? 0 : e.key === "End" ? n - 1 : Math.max(0, Math.min(n - 1, cur + (e.key === "ArrowLeft" ? -1 : 1))));
         }}
-        className="absolute inset-0 touch-none rounded-[10px] outline-none focus-visible:shadow-[0_0_0_2px_rgb(27_18_12/0.55)]"
+        className="absolute inset-0 touch-none rounded-[10px] outline-none focus-visible:shadow-[0_0_0_2px_rgb(255_255_255/0.7)]"
       >
         {ready && (
           <svg width={size.w} height={size.h} className="block">
             {yTicks.map((t) => (
               <g key={t}>
                 <line x1={M.left} x2={size.w - M.right} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / 0.26)" strokeWidth={1} />
-                <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink/75 text-[11px] tabular-nums">
+                <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-white/75 text-[11px] tabular-nums">
                   {Number.isInteger(t) ? t : ""}
                 </text>
               </g>
@@ -101,7 +101,7 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
                 x={x(i)}
                 y={size.h - 6}
                 textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}
-                className="fill-ink/75 text-[11px]"
+                className="fill-white/75 text-[11px]"
               >
                 {dayFmt.format(asDate(points[i]!.date))}
               </text>
@@ -133,7 +133,7 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
       {hit && at !== null && (
         <div
           aria-hidden
-          className="pointer-events-none absolute z-10 w-[152px] rounded-[12px] bg-ink px-3 py-2.5 text-on-ink shadow-[0_14px_30px_-12px_rgb(27_18_12/0.6)]"
+          className="pointer-events-none absolute z-10 w-[152px] rounded-[12px] bg-ink px-3 py-2.5 text-on-ink shadow-[0_14px_30px_-12px_rgb(11_20_48/0.6)]"
           style={{
             left: tipLeft ? undefined : x(at) + 12,
             right: tipLeft ? size.w - x(at) + 12 : undefined,

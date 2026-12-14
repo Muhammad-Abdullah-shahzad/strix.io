@@ -110,7 +110,7 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 /** The post for a day's video, from its package (meta.json): the first title, the description with its hashtags, the tags. */
 export function publishRequestFor(dir: string, fallbackTitle: string, opts: { connectionId: string; publishAt: string | null; madeForKids: boolean }): PublishRequest {
-  let meta = null;
+  let meta;
   try {
     const parsed = MetaSchema.safeParse(readJson(path.join(dir, "meta.json")));
     meta = parsed.success ? parsed.data : null;

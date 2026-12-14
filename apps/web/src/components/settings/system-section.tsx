@@ -124,7 +124,7 @@ export function SystemSection() {
 const DOT: Record<Tone, string> = {
   ok: "#1E8A4C",
   down: "#D42A1E",
-  busy: "#ED7207",
+  busy: "#2350ff",
   idle: "#A8988A",
 };
 

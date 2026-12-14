@@ -93,6 +93,15 @@ export function withProductAccent(input: VideoInput, brief: ProductBrief): Video
   return { ...input, brandKit: { ...(input.brandKit ?? {}), accent: brief.brandColor! } };
 }
 
+/**
+ * The video's title when it has one (a content calendar's planned day passes its topic): the angle the
+ * script, scenes, titles and storyboard all serve. A product video made from the form has none.
+ */
+export function productAngle(input: Pick<VideoInput, "topic">): string | null {
+  const t = input.topic?.trim();
+  return t ? t : null;
+}
+
 export function productFacts(brief: ProductBrief, research: Research): string {
   return formatFacts(research) + (brief.price ? "" : "\n(The page shows no price.)");
 }
@@ -164,11 +173,13 @@ export async function productScriptStep(ctx: JobContext, brief: ProductBrief, re
   const model = modelForStep(ctx.cfg, "script");
   const budget = wordBudget(input.targetDurationSec, input.voice.speed, voiceWpm);
   const cta = productCta(input, brief);
+  const angle = productAngle(input);
   const inputs = {
     prompt: promptFingerprint(prompt),
     provider: ctx.llm.name,
     model: model ?? ctx.llmModel,
     brief: briefFingerprint(brief),
+    angle,
     audience: input.audience,
     tone: input.tone,
     language: input.language,
@@ -188,11 +199,12 @@ export async function productScriptStep(ctx: JobContext, brief: ProductBrief, re
     compute: async (rec) => {
       const seed = seedFrom(hashOf(inputs, ctx.fresh ? ctx.runId : ""));
       const hookType = ctx.llm.pinnedTemplate?.hookType ?? (input.hookStyle !== "auto" ? input.hookStyle : HOOKS[seed % 3]!);
-      rec.log(`Product script for ${brief.name}, hook: ${hookType}`);
+      rec.log(`Product script for ${brief.name}, hook: ${hookType}${angle ? `, angle: "${angle}"` : ""}`);
       return ctx.llm.generateJSON({
         system: prompt.system,
         prompt: renderPrompt(prompt.user, {
           name: brief.name,
+          angle,
           facts: productFacts(brief, research),
           price: brief.price ?? "none shown on the page (never mention a price)",
           audience: brief.audience ?? input.audience,
@@ -265,12 +277,14 @@ export async function productScenesStep(ctx: JobContext, script: Script, brief: 
   const prompt = loadPrompt("scenes.product");
   const range = sceneCountRange(input);
   const ids = new Set(brief.images.map((i) => i.id));
+  const angle = productAngle(input);
   const inputs = {
     prompt: promptFingerprint(prompt),
     provider: ctx.llm.name,
     model: ctx.llmModel,
     fullText: script.fullText,
     brief: briefFingerprint(brief),
+    angle,
     pacing: input.pacing,
     format: input.format,
     language: input.language,
@@ -287,6 +301,7 @@ export async function productScenesStep(ctx: JobContext, script: Script, brief: 
         system: prompt.system,
         prompt: renderPrompt(prompt.user, {
           name: brief.name,
+          angle,
           formatLabel: input.format === "short" ? "vertical 9:16 short" : "16:9 long-form",
           fullText: script.fullText,
           pacing: input.pacing,
@@ -315,6 +330,7 @@ export async function productScenesStep(ctx: JobContext, script: Script, brief: 
 export async function productMetaStep(ctx: JobContext, script: Script, brief: ProductBrief, research: Research): Promise<MetaLLM> {
   const { input } = ctx;
   const prompt = loadPrompt("meta.product");
+  const angle = productAngle(input);
   const inputs = {
     prompt: promptFingerprint(prompt),
     provider: ctx.llm.name,
@@ -322,6 +338,7 @@ export async function productMetaStep(ctx: JobContext, script: Script, brief: Pr
     fullText: script.fullText,
     hook: script.hook,
     brief: briefFingerprint(brief),
+    angle,
     language: input.language,
     format: input.format,
   };
@@ -336,6 +353,7 @@ export async function productMetaStep(ctx: JobContext, script: Script, brief: Pr
         prompt: renderPrompt(prompt.user, {
           formatLabel: input.format === "short" ? "short (Shorts/TikTok/Reels)" : "long-form YouTube",
           name: brief.name,
+          angle,
           language: input.language,
           hook: script.hook,
           facts: productFacts(brief, research),

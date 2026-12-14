@@ -14,8 +14,8 @@ export function FooterLogo() {
         text="STRIX"
         particleSize={3}
         density={4}
-        color="#1e3fd8"
-        highlightColor="#38bdf8"
+        color="#3d7bff"
+        highlightColor="#86b4ff"
         highlightMode="motion"
         shape="circle"
         intro="gather"

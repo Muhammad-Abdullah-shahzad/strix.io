@@ -75,8 +75,8 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
         <svg viewBox="0 0 220 122" className="block h-full max-h-[150px] w-full" aria-hidden>
           <defs>
             <linearGradient id="gauge-fill" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#ffb25a" />
-              <stop offset="1" stopColor="#ed7207" />
+              <stop offset="0" stopColor="#86b4ff" />
+              <stop offset="1" stopColor="#2350ff" />
             </linearGradient>
           </defs>
           <path d={`M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY}`} fill="none" stroke="var(--sand)" strokeWidth={18} strokeLinecap="round" />

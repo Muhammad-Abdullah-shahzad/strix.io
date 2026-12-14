@@ -6,7 +6,7 @@ import { HeroPrompt } from "./hero-prompt";
 
 export function HeroStage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-[124px] pb-[56px] text-center sm:px-8 sm:pt-[150px] sm:pb-[72px]">
+    <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-5 pt-[124px] pb-[96px] text-center sm:px-8 sm:pt-[150px] sm:pb-[104px]">
       <div className="relative z-30 flex flex-col items-center">{children}</div>
 
       <div

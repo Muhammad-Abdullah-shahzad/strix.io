@@ -69,8 +69,8 @@ export function Stage({
             />
           )}
         </AnimatePresence>
-        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_30%,rgb(27_18_12/75%)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-[radial-gradient(70%_100%_at_50%_100%,rgb(237_114_7/16%),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_30%,rgb(11_20_48/75%)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-[radial-gradient(70%_100%_at_50%_100%,rgb(35_80_255/16%),transparent_70%)]" />
       </div>
 
       <div ref={areaRef} className="absolute inset-5 flex items-center justify-center sm:inset-6">

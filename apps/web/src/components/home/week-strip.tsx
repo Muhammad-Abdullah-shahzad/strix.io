@@ -17,7 +17,7 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
   return (
     <section
       aria-labelledby="home-week"
-      className="flex min-w-0 items-stretch gap-3 rounded-[22px] border border-border bg-white py-3 pr-3 pl-5 shadow-[0_1px_2px_rgb(27_18_12/3%),0_12px_32px_-22px_rgb(27_18_12/16%)]"
+      className="flex min-w-0 items-stretch gap-3 rounded-[22px] border border-border bg-white py-3 pr-3 pl-5 shadow-[0_1px_2px_rgb(11_20_48/3%),0_12px_32px_-22px_rgb(11_20_48/16%)]"
     >
       <div className="flex w-[104px] shrink-0 flex-col justify-center border-r border-border pr-3">
         <h2 id="home-week" className="display text-[15px] leading-tight whitespace-nowrap text-foreground">
@@ -43,8 +43,8 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
                 href="/calendar"
                 aria-label={`${w.full}: ${e ? e.topic : "nothing planned"}`}
                 className={cn(
-                  "flex h-full min-h-[64px] flex-col justify-between gap-1 rounded-[12px] px-2.5 py-2 outline-none transition-colors duration-200 hover:bg-orange-soft/35 focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.25)]",
-                  i === 0 ? "bg-orange-soft/45" : "bg-[#fbf6f0]",
+                  "flex h-full min-h-[64px] flex-col justify-between gap-1 rounded-[12px] px-2.5 py-2 outline-none transition-colors duration-200 hover:bg-orange-soft/35 focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.25)]",
+                  i === 0 ? "bg-orange-soft/45" : "bg-[#f3f7ff]",
                 )}
               >
                 <span className="flex items-baseline justify-between gap-1">
@@ -68,7 +68,7 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
       <Link
         href="/calendar"
         aria-label="Open the calendar"
-        className="inline-grid size-9 shrink-0 place-items-center self-center rounded-full border border-border bg-white text-foreground outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)]"
+        className="inline-grid size-9 shrink-0 place-items-center self-center rounded-full border border-border bg-white text-foreground outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]"
       >
         <svg aria-hidden viewBox="0 0 12 12" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4.5 2.5 8 6 4.5 9.5" />

@@ -45,7 +45,7 @@ export function ColorField({
         <span className="sr-only">Pick the accent colour</span>
         <input
           type="color"
-          value={valid ? value.toLowerCase() : "#ed7207"}
+          value={valid ? value.toLowerCase() : "#2350ff"}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           className="absolute inset-0 size-full cursor-pointer opacity-0"
         />
@@ -59,7 +59,7 @@ export function ColorField({
           if (next !== value) onChange(next);
           onBlur?.();
         }}
-        placeholder="#ED7207"
+        placeholder="#2350ff"
         spellCheck={false}
         autoComplete="off"
         aria-invalid={invalid || undefined}

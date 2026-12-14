@@ -82,7 +82,7 @@ function Reel({ reel, withSound, onSound }: { reel: ReelData; withSound: boolean
   }, [withSound, near]);
 
   return (
-    <div ref={box} className="relative aspect-[9/16] overflow-hidden rounded-none bg-[#09133a] shadow-[0_30px_60px_-30px_rgb(30_63_216/45%)]">
+    <div ref={box} className="relative aspect-[9/16] overflow-hidden rounded-none bg-[#0b1a45] shadow-[0_30px_60px_-30px_rgb(35_80_255/45%)]">
       <Image src={reel.clip.still} alt="" fill sizes="(min-width: 1024px) 280px, (min-width: 768px) 360px, 70vw" className="rounded-none object-cover" />
       {load && (
         <video
@@ -105,7 +105,7 @@ function Reel({ reel, withSound, onSound }: { reel: ReelData; withSound: boolean
         type="button"
         aria-pressed={withSound}
         onClick={() => onSound(!withSound)}
-        className="absolute right-3 bottom-3 rounded-none bg-[rgb(9_19_58/84%)] px-3.5 py-2 text-[13.5px] font-medium text-[#f6f8ff] backdrop-blur transition-colors duration-200 hover:bg-[#1e3fd8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6f8ff]"
+        className="absolute right-3 bottom-3 rounded-none bg-[rgb(5_22_63/84%)] px-3.5 py-2 text-[13.5px] font-medium text-white backdrop-blur transition-colors duration-200 hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
       >
         {withSound ? "Mute" : "Play with sound"}
       </button>

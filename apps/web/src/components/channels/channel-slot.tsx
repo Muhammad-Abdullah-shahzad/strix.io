@@ -12,7 +12,7 @@ import { isHexColor } from "./color";
 import { styleStill } from "./style-picker";
 
 /** Channels without an accent are tinted in Strix's own orange. */
-const NO_ACCENT = "#ED7207";
+const NO_ACCENT = "#2350ff";
 
 /**
  * One channel's place in the list. It shows the banner, and opens into the form in place: the frame

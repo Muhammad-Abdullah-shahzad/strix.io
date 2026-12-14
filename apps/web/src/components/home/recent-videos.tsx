@@ -78,7 +78,7 @@ function Tile({ video }: { video: VideoSummary }) {
       onBlur={() => setHot(false)}
       className="group block rounded-none outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
     >
-      <div className="relative aspect-[9/16] overflow-hidden rounded-none shadow-[0_30px_60px_-30px_rgb(90_30_0/60%)] transition-shadow duration-300 group-hover:shadow-[0_36px_70px_-28px_rgb(90_30_0/70%)]">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-none shadow-[0_30px_60px_-30px_rgb(5_22_63/60%)] transition-shadow duration-300 group-hover:shadow-[0_36px_70px_-28px_rgb(5_22_63/70%)]">
         {thumb ? (
           <motion.img
             src={thumb}

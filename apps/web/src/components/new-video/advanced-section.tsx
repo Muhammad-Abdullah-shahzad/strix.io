@@ -368,14 +368,14 @@ export function AdvancedSection({
                         className="absolute inset-[5px] rounded-[8px]"
                         initial={false}
                         animate={{
-                          backgroundColor: HEX.test(state.brandAccent) ? state.brandAccent : "#F6EADC",
+                          backgroundColor: HEX.test(state.brandAccent) ? state.brandAccent : "#eef3ff",
                         }}
                         transition={{ duration: 0.25, ease: EASE }}
                         aria-hidden
                       />
                       <input
                         type="color"
-                        value={HEX.test(state.brandAccent) ? state.brandAccent.toLowerCase() : "#ed7207"}
+                        value={HEX.test(state.brandAccent) ? state.brandAccent.toLowerCase() : "#2350ff"}
                         onChange={(e) => patch({ brandAccent: e.target.value.toUpperCase() })}
                         className="absolute inset-0 size-full cursor-pointer opacity-0"
                       />

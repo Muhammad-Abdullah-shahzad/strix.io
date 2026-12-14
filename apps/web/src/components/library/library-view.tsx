@@ -152,7 +152,7 @@ export function LibraryView() {
             </AnimatePresence>
             <Select value={style} onValueChange={(v) => setStyle(v as Style | "all")}>
               <SelectTrigger
-                className="h-10! min-w-44 flex-1 rounded-[12px] border-0 bg-card text-[14px] shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-1 ring-border hover:bg-accent/60 sm:flex-none"
+                className="h-10! min-w-44 flex-1 rounded-[12px] border-0 bg-card text-[14px] shadow-[0_1px_2px_rgb(11_20_48/0.05)] ring-1 ring-border hover:bg-accent/60 sm:flex-none"
                 aria-label="Filter by style"
               >
                 <SelectValue />

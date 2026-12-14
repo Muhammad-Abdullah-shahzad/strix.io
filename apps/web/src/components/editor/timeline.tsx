@@ -189,7 +189,7 @@ export function Timeline({
                 {isRedoing && (
                   <motion.span
                     aria-hidden
-                    className="absolute inset-0 bg-[radial-gradient(90%_90%_at_50%_100%,rgb(237_114_7/60%),rgb(237_114_7/18%)_60%,transparent)]"
+                    className="absolute inset-0 bg-[radial-gradient(90%_90%_at_50%_100%,rgb(35_80_255/60%),rgb(35_80_255/18%)_60%,transparent)]"
                     animate={{ opacity: [0.55, 1, 0.55] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
                   />

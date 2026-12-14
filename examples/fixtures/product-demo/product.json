@@ -13,5 +13,6 @@
   ],
   "price": "$4/month",
   "audience": "People who want to build small daily habits",
-  "cta": "Start free trial"
+  "cta": "Start free trial",
+  "form": "app"
 }

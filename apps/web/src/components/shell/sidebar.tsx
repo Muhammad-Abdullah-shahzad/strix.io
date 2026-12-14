@@ -47,7 +47,7 @@ export function DesktopSidebar() {
       initial={{ opacity: 0, x: -14, width: rail ? SIDEBAR_WIDTH.rail : SIDEBAR_WIDTH.full }}
       animate={{ opacity: 1, x: 0, width: rail ? SIDEBAR_WIDTH.rail : SIDEBAR_WIDTH.full }}
       transition={{ width: reduce ? { duration: 0 } : FOLD, x: { duration: 0.45, ease: EASE }, opacity: { duration: 0.35 } }}
-      className="relative z-20 hidden h-dvh shrink-0 overflow-hidden border-r border-border bg-white lg:block"
+      className="on-navy relative z-20 hidden h-dvh shrink-0 overflow-hidden lg:block"
     >
       <LayoutGroup id="sidebar">
         <SidebarContent rail={rail} onToggle={() => setRail(!rail)} />
@@ -231,7 +231,7 @@ function NewVideo({ rail, active }: { rail: boolean; active: boolean }) {
         aria-current={active ? "page" : undefined}
         className={cn(
           "fire relative flex h-11 w-full items-center overflow-hidden rounded-[12px] text-[15px] font-semibold transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.98]",
-          "outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+          "outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
         )}
       >
         <span className="grid w-11 shrink-0 place-items-center">
@@ -265,7 +265,7 @@ function Item({
         aria-current={state === "page" ? "page" : state === "section" ? "true" : undefined}
         className={cn(
           "group relative flex h-10 w-full items-center overflow-hidden rounded-[10px] text-[14.5px] transition-colors duration-200",
-          on ? "font-medium text-foreground" : "text-muted-foreground hover:bg-[#fbf4ec] hover:text-foreground",
+          on ? "font-medium text-foreground" : "text-muted-foreground hover:bg-sand/50 hover:text-foreground",
           FOCUS,
         )}
       >
@@ -315,7 +315,7 @@ function StatusDot({ dot }: { dot: Dot }) {
       aria-hidden
       className={cn(
         "size-2 rounded-full",
-        dot === "ready" ? "bg-ink" : dot === "failed" ? "bg-destructive" : "bg-transparent ring-[1.5px] ring-ink/35 ring-inset",
+        dot === "ready" ? "bg-foreground" : dot === "failed" ? "bg-destructive" : "bg-transparent ring-[1.5px] ring-foreground/35 ring-inset",
       )}
     />
   );
@@ -366,7 +366,7 @@ function Recent({ pathname }: { pathname: string }) {
                     title={v.title}
                     className={cn(
                       "relative flex h-9 w-full items-center rounded-[9px] text-[13.5px] transition-colors duration-200",
-                      here ? "bg-sand/60 text-foreground" : "text-foreground/85 hover:bg-[#fbf4ec] hover:text-foreground",
+                      here ? "bg-sand/60 text-foreground" : "text-foreground/85 hover:bg-sand/50 hover:text-foreground",
                       FOCUS,
                     )}
                   >
@@ -401,7 +401,7 @@ function PlanCard() {
   const ending = sub && (sub.status === "cancelling" || sub.status === "cancelled");
 
   return (
-    <div className="mb-2 rounded-[14px] border border-border bg-[#fff8f1] px-3.5 py-3">
+    <div className="mb-2 rounded-[14px] border border-border bg-card px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-3">
         <p className="flex min-w-0 items-center gap-2 text-[14px] font-medium text-foreground">
           {premium && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-orange" />}
@@ -485,7 +485,7 @@ function AccountRow({ rail, active }: { rail: boolean; active: "page" | "section
         aria-label={rail ? "Account" : undefined}
         className={cn(
           "group relative flex h-12 w-full items-center overflow-hidden rounded-[12px] transition-colors duration-200",
-          !active && "hover:bg-[#fbf4ec]",
+          !active && "hover:bg-sand/50",
           FOCUS,
         )}
       >

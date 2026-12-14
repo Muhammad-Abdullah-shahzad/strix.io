@@ -56,7 +56,7 @@ export function AgendaList({
                 ease: EASE,
                 delay: reduce ? 0 : delay || Math.min(0.4, i * 0.015),
               }}
-              className="flex w-full items-stretch gap-3 border-b border-border/70 py-3 text-left outline-none focus-visible:rounded-[12px] focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.3)]"
+              className="flex w-full items-stretch gap-3 border-b border-border/70 py-3 text-left outline-none focus-visible:rounded-[12px] focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.3)]"
             >
               <span className="flex w-11 shrink-0 flex-col items-center pt-0.5">
                 <span

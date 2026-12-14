@@ -1,156 +1,252 @@
 /*
- * Landing page only: White + Blue Shade theme (#1e3fd8, #f6f8ff, #a5d8ff, #38bdf8).
- * Scoped strictly to `.mk-root` and `:has(.mk-root)` so the app dashboard keeps its own theme and fonts.
+ * Landing page only, after 8x.social: deep navy, a navy → cobalt → ice blend that melts into ice-blue
+ * sections, blue gradient pills, Archivo condensed capitals over Hanken Grotesk.
+ * Light ice is the default; `.mk-dark` turns a block navy (hero, navbar, featured plan, closing call, footer)
+ * by swapping the same tokens, so every component reads one set of names.
+ * Scoped to `.mk-root` and `:has(.mk-root)` so the app dashboard keeps its own theme and fonts.
  */
 html:has(.mk-root) {
   color-scheme: light;
-  background-color: #f6f8ff;
+  background-color: #e4eeff;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
 }
 
 body:has(.mk-root) {
-  background-color: #f6f8ff;
-  color: #09133a;
+  background-color: #e4eeff;
+  color: #0b0b0c;
 }
 
-/* Fixed white-to-sky-blue page backdrop with soft #a5d8ff, #38bdf8, and #1e3fd8 blooms. */
+/* The landing paints its own sections; switch off the app's fixed page-gradient layer. */
 body:has(.mk-root)::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(66vw 54vh at -8% -8%, rgb(165 216 255 / 72%), transparent 70%),
-    radial-gradient(60vw 54vh at 108% 2%, rgb(56 189 248 / 36%), transparent 68%),
-    radial-gradient(52vw 52vh at -10% 66%, rgb(165 216 255 / 55%), transparent 70%),
-    radial-gradient(52vw 52vh at 110% 72%, rgb(56 189 248 / 32%), transparent 70%),
-    radial-gradient(96vw 50vh at 50% 114%, rgb(30 63 216 / 28%), rgb(165 216 255 / 55%) 46%, transparent 82%),
-    linear-gradient(180deg, #ffffff 0%, #f6f8ff 44%, #e5f2ff 100%);
+  content: none;
 }
 
-/* Landing-only color tokens and typography overrides. */
 .mk-root {
   --font-body: var(--font-mk-body);
-  --font-display-face: var(--font-mk-display);
+  --font-display-face: var(--font-mk-body);
   --font-poster-face: var(--font-mk-poster);
   --font-sans: var(--font-mk-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-mk-display), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-mk-body), ui-sans-serif, system-ui, sans-serif;
   --font-poster: var(--font-mk-poster), Impact, "Arial Narrow", sans-serif;
   --font-mono: var(--font-mk-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-family: var(--font-sans);
 
-  --background: #f6f8ff;
-  --foreground: #09133a;
+  /* Ice. */
+  --background: #e4eeff;
+  --foreground: #0b0b0c;
   --card: #ffffff;
-  --card-foreground: #09133a;
-  --raised: #edf4ff;
+  --card-foreground: #0b0b0c;
+  --raised: #f3f7ff;
   --popover: #ffffff;
-  --popover-foreground: #09133a;
+  --popover-foreground: #0b0b0c;
 
-  --ink: #09133a;
-  --on-ink: #f6f8ff;
-  --orange: #1e3fd8;
-  --orange-deep: #152ea8;
-  --orange-ink: #1e3fd8;
-  --orange-soft: #d4ebff;
-  --sand: #e8f1ff;
+  --ink: #0b0b0c;
+  --on-ink: #ffffff;
+  --orange: #2350ff;
+  --orange-deep: #1d50c0;
+  --orange-ink: #2350ff;
+  --orange-soft: #d6e4ff;
+  --sand: #eef3ff;
 
-  --coal: #10247a;
-  --ember: #1e3fd8;
-  --flame: #38bdf8;
-  --glow: #a5d8ff;
-  --on-fire: #f6f8ff;
+  --coal: #1d50c0;
+  --ember: #2350ff;
+  --flame: #3d7bff;
+  --glow: #86b4ff;
+  --on-fire: #ffffff;
 
-  --primary: #1e3fd8;
-  --primary-foreground: #f6f8ff;
-  --primary-soft: rgb(30 63 216 / 10%);
+  --primary: #2350ff;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgb(35 80 255 / 10%);
 
-  --secondary: #e8f1ff;
-  --secondary-foreground: #09133a;
-  --muted: #e8f1ff;
-  --muted-foreground: #2f467d;
-  --accent: #edf4ff;
-  --accent-foreground: #09133a;
+  --secondary: #eef3ff;
+  --secondary-foreground: #0b0b0c;
+  --muted: #eef3ff;
+  --muted-foreground: #5a6072;
+  --accent: #f3f7ff;
+  --accent-foreground: #0b0b0c;
 
-  --border: rgb(30 63 216 / 12%);
-  --input: rgb(30 63 216 / 18%);
-  --ring: #1e3fd8;
+  --border: rgb(11 11 12 / 9%);
+  --input: rgb(11 11 12 / 14%);
+  --ring: #2350ff;
 
   --shadow-card:
-    0 1px 2px rgb(9 19 58 / 4%),
-    0 12px 32px -14px rgb(30 63 216 / 16%);
+    0 1px 2px rgb(8 32 88 / 5%),
+    0 14px 34px -16px rgb(8 32 88 / 18%);
   --shadow-lift:
-    0 4px 10px rgb(9 19 58 / 5%),
-    0 24px 54px -20px rgb(30 63 216 / 26%);
+    0 4px 10px rgb(8 32 88 / 6%),
+    0 28px 60px -24px rgb(8 32 88 / 28%);
+
+  /* Gradient words: deep cobalt rising to sky on ice; cobalt to ice-lilac on navy. */
+  --mk-grad: linear-gradient(0deg, #2350ff 0%, #3d7bff 52%, #6fa3ff 100%);
+}
+
+/* Navy blocks: the same token names, navy values. */
+.mk-root .mk-dark {
+  --background: #082058;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 6%);
+  --card-foreground: #ffffff;
+  --raised: rgb(255 255 255 / 9%);
+  --popover: #0b2766;
+  --popover-foreground: #ffffff;
+  --ink: #ffffff;
+  --on-ink: #0b0b0c;
+  --orange-ink: #86b4ff;
+  --orange-soft: rgb(255 255 255 / 12%);
+  --sand: rgb(255 255 255 / 8%);
+  --primary: #3d7bff;
+  --secondary: rgb(255 255 255 / 8%);
+  --secondary-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 8%);
+  --muted-foreground: rgb(255 255 255 / 72%);
+  --accent: rgb(255 255 255 / 9%);
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 14%);
+  --input: rgb(255 255 255 / 20%);
+  --ring: #86b4ff;
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 6%),
+    0 20px 50px -24px rgb(0 0 0 / 50%);
+  --shadow-lift:
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    0 30px 70px -28px rgb(0 0 0 / 60%);
+  --mk-grad: linear-gradient(17deg, #3d7bff 0%, #5e93ff 34%, #86b4ff 62%, #c4d8fe 88%, #cfc8ff 100%);
+  color: var(--foreground);
+}
+
+/* The navy surface: deepest at the top, a soft pool of light just above centre, ending in #082058 so it
+   meets the navy-to-ice blend below without a seam. */
+.mk-root .mk-navy {
+  background:
+    radial-gradient(60% 55% at 47% 42%, rgb(16 44 112 / 55%), rgb(16 44 112 / 0) 70%),
+    linear-gradient(180deg, #05163f 0%, #082058 100%);
+}
+
+/* A navy panel with a cobalt glow in the middle (featured plan, closing call). */
+.mk-root .mk-panel {
+  background:
+    radial-gradient(70% 60% at 50% 46%, rgb(35 80 255 / 24%), rgb(35 80 255 / 0) 70%),
+    radial-gradient(120% 100% at 50% 100%, #082058 55%, #05163f 100%);
+}
+
+/* Navy at the top melting through cobalt into ice (under the product shot). */
+.mk-root .mk-fade {
+  background: linear-gradient(180deg, #082058 0%, #11378c 22%, #2e69e9 46%, #78a6ff 68%, #c4d8fe 90%, #e4eeff 100%);
+  background: linear-gradient(in oklab 180deg, #082058 0%, #0b2766 10%, #11378c 22%, #1d50c0 34%, #2e69e9 46%, #3d7bff 56%, #78a6ff 68%, #a2c1fd 79%, #c4d8fe 90%, #e4eeff 100%);
 }
 
 .mk-root ::selection {
-  background: rgb(56 189 248 / 28%);
-  color: #09133a;
+  background: rgb(61 123 255 / 28%);
 }
 
 .mk-root * {
-  scrollbar-color: rgb(30 63 216 / 22%) transparent;
+  scrollbar-color: rgb(35 80 255 / 25%) transparent;
 }
 
 .mk-root .display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
-  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
+/* Archivo at its narrowest, heaviest cut, in capitals. */
 .mk-root .poster {
   font-family: var(--font-poster);
   text-transform: uppercase;
-  letter-spacing: -0.008em;
-  line-height: 0.92;
-  font-weight: 500;
+  font-weight: 900;
+  font-stretch: 62%;
+  letter-spacing: -0.004em;
+  line-height: 0.86;
 }
 
-/* Primary action fill: #1e3fd8 deep cobalt to #38bdf8 cyan highlight with #f6f8ff ice-white text. */
+/* Two headline sizes: every section title, and a title inside a card. */
+.mk-root .mk-h2 {
+  font-size: clamp(48px, 7.4vw, 120px);
+}
+.mk-root .mk-h3 {
+  font-size: clamp(40px, 4.8vw, 76px);
+}
+
+/* Gradient words in headlines. */
+.mk-root .mk-band,
+.mk-root .mk-grad-text {
+  background: var(--mk-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-inline-end: 0.03em;
+}
+
+/* Primary action: the blue pill with lavender light at its top right. */
 .mk-root .fire {
-  background: linear-gradient(135deg, #1e3fd8 0%, #2750ee 62%, #38bdf8 140%);
-  color: #f6f8ff;
+  background:
+    radial-gradient(90% 140% at 100% 0, rgb(167 155 255 / 55%), rgb(167 155 255 / 0) 60%),
+    linear-gradient(100deg, #2350ff 0%, #2b5fff 45%, #3d7bff 78%, #6f9dff 100%);
+  color: #ffffff;
   box-shadow:
-    inset 0 1px 0 rgb(246 248 255 / 35%),
-    0 10px 26px -10px rgb(30 63 216 / 65%);
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    inset 0 -1px 0 rgb(8 32 88 / 35%),
+    0 12px 30px -14px rgb(35 80 255 / 75%);
 }
 .mk-root .fire:hover {
-  background: linear-gradient(135deg, #1a37c4 0%, #244ae2 60%, #38bdf8 130%);
+  filter: brightness(1.07);
   box-shadow:
-    inset 0 1px 0 rgb(246 248 255 / 45%),
-    0 14px 32px -10px rgb(30 63 216 / 80%);
+    inset 0 1px 0 rgb(255 255 255 / 38%),
+    inset 0 -1px 0 rgb(8 32 88 / 35%),
+    0 16px 36px -14px rgb(35 80 255 / 90%);
 }
 .mk-root .fire:disabled,
 .mk-root .fire[aria-disabled="true"] {
   background: var(--sand);
   color: var(--muted-foreground);
   box-shadow: none;
+  filter: none;
   cursor: not-allowed;
 }
 
-/* Strong neutral pill: deep midnight blue #09133a with ice-white #f6f8ff text. */
+/* Strong neutral pill: near-black on ice, white on navy. */
 .mk-root .ink {
-  background: #09133a;
-  color: #f6f8ff;
-  box-shadow: 0 8px 22px -12px rgb(9 19 58 / 55%);
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 0 6px 20px -10px rgb(0 0 0 / 60%);
 }
 .mk-root .ink:hover {
-  background: #13235c;
+  background: color-mix(in oklab, var(--ink) 86%, #86b4ff);
+}
+
+/* Secondary action: white paper on ice, a glass ring on navy. */
+.mk-root .mk-btn-paper {
+  background: #ffffff;
+  color: #0b0b0c;
+  box-shadow:
+    inset 0 0 0 1px rgb(11 11 12 / 10%),
+    var(--shadow-card);
+}
+.mk-root .mk-btn-paper:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(35 80 255 / 45%),
+    var(--shadow-card);
+}
+.mk-root .mk-dark .mk-btn-paper {
+  background: rgb(255 255 255 / 3%);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 36%);
+}
+.mk-root .mk-dark .mk-btn-paper:hover {
+  background: rgb(255 255 255 / 9%);
 }
 
 /* Progress and live bars. */
 .mk-root .fire-bar {
-  background: linear-gradient(90deg, #1e3fd8, #38bdf8 60%, #a5d8ff);
+  background: linear-gradient(90deg, #2350ff, #3d7bff 60%, #86b4ff);
 }
 
-/* Soft cobalt/cyan ring for active tiles. */
+/* Cobalt ring for active tiles. */
 .mk-root .ember-halo {
   box-shadow:
-    0 0 0 2px rgb(30 63 216 / 80%),
-    0 12px 28px -12px rgb(56 189 248 / 55%);
+    0 0 0 2px rgb(35 80 255 / 80%),
+    0 12px 28px -12px rgb(61 123 255 / 55%);
 }
 
 /* ---------- First paint: the hero ---------- */
@@ -229,7 +325,7 @@ body:has(.mk-root)::before {
   top: 0;
   display: flex;
   flex-direction: column;
-  color: #09133a;
+  color: #ffffff;
 }
 .mk-note-l {
   left: 1%;
@@ -256,7 +352,7 @@ body:has(.mk-root)::before {
   margin-top: -2px;
   margin-left: 38px;
   stroke-width: 5.6;
-  color: #1e3fd8;
+  color: #86b4ff;
 }
 .mk-note-r svg {
   margin-left: 0;
@@ -291,7 +387,7 @@ body:has(.mk-root)::before {
   }
 }
 
-/* The AI tools Strix runs on: pure white tiles on the white-blue canvas. */
+/* The AI tools Strix runs on: dark tiles on the night canvas. */
 .mk-ai {
   display: flex;
   flex-direction: column;
@@ -301,12 +397,12 @@ body:has(.mk-root)::before {
   height: 124px;
   padding: 12px 8px;
   border-radius: 12px;
-  background: #ffffff;
-  color: #09133a;
+  background: var(--card);
+  color: var(--foreground);
   text-align: center;
   box-shadow:
-    0 0 0 1px rgb(30 63 216 / 10%),
-    0 14px 30px -18px rgb(30 63 216 / 28%);
+    0 0 0 1px rgb(11 11 12 / 7%),
+    0 14px 30px -18px rgb(35 80 255 / 28%);
   transition:
     translate 0.35s var(--ease-out),
     box-shadow 0.35s var(--ease-out);
@@ -314,8 +410,8 @@ body:has(.mk-root)::before {
 .mk-ai:hover {
   translate: 0 -4px;
   box-shadow:
-    0 0 0 1px rgb(30 63 216 / 22%),
-    0 22px 40px -20px rgb(30 63 216 / 38%);
+    0 0 0 1px rgb(35 80 255 / 30%),
+    0 22px 40px -20px rgb(35 80 255 / 38%);
 }
 .mk-stagger > .mk-ai {
   transition:
@@ -358,7 +454,7 @@ body:has(.mk-root)::before {
   width: 3px;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(#38bdf8, #1e3fd8);
+  background: linear-gradient(#6f9dff, #2350ff);
   transform: scaleY(calc(var(--h) * 0.32));
   animation: mk-wave 1.7s ease-in-out infinite alternate;
   animation-delay: calc(var(--i) * -0.13s);
@@ -369,7 +465,7 @@ body:has(.mk-root)::before {
 }
 .mk-wave[data-live] i {
   animation: none;
-  background: linear-gradient(#1e3fd8, #09133a);
+  background: linear-gradient(#2350ff, #c4d8fe);
 }
 @keyframes mk-wave {
   from {
@@ -407,13 +503,6 @@ body:has(.mk-root)::before {
   }
 }
 
-/* A headline's accent words: rich cobalt-to-cyan gradient text on the white/ice-blue page. */
-.mk-band {
-  background: linear-gradient(120deg, #1e3fd8 0%, #2563eb 55%, #0284c7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 .mk-yt-press {
   animation: mk-yt-press 7.5s var(--ease-out) infinite;
@@ -530,10 +619,10 @@ body:has(.mk-root)::before {
 
 @keyframes mk-ping {
   from {
-    box-shadow: 0 0 0 0 rgb(30 63 216 / 50%);
+    box-shadow: 0 0 0 0 rgb(35 80 255 / 50%);
   }
   to {
-    box-shadow: 0 0 0 7px rgb(30 63 216 / 0%);
+    box-shadow: 0 0 0 7px rgb(35 80 255 / 0%);
   }
 }
 .mk-live {
@@ -679,7 +768,7 @@ body:has(.mk-root)::before {
   }
 }
 .mk-lit-word {
-  color: color-mix(in oklab, var(--on, #09133a) calc(clamp(0, var(--p) - var(--i, 0), 1) * 100%), var(--dim, rgb(47 70 125 / 45%)));
+  color: color-mix(in oklab, var(--on, var(--foreground)) calc(clamp(0, var(--p) - var(--i, 0), 1) * 100%), var(--dim, color-mix(in oklab, var(--foreground) 24%, transparent)));
 }
 [data-lit] {
   --p: 999;
@@ -694,6 +783,54 @@ body:has(.mk-root)::before {
 }
 
 /* ---------- Sections ---------- */
+
+/* Closing call: columns of frames drifting up (or down) forever; each column holds two copies of its frames. */
+.mk-drift {
+  animation: mk-drift var(--dur, 48s) linear infinite;
+}
+.mk-drift[data-down] {
+  animation-direction: reverse;
+}
+@keyframes mk-drift {
+  to {
+    translate: 0 -50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-drift {
+    animation: none;
+  }
+}
+
+/* Features pipeline: the rail through the step numbers and the pulse that runs along it. */
+.mk-flow-rail {
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(35 80 255 / 0), rgb(35 80 255 / 35%) 6%, rgb(35 80 255 / 35%) 94%, rgb(35 80 255 / 0));
+}
+.mk-flow-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16%;
+  background: linear-gradient(90deg, transparent, #3d7bff 40%, #86b4ff 60%, transparent);
+  animation: mk-flow 3.6s linear infinite;
+}
+@keyframes mk-flow {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 625% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-flow-rail::after {
+    animation: none;
+    opacity: 0;
+  }
+}
 
 .mk-no-scrollbar {
   scrollbar-width: none;

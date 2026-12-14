@@ -387,7 +387,7 @@ describe("pictures by id", () => {
     const stripped = withPictureIds(plan, new Set());
     expect(stripped.scenes.every((s) => s.visual.component !== "ImageFrame" || s.visual.props.src === undefined)).toBe(true);
     const quote = structuredClone(plan);
-    quote.scenes[1]!.visual = { component: "QuoteCard", props: { quote: "Best app ever", attribution: "A user" } };
+    quote.scenes[1]!.visual = { component: "QuoteCard", props: { quote: "Best app ever", author: "A user" } };
     expect(productScenePlanProblems(quote, script, input, range, new Set(["p1"])).join(" ")).toMatch(/QuoteCard/);
   });
 });
@@ -410,6 +410,7 @@ describe("fixture set product-demo", () => {
     audience: draft.audience,
     cta: null,
     brandColor: null,
+    form: draft.form ?? null,
     images: [],
     readAt: new Date().toISOString(),
   };

@@ -296,7 +296,7 @@ function ProgressSession({
       {/* The sunrise behind the stage: warmer while it works, cooler when it stops. */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 -z-10 h-[720px] w-[min(1200px,100vw)] bg-[radial-gradient(50%_45%_at_35%_50%,rgb(237_114_7/14%),rgb(255_178_90/6%)_55%,transparent_75%)]"
+        className="pointer-events-none absolute -top-40 -left-40 -z-10 h-[720px] w-[min(1200px,100vw)] bg-[radial-gradient(50%_45%_at_35%_50%,rgb(35_80_255/14%),rgb(134_180_255/6%)_55%,transparent_75%)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: heat }}
         transition={{ duration: 1.2, ease: EASE }}
@@ -721,7 +721,7 @@ function StyleGlimpse({ style, format, pct, phase }: { style: Style; format: For
             still && <img src={still} alt="" className="size-full object-cover" />
           )}
         </motion.div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(transparent,rgb(27_18_12/60%))]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(transparent,rgb(11_20_48/60%))]" />
       </div>
       <figcaption className="max-w-[300px] text-[14px] text-muted-foreground">
         A sample of {card.label.toLowerCase()}.

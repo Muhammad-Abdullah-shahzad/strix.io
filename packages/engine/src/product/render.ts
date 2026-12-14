@@ -12,48 +12,117 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { STYLE_INFO, type ProductBrief, type ProductVisual, type Style, type VideoProps, type WordTiming } from "@strix/shared";
+import {
+  STYLE_INFO,
+  type ProductBrief,
+  type ProductVisual,
+  type Stage,
+  type Style,
+  type VideoProps,
+  type WordTiming,
+} from "@strix/shared";
 import { ensureDir, linkOrCopy } from "../util/fs";
 import { sha256 } from "../util/hash";
 import { normalizeWord, tokenize } from "../util/text";
 import { PRODUCT_DIR } from "./steps";
+import { formOf } from "./brief";
 
 export function productVisual(brief: ProductBrief, runDir: string): ProductVisual {
   return {
     name: brief.name,
     price: brief.price,
+    form: formOf(brief),
     images: brief.images.flatMap((i) => {
       const file = path.basename(i.src);
       const abs = path.join(runDir, PRODUCT_DIR, file);
       if (!/^p[1-8]\.(jpg|png|webp)$/.test(file) || !fs.existsSync(abs)) return [];
-      return [{ id: i.id, file: `${PRODUCT_DIR}/${file}`, width: i.width, height: i.height, hash: sha256(fs.readFileSync(abs)).slice(0, 16) }];
+      return [
+        {
+          id: i.id,
+          file: `${PRODUCT_DIR}/${file}`,
+          width: i.width,
+          height: i.height,
+          hash: sha256(fs.readFileSync(abs)).slice(0, 16),
+        },
+      ];
     }),
   };
 }
 
 /** Scenes whose narration names the product (any word of its name longer than 2 letters, or the whole name). */
 export function scenesNamingProduct(name: string, words: readonly WordTiming[]): Set<number> {
-  const key = tokenize(name).map(normalizeWord).filter((w) => w.length > 2);
+  const key = tokenize(name)
+    .map(normalizeWord)
+    .filter((w) => w.length > 2);
   const out = new Set<number>();
   if (!key.length) return out;
   for (const w of words) if (key.includes(normalizeWord(w.text))) out.add(w.sceneIndex);
   return out;
 }
 
-/** Product props and per-scene shots for a composed video. Pure (besides hashing the run's picture files). */
-export function withProduct(props: VideoProps, brief: ProductBrief, runDir: string, style: Style): VideoProps {
+const LOOKS_3D = new Set(["blocky", "lowpoly", "toon"]);
+
+/** Does a stage show the product: in a hand, on its stand, or on a device screen? */
+const showsProduct = (st: Stage): boolean =>
+  Boolean(st.screen) ||
+  st.props.some((p) => p.kind === "product") ||
+  st.actors.some((a) => a.holding === "product");
+
+/**
+ * A product stage for the 2D packs, which draw no product object: the product goes on the card over the
+ * stage instead (overlay), a phone app stays in the hand as a phone (computer software leaves the hand
+ * empty), the stand and the screen leave the set.
+ */
+function stageFor2D(st: Stage, form: ProductVisual["form"]): Stage {
+  const { screen: _screen, ...rest } = st;
+  return {
+    ...rest,
+    overlay: true,
+    props: st.props.filter((p) => p.kind !== "product"),
+    actors: st.actors.map((a) => {
+      if (a.holding !== "product") return a;
+      if (form === "app") return { ...a, holding: "phone" as const };
+      const { holding: _h, ...other } = a;
+      return other;
+    }),
+  };
+}
+
+/**
+ * Product props and per-scene shots for a composed video. Pure (besides hashing the run's picture files).
+ * - kinetic-explainer: the product hero opens and closes the video.
+ * - 3D story looks: the storyboard puts the product itself on stage (held, on its stand, on a screen); the
+ *   card shows only where the narration names the product but the stage doesn't show it, and on the last
+ *   scene (name, price, call to action). Never over a screen.
+ * - 2D story looks: every scene that shows or names the product, and the last one, carries the card.
+ */
+export function withProduct(
+  props: VideoProps,
+  brief: ProductBrief,
+  runDir: string,
+  style: Style,
+): VideoProps {
   const product = productVisual(brief, runDir);
   const last = props.scenes.length - 1;
-  const story = STYLE_INFO[style].family === "story";
+  const info = STYLE_INFO[style];
+  const story = info.family === "story";
+  const is3D = story && LOOKS_3D.has(info.look ?? "flat");
   const naming = story ? scenesNamingProduct(brief.name, props.words) : new Set<number>();
   return {
     ...props,
     product,
     scenes: props.scenes.map((sc, i) => {
       if (!story) return i === 0 || i === last ? { ...sc, productShot: "hero" as const } : sc;
-      if (!sc.stage || !(naming.has(sc.index) || i === last)) return sc;
-      // The card takes the overlay slot, so the actors make room for it as they do for a kinetic card.
-      return { ...sc, productShot: "card" as const, stage: { ...sc.stage, overlay: true } };
+      if (!sc.stage) return sc;
+      const shown = showsProduct(sc.stage);
+      if (is3D) {
+        if (sc.stage.screen) return sc;
+        if (!((naming.has(sc.index) && !shown) || i === last)) return sc;
+        // The card takes the overlay slot, so the actors make room for it as they do for a kinetic card.
+        return { ...sc, productShot: "card" as const, stage: { ...sc.stage, overlay: true } };
+      }
+      if (!(shown || naming.has(sc.index) || i === last)) return sc;
+      return { ...sc, productShot: "card" as const, stage: stageFor2D(sc.stage, product.form) };
     }),
   };
 }
@@ -72,7 +141,8 @@ export function productServeDir(bundleDir: string, runDir: string, product: Prod
   }
   const pub = ensureDir(path.join(serve, "public", PRODUCT_DIR));
   for (const f of fs.readdirSync(pub)) fs.rmSync(path.join(pub, f), { force: true });
-  for (const img of product.images) linkOrCopy(path.join(runDir, img.file), path.join(serve, "public", img.file));
+  for (const img of product.images)
+    linkOrCopy(path.join(runDir, img.file), path.join(serve, "public", img.file));
   return serve;
 }
 
@@ -89,6 +159,10 @@ function mirror(from: string, to: string, top: boolean): void {
 }
 
 /** Where Remotion loads the video from: the shared bundle, or a product video's own serve folder. */
-export function serveUrlFor(bundle: { serveUrl: string }, runDir: string, product: ProductVisual | null | undefined): string {
+export function serveUrlFor(
+  bundle: { serveUrl: string },
+  runDir: string,
+  product: ProductVisual | null | undefined,
+): string {
   return product?.images.length ? productServeDir(bundle.serveUrl, runDir, product) : bundle.serveUrl;
 }

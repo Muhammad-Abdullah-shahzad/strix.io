@@ -53,7 +53,7 @@ export function PausedBanner({
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="overflow-hidden"
         >
-          <div className="flex flex-col gap-3 rounded-[16px] border border-warning/35 bg-[linear-gradient(100deg,rgb(184_110_0/0.07),rgb(237_114_7/0.04))] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-[16px] border border-warning/35 bg-[linear-gradient(100deg,rgb(184_110_0/0.07),rgb(35_80_255/0.04))] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 gap-3">
               <span aria-hidden className="mt-[7px] size-2 shrink-0 rounded-full bg-warning" />
               <div className="min-w-0">

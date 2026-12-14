@@ -13,6 +13,8 @@ import type { Look3D } from "../types";
 import { STORY_3D_SCENES, story3DProps, SAMPLE_CAST_3D } from "./sample";
 import { Scene3D, Scene3DStill } from "./Scene3D";
 import { buildVideoProps } from "../../fixtures/build";
+import { ProductContext } from "../../product/context";
+import { productStory3DProps, type ProductSampleKind } from "./product-sample";
 
 const EMPTY: WordTiming[] = [];
 
@@ -35,40 +37,51 @@ export const Story3D: React.FC<{ props: VideoProps; look: Look3D }> = ({ props, 
   }, [words]);
   if (!fontsReady || !cast) return <AbsoluteFill style={{ backgroundColor: theme.background }} />;
   return (
-    <AbsoluteFill style={{ backgroundColor: theme.background }}>
-      {scenes.map((scene, i) =>
-        scene.stage ? (
-          <Sequence
-            key={scene.id}
-            from={scene.startFrame}
-            durationInFrames={scene.durationInFrames}
-            name={`${scene.index + 1} · ${scene.stage.set} (${scene.stage.time})`}
-          >
-            <Scene3D
-              newSet={!continuesFrom(scenes[i - 1], scene)}
-              scene={scene}
-              stage={scene.stage}
-              cast={cast}
-              look={look}
-              theme={theme}
-              cl={cl}
-              seed={seed}
-              words={byScene.get(scene.index) ?? EMPTY}
-              voiceLevels={voiceLevels}
-              brandHandle={handle}
-            />
-            <SceneCaptions
-              scene={scene}
-              words={byScene.get(scene.index) ?? EMPTY}
-              config={captions}
-              theme={theme}
-              layout={cl.layout}
-            />
-          </Sequence>
-        ) : null,
-      )}
-    </AbsoluteFill>
+    <ProductContext.Provider value={props.product ?? null}>
+      <AbsoluteFill style={{ backgroundColor: theme.background }}>
+        {scenes.map((scene, i) =>
+          scene.stage ? (
+            <Sequence
+              key={scene.id}
+              from={scene.startFrame}
+              durationInFrames={scene.durationInFrames}
+              name={`${scene.index + 1} · ${scene.stage.set} (${scene.stage.time})`}
+            >
+              <Scene3D
+                newSet={!continuesFrom(scenes[i - 1], scene)}
+                scene={scene}
+                stage={scene.stage}
+                cast={cast}
+                look={look}
+                theme={theme}
+                cl={cl}
+                seed={seed}
+                words={byScene.get(scene.index) ?? EMPTY}
+                voiceLevels={voiceLevels}
+                brandHandle={handle}
+              />
+              <SceneCaptions
+                scene={scene}
+                words={byScene.get(scene.index) ?? EMPTY}
+                config={captions}
+                theme={theme}
+                layout={cl.layout}
+              />
+            </Sequence>
+          ) : null,
+        )}
+      </AbsoluteFill>
+    </ProductContext.Provider>
   );
+};
+
+const ProductPreview: React.FC<{ look: Look3D; kind: ProductSampleKind; format: "short" | "long" }> = ({
+  look,
+  kind,
+  format,
+}) => {
+  const props = useMemo(() => productStory3DProps(kind, look, format), [kind, look, format]);
+  return <Story3D props={props} look={look} />;
 };
 
 const StoryPreview: React.FC<{ look: Look3D; format: "short" | "long" }> = ({ look, format }) => {
@@ -103,6 +116,25 @@ const LOOKS: Look3D[] = ["blocky", "lowpoly", "toon"];
 
 export const Stage3DPreviews: React.FC = () => (
   <>
+    {LOOKS.flatMap((look) =>
+      (["software", "bottle"] as const).flatMap((kind) =>
+        (["short", "long"] as const).map((format) => {
+          const p = productStory3DProps(kind, look, format);
+          return (
+            <Composition
+              key={`product-${kind}-${look}-${format}`}
+              id={`ThreeD-Product-${kind}-${look}-${format === "short" ? "9x16" : "16x9"}`}
+              component={ProductPreview}
+              width={p.width}
+              height={p.height}
+              fps={p.fps}
+              durationInFrames={p.durationInFrames}
+              defaultProps={{ look, kind, format }}
+            />
+          );
+        }),
+      ),
+    )}
     {LOOKS.flatMap((look) =>
       (["short", "long"] as const).map((format) => {
         const p = story3DProps(format, look);

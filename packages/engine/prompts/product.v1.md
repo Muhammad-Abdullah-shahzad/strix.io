@@ -12,6 +12,7 @@ Rules:
 - price: copied exactly as the page shows it ("$29/month", "From £12", "Free"), or null when the page shows no price. Never compute, convert, round or combine prices.
 - audience: who the page says it's for, or null.
 - cta: the page's own main call-to-action button text ("Start free trial", "Download"), copied exactly, or null.
+- form: what the product physically is, so an animated video can show it in people's hands: "app" for a phone app (used mainly on a phone or tablet); "software" for a desktop program, a website, a web app or an online service used on a computer (when it runs on both, the device the page shows or talks about most); "bottle" for drinks, cosmetics, supplements and other liquids or creams in a bottle or jar; "box" for any other physical product.
 - Never include ratings, star scores, review counts, testimonials, discounts or sale claims, and never any medical, health or financial promise, even when the page has them.
 - Write in the page's own language.
 - isProduct: false when the page doesn't present one product, app, tool or service someone can buy, download, use or sign up for (a news article, a blog post, a login wall, an error page, a page with almost no content). Then fill the other fields with empty values (name "", summary "", features []).

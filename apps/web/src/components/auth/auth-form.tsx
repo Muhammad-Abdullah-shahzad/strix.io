@@ -322,7 +322,7 @@ function Field({ ref, label, type, autoComplete, value, onChange, disabled, erro
           initial={false}
           animate={{
             scaleX: lit ? 1 : 0,
-            backgroundColor: error ? "#D42A1E" : "#ED7207",
+            backgroundColor: error ? "#D42A1E" : "#2350ff",
           }}
           transition={{ type: "spring", stiffness: 300, damping: 32 }}
         />

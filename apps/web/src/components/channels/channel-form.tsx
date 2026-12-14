@@ -128,7 +128,7 @@ function friendly(field: FieldKey | "form", code: string, fallback: string): str
     case "handle":
       return code === "too_big" ? "Keep the handle to 30 characters or fewer" : fallback;
     case "accent":
-      return "Use a hex colour like #ED7207";
+      return "Use a hex colour like #2350ff";
     case "bannedTopics":
       return code === "too_big" ? "Add up to 50 topics" : "Topics can't be empty";
     default:

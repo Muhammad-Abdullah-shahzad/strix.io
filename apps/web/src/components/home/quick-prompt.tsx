@@ -89,7 +89,7 @@ export function QuickPrompt({
                     track("idea_used", { topic: idea, niche: niche ?? null, from: "home" });
                   }}
                   className={cn(
-                    "block w-full truncate rounded-[11px] border px-3 py-2 text-left text-[13.5px] outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)]",
+                    "block w-full truncate rounded-[11px] border px-3 py-2 text-left text-[13.5px] outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]",
                     on ? "border-orange/50 bg-orange-soft/45 text-foreground" : "border-border bg-white text-foreground hover:border-orange/40 hover:bg-orange-soft/25",
                   )}
                 >
@@ -106,7 +106,7 @@ export function QuickPrompt({
         onSubmit={submit}
         noValidate
         className={cn(
-          "shrink-0 rounded-[16px] border bg-[#fbf6f0] p-2.5 transition-[border-color,box-shadow] duration-200 has-[textarea:focus]:border-orange has-[textarea:focus]:shadow-[0_0_0_3px_rgb(237_114_7/0.18)]",
+          "shrink-0 rounded-[16px] border bg-[#f3f7ff] p-2.5 transition-[border-color,box-shadow] duration-200 has-[textarea:focus]:border-orange has-[textarea:focus]:shadow-[0_0_0_3px_rgb(35_80_255/0.18)]",
           nudge ? "border-orange" : "border-border",
         )}
       >

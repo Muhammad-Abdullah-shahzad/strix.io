@@ -51,7 +51,7 @@ export function ChipInput({
       layout
       transition={SPRING}
       className={cn(
-        "flex min-h-11 w-full max-w-[520px] flex-wrap items-center gap-1.5 rounded-[12px] bg-card px-2 py-1.5 shadow-[0_1px_2px_rgb(27_18_12/4%)] ring-1 ring-input",
+        "flex min-h-11 w-full max-w-[520px] flex-wrap items-center gap-1.5 rounded-[12px] bg-card px-2 py-1.5 shadow-[0_1px_2px_rgb(11_20_48/4%)] ring-1 ring-input",
         "transition-[box-shadow] duration-200 focus-within:ring-2 focus-within:ring-orange/70",
         invalid && "ring-2 ring-destructive/70",
       )}

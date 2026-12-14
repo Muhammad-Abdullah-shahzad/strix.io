@@ -29,7 +29,7 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
         {head}
 
         {current && (
-          <div className="rounded-[24px] border border-[rgb(30_63_216/12%)] bg-[#ffffff]/90 p-6 shadow-[var(--shadow-card)] backdrop-blur-sm">
+          <div className="rounded-[24px] border border-[rgb(35_80_255/12%)] bg-card/90 p-6 shadow-[var(--shadow-card)] backdrop-blur-sm">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2" aria-label="Step progress">
                 {steps.map((s, i) => (
@@ -37,7 +37,7 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
                     key={s.title}
                     className={cn(
                       "h-1.5 rounded-full transition-all duration-300",
-                      i === active ? "w-7 bg-[#1e3fd8]" : "w-2 bg-[#a5d8ff]",
+                      i === active ? "w-7 bg-primary" : "w-2 bg-glow",
                     )}
                   />
                 ))}
@@ -47,7 +47,7 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
                   type="button"
                   onClick={() => swapRef.current?.prev()}
                   aria-label="Previous step"
-                  className="grid size-9 place-items-center rounded-full border border-[rgb(30_63_216/16%)] bg-[#f6f8ff] text-[#09133a] transition-colors hover:border-[#1e3fd8] hover:bg-[#1e3fd8] hover:text-[#f6f8ff] focus-visible:outline-2 focus-visible:outline-[#1e3fd8]"
+                  className="grid size-9 place-items-center rounded-full border border-[rgb(35_80_255/16%)] bg-background text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M10 3.5 5.5 8 10 12.5" />
@@ -57,7 +57,7 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
                   type="button"
                   onClick={() => swapRef.current?.next()}
                   aria-label="Next step"
-                  className="grid size-9 place-items-center rounded-full border border-[rgb(30_63_216/16%)] bg-[#f6f8ff] text-[#09133a] transition-colors hover:border-[#1e3fd8] hover:bg-[#1e3fd8] hover:text-[#f6f8ff] focus-visible:outline-2 focus-visible:outline-[#1e3fd8]"
+                  className="grid size-9 place-items-center rounded-full border border-[rgb(35_80_255/16%)] bg-background text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 3.5 10.5 8 6 12.5" />
@@ -67,11 +67,11 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
             </div>
 
             <div key={active} className="mk-swap mt-5">
-              <p className="poster text-[clamp(64px,6vw,96px)] leading-[0.82] text-[#1e3fd8]">
+              <p className="poster text-[clamp(64px,6vw,96px)] leading-[0.82] text-orange-ink">
                 {String(active + 1).padStart(2, "0")}
               </p>
-              <p className="display mt-3 text-[26px] leading-tight text-[#09133a] sm:text-[30px]">{current.title}</p>
-              <p className="mt-2 max-w-[36ch] text-[16px] leading-relaxed text-[#2f467d]">{current.line}</p>
+              <p className="display mt-3 text-[26px] leading-tight text-foreground sm:text-[30px]">{current.title}</p>
+              <p className="mt-2 max-w-[36ch] text-[16px] leading-relaxed text-muted-foreground">{current.line}</p>
             </div>
           </div>
         )}
@@ -97,14 +97,14 @@ export function StepStack({ head, steps }: { head: React.ReactNode; steps: StepC
         >
           {steps.map((s, i) => (
             <Card key={s.title} className="flex flex-col">
-              <div className="flex flex-none items-center justify-between gap-3 border-b border-[rgb(30_63_216/10%)] bg-[#f6f8ff] px-5 py-3">
+              <div className="flex flex-none items-center justify-between gap-3 border-b border-[rgb(35_80_255/10%)] bg-background px-5 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-[6px] bg-[#e8f1ff]">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-[6px] bg-muted">
                     {s.icon}
                   </span>
-                  <span className="display truncate text-[14px] font-semibold text-[#09133a]">{s.tab}</span>
+                  <span className="display truncate text-[14px] font-semibold text-foreground">{s.tab}</span>
                 </div>
-                <span className="font-mono text-[12px] font-semibold text-[#1e3fd8]">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-mono text-[12px] font-semibold text-orange-ink">{String(i + 1).padStart(2, "0")}</span>
               </div>
               <div className="min-h-0 flex-1 overflow-hidden p-5 sm:p-6">{s.view}</div>
             </Card>

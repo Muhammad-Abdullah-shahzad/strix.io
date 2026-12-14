@@ -32,8 +32,8 @@ export function YouTube() {
       <div data-reveal="scale" className="paper grid overflow-hidden rounded-[20px] lg:grid-cols-[1fr_minmax(0,560px)]">
         <div className="p-7 sm:p-12 lg:p-14">
           <Image src="/marketing/brands/youtube.svg" alt="YouTube" width={84} height={60} className="h-[60px] w-[84px]" />
-          <h2 id="yt-title" className="poster mt-8 max-w-[13ch] text-[clamp(44px,5.4vw,80px)]">
-            Post to YouTube in <span className="text-orange-ink">one click.</span>
+          <h2 id="yt-title" className="poster mk-h3 mt-8 max-w-[13ch]">
+            Post to YouTube in <span className="mk-band">one click.</span>
           </h2>
           <ol className="mt-9 grid gap-6">
             {STEPS.map((s, i) => (
@@ -73,7 +73,7 @@ export function YouTube() {
 /** What the Connect step shows in the app: a white button with Google's G. Not a link here. */
 function ConnectButton() {
   return (
-    <span aria-hidden className="mt-3 inline-flex h-11 items-center gap-3 rounded-full border border-[rgb(30_63_216/16%)] bg-[#ffffff] pr-5 pl-3 text-[14.5px] font-medium text-[#09133a] shadow-[var(--shadow-card)]">
+    <span aria-hidden className="mt-3 inline-flex h-11 items-center gap-3 rounded-full border border-[rgb(35_80_255/16%)] bg-card pr-5 pl-3 text-[14.5px] font-medium text-foreground shadow-[var(--shadow-card)]">
       <Image src="/marketing/brands/google.svg" alt="" width={20} height={20} className="size-5" />
       Connect with Google
     </span>

@@ -66,7 +66,7 @@ export function FormatPicker({
                 style={o.box}
                 initial={false}
                 animate={{
-                  borderColor: on ? "#ED7207" : "rgba(27,18,12,.28)",
+                  borderColor: on ? "#2350ff" : "rgba(27,18,12,.28)",
                   backgroundColor: on ? "rgba(237,114,7,.12)" : "rgba(237,114,7,0)",
                 }}
               />

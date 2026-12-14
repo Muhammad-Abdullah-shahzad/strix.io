@@ -1,12 +1,14 @@
 /**
  * Pricing (Landing v2 §7): three cards, Free, Premium yearly in the middle ("Most popular", two months
  * free) and Premium monthly. Every number and feature comes from PLANS (@strix/shared); nothing is
- * hard-coded. Server-rendered; the middle card's "2 months free" shines (React Bits ShinyText).
+ * hard-coded. Server-rendered; the middle card's "2 months free" shines (React Bits ShinyText). Each card
+ * carries a WebGL liquid wave (LiquidWave) in its lower half, higher and brighter on the featured card.
  */
 import { PLANS } from "@strix/shared";
 import ShinyText from "@/components/reactbits/ShinyText";
 import { cn } from "@/lib/utils";
-import { FireLink, InkLink, PaperLink } from "./buttons";
+import { FireLink, PaperLink } from "./buttons";
+import { LiquidWave } from "./liquid-wave";
 import { SectionHead } from "./section-head";
 
 const free = PLANS.free;
@@ -56,7 +58,7 @@ const CARDS: Card[] = [
     per: "a month",
     note: "Cancel any time.",
     features: premium.features,
-    cta: <InkLink href="/signup?plan=premium" className="w-full justify-center">Go monthly</InkLink>,
+    cta: <PaperLink href="/signup?plan=premium" className="w-full justify-center">Go monthly</PaperLink>,
   },
 ];
 
@@ -80,13 +82,13 @@ function PlanCard({ card: c }: { card: Card }) {
     <article
       aria-labelledby={`plan-${c.key}`}
       className={cn(
-        "relative isolate flex flex-col overflow-hidden rounded-[30px] border bg-card p-7 sm:p-8",
-        c.featured ? "border-transparent shadow-[0_0_0_2px_#1e3fd8,0_40px_80px_-36px_rgb(30_63_216/45%)] lg:py-11" : "border-border shadow-[var(--shadow-card)]",
+        "relative isolate flex flex-col overflow-hidden rounded-[30px] border p-7 sm:p-8",
+        c.featured
+          ? "mk-dark mk-panel border-[rgb(255_255_255/14%)] shadow-[0_40px_80px_-36px_rgb(8_32_88/70%)] lg:py-11"
+          : "border-border bg-card shadow-[var(--shadow-card)]",
       )}
     >
-      {c.featured && (
-        <span aria-hidden className="absolute inset-x-0 -bottom-24 -z-10 h-64 bg-[radial-gradient(60%_60%_at_50%_100%,rgb(165_216_255/45%),transparent_75%)]" />
-      )}
+      <LiquidWave tone={c.featured ? "dark" : "light"} level={c.featured ? 0.42 : 0.3} strength={c.featured ? 1 : 0.8} />
       <div className="flex items-center justify-between gap-3">
         <h3 id={`plan-${c.key}`} className="display text-[24px]">
           {c.name}
@@ -101,7 +103,7 @@ function PlanCard({ card: c }: { card: Card }) {
       <p className="mt-3 min-h-[1.5em] text-[14px]">
         {c.featured && monthsFree > 0 && (
           <span className="mr-2 font-semibold">
-            <ShinyText text={`${monthsFree} months free`} color="#1e3fd8" shineColor="#38bdf8" speed={2.8} delay={1.2} />
+            <ShinyText text={`${monthsFree} months free`} color="#86b4ff" shineColor="#ffffff" speed={2.8} delay={1.2} />
           </span>
         )}
         <span className="text-muted-foreground">{c.note}</span>
@@ -109,7 +111,7 @@ function PlanCard({ card: c }: { card: Card }) {
       <ul className="mt-6 grid gap-2.5 border-t border-border pt-6">
         {c.features.map((f) => (
           <li key={f} className="flex items-center gap-3 text-[15px]">
-            <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", c.key === "free" ? "bg-[rgb(30_63_216/32%)]" : "bg-[#1e3fd8]")} />
+            <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", c.key === "free" ? "bg-primary/35" : "bg-primary")} />
             {f}
           </li>
         ))}

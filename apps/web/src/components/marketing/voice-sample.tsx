@@ -132,7 +132,7 @@ export function VoiceSample() {
               key={i}
               className={cn(
                 "rounded-[5px] transition-[color,background-color] duration-200",
-                now ? "bg-[#d4ebff] text-[#09133a]" : said ? "text-[#09133a]" : "text-[#6379ad]",
+                now ? "bg-orange-soft text-foreground" : said ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {w.text}

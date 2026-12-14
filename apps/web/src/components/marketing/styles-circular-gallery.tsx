@@ -31,7 +31,7 @@ export function StylesCircularGallery({ reels }: { reels: ReelData[] }) {
           wave={0.85}
           fadeEdges={0.12}
           shadow={0.18}
-          textColor="#09133a"
+          textColor="#0b0b0c"
           font="500 26px Space Grotesk"
           fontUrl="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap"
           scrollSpeed={2}
@@ -41,7 +41,7 @@ export function StylesCircularGallery({ reels }: { reels: ReelData[] }) {
           intro
         />
       </div>
-      <p className="mt-3 text-center text-[13.5px] text-[#2f467d]">
+      <p className="mt-3 text-center text-[13.5px] text-muted-foreground">
         Drag or scroll the loop, or click any video to watch full-size with sound.
       </p>
     </div>

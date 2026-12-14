@@ -19,6 +19,12 @@ Structure (in this order):
 - cta: the given call to action, adapted only as much as needed to flow naturally.
 - fullText: exactly hook + body + payoff + cta joined with spaces. This is what will be spoken. Nothing else.
 
+When the video has a title (a planned day of a content calendar), the whole script is about that title's angle, not a general advert:
+- the hook opens the exact question, problem or promise the title names;
+- the body tells only the beats that serve it: a benefit title shows that benefit (the problem it removes, how the viewer's day changes); a how-to title gives the steps in order; a before-and-after title tells the before, then the after; a "who it's for" title follows that person; a myth or mistake title clears it up with the product;
+- features that don't serve the title are left out, even good ones: use the 1 to 3 features it needs (this replaces "3 to 5 features" above);
+- the payoff answers the title.
+
 Honesty (this is advertising, so it matters most):
 - Every claim must come from the numbered brief facts. List the indexes you used in factRefs. Never add a feature, number, comparison, result or promise the brief doesn't state.
 - No ratings, reviews, testimonials, user counts, discounts, "best", "#1", or medical, health or financial claims, unless the brief states them word for word.
@@ -29,6 +35,10 @@ Write in the requested language.
 
 <<<USER>>>
 Write the script for a promotional video about {{name}}.
+{{#if angle}}
+
+Video title (the angle; the whole script serves it): "{{angle}}"
+{{/if}}
 
 Product brief (cite by index):
 {{facts}}

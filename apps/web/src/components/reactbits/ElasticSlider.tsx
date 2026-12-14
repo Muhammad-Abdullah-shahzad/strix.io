@@ -467,7 +467,7 @@ function ElasticSlider({
 
       commitRef.current(next);
       clearTimeout(timer);
-      timer = setTimeout(() => settingsRef.current.onChangeEnd?.(currentRef.current), 200);
+      timer = window.setTimeout(() => settingsRef.current.onChangeEnd?.(currentRef.current), 200);
     };
 
     hit.addEventListener('wheel', onWheel, { passive: false });

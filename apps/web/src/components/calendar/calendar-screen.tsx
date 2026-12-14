@@ -181,7 +181,7 @@ function Calendar({ view }: { view: CalendarView }) {
       <section
         aria-label="The next 30 days"
         className={cn(
-          "flex flex-col rounded-[22px] border border-border bg-white p-3 shadow-[0_1px_2px_rgb(27_18_12/3%),0_12px_32px_-22px_rgb(27_18_12/16%)] lg:flex-1",
+          "flex flex-col rounded-[22px] border border-border bg-white p-3 shadow-[0_1px_2px_rgb(11_20_48/3%),0_12px_32px_-22px_rgb(11_20_48/16%)] lg:flex-1",
           planning && "pointer-events-none",
         )}
       >

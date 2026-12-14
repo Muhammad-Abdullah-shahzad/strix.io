@@ -30,6 +30,16 @@
       ],
       "port": 3200,
       "url": "http://127.0.0.1:3200"
+    },
+    {
+      "name": "engine",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@strix/engine",
+        "dev"
+      ],
+      "port": 8787
     }
   ]
 }

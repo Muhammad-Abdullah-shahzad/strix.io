@@ -68,7 +68,7 @@ export function DayPanel({
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-[rgb(251_248_245/0.55)] backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-[rgb(243_247_255/0.55)] backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -77,7 +77,7 @@ export function DayPanel({
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content asChild forceMount aria-describedby={undefined}>
               <motion.aside
-                className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-border bg-white shadow-[0_0_60px_-20px_rgb(27_18_12/0.35)] outline-none sm:w-[440px] sm:rounded-l-[22px]"
+                className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-border bg-white shadow-[0_0_60px_-20px_rgb(11_20_48/0.35)] outline-none sm:w-[440px] sm:rounded-l-[22px]"
                 initial={reduce ? { opacity: 0 } : { x: "100%" }}
                 animate={reduce ? { opacity: 1 } : { x: 0 }}
                 exit={reduce ? { opacity: 0 } : { x: "100%" }}
@@ -85,7 +85,7 @@ export function DayPanel({
               >
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(120%_100%_at_70%_0%,rgb(237_114_7/0.16),transparent_70%)]"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(120%_100%_at_70%_0%,rgb(35_80_255/0.16),transparent_70%)]"
                 />
                 {date && (
                   <AnimatePresence mode="wait" initial={false}>
@@ -158,7 +158,7 @@ function PanelHead({
       <DialogPrimitive.Close asChild>
         <button
           type="button"
-          className="-mr-2 rounded-full px-3 py-1.5 text-[13px] font-semibold text-muted-foreground outline-none transition-colors hover:bg-sand/60 hover:text-foreground focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.3)]"
+          className="-mr-2 rounded-full px-3 py-1.5 text-[13px] font-semibold text-muted-foreground outline-none transition-colors hover:bg-sand/60 hover:text-foreground focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.3)]"
         >
           Close
         </button>

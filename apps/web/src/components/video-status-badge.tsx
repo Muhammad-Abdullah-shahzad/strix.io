@@ -68,7 +68,7 @@ export const TONE_COLOR: Record<Tone, string> = {
   success: "var(--success)",
   warning: "var(--warning)",
   danger: "var(--destructive)",
-  muted: "rgb(27 18 12 / 26%)",
+  muted: "rgb(11 20 48 / 26%)",
 };
 
 const TEXT: Record<Tone, string> = {

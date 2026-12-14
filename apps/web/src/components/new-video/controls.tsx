@@ -58,7 +58,7 @@ export function Token({
         className="absolute inset-x-[7px] bottom-[5px] h-[2px] origin-left rounded-full"
         initial={false}
         animate={{
-          backgroundColor: invalid ? "#D42A1E" : open ? "#ED7207" : "rgba(237,114,7,.45)",
+          backgroundColor: invalid ? "#D42A1E" : open ? "#2350ff" : "rgba(237,114,7,.45)",
           scaleX: open || invalid ? 1 : 0.86,
           height: open || invalid ? 3 : 2,
         }}
@@ -206,7 +206,7 @@ export function TextLine({
       {...props}
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-11 w-full rounded-[12px] bg-card px-3.5 text-[15px] text-foreground shadow-[0_1px_2px_rgb(27_18_12/4%)] ring-1 ring-input outline-none",
+        "h-11 w-full rounded-[12px] bg-card px-3.5 text-[15px] text-foreground shadow-[0_1px_2px_rgb(11_20_48/4%)] ring-1 ring-input outline-none",
         "transition-[box-shadow,background-color] duration-200 placeholder:text-muted-foreground/55",
         "hover:ring-foreground/25 focus:ring-2 focus:ring-orange/70",
         "aria-invalid:ring-2 aria-invalid:ring-destructive/70",

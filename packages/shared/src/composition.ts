@@ -5,6 +5,7 @@ import { WordTimingSchema } from "./pipeline";
 import { HostPoseSchema } from "./host";
 import { CastMemberSchema, StageSchema } from "./cartoon";
 import { StoryLookSchema } from "./input";
+import { ProductFormSchema } from "./product";
 
 /** Colours and fonts for one video. packages/video owns the look; the engine only picks a palette. */
 export const ThemeSchema = z.object({
@@ -30,6 +31,8 @@ export type Theme = z.infer<typeof ThemeSchema>;
 export const ProductVisualSchema = z.object({
   name: z.string(),
   price: z.string().nullable(),
+  /** How the 3D story looks draw the product (held, on its stand, on a screen). */
+  form: ProductFormSchema.default("box"),
   images: z.array(
     z.object({
       id: z.string().regex(/^p[1-8]$/),

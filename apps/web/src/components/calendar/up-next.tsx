@@ -53,7 +53,7 @@ export function UpNext({
           ))}
         </ol>
       ) : (
-        <div className="flex flex-1 flex-col justify-center rounded-[14px] bg-[#fbf6f0] px-4">
+        <div className="flex flex-1 flex-col justify-center rounded-[14px] bg-[#f3f7ff] px-4">
           <p className="text-[14px] font-semibold text-foreground">Nothing planned yet.</p>
           <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
             Paste a product link on the right and Strix fills the days, or click any day above to add one.
@@ -92,9 +92,9 @@ function Row({
         type="button"
         onClick={() => onOpen(entry.date)}
         className={cn(
-          "flex h-full w-full flex-col justify-center gap-1.5 rounded-[14px] border px-3.5 py-2 text-left outline-none transition-[border-color,box-shadow,background-color] duration-200 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)]",
+          "flex h-full w-full flex-col justify-center gap-1.5 rounded-[14px] border px-3.5 py-2 text-left outline-none transition-[border-color,box-shadow,background-color] duration-200 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]",
           lead
-            ? "border-orange/35 bg-[linear-gradient(120deg,#ffe6cc,#ffd9b0)] hover:border-orange/60"
+            ? "border-orange/35 bg-[linear-gradient(120deg,#d6e4ff,#c4d8fe)] hover:border-orange/60"
             : "border-border bg-white hover:border-orange/40",
         )}
       >
@@ -103,10 +103,10 @@ function Row({
           <StatusMark status={entry.status} className={cn("shrink-0", lead && "rounded-full bg-white/80 px-2 py-0.5")} />
         </span>
         <span className="flex min-w-0 items-center gap-1.5 text-foreground">
-          <span className={cn(CHIP, lead ? "bg-white/65" : "bg-[#f6efe7]")}>
+          <span className={cn(CHIP, lead ? "bg-white/65" : "bg-[#eaf1ff]")}>
             {entry.date === today ? "Today" : `${w.short} ${w.number}`}, {timeWords(timeOf(entry, view.settings))}
           </span>
-          <span className={cn(CHIP, "min-w-0", lead ? "bg-white/65" : "bg-[#f6efe7]")}>
+          <span className={cn(CHIP, "min-w-0", lead ? "bg-white/65" : "bg-[#eaf1ff]")}>
             <StyleTag style={styleOf(entry, view.settings)} />
           </span>
           {entry.productUrl && <span className={cn(CHIP, "bg-orange text-ink")}>Product</span>}

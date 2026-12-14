@@ -12,7 +12,7 @@ import { pageIdle } from "./clip";
 
 const Aurora = dynamic(() => import("@/components/reactbits/Aurora"), { ssr: false });
 
-const COLORS = ["#0ea5e9", "#1e3fd8", "#38bdf8", "#2563eb", "#0ea5e9"];
+const COLORS = ["#1d50c0", "#2350ff", "#3d7bff", "#86b4ff", "#1d50c0"];
 
 const EDGES = "linear-gradient(180deg, #000 0%, #000 60%, transparent 100%)";
 

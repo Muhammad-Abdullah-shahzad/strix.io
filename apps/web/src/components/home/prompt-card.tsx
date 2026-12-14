@@ -94,7 +94,7 @@ export function PromptCard({
   };
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_30px_70px_-30px_rgb(120_45_0/45%),var(--shadow-lift)] transition-shadow duration-300 has-[textarea:focus]:shadow-[0_0_0_2px_rgb(237_114_7/55%),0_30px_70px_-30px_rgb(120_45_0/45%)]">
+    <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_30px_70px_-30px_rgb(8_32_88/45%),var(--shadow-lift)] transition-shadow duration-300 has-[textarea:focus]:shadow-[0_0_0_2px_rgb(35_80_255/55%),0_30px_70px_-30px_rgb(8_32_88/45%)]">
       <form ref={form} onSubmit={submit} noValidate className="p-2">
         <label htmlFor="home-topic" className="sr-only">
           {question}

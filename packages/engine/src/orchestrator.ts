@@ -275,8 +275,8 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     const storyboardPromise: Promise<StoryboardOutput | null> = !story
       ? Promise.resolve(null)
       : keepText
-        ? keptStep<StoryboardOutput>(ctx, "storyboard").then((s) => s ?? storyboardStep(ctx, plan, script))
-        : storyboardStep(ctx, plan, script);
+        ? keptStep<StoryboardOutput>(ctx, "storyboard").then((s) => s ?? storyboardStep(ctx, plan, script, brief))
+        : storyboardStep(ctx, plan, script, brief);
     storyboardPromise.catch(() => undefined);
 
     await audioReady;

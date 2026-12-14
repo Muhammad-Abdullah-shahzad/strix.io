@@ -96,7 +96,7 @@ export function NicheStep({
                 "relative h-12 rounded-full px-5 text-[17px] ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange",
                 on
                   ? "text-foreground ring-transparent"
-                  : "bg-card text-muted-foreground shadow-[0_1px_2px_rgb(27_18_12/0.05)] ring-border hover:text-foreground hover:ring-orange/40",
+                  : "bg-card text-muted-foreground shadow-[0_1px_2px_rgb(11_20_48/0.05)] ring-border hover:text-foreground hover:ring-orange/40",
               )}
             >
               {on && (

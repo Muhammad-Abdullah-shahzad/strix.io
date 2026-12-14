@@ -151,15 +151,15 @@ export function MonthGrid({ weeks, entries, settings, planning, writing, fresh, 
                   className={cn(
                     "group relative flex min-h-0 cursor-pointer flex-col rounded-[12px] border bg-white px-2 pt-1.5 pb-1.5 text-left outline-none [container-type:size]",
                     "transition-[border-color,box-shadow,background-color] duration-200",
-                    "focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(237_114_7/0.22)]",
+                    "focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]",
                     d.past
-                      ? "border-border/60 bg-[#fdfbf9]"
-                      : "border-border hover:border-orange/40 hover:shadow-[0_8px_22px_-16px_rgb(27_18_12/0.35)]",
+                      ? "border-border/60 bg-[#f8faff]"
+                      : "border-border hover:border-orange/40 hover:shadow-[0_8px_22px_-16px_rgb(11_20_48/0.35)]",
                     d.beyond && !entry && "opacity-60",
-                    openDate === d.date && "border-orange shadow-[0_0_0_3px_rgb(237_114_7/0.16)]",
+                    openDate === d.date && "border-orange shadow-[0_0_0_3px_rgb(35_80_255/0.16)]",
                     isOver &&
                       (dropOk
-                        ? "border-orange bg-orange-soft/40 shadow-[0_0_0_3px_rgb(237_114_7/0.25)]"
+                        ? "border-orange bg-orange-soft/40 shadow-[0_0_0_3px_rgb(35_80_255/0.25)]"
                         : "border-destructive/60 bg-destructive/5"),
                   )}
                 >
@@ -205,7 +205,7 @@ export function MonthGrid({ weeks, entries, settings, planning, writing, fresh, 
                       whileDrag={{
                         scale: 1.05,
                         rotate: -1.2,
-                        boxShadow: "0 18px 40px -16px rgb(27 18 12 / 0.45)",
+                        boxShadow: "0 18px 40px -16px rgb(11 20 48 / 0.45)",
                       }}
                       onDragStart={() => {
                         dragged.current = true;

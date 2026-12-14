@@ -12,7 +12,7 @@ export function FaqList({ items }: { items: ReadonlyArray<{ q: string; a: string
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
   return (
-    <ul className="divide-y divide-[rgb(30_63_216/12%)] border-y border-[rgb(30_63_216/12%)]">
+    <ul className="divide-y divide-[rgb(35_80_255/12%)] border-y border-[rgb(35_80_255/12%)]">
       {items.map((item, i) => {
         const on = open === i;
         const btn = `${base}-q${i}`;
@@ -28,14 +28,14 @@ export function FaqList({ items }: { items: ReadonlyArray<{ q: string; a: string
                 onClick={() => setOpen(on ? null : i)}
                 className="group flex w-full items-center justify-between gap-6 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange"
               >
-                <span className={cn("display text-[clamp(20px,2vw,26px)] leading-snug transition-colors duration-300", on ? "text-[#09133a]" : "text-[#2f467d] group-hover:text-[#09133a]")}>
+                <span className={cn("display text-[clamp(20px,2vw,26px)] leading-snug transition-colors duration-300", on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
                   {item.q}
                 </span>
                 <span
                   aria-hidden
                   className={cn(
                     "relative grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-300",
-                    on ? "rotate-180 bg-[#1e3fd8] text-[#f6f8ff]" : "bg-[#e8f1ff] text-[#09133a] group-hover:bg-[#a5d8ff]",
+                    on ? "rotate-180 bg-primary text-white" : "bg-muted text-foreground group-hover:bg-orange-soft",
                   )}
                 >
                   <span className="absolute h-[2px] w-3.5 rounded-full bg-current" />
