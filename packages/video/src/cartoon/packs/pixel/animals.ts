@@ -23,11 +23,31 @@ export type AnimalInput = {
 const G = { w: 48, h: 48, ox: 24, oy: 40 };
 const layer = () => new Grid(G.w, G.h, G.ox, G.oy);
 
-type Beh = { dy: number; crouch: number; headDy: number; tail: number; legs: number; sit: boolean; limb: "none" | "up" | "out" | "both"; eyes: "open" | "wide" | "closed" | "happy" | "half"; mouth: boolean };
+type Beh = {
+  dy: number;
+  crouch: number;
+  headDy: number;
+  tail: number;
+  legs: number;
+  sit: boolean;
+  limb: "none" | "up" | "out" | "both";
+  eyes: "open" | "wide" | "closed" | "happy" | "half";
+  mouth: boolean;
+};
 
 function behaviour(a: AnimalInput): Beh {
   const { action, t, gait, gaitTick } = a;
-  const b: Beh = { dy: 0, crouch: 0, headDy: 0, tail: Math.floor(t / 3) % 2, legs: 0, sit: false, limb: "none", eyes: "open", mouth: a.mouth > 0 };
+  const b: Beh = {
+    dy: 0,
+    crouch: 0,
+    headDy: 0,
+    tail: Math.floor(t / 3) % 2,
+    legs: 0,
+    sit: false,
+    limb: "none",
+    eyes: "open",
+    mouth: a.mouth > 0,
+  };
   if (gait) {
     b.legs = 1 + (Math.floor(gaitTick) % 4);
     b.dy = gait === "run" && gaitTick % 2 === 1 ? -1 : 0;
@@ -72,7 +92,14 @@ function behaviour(a: AnimalInput): Beh {
       break;
     case "nod":
     case "bow":
-      b.headDy = action === "bow" ? (t % 24 > 4 && t % 24 < 16 ? 2 : 0) : t % 14 === 1 || t % 14 === 2 || t % 14 === 5 ? 1 : 0;
+      b.headDy =
+        action === "bow"
+          ? t % 24 > 4 && t % 24 < 16
+            ? 2
+            : 0
+          : t % 14 === 1 || t % 14 === 2 || t % 14 === 5
+            ? 1
+            : 0;
       break;
     case "sit":
     case "think":
@@ -161,7 +188,11 @@ function quadruped(a: AnimalInput, kind: "dog" | "cat"): Grid {
   const b = behaviour(a);
   const fur = ramp(HAIR[a.member.hairColor]);
   const furFar = cid(mix(HAIR[a.member.hairColor].d, INK, 0.25));
-  const muzzle = cid(a.member.hairColor === "white" || a.member.hairColor === "blonde" ? lighten(HAIR[a.member.hairColor].l, 0.4) : mix(HAIR[a.member.hairColor].l, "#F4E6D0", 0.55));
+  const muzzle = cid(
+    a.member.hairColor === "white" || a.member.hairColor === "blonde"
+      ? lighten(HAIR[a.member.hairColor].l, 0.4)
+      : mix(HAIR[a.member.hairColor].l, "#F4E6D0", 0.55),
+  );
   const collar = ramp(CLOTH[a.member.outfitColor]);
   const dog = kind === "dog";
   const legH = dog ? 4 : 3;
@@ -267,7 +298,8 @@ function quadruped(a: AnimalInput, kind: "dog" | "cat"): Grid {
       a0++;
       a1--;
     }
-    for (let x = a0; x <= a1; x++) g.set(x, y, r === bodyH - 1 ? fur.d : r === 1 && x < x0 + 5 ? fur.l : fur.b);
+    for (let x = a0; x <= a1; x++)
+      g.set(x, y, r === bodyH - 1 ? fur.d : r === 1 && x < x0 + 5 ? fur.l : fur.b);
   }
   if (b.sit) {
     // haunch on the ground
@@ -440,7 +472,8 @@ function owl(a: AnimalInput): Grid {
       for (let y = top + 6; y <= top + 14; y++) g.set(wx, y, Fd);
       g.set(wx + (side < 0 ? -1 : 1), top + 12, Fd);
     } else if (mode === "out") {
-      for (let i = 0; i < 5; i++) g.rect(wx + side * i, top + 7 + Math.floor(i / 2), 1, 4 - Math.floor(i / 2), i % 2 ? Fd : F);
+      for (let i = 0; i < 5; i++)
+        g.rect(wx + side * i, top + 7 + Math.floor(i / 2), 1, 4 - Math.floor(i / 2), i % 2 ? Fd : F);
     } else {
       for (let i = 0; i < 6; i++) g.rect(wx + side * Math.floor(i / 2), top + 6 - i, 2, 2, i % 2 ? Fd : F);
     }
@@ -510,7 +543,8 @@ function owl(a: AnimalInput): Grid {
   }
   if (a.member.headwear !== "none") {
     const gold = ramp(MAT.gold);
-    if (a.member.headwear === "crown") g.stamp(["Y.Y.Y", "GGGGG", "ggggg"], x0 + 4, top - 1, { Y: gold.l, G: gold.b, g: gold.d });
+    if (a.member.headwear === "crown")
+      g.stamp(["Y.Y.Y", "GGGGG", "ggggg"], x0 + 4, top - 1, { Y: gold.l, G: gold.b, g: gold.d });
     else {
       const c = ramp(CLOTH[a.member.outfitColor]);
       g.stamp([".CCCC.", "CCCCCC", "cccccccc".slice(0, 6)], x0 + 3, top - 1, { C: c.b, c: c.d });
@@ -529,14 +563,32 @@ function owl(a: AnimalInput): Grid {
  * Head boxes follow the drawing code above (dog head 11×7 at body top − 4, cat 9×8 at body top − 5, bird
  * head disc 6×5, owl head = the top 10 rows of its body).
  */
-export type AnimalMarks = { top: number; cy: number; x: number; r: number; mouth: number; hand: number; half: number };
+export type AnimalMarks = {
+  top: number;
+  cy: number;
+  x: number;
+  r: number;
+  mouth: number;
+  hand: number;
+  half: number;
+};
 const MARKS = new Map<string, AnimalMarks>();
 
 export function animalMarks(member: CastMember): AnimalMarks {
   const key = [member.kind, member.headwear, member.accessory].join("|");
   const hit = MARKS.get(key);
   if (hit) return hit;
-  const g = drawAnimal({ member, view: "side", action: "idle", t: 0, gait: null, gaitTick: 0, expression: "neutral", mouth: 0, blink: false });
+  const g = drawAnimal({
+    member,
+    view: "side",
+    action: "idle",
+    t: 0,
+    gait: null,
+    gaitTick: 0,
+    expression: "neutral",
+    mouth: 0,
+    blink: false,
+  });
   let top = 0;
   let minX = 0;
   let maxX = 0;

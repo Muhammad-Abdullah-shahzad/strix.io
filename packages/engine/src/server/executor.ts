@@ -31,15 +31,25 @@ export function createExecutor(cfg: EngineConfig, db: DB): JobExecutor {
       case "regen-scene": {
         // The script and scenes stay exactly as they are; only this scene's visual or staging changes.
         const applied = async () => {
-          await db.update(jobs).set({ paramsJson: { ...p, regenApplied: true } }).where(eq(jobs.id, job.id));
+          await db
+            .update(jobs)
+            .set({ paramsJson: { ...p, regenApplied: true } })
+            .where(eq(jobs.id, job.id));
         };
         // CLI regen jobs (retried here) record regenScenes instead of scene.
         const regenScenes = p.scene !== undefined ? [p.scene] : (p.regenScenes ?? []);
-        await generate({ ...base, keepText: true, ...(p.regenApplied ? {} : { regenScenes, onRegenApplied: applied }) });
+        await generate({
+          ...base,
+          keepText: true,
+          ...(p.regenApplied ? {} : { regenScenes, onRegenApplied: applied }),
+        });
         return;
       }
       case "edit-scene": {
-        const plan = applySceneEdit(dir, style, p.scene ?? 0, { narration: p.narration, onScreenText: p.onScreenText });
+        const plan = applySceneEdit(dir, style, p.scene ?? 0, {
+          narration: p.narration,
+          onScreenText: p.onScreenText,
+        });
         if (plan) {
           bus.emitEvent({
             type: "log",
@@ -49,7 +59,10 @@ export function createExecutor(cfg: EngineConfig, db: DB): JobExecutor {
           });
           await db
             .update(scenesTable)
-            .set({ regeneratedCount: sql`${scenesTable.regeneratedCount} + 1`, ...(plan.narration !== null ? { narration: plan.narration } : {}) })
+            .set({
+              regeneratedCount: sql`${scenesTable.regeneratedCount} + 1`,
+              ...(plan.narration !== null ? { narration: plan.narration } : {}),
+            })
             .where(and(eq(scenesTable.videoId, job.videoId), eq(scenesTable.idx, plan.index)));
         }
         await generate({ ...base, keepText: true });
@@ -59,7 +72,12 @@ export function createExecutor(cfg: EngineConfig, db: DB): JobExecutor {
         if (!p.voice) throw new Error("No voice given");
         const input = applyVoiceSwap(dir, p.voice);
         await db.update(videos).set({ inputJson: input }).where(eq(videos.id, job.videoId));
-        bus.emitEvent({ type: "log", jobId: job.videoId, level: "info", message: `Voice: ${p.voice.voiceId} at ${p.voice.speed}× (script and scenes unchanged)` });
+        bus.emitEvent({
+          type: "log",
+          jobId: job.videoId,
+          level: "info",
+          message: `Voice: ${p.voice.voiceId} at ${p.voice.speed}× (script and scenes unchanged)`,
+        });
         await generate({ ...base, keepText: true });
         return;
       }

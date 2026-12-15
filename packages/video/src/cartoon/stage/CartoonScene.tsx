@@ -12,7 +12,14 @@ import { cameraAt, keepInView, STATIC_CAMERA, toScreen, type CameraContext } fro
 import { guardShot, shotCamera, type ShotCameraInput, type ShotView, type StageShot } from "./shotCamera";
 import { faceRect, planStage, seedOf, type ActorPlan, type StagePlan } from "./plan";
 import { actorNow, travelFrames, World } from "./World";
-import { BubbleView, bubbleGeom, chooseBubble, measureBubble, type HeadAnchor, type Obstacle } from "./Bubble";
+import {
+  BubbleView,
+  bubbleGeom,
+  chooseBubble,
+  measureBubble,
+  type HeadAnchor,
+  type Obstacle,
+} from "./Bubble";
 import { chipText, OverlayCard, SkyDim } from "./OverlayCard";
 import { setLighting } from "../sets";
 
@@ -32,11 +39,25 @@ const rectToScreen = (r: Rect, cam: Camera, w: number, h: number): Rect => {
   return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
 };
 
-function headAnchor(a: ActorPlan, x: number, facing: string, cam: Camera, w: number, h: number, groundY: number): HeadAnchor {
+function headAnchor(
+  a: ActorPlan,
+  x: number,
+  facing: string,
+  cam: Camera,
+  w: number,
+  h: number,
+  groundY: number,
+): HeadAnchor {
   const dir = facing === "left" ? -1 : facing === "right" ? 1 : 0;
   const p = toScreen(cam, w, h, x + dir * a.geo.x, groundY + a.geo.top);
   const c = toScreen(cam, w, h, x, groundY + a.geo.cy);
-  return { x: p.x, top: p.y, cy: c.y, r: a.geo.r * cam.zoom, lean: dir !== 0 ? (dir as -1 | 1) : p.x < w / 2 ? 1 : -1 };
+  return {
+    x: p.x,
+    top: p.y,
+    cy: c.y,
+    r: a.geo.r * cam.zoom,
+    lean: dir !== 0 ? (dir as -1 | 1) : p.x < w / 2 ? 1 : -1,
+  };
 }
 
 /** Camera context of a scene's establishing shot (focus follows the first speaking actor, else the first with a bubble). */
@@ -78,7 +99,26 @@ export const StageLayers: React.FC<{
   expressionOf?: (a: ActorPlan) => Expression;
   /** Drawn between the backdrop and the actors (e.g. the sky dim behind an overlay card). */
   behind?: React.ReactNode;
-}> = ({ stage, plan, pack, cam, worldCam, sf, theme, seed, frame, absFrame, fps, durationInFrames, width, height, mouthOf, blinkOf, expressionOf, behind }) => {
+}> = ({
+  stage,
+  plan,
+  pack,
+  cam,
+  worldCam,
+  sf,
+  theme,
+  seed,
+  frame,
+  absFrame,
+  fps,
+  durationInFrames,
+  width,
+  height,
+  mouthOf,
+  blinkOf,
+  expressionOf,
+  behind,
+}) => {
   const shadowId = `stage-shadow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { SetBackdrop, SetForeground } = pack;
   const setProps: SetProps = {
@@ -145,14 +185,29 @@ export type CartoonSceneProps = {
  * depend only on this scene (and whether the previous one shares its set), its words, the voice levels,
  * global props and the absolute frame.
  */
-export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, pack, theme, cl, seed, words, voiceLevels, brandHandle, newSet = true }) => {
+export const CartoonScene: React.FC<CartoonSceneProps> = ({
+  scene,
+  stage,
+  cast,
+  pack,
+  theme,
+  cl,
+  seed,
+  words,
+  voiceLevels,
+  brandHandle,
+  newSet = true,
+}) => {
   const frame = useSceneFrame();
   const { fps, width, height } = useVideoConfig();
   const dur = scene.durationInFrames;
   const abs = scene.startFrame + frame;
   const u = cl.layout.scale;
   const sf: StageFrame = stage.overlay ? cl.withOverlay : cl.plain;
-  const plan = useMemo(() => planStage(stage, cast, sf, seed, scene.index, fps, pack), [stage, cast, sf, seed, scene.index, fps, pack]);
+  const plan = useMemo(
+    () => planStage(stage, cast, sf, seed, scene.index, fps, pack),
+    [stage, cast, sf, seed, scene.index, fps, pack],
+  );
   const landscape = cl.layout.orientation === "landscape";
   const pace: ShotPace = landscape ? "calm" : "fast";
   const shots = useMemo(
@@ -189,7 +244,12 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
   const camCtx = useMemo(() => cameraContext(stage, plan, width, height), [stage, plan, width, height]);
   const [view, tightView] = useMemo((): [ShotView, ShotView] => {
     const side = stage.overlay && cl.withOverlay.side === "right";
-    const tight = { x0: 0, x1: side ? cl.withOverlay.card.x - height * 0.012 : width, y0: sf.bubbleSafe.y, y1: plan.groundY };
+    const tight = {
+      x0: 0,
+      x1: side ? cl.withOverlay.card.x - height * 0.012 : width,
+      y0: sf.bubbleSafe.y,
+      y1: plan.groundY,
+    };
     return [chipRect ? { ...tight, y0: chipRect.y + chipRect.height + 10 * u } : tight, tight];
   }, [stage.overlay, cl.withOverlay, chipRect, sf, plan, width, height, u]);
   // The chip (onScreenText without a card) shows on wide, medium and low shots; close-ups and inserts drop it.
@@ -212,13 +272,18 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
     () =>
       shots.map((shot) =>
         guardShot(shot, shotInput, {
-          obstacles: (fr) => [cl.caption, ...(stage.overlay ? [cl.withOverlay.card] : []), ...(chipRect && chipShown(fr) ? [chipRect] : [])],
+          obstacles: (fr) => [
+            cl.caption,
+            ...(stage.overlay ? [cl.withOverlay.card] : []),
+            ...(chipRect && chipShown(fr) ? [chipRect] : []),
+          ],
         }),
       ),
     // shotInput's functions are pure in the deps below.
     [shots, plan, view, tightView, camCtx, chipRect, cl, stage, width, height, fps, dur, pack.pixelGrid],
   );
-  const shotOn = (f: number): StageShot => stageShots.find((s) => f >= s.from && f < s.to) ?? (stageShots[stageShots.length - 1] as StageShot);
+  const shotOn = (f: number): StageShot =>
+    stageShots.find((s) => f >= s.from && f < s.to) ?? (stageShots[stageShots.length - 1] as StageShot);
   const chipOn = (f: number) => chipShown(shotOn(f).framing);
   const camAt = (f: number) => shotCamera(shotOn(f), f, shotInput);
   const worldCam = worldCamAt(frame);
@@ -226,7 +291,10 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
 
   // Bubbles: each picks a placement once (when it is fully in), then follows its actor's head.
   const bubbleActors = useMemo(
-    () => plan.actors.filter((a) => a.actor.bubble).sort((a, b) => Number(b.actor.speaking) - Number(a.actor.speaking) || a.markX - b.markX),
+    () =>
+      plan.actors
+        .filter((a) => a.actor.bubble)
+        .sort((a, b) => Number(b.actor.speaking) - Number(a.actor.speaking) || a.markX - b.markX),
     [plan],
   );
   const tail = Math.max(24 * u, plan.personPx * 0.06);
@@ -270,7 +338,15 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
           if (stage.overlay) obstacles.push({ rect: cl.withOverlay.card, weight: 6 });
           for (const o of plan.actors) {
             const on = actorNow(o, ref, fps, dur, wc, width, height);
-            obstacles.push({ rect: rectToScreen(faceRect({ ...o, markX: on.x, facing: on.facing }, plan.groundY), camRef, width, height), weight: o === a ? 3 : 2 });
+            obstacles.push({
+              rect: rectToScreen(
+                faceRect({ ...o, markX: on.x, facing: on.facing }, plan.groundY),
+                camRef,
+                width,
+                height,
+              ),
+              weight: o === a ? 3 : 2,
+            });
           }
           const g = chooseBubble(size, head, sf.bubbleSafe, tail, obstacles);
           boxes.push(g.box);
@@ -279,7 +355,23 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
         return placed;
       }),
     // camAt/worldCamAt are pure functions of the deps below.
-    [stageShots, bubbleSizes, view, tightView, camCtx, chipRect, stage, plan, cl.withOverlay.card, sf, tail, fps, dur, width, height],
+    [
+      stageShots,
+      bubbleSizes,
+      view,
+      tightView,
+      camCtx,
+      chipRect,
+      stage,
+      plan,
+      cl.withOverlay.card,
+      sf,
+      tail,
+      fps,
+      dur,
+      width,
+      height,
+    ],
   );
   const shotIndex = Math.max(0, stageShots.indexOf(shotOn(frame)));
 
@@ -302,7 +394,11 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
         height={height}
         mouthOf={(a) => (a.actor.speaking ? level : 0)}
         blinkOf={(a) => blinkAt(abs, fps, seedOf(`blink:${seed}:${a.member.id}`))}
-        behind={stage.overlay ? <SkyDim card={cl.withOverlay.card} side={cl.withOverlay.side} width={width} height={height} /> : null}
+        behind={
+          stage.overlay ? (
+            <SkyDim card={cl.withOverlay.card} side={cl.withOverlay.side} width={width} height={height} />
+          ) : null
+        }
       />
       {bubbleSizes.map(({ a, size, popAt, leaveAt }, bi) => {
         const placement = placements[shotIndex]?.[bi];
@@ -310,7 +406,13 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
         const out = leaveAt !== null ? lerp(frame, [leaveAt, leaveAt + 5], [1, 0]) : 1;
         if (out <= 0) return null;
         const now = actorNow(a, frame, fps, dur, worldCam, width, height);
-        const g = bubbleGeom(placement.candidate, size, headAnchor(a, now.x, now.facing, cam, width, height, plan.groundY), sf.bubbleSafe, tail);
+        const g = bubbleGeom(
+          placement.candidate,
+          size,
+          headAnchor(a, now.x, now.facing, cam, width, height, plan.groundY),
+          sf.bubbleSafe,
+          tail,
+        );
         const kind = a.actor.bubble?.kind ?? "say";
         return (
           <BubbleView
@@ -328,7 +430,16 @@ export const CartoonScene: React.FC<CartoonSceneProps> = ({ scene, stage, cast, 
         );
       })}
       {stage.overlay ? (
-        <OverlayCard scene={scene} theme={theme} layout={cl.layout} card={cl.withOverlay.card} seed={seed} brandHandle={brandHandle} frame={frame} fps={fps} />
+        <OverlayCard
+          scene={scene}
+          theme={theme}
+          layout={cl.layout}
+          card={cl.withOverlay.card}
+          seed={seed}
+          brandHandle={brandHandle}
+          frame={frame}
+          fps={fps}
+        />
       ) : chipRect && text && chipOn(frame) ? (
         <div
           style={{
@@ -367,9 +478,16 @@ export const CartoonStill: React.FC<{
 }> = ({ stage, cast, pack, theme, sf, seed, width, height, at = 54 }) => {
   const fps = 30;
   const dur = 150;
-  const plan = useMemo(() => planStage({ ...stage, overlay: false }, cast, sf, seed, 0, fps, pack), [stage, cast, sf, seed, pack]);
+  const plan = useMemo(
+    () => planStage({ ...stage, overlay: false }, cast, sf, seed, 0, fps, pack),
+    [stage, cast, sf, seed, pack],
+  );
   // Frame the actors inside the stage band (landscape: clear of the title on the left).
-  const cam = keepInView(STATIC_CAMERA, { width, keep: plan.keep, view: { x0: Math.max(0, sf.band.x0), x1: Math.min(width, sf.band.x1) } });
+  const cam = keepInView(STATIC_CAMERA, {
+    width,
+    keep: plan.keep,
+    view: { x0: Math.max(0, sf.band.x0), x1: Math.min(width, sf.band.x1) },
+  });
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <StageLayers

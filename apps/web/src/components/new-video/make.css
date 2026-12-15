@@ -1,0 +1,26 @@
+/* Make (make-screen.tsx): the greeting's first line, in Strix blue, with a light that sweeps across it
+   once as it arrives (Gemini's gradient greeting, in our colour). */
+@keyframes make-greet-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.make-greet {
+  background-image: linear-gradient(100deg, #2350ff 0%, #2350ff 30%, #8fb0ff 50%, #2350ff 70%, #4f78ff 100%);
+  background-size: 260% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: make-greet-sweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .make-greet {
+    animation: none;
+  }
+}

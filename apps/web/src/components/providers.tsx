@@ -21,7 +21,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
           staleTime: 10_000,
           refetchOnWindowFocus: false,
           // Don't hammer an engine that isn't running; the shell shows the offline state.
-          retry: (count, err) => !(err instanceof ApiRequestError && (err.offline || err.status < 500)) && count < 2,
+          retry: (count, err) =>
+            !(err instanceof ApiRequestError && (err.offline || err.status < 500)) && count < 2,
         },
       },
     });
@@ -29,9 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   });
   return (
     <QueryClientProvider client={client}>
-      <TooltipProvider delayDuration={300}>
-        {children}
-      </TooltipProvider>
+      <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
     </QueryClientProvider>
   );
 }

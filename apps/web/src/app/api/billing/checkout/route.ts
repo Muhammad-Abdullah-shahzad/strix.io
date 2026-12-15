@@ -9,8 +9,16 @@ export function POST(req: Request) {
   return withUser(req, async (user, db) => {
     const body = await readBody(req, CheckoutRequestSchema);
     const provider = paymentProvider();
-    const checkout = await provider.createCheckout({ userId: user.id, email: user.email, interval: body.interval });
-    await recordEvent(db, user.id, "checkout_started", { plan: body.plan, interval: body.interval, provider: provider.id });
+    const checkout = await provider.createCheckout({
+      userId: user.id,
+      email: user.email,
+      interval: body.interval,
+    });
+    await recordEvent(db, user.id, "checkout_started", {
+      plan: body.plan,
+      interval: body.interval,
+      provider: provider.id,
+    });
     return json(checkout);
   });
 }

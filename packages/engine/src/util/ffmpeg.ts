@@ -21,13 +21,25 @@ export interface ProbeInfo {
 
 export async function probe(file: string): Promise<ProbeInfo> {
   const { stdout } = await run(FFPROBE, [
-    "-v", "error", "-print_format", "json", "-show_format", "-show_streams", file,
+    "-v",
+    "error",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    file,
   ]);
   const data = JSON.parse(stdout) as {
     format?: { duration?: string };
     streams?: Array<{
-      codec_type: string; codec_name: string; width?: number; height?: number;
-      r_frame_rate?: string; sample_rate?: string; pix_fmt?: string; duration?: string;
+      codec_type: string;
+      codec_name: string;
+      width?: number;
+      height?: number;
+      r_frame_rate?: string;
+      sample_rate?: string;
+      pix_fmt?: string;
+      duration?: string;
     }>;
   };
   const v = data.streams?.find((s) => s.codec_type === "video");
@@ -81,7 +93,14 @@ export interface LoudnormMeasure {
 /** First pass of two-pass loudnorm. */
 export async function loudnormMeasure(file: string, I = -14, TP = -1.5, LRA = 11): Promise<LoudnormMeasure> {
   const err = await ffmpeg([
-    "-i", file, "-vn", "-af", `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:print_format=json`, "-f", "null", "-",
+    "-i",
+    file,
+    "-vn",
+    "-af",
+    `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:print_format=json`,
+    "-f",
+    "null",
+    "-",
   ]);
   const json = err.slice(err.lastIndexOf("{"), err.lastIndexOf("}") + 1);
   return JSON.parse(json) as LoudnormMeasure;
@@ -111,7 +130,18 @@ export async function frameStats(file: string, fps = 4, edges = false): Promise<
   const pre = edges ? `fps=${fps},edgedetect=low=0.08:high=0.25` : `fps=${fps}`;
   const { stdout } = await run(
     FFMPEG,
-    ["-hide_banner", "-nostdin", "-i", file, "-vf", `${pre},signalstats,metadata=print:file=-`, "-an", "-f", "null", "-"],
+    [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      file,
+      "-vf",
+      `${pre},signalstats,metadata=print:file=-`,
+      "-an",
+      "-f",
+      "null",
+      "-",
+    ],
     { timeoutMs: 10 * 60_000 },
   );
   const frames: FrameStats[] = [];
@@ -125,7 +155,9 @@ export async function frameStats(file: string, fps = 4, edges = false): Promise<
     }
     const kv = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YLOW|YHIGH)=([\d.]+)/);
     if (kv && cur) {
-      const key = { YMIN: "yMin", YMAX: "yMax", YAVG: "yAvg", YLOW: "yLow", YHIGH: "yHigh" }[kv[1] as "YMIN"] as keyof FrameStats;
+      const key = { YMIN: "yMin", YMAX: "yMax", YAVG: "yAvg", YLOW: "yLow", YHIGH: "yHigh" }[
+        kv[1] as "YMIN"
+      ] as keyof FrameStats;
       (cur as Record<string, number>)[key] = Number(kv[2]);
     }
   }

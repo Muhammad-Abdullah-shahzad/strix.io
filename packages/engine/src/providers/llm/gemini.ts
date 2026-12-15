@@ -14,7 +14,13 @@ import {
   type FailureContext,
 } from "./cli-common";
 import { findJsonObjects, generateJSONWithRetries } from "./json";
-import { type GenerateJSONOpts, type GenerateTextOpts, type LLMErrorKind, type LLMProvider, type LLMUsage } from "./types";
+import {
+  type GenerateJSONOpts,
+  type GenerateTextOpts,
+  type LLMErrorKind,
+  type LLMProvider,
+  type LLMUsage,
+} from "./types";
 
 /*
  * Google Gemini CLI harness. Checked against the docs and source on 2026-12-13:
@@ -88,10 +94,14 @@ export function geminiInvocation(o: { systemFile: string; policyFile: string; mo
   env: Record<string, string>;
 } {
   const args = [
-    "--output-format", "json",
-    "--admin-policy", o.policyFile,
-    "--allowed-mcp-server-names", NO_MCP,
-    "--extensions", "none",
+    "--output-format",
+    "json",
+    "--admin-policy",
+    o.policyFile,
+    "--allowed-mcp-server-names",
+    NO_MCP,
+    "--extensions",
+    "none",
   ];
   if (o.model) args.push("--model", o.model);
   return {
@@ -131,7 +141,9 @@ export function parseGeminiOutput(stdout: string, stderr = ""): GeminiResult {
   const out = envelope(stdout);
   const err = envelope(stderr);
   const rawError = out?.error ?? err?.error;
-  const error = rawError ? { ...rawError, message: rawError.message ?? rawError.type ?? "unknown error" } : null;
+  const error = rawError
+    ? { ...rawError, message: rawError.message ?? rawError.type ?? "unknown error" }
+    : null;
 
   let usage: GeminiResult["usage"] = null;
   const models = (out ?? err)?.stats?.models;
@@ -180,10 +192,19 @@ export class GeminiCLIProvider implements LLMProvider {
   }
 
   private call(system: string, prompt: string, opts: GenerateTextOpts, attempt: number): Promise<string> {
-    return withTransientRetry(() => this.once(system, prompt, opts, attempt), this.opts.transientRetries ?? 1, this.opts.retryDelayMs);
+    return withTransientRetry(
+      () => this.once(system, prompt, opts, attempt),
+      this.opts.transientRetries ?? 1,
+      this.opts.retryDelayMs,
+    );
   }
 
-  private async once(system: string, prompt: string, opts: GenerateTextOpts, attempt: number): Promise<string> {
+  private async once(
+    system: string,
+    prompt: string,
+    opts: GenerateTextOpts,
+    attempt: number,
+  ): Promise<string> {
     const model = modelForCli(opts.model) ?? modelForCli(this.opts.model);
     const timeoutMs = this.opts.timeoutMs ?? 8 * 60_000;
     const ctx: FailureContext = { info: this.info, cli: this.cli, model, timeoutMs };
@@ -196,7 +217,13 @@ export class GeminiCLIProvider implements LLMProvider {
       const started = Date.now();
       let res;
       try {
-        res = await this.runner(this.cli, args, { input: prompt, cwd: work, env: cliEnv(env), timeoutMs, check: false });
+        res = await this.runner(this.cli, args, {
+          input: prompt,
+          cwd: work,
+          env: cliEnv(env),
+          timeoutMs,
+          check: false,
+        });
       } catch (err) {
         throw cliFailure(ctx, (err as Error).message);
       }
@@ -221,7 +248,11 @@ export class GeminiCLIProvider implements LLMProvider {
       const kind: LLMErrorKind | undefined = res.code === 41 ? "not-logged-in" : undefined;
       // The structured error first: stderr can also hold unrelated start-up warnings.
       const detail = out.error?.message?.trim() || res.stderr.trim();
-      throw cliFailure(ctx, detail || `${this.info.command} exited with code ${res.code} and no output`, kind);
+      throw cliFailure(
+        ctx,
+        detail || `${this.info.command} exited with code ${res.code} and no output`,
+        kind,
+      );
     });
   }
 }

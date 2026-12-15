@@ -31,6 +31,9 @@ export function productVisual(brief: ProductBrief, runDir: string): ProductVisua
   return {
     name: brief.name,
     price: brief.price,
+    tagline: brief.tagline,
+    features: brief.features.slice(0, 4).map((f) => f.title),
+    cta: brief.cta,
     form: formOf(brief),
     images: brief.images.flatMap((i) => {
       const file = path.basename(i.src);

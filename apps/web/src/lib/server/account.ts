@@ -36,7 +36,8 @@ export async function buildMe(db: DB, userId: string, now: Date = new Date()): P
   if (!row) throw new RouteError(401, "Sign in to continue.");
   const usage = await usageSummary(db, userId, now);
   // users.plan is a copy of the plan in force (subscriptions decide; an ended period reads as free).
-  if (row.plan !== usage.plan && row.plan !== "dev") await db.update(users).set({ plan: usage.plan }).where(eq(users.id, userId));
+  if (row.plan !== usage.plan && row.plan !== "dev")
+    await db.update(users).set({ plan: usage.plan }).where(eq(users.id, userId));
   const { periodStart: _start, subscription, ...summary } = usage;
   return MeResponseSchema.parse({
     user: {

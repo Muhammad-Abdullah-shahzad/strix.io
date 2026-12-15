@@ -9,7 +9,14 @@ import { AnimatePresence, motion } from "motion/react";
 import type { ComponentProps } from "react";
 import type { Publish } from "@strix/shared";
 import { cn } from "@/lib/utils";
-import { bytesText, canCancelPublish, connectYouTube, localWhen, sinceWhen, useCancelPublish } from "@/lib/youtube";
+import {
+  bytesText,
+  canCancelPublish,
+  connectYouTube,
+  localWhen,
+  sinceWhen,
+  useCancelPublish,
+} from "@/lib/youtube";
 import { ToneMark } from "@/components/video-status-badge";
 import { EASE, InlineMessage, SwapText } from "@/components/editor/feedback";
 import { errorText } from "@/components/editor/video-utils";
@@ -100,7 +107,9 @@ export function PublishStatus({ publish: p, returnPath }: { publish: Publish; re
                   </button>
                 )}
               </div>
-              <InlineMessage message={cancel.isError ? `Couldn't cancel: ${errorText(cancel.error)}` : null} />
+              <InlineMessage
+                message={cancel.isError ? `Couldn't cancel: ${errorText(cancel.error)}` : null}
+              />
             </div>
           </motion.div>
         )}
@@ -142,7 +151,11 @@ export function PublishStatus({ publish: p, returnPath }: { publish: Publish; re
 
       <InlineMessage
         tone="muted"
-        message={p.thumbnailError ? `The video is up, but YouTube didn't take the thumbnail. You can set one in Studio.` : null}
+        message={
+          p.thumbnailError
+            ? `The video is up, but YouTube didn't take the thumbnail. You can set one in Studio.`
+            : null
+        }
         className="pt-2"
       />
     </section>
@@ -194,7 +207,14 @@ function Heading({ p }: { p: Publish }) {
 function Head({ title, line, tone }: { title: string; line: string; tone?: "danger" }) {
   return (
     <div className="min-w-0">
-      <p className={cn("display text-[22px] leading-tight", tone === "danger" ? "text-foreground" : "fire-text")}>{title}</p>
+      <p
+        className={cn(
+          "display text-[22px] leading-tight",
+          tone === "danger" ? "text-foreground" : "fire-text",
+        )}
+      >
+        {title}
+      </p>
       <p className="mt-1 truncate text-[14px] text-muted-foreground">{line}</p>
     </div>
   );
@@ -208,11 +228,17 @@ function Failure({ p, returnPath }: { p: Publish; returnPath: string }) {
         {line}
       </p>
       {next === "reconnect" ? (
-        <button type="button" onClick={() => connectYouTube(returnPath)} className="fire mt-3.5 h-9 rounded-[11px] px-4 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange">
+        <button
+          type="button"
+          onClick={() => connectYouTube(returnPath)}
+          className="fire mt-3.5 h-9 rounded-[11px] px-4 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange"
+        >
           Reconnect YouTube
         </button>
       ) : next === "retry" ? (
-        <p className="mt-1.5 text-[13px] text-muted-foreground">The fields below are as you left them. Post again when you&apos;re ready.</p>
+        <p className="mt-1.5 text-[13px] text-muted-foreground">
+          The fields below are as you left them. Post again when you&apos;re ready.
+        </p>
       ) : null}
     </div>
   );
@@ -273,7 +299,9 @@ export function PastPosts({ posts }: { posts: Publish[] }) {
                     <span className="text-muted-foreground"> on {p.channelTitle}</span>
                   </p>
                   <p className="text-[12px] text-muted-foreground/80">
-                    {p.status === "scheduled" && p.publishAt ? `Goes public ${localWhen(p.publishAt)}` : sinceWhen(p.finishedAt ?? p.createdAt)}
+                    {p.status === "scheduled" && p.publishAt
+                      ? `Goes public ${localWhen(p.publishAt)}`
+                      : sinceWhen(p.finishedAt ?? p.createdAt)}
                     {p.fake ? ", test mode" : ""}
                   </p>
                 </div>

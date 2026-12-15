@@ -63,10 +63,23 @@ const Wheel: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) =
       const a = (i / 6) * Math.PI;
       const dx = Math.cos(a) * (r - 9);
       const dy = Math.sin(a) * (r - 9);
-      return <Rod key={i} d={`M ${f(cx - dx)},${f(cy - dy)} L ${f(cx + dx)},${f(cy + dy)}`} color={PAL.wood} w={6} outline={2.5} />;
+      return (
+        <Rod
+          key={i}
+          d={`M ${f(cx - dx)},${f(cy - dy)} L ${f(cx + dx)},${f(cy + dy)}`}
+          color={PAL.wood}
+          w={6}
+          outline={2.5}
+        />
+      );
     })}
     <Ink d={circ(cx, cy, 10)} fill={PAL.iron} />
-    <Gloss d={`M ${cx - r + 5},${cy - 6} A ${r - 5},${r - 5} 0 0 1 ${cx - 6},${cy - r + 5}`} color={hi(PAL.woodDark, 0.4)} w={4} opacity={1} />
+    <Gloss
+      d={`M ${cx - r + 5},${cy - 6} A ${r - 5},${r - 5} 0 0 1 ${cx - 6},${cy - r + 5}`}
+      color={hi(PAL.woodDark, 0.4)}
+      w={4}
+      opacity={1}
+    />
   </g>
 );
 
@@ -108,8 +121,19 @@ export const Throne: Art = ({ theme }) => {
   const velvet = PAL.crimson;
   return (
     <g>
-      <Shaded d="M -72,-120 L -72,-262 Q -72,-300 0,-312 Q 72,-300 72,-262 L 72,-120 Z" fill={g} dx={10} dy={6} />
-      <Shaded d="M -54,-128 L -54,-254 Q -54,-282 0,-292 Q 54,-282 54,-254 L 54,-128 Z" fill={velvet} dx={10} dy={0} sw={SW_IN}>
+      <Shaded
+        d="M -72,-120 L -72,-262 Q -72,-300 0,-312 Q 72,-300 72,-262 L 72,-120 Z"
+        fill={g}
+        dx={10}
+        dy={6}
+      />
+      <Shaded
+        d="M -54,-128 L -54,-254 Q -54,-282 0,-292 Q 54,-282 54,-254 L 54,-128 Z"
+        fill={velvet}
+        dx={10}
+        dy={0}
+        sw={SW_IN}
+      >
         <path d="M -30,-240 Q 0,-262 30,-240" fill="none" stroke={hi(velvet, 0.3)} strokeWidth={SW_IN} />
       </Shaded>
       <Ink d={circ(-74, -264, 11)} fill={g} />
@@ -164,8 +188,26 @@ export const Computer: Art = ({ theme, frame, t, seed, glow, night }) => {
       {night ? <Glow cx={0} cy={-270} r={170} color="#9CC8FF" strength={glow * 0.9} /> : null}
       {/* desk */}
       <Shaded d={rr(-150, -158, 90, 158, 6)} fill={PAL.wood} dx={6} dy={0}>
-        <rect x={-142} y={-148} width={74} height={62} rx={4} fill={hi(PAL.wood, 0.12)} stroke={INK} strokeWidth={SW_IN} />
-        <rect x={-142} y={-78} width={74} height={62} rx={4} fill={hi(PAL.wood, 0.12)} stroke={INK} strokeWidth={SW_IN} />
+        <rect
+          x={-142}
+          y={-148}
+          width={74}
+          height={62}
+          rx={4}
+          fill={hi(PAL.wood, 0.12)}
+          stroke={INK}
+          strokeWidth={SW_IN}
+        />
+        <rect
+          x={-142}
+          y={-78}
+          width={74}
+          height={62}
+          rx={4}
+          fill={hi(PAL.wood, 0.12)}
+          stroke={INK}
+          strokeWidth={SW_IN}
+        />
       </Shaded>
       <Ink d={rr(-114, -122, 18, 7, 3)} fill={PAL.iron} sw={2.5} />
       <Ink d={rr(-114, -52, 18, 7, 3)} fill={PAL.iron} sw={2.5} />
@@ -182,10 +224,26 @@ export const Computer: Art = ({ theme, frame, t, seed, glow, night }) => {
         <circle cx={-73} cy={-318} r={3.5} fill="#FFC44D" />
         <circle cx={-62} cy={-318} r={3.5} fill="#5CD47A" />
         {bars.map((h, i) => (
-          <rect key={i} x={-80 + i * 26} y={-226 - h} width={18} height={h} rx={3} fill={i === 3 ? theme.accent : hi(theme.accent, 0.55)} />
+          <rect
+            key={i}
+            x={-80 + i * 26}
+            y={-226 - h}
+            width={18}
+            height={h}
+            rx={3}
+            fill={i === 3 ? theme.accent : hi(theme.accent, 0.55)}
+          />
         ))}
         {[0, 1, 2, 3].map((i) => (
-          <rect key={i} x={26} y={-296 + i * 16} width={i === 3 ? 22 : 54 - i * 8} height={6} rx={3} fill={hi(scr, 0.55)} />
+          <rect
+            key={i}
+            x={26}
+            y={-296 + i * 16}
+            width={i === 3 ? 22 : 54 - i * 8}
+            height={6}
+            rx={3}
+            fill={hi(scr, 0.55)}
+          />
         ))}
         {cursorOn ? <rect x={52} y={-250} width={5} height={10} fill={hi(scr, 0.8)} /> : null}
         <rect x={-94} y={-326} width={188} height={110} fill="#FFFFFF" opacity={0.02 + flick * 0.05} />
@@ -199,7 +257,13 @@ export const Computer: Art = ({ theme, frame, t, seed, glow, night }) => {
       <Shaded d={rr(108, -218, 30, 40, 6)} fill="#F5F2EC" dx={6} dy={0}>
         <rect x={104} y={-208} width={40} height={8} fill={theme.accent} />
       </Shaded>
-      <path d="M 138,-210 q 14,0 14,10 q 0,10 -14,10" fill="none" stroke={INK} strokeWidth={SW} strokeLinecap="round" />
+      <path
+        d="M 138,-210 q 14,0 14,10 q 0,10 -14,10"
+        fill="none"
+        stroke={INK}
+        strokeWidth={SW}
+        strokeLinecap="round"
+      />
       <Smoke x={122} y={-226} t={t} count={2} rise={40} size={6} drift={6} period={2.4} />
     </g>
   );
@@ -283,12 +347,29 @@ export const Globe: Art = ({ t }) => {
             const x = r * Math.sin(lon);
             const y = cy - R * Math.sin(c.lat);
             return (
-              <path key={i} d={BLOBS[c.k] ?? BLOBS[0]!} transform={`translate(${f(x)} ${f(y)}) scale(${f(c.w * Math.max(0.05, z))} ${c.h})`} fill={land} stroke={deep(land)} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+              <path
+                key={i}
+                d={BLOBS[c.k] ?? BLOBS[0]!}
+                transform={`translate(${f(x)} ${f(y)}) scale(${f(c.w * Math.max(0.05, z))} ${c.h})`}
+                fill={land}
+                stroke={deep(land)}
+                strokeWidth={2.5}
+                vectorEffect="non-scaling-stroke"
+              />
             );
           })}
-          <path d={crescent(0, cy, R, 0.5)} transform={`rotate(${23 + 40} 0 ${cy})`} fill={INK} opacity={0.18} />
+          <path
+            d={crescent(0, cy, R, 0.5)}
+            transform={`rotate(${23 + 40} 0 ${cy})`}
+            fill={INK}
+            opacity={0.18}
+          />
         </Shaded>
-        <Gloss d={`M ${-R * 0.7},${cy - R * 0.15} A ${R * 0.72},${R * 0.72} 0 0 1 ${-R * 0.25},${cy - R * 0.66}`} w={6} opacity={0.7} />
+        <Gloss
+          d={`M ${-R * 0.7},${cy - R * 0.15} A ${R * 0.72},${R * 0.72} 0 0 1 ${-R * 0.25},${cy - R * 0.66}`}
+          w={6}
+          opacity={0.7}
+        />
         <Rod d={`M 0,${cy + R + 8} A ${R + 10},${R + 10} 0 0 1 0,${cy - R - 8}`} color={PAL.brass} w={7} />
         <Ink d={circ(0, cy - R - 10, 5)} fill={PAL.brass} sw={2.5} />
         <Ink d={circ(0, cy + R + 10, 5)} fill={PAL.brass} sw={2.5} />
@@ -316,17 +397,43 @@ export const MapBoard: Art = ({ theme, t }) => {
       <Rod d="M -76,-372 L -120,-2 M 76,-372 L 120,-2" color={PAL.wood} w={12} />
       <Shaded d={sheet} fill={paper} dx={0} dy={0}>
         <rect x={-140} y={-364} width={290} height={220} fill={sea} />
-        <path d="M -136,-356 L 136,-360 L 132,-150 L -132,-146 Z" fill="none" stroke={paper} strokeWidth={22} />
-        <path d="M -120,-336 C -90,-344 -40,-330 -30,-300 C -20,-270 -60,-262 -50,-230 C -40,-196 -96,-180 -118,-200 Z" fill={land} stroke={deep(land)} strokeWidth={SW_IN} />
-        <path d="M -20,-262 C 10,-280 40,-250 60,-262 C 80,-276 110,-300 118,-270 C 126,-236 116,-190 80,-176 C 40,-164 -10,-180 -26,-210 C -34,-226 -36,-250 -20,-262 Z" fill={land} stroke={deep(land)} strokeWidth={SW_IN} />
-        <path d="M 60,-340 C 76,-350 96,-344 92,-326 C 88,-312 66,-314 60,-326 Z" fill={land} stroke={deep(land)} strokeWidth={SW_IN} />
+        <path
+          d="M -136,-356 L 136,-360 L 132,-150 L -132,-146 Z"
+          fill="none"
+          stroke={paper}
+          strokeWidth={22}
+        />
+        <path
+          d="M -120,-336 C -90,-344 -40,-330 -30,-300 C -20,-270 -60,-262 -50,-230 C -40,-196 -96,-180 -118,-200 Z"
+          fill={land}
+          stroke={deep(land)}
+          strokeWidth={SW_IN}
+        />
+        <path
+          d="M -20,-262 C 10,-280 40,-250 60,-262 C 80,-276 110,-300 118,-270 C 126,-236 116,-190 80,-176 C 40,-164 -10,-180 -26,-210 C -34,-226 -36,-250 -20,-262 Z"
+          fill={land}
+          stroke={deep(land)}
+          strokeWidth={SW_IN}
+        />
+        <path
+          d="M 60,-340 C 76,-350 96,-344 92,-326 C 88,-312 66,-314 60,-326 Z"
+          fill={land}
+          stroke={deep(land)}
+          strokeWidth={SW_IN}
+        />
         <Line d={route} color={theme.accent} w={5} dash="10 8" dashOffset={-t * 24} />
         <path d="M 60,-210 l 14,14 m 0,-14 l -14,14" stroke="#C0392B" strokeWidth={5} strokeLinecap="round" />
         <g transform="translate(-100 -180)">
           <path d="M 0,-16 L 4,-4 L 16,0 L 4,4 L 0,16 L -4,4 L -16,0 L -4,-4 Z" fill={hi(INK, 0.35)} />
         </g>
       </Shaded>
-      <path d="M 132,-150 L 132,-176 L 108,-148 Z" fill={shade(paper, 0.3)} stroke={INK} strokeWidth={SW_IN} strokeLinejoin="round" />
+      <path
+        d="M 132,-150 L 132,-176 L 108,-148 Z"
+        fill={shade(paper, 0.3)}
+        stroke={INK}
+        strokeWidth={SW_IN}
+        strokeLinejoin="round"
+      />
       {[
         [-128, -350],
         [128, -354],
@@ -348,7 +455,14 @@ export const MapBoard: Art = ({ theme, t }) => {
 
 /* ---------- lab ---------- */
 
-const Tube: React.FC<{ x: number; level: number; color: string; t: number; seed: number; bubbles?: boolean }> = ({ x, level, color, t, seed, bubbles = true }) => {
+const Tube: React.FC<{
+  x: number;
+  level: number;
+  color: string;
+  t: number;
+  seed: number;
+  bubbles?: boolean;
+}> = ({ x, level, color, t, seed, bubbles = true }) => {
   const d = `M ${x - 11},-132 L ${x - 11},-34 A 11,11 0 0 0 ${x + 11},-34 L ${x + 11},-132 Z`;
   return (
     <g>
@@ -359,9 +473,17 @@ const Tube: React.FC<{ x: number; level: number; color: string; t: number; seed:
         <ellipse cx={x} cy={level} rx={11} ry={3} fill={hi(color, 0.35)} />
         {bubbles
           ? [0, 1, 2].map((i) => {
-              const age = ((t * 0.7 + i / 3 + seed * 0.13) % 1 + 1) % 1;
+              const age = (((t * 0.7 + i / 3 + seed * 0.13) % 1) + 1) % 1;
               const y = -30 - age * (-30 - level);
-              return <circle key={i} cx={x + Math.sin(i * 2 + age * 6) * 4} cy={f(y)} r={2.5 + i * 0.6} fill={hi(color, 0.6)} />;
+              return (
+                <circle
+                  key={i}
+                  cx={x + Math.sin(i * 2 + age * 6) * 4}
+                  cy={f(y)}
+                  r={2.5 + i * 0.6}
+                  fill={hi(color, 0.6)}
+                />
+              );
             })
           : null}
       </Clip>
@@ -392,8 +514,16 @@ export const TestTubes: Art = ({ t, seed, theme }) => {
         <rect x={64} y={-54} width={40} height={60} fill={shade(liquid)} />
         <ellipse cx={56} cy={-54} rx={30} ry={4} fill={hi(liquid, 0.35)} />
         {[0, 1, 2, 3].map((i) => {
-          const age = ((t * 0.9 + i / 4 + seed * 0.07) % 1 + 1) % 1;
-          return <circle key={i} cx={44 + i * 9 + Math.sin(age * 7 + i) * 3} cy={f(-6 - age * 46)} r={3 + (i % 2)} fill={hi(liquid, 0.55)} />;
+          const age = (((t * 0.9 + i / 4 + seed * 0.07) % 1) + 1) % 1;
+          return (
+            <circle
+              key={i}
+              cx={44 + i * 9 + Math.sin(age * 7 + i) * 3}
+              cy={f(-6 - age * 46)}
+              r={3 + (i % 2)}
+              fill={hi(liquid, 0.55)}
+            />
+          );
         })}
       </Clip>
       <path d={flask} fill="none" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
@@ -406,21 +536,44 @@ export const TestTubes: Art = ({ t, seed, theme }) => {
 
 /** Bulb glass + base (also used by held props, scaled). `lit` 0..1. */
 export const BulbShape: React.FC<{ lit: number; t: number }> = ({ lit, t }) => {
-  const glass = "M -26,-60 C -26,-80 -58,-96 -58,-134 C -58,-166 -32,-190 0,-190 C 32,-190 58,-166 58,-134 C 58,-96 26,-80 26,-60 Z";
-  const fill = lit > 0 ? `rgb(255, ${Math.round(236 + 10 * lit)}, ${Math.round(150 + 40 * (1 - lit))})` : PAL.glass;
+  const glass =
+    "M -26,-60 C -26,-80 -58,-96 -58,-134 C -58,-166 -32,-190 0,-190 C 32,-190 58,-166 58,-134 C 58,-96 26,-80 26,-60 Z";
+  const fill =
+    lit > 0 ? `rgb(255, ${Math.round(236 + 10 * lit)}, ${Math.round(150 + 40 * (1 - lit))})` : PAL.glass;
   const flick = 0.85 + Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.04;
   return (
     <g>
       <Shaded d={glass} fill={fill} dx={12} dy={6} shadow={lit > 0 ? "#F7D86A" : shade(PAL.glass)}>
         <circle cx={0} cy={-128} r={34} fill="#FFFFFF" opacity={0.45 * lit * flick} />
       </Shaded>
-      <path d="M -12,-62 L -12,-104 L -18,-116 M 12,-62 L 12,-104 L 18,-116" fill="none" stroke="#8A7A6A" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M -18,-116 L -10,-126 L -2,-116 L 6,-126 L 14,-116 L 18,-116" fill="none" stroke={lit > 0 ? "#FF7A1A" : "#8A7A6A"} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M -12,-62 L -12,-104 L -18,-116 M 12,-62 L 12,-104 L 18,-116"
+        fill="none"
+        stroke="#8A7A6A"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M -18,-116 L -10,-126 L -2,-116 L 6,-126 L 14,-116 L 18,-116"
+        fill="none"
+        stroke={lit > 0 ? "#FF7A1A" : "#8A7A6A"}
+        strokeWidth={4.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <Gloss d="M -42,-128 C -42,-152 -28,-168 -10,-172" w={7} opacity={0.85} />
       {/* screw base */}
       <Shaded d={rr(-28, -64, 56, 12, 4)} fill={PAL.steel} dx={6} dy={0} />
       {[0, 1, 2].map((i) => (
-        <Shaded key={i} d={rr(-26 + i * 2, -52 + i * 10, 52 - i * 4, 10, 5)} fill={PAL.steel} dx={6} dy={0} sw={SW_IN} />
+        <Shaded
+          key={i}
+          d={rr(-26 + i * 2, -52 + i * 10, 52 - i * 4, 10, 5)}
+          fill={PAL.steel}
+          dx={6}
+          dy={0}
+          sw={SW_IN}
+        />
       ))}
       <Ink d="M -16,-22 L 16,-22 Q 12,-4 0,-2 Q -12,-4 -16,-22 Z" fill={PAL.iron} />
     </g>
@@ -468,7 +621,16 @@ export const Clock: Art = ({ t }) => {
       <Ink d={rr(52, -14, 22, 14, 4)} fill={PAL.woodDark} />
       <Shaded d={rr(-76, -100, 152, 88, 8)} fill={w} dx={0} dy={0}>
         <rect x={40} y={-104} width={40} height={96} fill={shade(w)} />
-        <rect x={-54} y={-84} width={108} height={56} rx={6} fill={shade(w, 0.1)} stroke={INK} strokeWidth={SW_IN} />
+        <rect
+          x={-54}
+          y={-84}
+          width={108}
+          height={56}
+          rx={6}
+          fill={shade(w, 0.1)}
+          stroke={INK}
+          strokeWidth={SW_IN}
+        />
       </Shaded>
       {/* trunk with pendulum window */}
       <Shaded d={rr(-58, -310, 116, 214, 6)} fill={w} dx={0} dy={0}>
@@ -485,7 +647,12 @@ export const Clock: Art = ({ t }) => {
       </Clip>
       <path d={rr(-34, -292, 68, 176, 30)} fill="none" stroke={INK} strokeWidth={SW} />
       {/* hood */}
-      <Shaded d="M -80,-306 L -80,-420 Q -80,-472 0,-478 Q 80,-472 80,-420 L 80,-306 Z" fill={w} dx={10} dy={0} />
+      <Shaded
+        d="M -80,-306 L -80,-420 Q -80,-472 0,-478 Q 80,-472 80,-420 L 80,-306 Z"
+        fill={w}
+        dx={10}
+        dy={0}
+      />
       <Ink d={rr(-88, -314, 176, 14, 5)} fill={PAL.woodDark} />
       <Ink d={circ(0, -484, 9)} fill={PAL.gold} />
       {/* face */}
@@ -494,7 +661,18 @@ export const Clock: Art = ({ t }) => {
         {Array.from({ length: 12 }, (_, i) => {
           const a = (i / 12) * Math.PI * 2;
           const r0 = i % 3 === 0 ? 38 : 42;
-          return <line key={i} x1={f(Math.sin(a) * r0)} y1={f(cy - Math.cos(a) * r0)} x2={f(Math.sin(a) * 47)} y2={f(cy - Math.cos(a) * 47)} stroke={INK} strokeWidth={i % 3 === 0 ? 5 : 3} strokeLinecap="round" />;
+          return (
+            <line
+              key={i}
+              x1={f(Math.sin(a) * r0)}
+              y1={f(cy - Math.cos(a) * r0)}
+              x2={f(Math.sin(a) * 47)}
+              y2={f(cy - Math.cos(a) * 47)}
+              stroke={INK}
+              strokeWidth={i % 3 === 0 ? 5 : 3}
+              strokeLinecap="round"
+            />
+          );
         })}
       </Shaded>
       <g transform={`rotate(${f(hour)} 0 ${cy})`}>
@@ -511,7 +689,8 @@ export const Clock: Art = ({ t }) => {
 };
 
 export const Hourglass: Art = ({ t, fps, frame }) => {
-  const glass = "M -36,-154 C -36,-118 -6,-102 -5,-87 C -6,-72 -36,-56 -36,-18 L 36,-18 C 36,-56 6,-72 5,-87 C 6,-102 36,-118 36,-154 Z";
+  const glass =
+    "M -36,-154 C -36,-118 -6,-102 -5,-87 C -6,-72 -36,-56 -36,-18 L 36,-18 C 36,-56 6,-72 5,-87 C 6,-102 36,-118 36,-154 Z";
   // Sand runs over ~20 s from 85% full, then holds.
   const p = Math.min(1, frame / (fps * 20));
   const topLevel = -142 + p * 46;
@@ -523,9 +702,17 @@ export const Hourglass: Art = ({ t, fps, frame }) => {
       <Clip d={glass}>
         <rect x={-40} y={topLevel} width={80} height={-87 - topLevel + 2} fill={s} />
         <rect x={8} y={topLevel} width={40} height={-87 - topLevel + 2} fill={shade(s)} />
-        <path d={`M -36,-18 L -36,${-18 - pile * 0.45} Q 0,${-18 - pile * 1.25} 36,${-18 - pile * 0.45} L 36,-18 Z`} fill={s} />
-        <path d={`M 10,-18 L 10,${-18 - pile * 0.8} Q 24,${-18 - pile * 0.6} 36,${-18 - pile * 0.45} L 36,-18 Z`} fill={shade(s)} />
-        {p < 1 ? <Line d={`M 0,-88 V ${-18 - pile * 0.9}`} color={s} w={3.5} dash="5 4" dashOffset={-t * 40} /> : null}
+        <path
+          d={`M -36,-18 L -36,${-18 - pile * 0.45} Q 0,${-18 - pile * 1.25} 36,${-18 - pile * 0.45} L 36,-18 Z`}
+          fill={s}
+        />
+        <path
+          d={`M 10,-18 L 10,${-18 - pile * 0.8} Q 24,${-18 - pile * 0.6} 36,${-18 - pile * 0.45} L 36,-18 Z`}
+          fill={shade(s)}
+        />
+        {p < 1 ? (
+          <Line d={`M 0,-88 V ${-18 - pile * 0.9}`} color={s} w={3.5} dash="5 4" dashOffset={-t * 40} />
+        ) : null}
       </Clip>
       <path d={glass} fill="none" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
       <Gloss d="M -26,-140 C -26,-124 -18,-112 -12,-106" w={4} opacity={0.9} />
@@ -543,10 +730,23 @@ export const Hourglass: Art = ({ t, fps, frame }) => {
 
 const Ear: React.FC<{ color: string }> = ({ color }) => (
   <g>
-    <path d="M -4,-50 L -10,-80 M 0,-52 L 0,-86 M 4,-50 L 10,-80" fill="none" stroke={deep(color)} strokeWidth={2.5} strokeLinecap="round" />
+    <path
+      d="M -4,-50 L -10,-80 M 0,-52 L 0,-86 M 4,-50 L 10,-80"
+      fill="none"
+      stroke={deep(color)}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
     <Shaded d="M 0,4 C -13,-8 -13,-38 0,-56 C 13,-38 13,-8 0,4 Z" fill={color} dx={4} dy={0} sw={3.5}>
       {[-8, -20, -32, -44].map((y) => (
-        <path key={y} d={`M -10,${y + 6} L 0,${y} L 10,${y + 6}`} fill="none" stroke={deep(color)} strokeWidth={2.5} strokeLinejoin="round" />
+        <path
+          key={y}
+          d={`M -10,${y + 6} L 0,${y} L 10,${y + 6}`}
+          fill="none"
+          stroke={deep(color)}
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
       ))}
     </Shaded>
   </g>
@@ -571,7 +771,12 @@ export const Wheat: Art = ({ t }) => {
         const ang = Math.atan2(tx - bx, h) * (180 / Math.PI);
         return (
           <g key={i} transform={`rotate(${f(sway)} ${bx} 0)`}>
-            <Rod d={`M ${bx},0 Q ${bx + (tx - bx) * 0.2},${-h * 0.6} ${tx},${-h}`} color={stem} w={4} outline={2.5} />
+            <Rod
+              d={`M ${bx},0 Q ${bx + (tx - bx) * 0.2},${-h * 0.6} ${tx},${-h}`}
+              color={stem}
+              w={4}
+              outline={2.5}
+            />
             <g transform={`translate(${tx} ${-h + 4}) rotate(${f(ang)})`}>
               <Ear color={i % 2 ? shade(ear, 0.05) : ear} />
             </g>
@@ -594,7 +799,13 @@ export const Barrel: Art = () => {
         <rect x={24} y={-160} width={50} height={170} fill={shade(w)} />
         <rect x={-40} y={-160} width={8} height={170} fill={hi(w, 0.25)} />
         {[-26, 0, 26].map((x) => (
-          <path key={x} d={`M ${x},-146 C ${x * 1.28},-100 ${x * 1.28},-50 ${x},-4`} fill="none" stroke={deep(w)} strokeWidth={SW_IN} />
+          <path
+            key={x}
+            d={`M ${x},-146 C ${x * 1.28},-100 ${x * 1.28},-50 ${x},-4`}
+            fill="none"
+            stroke={deep(w)}
+            strokeWidth={SW_IN}
+          />
         ))}
         {[-124, -38].map((y) => (
           <g key={y}>
@@ -632,7 +843,13 @@ export const Fire: Art = ({ t, glow, seed }) => {
         [38, 26, 12],
         [72, 22, 13],
       ].map(([x, rx, ry], i) => (
-        <Shaded key={i} d={`M ${x! - rx!},0 C ${x! - rx!},${-ry! * 1.4} ${x! + rx!},${-ry! * 1.4} ${x! + rx!},0 Z`} fill={i % 2 ? shade(stone, 0.06) : stone} dx={5} dy={2} />
+        <Shaded
+          key={i}
+          d={`M ${x! - rx!},0 C ${x! - rx!},${-ry! * 1.4} ${x! + rx!},${-ry! * 1.4} ${x! + rx!},0 Z`}
+          fill={i % 2 ? shade(stone, 0.06) : stone}
+          dx={5}
+          dy={2}
+        />
       ))}
     </g>
   );
@@ -644,12 +861,35 @@ export const Rock: Art = () => {
   return (
     <g>
       <Shaded d={d} fill={s} dx={22} dy={14}>
-        <path d="M -10,-120 C 6,-90 2,-60 24,-40" fill="none" stroke={deep(s)} strokeWidth={SW_IN} strokeLinecap="round" />
-        <path d="M 24,-40 L 50,-30 M 24,-40 L 18,-14" fill="none" stroke={deep(s)} strokeWidth={SW_IN} strokeLinecap="round" />
-        <path d="M -70,-40 Q -56,-30 -40,-34" fill="none" stroke={deep(s)} strokeWidth={SW_IN} strokeLinecap="round" />
+        <path
+          d="M -10,-120 C 6,-90 2,-60 24,-40"
+          fill="none"
+          stroke={deep(s)}
+          strokeWidth={SW_IN}
+          strokeLinecap="round"
+        />
+        <path
+          d="M 24,-40 L 50,-30 M 24,-40 L 18,-14"
+          fill="none"
+          stroke={deep(s)}
+          strokeWidth={SW_IN}
+          strokeLinecap="round"
+        />
+        <path
+          d="M -70,-40 Q -56,-30 -40,-34"
+          fill="none"
+          stroke={deep(s)}
+          strokeWidth={SW_IN}
+          strokeLinecap="round"
+        />
       </Shaded>
       <Gloss d="M -82,-60 C -76,-82 -58,-98 -40,-104" color={hi(s, 0.6)} w={7} opacity={1} />
-      <Shaded d="M 82,0 C 80,-14 92,-24 106,-22 C 118,-20 122,-8 118,0 Z" fill={shade(s, 0.05)} dx={5} dy={3} />
+      <Shaded
+        d="M 82,0 C 80,-14 92,-24 106,-22 C 118,-20 122,-8 118,0 Z"
+        fill={shade(s, 0.05)}
+        dx={5}
+        dy={3}
+      />
     </g>
   );
 };

@@ -31,7 +31,13 @@ export function ChannelPicture({
     >
       {src && !broken ? (
         // Google's picture host: a plain img keeps it out of Next's image optimizer.
-        <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="size-full object-cover" />
+        <img
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
+          className="size-full object-cover"
+        />
       ) : (
         <span className="display leading-none">{letter}</span>
       )}

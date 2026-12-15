@@ -6,11 +6,19 @@ export function parseColor(input: string): RGB {
   const s = input.trim();
   const rgb = /^rgba?\(([^)]+)\)$/i.exec(s);
   if (rgb?.[1]) {
-    const parts = rgb[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    const parts = rgb[1]
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map(Number);
     return [parts[0] ?? 255, parts[1] ?? 255, parts[2] ?? 255];
   }
   let h = s.replace(/^#/, "");
-  if (h.length === 3 || h.length === 4) h = h.slice(0, 3).split("").map((c) => c + c).join("");
+  if (h.length === 3 || h.length === 4)
+    h = h
+      .slice(0, 3)
+      .split("")
+      .map((c) => c + c)
+      .join("");
   const n = parseInt(h.slice(0, 6), 16);
   if (!Number.isFinite(n) || h.length < 6) return [255, 255, 255];
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];

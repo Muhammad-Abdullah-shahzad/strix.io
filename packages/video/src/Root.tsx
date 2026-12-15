@@ -34,7 +34,15 @@ const videoComp = (id: string, defaultProps: VideoProps) => (
 );
 
 const thumbComp = (id: string, defaultProps: ThumbnailProps) => (
-  <Still key={id} id={id} component={StrixThumbnail} defaultProps={defaultProps} calculateMetadata={calculateThumbnailMetadata} width={defaultProps.width} height={defaultProps.height} />
+  <Still
+    key={id}
+    id={id}
+    component={StrixThumbnail}
+    defaultProps={defaultProps}
+    calculateMetadata={calculateThumbnailMetadata}
+    width={defaultProps.width}
+    height={defaultProps.height}
+  />
 );
 
 export const Root: React.FC = () => (

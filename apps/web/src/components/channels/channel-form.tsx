@@ -196,12 +196,16 @@ export function ChannelForm({
     if (profile) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t = setTimeout(
-      () => formRef.current?.closest("article")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }),
+      () =>
+        formRef.current
+          ?.closest("article")
+          ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }),
       // After the new banner has mostly opened, so there is room to scroll to it.
       reduce ? 0 : 320,
     );
     return () => clearTimeout(t);
     // Only on open: `profile` only changes after a save, when this form is already closing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the form opens
   }, []);
 
   const save = useMutation({
@@ -286,8 +290,14 @@ export function ChannelForm({
   };
 
   return (
-    <form ref={formRef} id={`${formKey}-form`} noValidate onSubmit={onSubmit} className="relative px-8 pt-8 pb-7 sm:px-11">
-      <p className="text-[14px] text-orange-ink">{profile ? "Editing this channel" : "New channel"}</p>
+    <form
+      ref={formRef}
+      id={`${formKey}-form`}
+      noValidate
+      onSubmit={onSubmit}
+      className="relative px-8 pt-8 pb-7 sm:px-11"
+    >
+      <p className="text-[14px] text-orange-ink">{profile ? "Editing this preset" : "New channel preset"}</p>
 
       {/* The name: the banner's title, now editable. */}
       <label htmlFor={fieldId("name")} className="sr-only">
@@ -384,7 +394,12 @@ export function ChannelForm({
         </div>
 
         <div className="grid content-start gap-7">
-          <Field label="Default style" group controlId={fieldId("defaultStyle")} error={errorFor("defaultStyle")}>
+          <Field
+            label="Default style"
+            group
+            controlId={fieldId("defaultStyle")}
+            error={errorFor("defaultStyle")}
+          >
             <StylePicker
               id={fieldId("defaultStyle")}
               layoutKey={formKey}
@@ -465,15 +480,24 @@ export function ChannelForm({
               {formError ??
                 (profile
                   ? "Changes apply to new videos. Videos you already made stay as they are."
-                  : "Pick this channel on the New Video screen and the form fills itself in.")}
+                  : "Pick this preset on the New Video screen and the form fills itself in.")}
             </motion.p>
           </AnimatePresence>
         </div>
-        <Button type="button" variant="ghost" onClick={onCancel} className="h-12 rounded-[12px] px-5 text-[15px]">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onCancel}
+          className="h-12 rounded-[12px] px-5 text-[15px]"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={save.isPending} className="h-12 min-w-40 rounded-[14px] px-6 text-[15px]">
-          <SwapText>{save.isPending ? "Saving" : profile ? "Save changes" : "Create channel"}</SwapText>
+        <Button
+          type="submit"
+          disabled={save.isPending}
+          className="h-12 min-w-40 rounded-[14px] px-6 text-[15px]"
+        >
+          <SwapText>{save.isPending ? "Saving" : profile ? "Save changes" : "Create preset"}</SwapText>
         </Button>
       </div>
     </form>

@@ -42,7 +42,14 @@ function fakeCli(answer: (call: Call, n: number) => RunResult | Error) {
     const read = (key: string, p: string | undefined) => {
       if (p && fs.existsSync(p)) files[key] = fs.readFileSync(p, "utf8");
     };
-    read("codexSystem", args.find((a) => a.startsWith("model_instructions_file="))?.split("=").slice(1).join("="));
+    read(
+      "codexSystem",
+      args
+        .find((a) => a.startsWith("model_instructions_file="))
+        ?.split("=")
+        .slice(1)
+        .join("="),
+    );
     read("geminiPolicy", args[args.indexOf("--admin-policy") + 1]);
     read("geminiSystem", opts.env?.GEMINI_SYSTEM_MD);
     const call: Call = {
@@ -85,7 +92,12 @@ describe("Codex CLI provider", () => {
     const { runner, calls } = fakeCli(() => ok(fixture("codex-exec.jsonl")));
     const usage: LLMUsage[] = [];
     const codex = new CodexCLIProvider({ cliPath: "codex-not-on-path", model: "gpt-test", runner });
-    const text = await codex.generateText({ system: "SYSTEM RULES", prompt: "Write the hook.", step: "script", onUsage: (u) => usage.push(u) });
+    const text = await codex.generateText({
+      system: "SYSTEM RULES",
+      prompt: "Write the hook.",
+      step: "script",
+      onUsage: (u) => usage.push(u),
+    });
 
     expect(text).toBe("Yep — there’s a `README.md` in the repository root.");
     const [call] = calls;
@@ -96,7 +108,12 @@ describe("Codex CLI provider", () => {
     expect(args).toContain("--skip-git-repo-check");
     expect(args[args.indexOf("--sandbox") + 1]).toBe("read-only");
     expect(args[args.indexOf("--model") + 1]).toBe("gpt-test");
-    for (const c of ["approval_policy=never", "web_search=disabled", "features.shell_tool=false", "mcp_servers={}"]) {
+    for (const c of [
+      "approval_policy=never",
+      "web_search=disabled",
+      "features.shell_tool=false",
+      "mcp_servers={}",
+    ]) {
       expect(args[args.indexOf(c) - 1]).toBe("-c");
     }
     expect(args.at(-1)).toBe("-");
@@ -133,13 +150,22 @@ describe("Codex CLI provider", () => {
     await codex.generateText({ system: "s", prompt: "p" });
     await codex.generateText({ system: "s", prompt: "p", model: "claude-opus-5-5" });
     await codex.generateText({ system: "s", prompt: "p", model: "gpt-step" });
-    expect(calls.map((c) => (c.args.includes("--model") ? c.args[c.args.indexOf("--model") + 1] : null))).toEqual([null, null, "gpt-step"]);
+    expect(
+      calls.map((c) => (c.args.includes("--model") ? c.args[c.args.indexOf("--model") + 1] : null)),
+    ).toEqual([null, null, "gpt-step"]);
   });
 
   it("generateJSON sends the JSON Schema in the prompt and retries an invalid reply", async () => {
-    const { runner, calls } = fakeCli((_c, n) => ok(codexReply(n === 1 ? "Sure! Here it is." : '```json\n{"word":"ready"}\n```')));
+    const { runner, calls } = fakeCli((_c, n) =>
+      ok(codexReply(n === 1 ? "Sure! Here it is." : '```json\n{"word":"ready"}\n```')),
+    );
     const codex = new CodexCLIProvider({ runner });
-    const value = await codex.generateJSON({ system: "s", prompt: "Say ready.", schema: z.object({ word: z.string() }), step: "meta" });
+    const value = await codex.generateJSON({
+      system: "s",
+      prompt: "Say ready.",
+      schema: z.object({ word: z.string() }),
+      step: "meta",
+    });
     expect(value).toEqual({ word: "ready" });
     expect(calls).toHaveLength(2);
     expect(calls[0]!.opts.input).toContain("JSON Schema");
@@ -154,8 +180,14 @@ describe("Codex CLI provider", () => {
   });
 
   it("maps a missing CLI to a clear not-installed error (real spawn)", async () => {
-    const missing = path.join(os.tmpdir(), "strix-no-such-folder", process.platform === "win32" ? "codex.exe" : "codex");
-    const err = await rejection(new CodexCLIProvider({ cliPath: missing }).generateText({ system: "s", prompt: "p" }));
+    const missing = path.join(
+      os.tmpdir(),
+      "strix-no-such-folder",
+      process.platform === "win32" ? "codex.exe" : "codex",
+    );
+    const err = await rejection(
+      new CodexCLIProvider({ cliPath: missing }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(err.kind).toBe("not-installed");
     expect(err.message).toContain("Codex CLI was not found");
     expect(err.hint).toContain("npm install -g @openai/codex");
@@ -163,7 +195,11 @@ describe("Codex CLI provider", () => {
   });
 
   it("maps 'Not logged in' to `codex login`", async () => {
-    const { runner } = fakeCli(() => ({ code: 1, stdout: "", stderr: fixture("codex-not-logged-in.stderr.txt") }));
+    const { runner } = fakeCli(() => ({
+      code: 1,
+      stdout: "",
+      stderr: fixture("codex-not-logged-in.stderr.txt"),
+    }));
     const err = await rejection(new CodexCLIProvider({ runner }).generateText({ system: "s", prompt: "p" }));
     expect(err.kind).toBe("not-logged-in");
     expect(err.message.split("\n")[0]).toBe("Codex CLI is not logged in: run `codex login`");
@@ -171,17 +207,30 @@ describe("Codex CLI provider", () => {
 
   it("maps timeouts, usage limits and outdated flags", async () => {
     const timeout = fakeCli(() => new Error("codex timed out after 1500 ms"));
-    const t = await rejection(new CodexCLIProvider({ runner: timeout.runner, timeoutMs: 1500 }).generateText({ system: "s", prompt: "p" }));
+    const t = await rejection(
+      new CodexCLIProvider({ runner: timeout.runner, timeoutMs: 1500 }).generateText({
+        system: "s",
+        prompt: "p",
+      }),
+    );
     expect(t.kind).toBe("timeout");
     expect(t.message).toContain("timed out after 2 s");
 
     const limit = fakeCli(() => ({ code: 1, stdout: fixture("codex-turn-failed.jsonl"), stderr: "" }));
-    const l = await rejection(new CodexCLIProvider({ runner: limit.runner }).generateText({ system: "s", prompt: "p" }));
+    const l = await rejection(
+      new CodexCLIProvider({ runner: limit.runner }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(l.kind).toBe("usage-limit");
     expect(limit.calls).toHaveLength(1); // not retried
 
-    const old = fakeCli(() => ({ code: 2, stdout: "", stderr: "error: unexpected argument '--ephemeral' found\n\nUsage: codex exec [OPTIONS] [PROMPT]" }));
-    const o = await rejection(new CodexCLIProvider({ runner: old.runner }).generateText({ system: "s", prompt: "p" }));
+    const old = fakeCli(() => ({
+      code: 2,
+      stdout: "",
+      stderr: "error: unexpected argument '--ephemeral' found\n\nUsage: codex exec [OPTIONS] [PROMPT]",
+    }));
+    const o = await rejection(
+      new CodexCLIProvider({ runner: old.runner }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(o.kind).toBe("outdated-cli");
     expect(o.hint).toContain("npm install -g @openai/codex@latest");
   });
@@ -192,8 +241,13 @@ describe("Codex CLI provider", () => {
       '{"type":"error","message":"stream disconnected before completion"}',
       '{"type":"turn.failed","error":{"message":"stream disconnected before completion"}}',
     ].join("\n");
-    const { runner, calls } = fakeCli((_c, n) => (n === 1 ? { code: 1, stdout: dropped, stderr: "" } : ok(codexReply("second time"))));
-    const text = await new CodexCLIProvider({ runner, retryDelayMs: 1 }).generateText({ system: "s", prompt: "p" });
+    const { runner, calls } = fakeCli((_c, n) =>
+      n === 1 ? { code: 1, stdout: dropped, stderr: "" } : ok(codexReply("second time")),
+    );
+    const text = await new CodexCLIProvider({ runner, retryDelayMs: 1 }).generateText({
+      system: "s",
+      prompt: "p",
+    });
     expect(text).toBe("second time");
     expect(calls).toHaveLength(2);
   });
@@ -213,7 +267,12 @@ describe("Gemini CLI provider", () => {
     const { runner, calls } = fakeCli(() => ok(fixture("gemini-output.json")));
     const usage: LLMUsage[] = [];
     const gemini = new GeminiCLIProvider({ cliPath: "gemini-not-on-path", runner });
-    const text = await gemini.generateText({ system: "SYSTEM RULES", prompt: "What is the capital of France?", step: "research", onUsage: (u) => usage.push(u) });
+    const text = await gemini.generateText({
+      system: "SYSTEM RULES",
+      prompt: "What is the capital of France?",
+      step: "research",
+      onUsage: (u) => usage.push(u),
+    });
 
     expect(text).toBe("The capital of France is Paris.");
     const [call] = calls;
@@ -258,13 +317,17 @@ describe("Gemini CLI provider", () => {
   it("generateJSON validates the reply against the schema", async () => {
     const { runner } = fakeCli(() => ok(fixture("gemini-output-current.json")));
     const gemini = new GeminiCLIProvider({ model: "flash", runner });
-    expect(await gemini.generateJSON({ system: "s", prompt: "p", schema: z.object({ word: z.literal("ready") }) })).toEqual({ word: "ready" });
+    expect(
+      await gemini.generateJSON({ system: "s", prompt: "p", schema: z.object({ word: z.literal("ready") }) }),
+    ).toEqual({ word: "ready" });
   });
 
   it("maps exit 41 / auth messages to a login error", async () => {
     for (const stderr of [fixture("gemini-auth-error.stderr.txt"), ""]) {
       const { runner } = fakeCli(() => ({ code: 41, stdout: "", stderr }));
-      const err = await rejection(new GeminiCLIProvider({ runner }).generateText({ system: "s", prompt: "p" }));
+      const err = await rejection(
+        new GeminiCLIProvider({ runner }).generateText({ system: "s", prompt: "p" }),
+      );
       expect(err.kind).toBe("not-logged-in");
       expect(err.message.split("\n")[0]).toBe("Gemini CLI is not logged in: run `gemini` and sign in");
     }
@@ -272,21 +335,36 @@ describe("Gemini CLI provider", () => {
 
   it("maps quota errors (JSON on stderr), unknown flags, timeouts and a missing CLI", async () => {
     const quota = fakeCli(() => ({ code: 1, stdout: "", stderr: fixture("gemini-quota-error.stderr.txt") }));
-    const q = await rejection(new GeminiCLIProvider({ runner: quota.runner }).generateText({ system: "s", prompt: "p" }));
+    const q = await rejection(
+      new GeminiCLIProvider({ runner: quota.runner }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(q.kind).toBe("usage-limit");
     expect(q.message).toContain("exhausted your capacity");
 
-    const old = fakeCli(() => ({ code: 1, stdout: "", stderr: "Usage: gemini [options]\n\nUnknown arguments: admin-policy, adminPolicy" }));
-    const o = await rejection(new GeminiCLIProvider({ runner: old.runner }).generateText({ system: "s", prompt: "p" }));
+    const old = fakeCli(() => ({
+      code: 1,
+      stdout: "",
+      stderr: "Usage: gemini [options]\n\nUnknown arguments: admin-policy, adminPolicy",
+    }));
+    const o = await rejection(
+      new GeminiCLIProvider({ runner: old.runner }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(o.kind).toBe("outdated-cli");
     expect(o.hint).toContain("npm install -g @google/gemini-cli@latest");
 
     const slow = fakeCli(() => new Error("gemini timed out after 20000 ms"));
-    const t = await rejection(new GeminiCLIProvider({ runner: slow.runner, timeoutMs: 20_000 }).generateText({ system: "s", prompt: "p" }));
+    const t = await rejection(
+      new GeminiCLIProvider({ runner: slow.runner, timeoutMs: 20_000 }).generateText({
+        system: "s",
+        prompt: "p",
+      }),
+    );
     expect(t.kind).toBe("timeout");
 
     const gone = fakeCli(() => new Error("Command not found: gemini"));
-    const g = await rejection(new GeminiCLIProvider({ runner: gone.runner }).generateText({ system: "s", prompt: "p" }));
+    const g = await rejection(
+      new GeminiCLIProvider({ runner: gone.runner }).generateText({ system: "s", prompt: "p" }),
+    );
     expect(g.kind).toBe("not-installed");
     expect(g.hint).toContain("npm install -g @google/gemini-cli");
   });
@@ -330,26 +408,28 @@ describe("detectHarnesses", () => {
   });
 
   // Fake `codex` and `gemini` executables (Node scripts): a real spawn through cross-spawn, the real args/env/stdin.
-  it.skipIf(process.platform === "win32")("asks each CLI for its version and login (status command, or a tiny prompt)", async () => {
-    const write = (name: string, body: string) => {
-      const p = path.join(tmp, name);
-      fs.writeFileSync(p, `#!/usr/bin/env node\n${body}\n`);
-      fs.chmodSync(p, 0o755);
-      return p;
-    };
-    const codex = write(
-      "codex",
-      `const a = process.argv.slice(2);
+  it.skipIf(process.platform === "win32")(
+    "asks each CLI for its version and login (status command, or a tiny prompt)",
+    async () => {
+      const write = (name: string, body: string) => {
+        const p = path.join(tmp, name);
+        fs.writeFileSync(p, `#!/usr/bin/env node\n${body}\n`);
+        fs.chmodSync(p, 0o755);
+        return p;
+      };
+      const codex = write(
+        "codex",
+        `const a = process.argv.slice(2);
 if (a[0] === "--version") { console.log("codex-cli 9.9.9"); process.exit(0); }
 if (a[0] === "login" && a[1] === "status") {
   if (process.env.STRIX_FAKE_LOGGED_OUT) { console.error("Not logged in"); process.exit(1); }
   console.error("Logged in using ChatGPT"); process.exit(0);
 }
 process.exit(3);`,
-    );
-    const gemini = write(
-      "gemini",
-      `const fs = require("fs");
+      );
+      const gemini = write(
+        "gemini",
+        `const fs = require("fs");
 const a = process.argv.slice(2);
 if (a[0] === "--version") { console.log("0.99.0"); process.exit(0); }
 if (process.env.STRIX_FAKE_LOGGED_OUT) { console.error("Manual authorization is required"); process.exit(41); }
@@ -358,26 +438,42 @@ const system = fs.readFileSync(process.env.GEMINI_SYSTEM_MD, "utf8");
 const policy = fs.readFileSync(a[a.indexOf("--admin-policy") + 1], "utf8");
 if (prompt !== "Status?" || !system.includes("ready") || !policy.includes('decision = "deny"')) process.exit(5);
 console.log(JSON.stringify({ response: "ready", stats: { models: { "gemini-test": { tokens: { prompt: 5, candidates: 1, total: 6, cached: 0, thoughts: 0 } } } } }, null, 2));`,
-    );
-    const cfg = config({ CLAUDE_CLI_PATH: path.join(tmp, "missing", "claude"), CODEX_CLI_PATH: codex, GEMINI_CLI_PATH: gemini });
+      );
+      const cfg = config({
+        CLAUDE_CLI_PATH: path.join(tmp, "missing", "claude"),
+        CODEX_CLI_PATH: codex,
+        GEMINI_CLI_PATH: gemini,
+      });
 
-    const unchecked = await detectHarnesses(cfg);
-    expect(unchecked[1]).toMatchObject({ id: "codex", installed: true, version: "codex-cli 9.9.9", loggedIn: null });
-    expect(unchecked[2]).toMatchObject({ id: "gemini", installed: true, version: "0.99.0", loggedIn: null });
+      const unchecked = await detectHarnesses(cfg);
+      expect(unchecked[1]).toMatchObject({
+        id: "codex",
+        installed: true,
+        version: "codex-cli 9.9.9",
+        loggedIn: null,
+      });
+      expect(unchecked[2]).toMatchObject({
+        id: "gemini",
+        installed: true,
+        version: "0.99.0",
+        loggedIn: null,
+      });
 
-    const checked = await detectHarnesses(cfg, { checkLogin: true });
-    expect(checked[1]).toMatchObject({ loggedIn: true, setupHint: null });
-    expect(checked[2]).toMatchObject({ loggedIn: true, setupHint: null });
+      const checked = await detectHarnesses(cfg, { checkLogin: true });
+      expect(checked[1]).toMatchObject({ loggedIn: true, setupHint: null });
+      expect(checked[2]).toMatchObject({ loggedIn: true, setupHint: null });
 
-    process.env.STRIX_FAKE_LOGGED_OUT = "1";
-    try {
-      const out = await detectHarnesses(cfg, { checkLogin: true });
-      expect(out[1]).toMatchObject({ loggedIn: false });
-      expect(out[1]!.setupHint).toContain("`codex login`");
-      expect(out[2]).toMatchObject({ loggedIn: false });
-      expect(out[2]!.setupHint).toContain("`gemini`");
-    } finally {
-      delete process.env.STRIX_FAKE_LOGGED_OUT;
-    }
-  }, 30_000);
+      process.env.STRIX_FAKE_LOGGED_OUT = "1";
+      try {
+        const out = await detectHarnesses(cfg, { checkLogin: true });
+        expect(out[1]).toMatchObject({ loggedIn: false });
+        expect(out[1]!.setupHint).toContain("`codex login`");
+        expect(out[2]).toMatchObject({ loggedIn: false });
+        expect(out[2]!.setupHint).toContain("`gemini`");
+      } finally {
+        delete process.env.STRIX_FAKE_LOGGED_OUT;
+      }
+    },
+    30_000,
+  );
 });

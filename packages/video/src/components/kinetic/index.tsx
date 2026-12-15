@@ -13,7 +13,19 @@ import { IconGrid } from "./IconGrid";
 import { ImageFrame } from "./ImageFrame";
 import { Outro } from "./Outro";
 
-export { TitleCard, BigNumber, BulletReveal, QuoteCard, Comparison, Timeline, MapPin, BarChart, IconGrid, ImageFrame, Outro };
+export {
+  TitleCard,
+  BigNumber,
+  BulletReveal,
+  QuoteCard,
+  Comparison,
+  Timeline,
+  MapPin,
+  BarChart,
+  IconGrid,
+  ImageFrame,
+  Outro,
+};
 export type { SceneContext, KineticSceneProps } from "./types";
 
 /** Renders any validated KineticVisual with the scene context (type-safe dispatch). */

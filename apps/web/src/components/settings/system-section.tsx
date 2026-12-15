@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EngineErrorState } from "@/components/channels/engine-error";
 import { CommandBlock, Cmd, WithCode } from "./command-block";
 import { SwapText } from "./feedback";
-import { SettingsRow, SettingsSection } from "./section";
+import { SettingsSection } from "./section";
 
 type Tone = "ok" | "down" | "idle" | "busy";
 
@@ -37,18 +37,19 @@ export function SystemSection() {
           variant="outline"
           onClick={() => void status.refetch()}
           disabled={status.isFetching}
-          className="h-10 min-w-32 rounded-[10px] text-[14px]"
+          className="h-10 min-w-32 rounded-full px-4 text-[14px] font-semibold"
         >
           <SwapText>{status.isFetching ? "Checking" : "Check again"}</SwapText>
         </Button>
       }
     >
       {status.isPending ? (
-        <div role="status" aria-label="Checking the system">
+        <div role="status" aria-label="Checking the system" className="grid gap-3 sm:grid-cols-2">
           {["Strix", "FFmpeg", "Voice service", "Queue"].map((label) => (
-            <SettingsRow key={label} label={label}>
-              <span className="block h-5 w-48 skeleton rounded-md bg-sand" />
-            </SettingsRow>
+            <div key={label} className="rounded-[18px] bg-[#f3f7ff] px-4 py-3.5">
+              <span className="block text-[13px] text-muted-foreground">{label}</span>
+              <span className="mt-2 block h-4 w-36 skeleton rounded-md bg-white" />
+            </div>
           ))}
         </div>
       ) : status.isError ? (
@@ -59,7 +60,7 @@ export function SystemSection() {
           retrying={status.isFetching}
         />
       ) : (
-        <dl>
+        <dl className="grid gap-3 sm:grid-cols-2">
           <Row label="Strix" tone="ok" value={`Version ${status.data.version}`} />
           <Row
             label="FFmpeg"
@@ -75,8 +76,8 @@ export function SystemSection() {
               !status.data.ffmpeg.ok && (
                 <>
                   <p>
-                    Strix needs FFmpeg to put videos together. Install it (on a Mac, with Homebrew), check that{" "}
-                    <Cmd>ffmpeg -version</Cmd> works in a terminal, then restart Strix.
+                    Strix needs FFmpeg to put videos together. Install it (on a Mac, with Homebrew), check
+                    that <Cmd>ffmpeg -version</Cmd> works in a terminal, then restart Strix.
                   </p>
                   <CommandBlock command="brew install ffmpeg" className="mt-3 max-w-[420px]" />
                 </>
@@ -142,10 +143,16 @@ function Row({
   fix?: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-2 border-t border-border/70 py-5 first:border-t-0 first:pt-0 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-8">
-      <dt className="text-[16px] leading-6">{label}</dt>
-      <dd className="min-w-0">
-        <span className="flex items-center gap-2.5 text-[15px] leading-6">
+    <motion.div
+      layout="position"
+      className={cn(
+        "min-w-0 rounded-[18px] px-4 py-3.5 transition-colors duration-300",
+        tone === "down" ? "bg-destructive/6 sm:col-span-2" : "bg-[#f3f7ff]",
+      )}
+    >
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="mt-1 min-w-0">
+        <span className="flex items-center gap-2.5 text-[15px] leading-6 font-medium text-foreground">
           <motion.span
             aria-hidden
             className="size-2 shrink-0 rounded-full"
@@ -168,6 +175,6 @@ function Row({
         )}
         {fix && <div className="mt-3 pl-[18px] text-[14px] text-pretty text-muted-foreground">{fix}</div>}
       </dd>
-    </div>
+    </motion.div>
   );
 }

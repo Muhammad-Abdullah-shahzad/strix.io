@@ -21,7 +21,11 @@ export function loadTemplates(version = "v1"): NarrativeTemplate[] {
 }
 
 /** Narrative templates used by the last `limit` videos of a channel profile (or of unprofiled local videos). */
-export async function recentTemplateIds(db: DB, channelProfileId: string | undefined, limit = 5): Promise<string[]> {
+export async function recentTemplateIds(
+  db: DB,
+  channelProfileId: string | undefined,
+  limit = 5,
+): Promise<string[]> {
   const rows = channelProfileId
     ? await db
         .select({ t: videos.narrativeTemplateId })
@@ -54,13 +58,19 @@ export function pickTemplate(
   let pool = candidates.filter((t) => !recent.includes(t.id));
   if (!pool.length) pool = candidates;
   if (hookStyle !== "auto") {
-    const suited = pool.filter((t) => t.hookTypes.includes(hookStyle as NarrativeTemplate["hookTypes"][number]));
+    const suited = pool.filter((t) =>
+      t.hookTypes.includes(hookStyle as NarrativeTemplate["hookTypes"][number]),
+    );
     if (suited.length) pool = suited;
   }
   return pool[seed % pool.length]!;
 }
 
-export function pickHookType(template: NarrativeTemplate, hookStyle: string, seed: number): NarrativeTemplate["hookTypes"][number] {
+export function pickHookType(
+  template: NarrativeTemplate,
+  hookStyle: string,
+  seed: number,
+): NarrativeTemplate["hookTypes"][number] {
   if (hookStyle !== "auto") return hookStyle as NarrativeTemplate["hookTypes"][number];
   return template.hookTypes[(seed >> 3) % template.hookTypes.length]!;
 }

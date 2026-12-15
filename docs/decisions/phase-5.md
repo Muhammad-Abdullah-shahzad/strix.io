@@ -3,6 +3,7 @@
 Status: §1–6 built and tested (2026-12-13), see docs/handoff/phase-5.md. §7 (YouTube) is designed, not built.
 
 The owner asked for a SaaS front for Strix:
+
 - a landing page;
 - "Log in" in the navbar, leading to a dashboard;
 - an onboarding like other SaaS products;
@@ -28,6 +29,7 @@ That is SPEC Phase 5 (landing) plus the local part of Phase 6 (§10 retention, �
   - no watermark.
 
   The prices are placeholders, kept in `packages/shared/src/plans.ts`.
+
 - **Colour: the same ember as the app.** One brand, one palette, same fonts (phase-3.md §4).
 - **Auto-upload: YouTube now, after the SaaS pages** (owner, 2026-12-13). TikTok and Instagram wait for Phase 6:
   - TikTok posts stay private until TikTok audits the app.
@@ -52,6 +54,7 @@ browser ──► Next.js (apps/web, :3200)
 
   The engine trusts the user header only with a valid key, and no longer needs CORS. The same shape works when Strix is hosted in Phase 6.
   - **SSE and video files are forwarded as streams.** Range requests must still work, so seeking stays fast.
+
 - **Keys and secrets.**
   - The internal key and Better Auth's secret come from `.env` when set.
   - Otherwise they are generated once into `.strix/` (git-ignored), and never printed or logged.
@@ -82,14 +85,14 @@ browser ──► Next.js (apps/web, :3200)
 - **One source of truth:** `packages/shared/src/plans.ts` holds `PLANS`, the limits, `PaywallReason`, `UsageSummary`, `MeResponse` and the billing and event shapes.
 - **The engine enforces the limits** when a job is queued; the web app's checks are only for a good experience. A blocked action answers `402` with `{ error, paywall: { reason, plan, style? } }`.
 
-| Rule | Free | Premium |
-|---|---|---|
-| New videos and duplicates | 3 in total | 60 per billing month |
-| Edits (scene edit, re-stage, voice swap, retry) | free | free |
-| Failed or cancelled videos | don't count | don't count |
-| Styles | kinetic explainer, cartoon story | all |
-| Channels | 1 | no limit |
-| Watermark | always on | off |
+| Rule                                            | Free                             | Premium              |
+| ----------------------------------------------- | -------------------------------- | -------------------- |
+| New videos and duplicates                       | 3 in total                       | 60 per billing month |
+| Edits (scene edit, re-stage, voice swap, retry) | free                             | free                 |
+| Failed or cancelled videos                      | don't count                      | don't count          |
+| Styles                                          | kinetic explainer, cartoon story | all                  |
+| Channels                                        | 1                                | no limit             |
+| Watermark                                       | always on                        | off                  |
 
 - **Upgrade popup** (SPEC §11): one ember modal, opened by any 402 or by the app before the action. It names the reason in plain words, shows what Premium adds, and has a monthly/yearly switch (yearly shown first) and "Upgrade". It opens when:
   - picking a locked style;
@@ -117,6 +120,7 @@ browser ──► Next.js (apps/web, :3200)
 ## 5. Landing page
 
 Studied the owner's references:
+
 - Lovable: a prompt box as the hero.
 - Gamma: a fanned row of outputs under the headline.
 - Creatorize and Hoplite: the real product as the centrepiece, very little text.
@@ -143,6 +147,7 @@ Nothing is copied: not their text, code or branding.
 The owner asked to use resumazed.app as a reference for structure and design. Only its patterns are taken; its text, code, images and branding are not. Its light sky look becomes Strix's dark + ember.
 
 **What Resumazed does well:**
+
 - the real product is the hero's centrepiece, framed as an app window rising out of the hero;
 - a few short callouts point at it;
 - four feature cards with a small live visual each;
@@ -155,6 +160,7 @@ The owner asked to use resumazed.app as a reference for structure and design. On
 - a column footer ending in a giant wordmark.
 
 **Strix sections, in order:**
+
 1. **Navbar:** a floating pill from the start. Links: Features, Styles, Pricing, FAQ. Then "Log in" and fire "Start free".
 2. **Hero:**
    - the headline and prompt box stay, and the button gets an arrow chip;
@@ -172,6 +178,7 @@ The owner asked to use resumazed.app as a reference for structure and design. On
    4. edit, then post. The post step carries a "YouTube posting soon" chip.
 
    Each card has a dark ember panel (step chip, title, one line) and a real app view built from real assets. This replaces the ember fuse.
+
 6. **Styles:** the 7 real clips, unchanged.
 7. **Pricing:** three cards: Free, Premium yearly (middle, "Most popular", "2 months free") and Premium monthly. The heading sits on the left with one line on the right. Every number comes from `PLANS`.
 8. **Coming soon:** posting straight to YouTube, with TikTok and Instagram later. Shown as the publish panel with "Post to YouTube" and a scheduled chip.
@@ -180,6 +187,7 @@ The owner asked to use resumazed.app as a reference for structure and design. On
 11. **Footer:** columns (Product, Account), then a giant "Strix" wordmark rising out of ember light. Only links that exist; no legal pages yet.
 
 **Rules:**
+
 - Less text.
 - Everything animated, but no floating sparks.
 - No emojis or decorative icons.
@@ -188,6 +196,7 @@ The owner asked to use resumazed.app as a reference for structure and design. On
 - No new dependencies.
 
 **Speed:** Lighthouse on the production build must reach mobile 90+ and desktop 95+, with accessibility, best practices and SEO at 100.
+
 - All text stays server-rendered.
 - Heavy parts (the product frame's video, the styles clips, the carousel views) load when they come near the screen, from still images.
 
@@ -196,6 +205,7 @@ The owner asked to use resumazed.app as a reference for structure and design. On
 The owner asked for a clean UI like resumazed.app and 8x.careers, with orange #ED7207 instead of the dark fire look. This replaces the dark + ember palette (phase-3.md §4) for the whole app and the landing page. The references give patterns only. Their text, images, people, logos and wordmarks are never used.
 
 **Tokens** (in `apps/web/src/app/globals.css`, owned by the lead):
+
 - **Surfaces:** cream paper `#FFF8F1` background, white cards, sand `#F6EADC` for quiet fills.
 - **Ink:** near-black `#1B120C` for text and for the strong neutral pill (`.ink`).
 - **Orange `#ED7207`:**
@@ -208,6 +218,7 @@ The owner asked for a clean UI like resumazed.app and 8x.careers, with orange #E
 - **Poster type:** `.poster` (Anton, uppercase) is for big landing words only. Bricolage Grotesque stays for titles and Figtree for body text.
 
 **What we take from the references:**
+
 - **From 8x.careers:**
   - huge poster capitals with one word set in orange;
   - an orange sunrise gradient behind the hero and the final call;
@@ -225,6 +236,7 @@ The owner asked for a clean UI like resumazed.app and 8x.careers, with orange #E
 The Landing v2 section structure above still holds.
 
 **In the app:**
+
 - cream screens, white paper panels and warm hairlines;
 - the dock becomes a white floating pill with an orange active mark;
 - the video stage stays dark, so videos read well;
@@ -236,11 +248,11 @@ All other owner rules stay: no toasts, no decorative icons or emojis, everything
 
 ## 6. Work split (parallel)
 
-| Builder | Owns |
-|---|---|
-| **Landing** | `app/(marketing)/**`, `components/marketing/**`, `public/marketing/**`, new React Bits copies |
-| **Accounts and plans** | Better Auth setup, the DB schema and migration, `/login` and `/signup`, `/api/auth`, `/api/me`, `/api/billing`, `/api/events`, the `/api/engine` forwarder, the guard, and the engine's user scoping and limits (`packages/engine/src/server/**`, `packages/db/**`), plus `lib/api.ts` and `lib/events.ts` moving to the forwarder |
-| **Home, onboarding and upgrades** | `/home`, `/onboarding`, `/account`, the upgrade popup and test checkout, locked styles and limit lines in Make, Library and Channels, the dock (Home and the plan), and `apps/web/src/content/ideas.v1.json` |
+| Builder                           | Owns                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Landing**                       | `app/(marketing)/**`, `components/marketing/**`, `public/marketing/**`, new React Bits copies                                                                                                                                                                                                                                      |
+| **Accounts and plans**            | Better Auth setup, the DB schema and migration, `/login` and `/signup`, `/api/auth`, `/api/me`, `/api/billing`, `/api/events`, the `/api/engine` forwarder, the guard, and the engine's user scoping and limits (`packages/engine/src/server/**`, `packages/db/**`), plus `lib/api.ts` and `lib/events.ts` moving to the forwarder |
+| **Home, onboarding and upgrades** | `/home`, `/onboarding`, `/account`, the upgrade popup and test checkout, locked styles and limit lines in Make, Library and Channels, the dock (Home and the plan), and `apps/web/src/content/ideas.v1.json`                                                                                                                       |
 
 The lead owns `packages/shared/src/plans.ts` (the contract), the docs, the merge and the end-to-end test.
 
@@ -249,8 +261,9 @@ The lead owns `packages/shared/src/plans.ts` (the contract), the docs, the merge
 Pulled forward from Phase 6 (SPEC §6: YouTube Data API v3). It is built after §1–6 land, because it needs their accounts, user scoping and schema.
 
 **Google's rules, checked 2026-12-13** (developers.google.com):
+
 - **Uploads** use their own quota: 100 a day and 100 a minute per Google project, 1 unit each.
-- **Unverified projects:** the videos resource page says their uploads are *not* restricted to private. Older blog posts say otherwise, so we trust the docs.
+- **Unverified projects:** the videos resource page says their uploads are _not_ restricted to private. Older blog posts say otherwise, so we trust the docs.
 - **Scheduling:** `status.publishAt` works only with `privacyStatus: private` on a video that was never public. YouTube itself publishes it at that time, so Strix needs no scheduler.
 - **Insert fields:** the request can set `status.containsSyntheticMedia` (the "altered or synthetic content" disclosure, SPEC §8.6) and `status.selfDeclaredMadeForKids`.
 - **Testing mode:** a project with an External consent screen in "Testing" status gets refresh tokens that **expire after 7 days**, so the owner reconnects weekly until the app is published and verified (Phase 6).
@@ -258,6 +271,7 @@ Pulled forward from Phase 6 (SPEC §6: YouTube Data API v3). It is built after �
 - **Custom thumbnails:** `thumbnails.set` accepts the `youtube.upload` scope. For Shorts, call it only after processing succeeds.
 
 **Shape:**
+
 - **All YouTube code lives in the engine** (`packages/engine/src/publish/`). The engine already has the video files, the database, a long-running process and SSE, and the same split works when it moves to a server in Phase 6.
 - The browser reaches it through the `/api/engine/*` forwarder, like everything else. The forwarder must pass a redirect through unchanged (`redirect: "manual"`).
 - **Connect:**
@@ -280,12 +294,14 @@ Pulled forward from Phase 6 (SPEC §6: YouTube Data API v3). It is built after �
 **Contract:** `packages/shared/src/youtube.ts` lists the routes and shapes. The plan rules (`youtubeChannels`, `schedule`) and the paywall reasons (`schedule`, `youtube-channel`) are in `plans.ts`.
 
 **Data** (migration):
+
 - `youtube_connections`: id, user_id, channel_id, title, thumbnail_url, refresh_token_enc, scopes, status (active / expired / revoked), connected_at, last_used_at. Unique on (user_id, channel_id).
 - `publishes`: id, video_id, user_id, connection_id, status, privacy, publish_at, request_json (title, description, tags, category, made for kids, synthetic), session_uri_enc, bytes_sent, bytes_total, youtube_video_id, error, created_at, finished_at.
 - `videos.approved_at`, `published_at` and `youtube_video_id` already exist (SPEC §7) and are filled in as the publish goes.
 - `channel_profiles.youtube_channel_id` sets the default channel for a Strix channel's videos.
 
 **The Publish panel** (video page; it replaces copy-and-paste as the main path, and copy stays as a fallback):
+
 - **Not connected:** "Connect YouTube". Afterwards Google returns the user to the same video with the panel open.
 - **Connected:** the channel (name and picture), then the fields, already filled in:
   - the picked title; the description with sources and hashtags; tags; category;
@@ -302,6 +318,7 @@ Pulled forward from Phase 6 (SPEC §6: YouTube Data API v3). It is built after �
   - the network dropped → it resumes by itself.
 
 **Plans:**
+
 - **Free:** can connect one channel and post now. A watermarked video on YouTube still advertises Strix.
 - **Premium:** adds scheduling and any number of connected channels, through a new paywall reason, `schedule`.
 - SPEC §11 already lists "no scheduling" for Free.
@@ -309,6 +326,7 @@ Pulled forward from Phase 6 (SPEC §6: YouTube Data API v3). It is built after �
 **Events:** `youtube_connected`, `video_published` and `video_scheduled`, added to `EVENT_NAMES`.
 
 **The owner's setup** (we never create accounts):
+
 1. Make a Google Cloud project and enable the YouTube Data API v3.
 2. Set up the OAuth consent screen: External, Testing, with the owner as a test user, and the two scopes above.
 3. Create a "Web application" client with the redirect URI `http://localhost:3200/api/engine/api/youtube/callback`.

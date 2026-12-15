@@ -16,11 +16,11 @@ the disk.
 You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and FFmpeg on `PATH`.
 FFmpeg is only used here to encode the generated music to MP3, but the engine needs it anyway.
 
-| OS | uv | FFmpeg |
-|---|---|---|
-| Windows (PowerShell) | `winget install --id=astral-sh.uv -e` or `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | `winget install Gyan.FFmpeg` |
-| macOS | `brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `brew install ffmpeg` |
-| Linux | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `sudo apt install ffmpeg` (or your distro's package) |
+| OS                   | uv                                                                                                                             | FFmpeg                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Windows (PowerShell) | `winget install --id=astral-sh.uv -e` or `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | `winget install Gyan.FFmpeg`                         |
+| macOS                | `brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh \| sh`                                                        | `brew install ffmpeg`                                |
+| Linux                | `curl -LsSf https://astral.sh/uv/install.sh \| sh`                                                                             | `sudo apt install ffmpeg` (or your distro's package) |
 
 Then, from the repo root:
 
@@ -48,41 +48,41 @@ resolves 1.23.2 everywhere.
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `uv run strix-audio serve [--host H] [--port P] [--preload]` | Run the HTTP API. Also available as `pnpm dev` / `pnpm audio`. `--preload` warms both models in the background at startup. |
-| `uv run strix-audio download-models [--whisper base.en,base] [--skip-kokoro]` | Download and verify models. |
-| `uv run strix-audio tts --text "..." --voice am_michael [--speed 1.05] [--lang en] --out out.wav` | Synthesize one WAV file. |
-| `uv run strix-audio transcribe <file> [--language en] [--initial-prompt "..."]` | Print word timestamps as JSON. |
-| `uv run strix-audio voices [--json]` | List the 54 Kokoro voices. |
+| Command                                                                                                 | What it does                                                                                                               |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `uv run strix-audio serve [--host H] [--port P] [--preload]`                                            | Run the HTTP API. Also available as `pnpm dev` / `pnpm audio`. `--preload` warms both models in the background at startup. |
+| `uv run strix-audio download-models [--whisper base.en,base] [--skip-kokoro]`                           | Download and verify models.                                                                                                |
+| `uv run strix-audio tts --text "..." --voice am_michael [--speed 1.05] [--lang en] --out out.wav`       | Synthesize one WAV file.                                                                                                   |
+| `uv run strix-audio transcribe <file> [--language en] [--initial-prompt "..."]`                         | Print word timestamps as JSON.                                                                                             |
+| `uv run strix-audio voices [--json]`                                                                    | List the 54 Kokoro voices.                                                                                                 |
 | `uv run strix-audio gen-assets [--only music\|sfx] [--tracks calm,tense] [--jobs N] [--assets-dir DIR]` | Regenerate the music/SFX library. It takes about 1 minute with 4 parallel jobs, and output is byte-identical on every run. |
-| `uv run pytest -q` | Run the tests. TTS/transcription tests skip with a reason if models are missing. |
+| `uv run pytest -q`                                                                                      | Run the tests. TTS/transcription tests skip with a reason if models are missing.                                           |
 
 ## Environment variables
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `STRIX_AUDIO_HOST` | `127.0.0.1` | Bind address (`--host` overrides). |
-| `STRIX_AUDIO_PORT` | `8765` | Port (`--port` overrides). The engine reads `AUDIO_SERVICE_URL`. |
-| `STRIX_AUDIO_PRELOAD` | unset | Set to `1` to do what `--preload` does. |
-| `STRIX_MODELS_DIR` | `services/audio/.models` | Model folder. Resolved relative to the package, not the cwd. |
-| `WHISPER_MODEL_EN` | `base.en` | Model for `language` `en` / `en-*`. |
-| `WHISPER_MODEL` | `base` | Model for every other language, and for auto-detect (`language: null`). |
-| `WHISPER_CPU_THREADS` | `0` (CTranslate2 default) | CPU threads for faster-whisper. |
-| `KOKORO_THREADS` | `0` (onnxruntime default) | Intra-op threads for Kokoro. |
-| `ONNX_PROVIDER` | unset | kokoro-onnx's own override, e.g. `CUDAExecutionProvider` if `onnxruntime-gpu` is installed. |
-| `FFMPEG_PATH` | `ffmpeg` on `PATH` | FFmpeg binary used by `gen-assets`. |
+| Variable              | Default                   | Meaning                                                                                     |
+| --------------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| `STRIX_AUDIO_HOST`    | `127.0.0.1`               | Bind address (`--host` overrides).                                                          |
+| `STRIX_AUDIO_PORT`    | `8765`                    | Port (`--port` overrides). The engine reads `AUDIO_SERVICE_URL`.                            |
+| `STRIX_AUDIO_PRELOAD` | unset                     | Set to `1` to do what `--preload` does.                                                     |
+| `STRIX_MODELS_DIR`    | `services/audio/.models`  | Model folder. Resolved relative to the package, not the cwd.                                |
+| `WHISPER_MODEL_EN`    | `base.en`                 | Model for `language` `en` / `en-*`.                                                         |
+| `WHISPER_MODEL`       | `base`                    | Model for every other language, and for auto-detect (`language: null`).                     |
+| `WHISPER_CPU_THREADS` | `0` (CTranslate2 default) | CPU threads for faster-whisper.                                                             |
+| `KOKORO_THREADS`      | `0` (onnxruntime default) | Intra-op threads for Kokoro.                                                                |
+| `ONNX_PROVIDER`       | unset                     | kokoro-onnx's own override, e.g. `CUDAExecutionProvider` if `onnxruntime-gpu` is installed. |
+| `FFMPEG_PATH`         | `ffmpeg` on `PATH`        | FFmpeg binary used by `gen-assets`.                                                         |
 
 ## HTTP API
 
 All errors are JSON: `{"detail": ...}`.
 
-| Status | When |
-|---|---|
-| 400 | Bad input: unsupported language, unknown voice, relative `out_path`, or an undecodable file. |
-| 404 | `audio_path` does not exist. |
-| 422 | Schema validation failed, e.g. a missing field or `speed` outside 0.5–2.0. |
-| 503 | Models are not downloaded. |
+| Status | When                                                                                         |
+| ------ | -------------------------------------------------------------------------------------------- |
+| 400    | Bad input: unsupported language, unknown voice, relative `out_path`, or an undecodable file. |
+| 404    | `audio_path` does not exist.                                                                 |
+| 422    | Schema validation failed, e.g. a missing field or `speed` outside 0.5–2.0.                   |
+| 503    | Models are not downloaded.                                                                   |
 
 Models load lazily on first use and stay in memory. Each model is guarded by its own lock. Handlers run
 in a thread pool, so `/health` answers in a few milliseconds even while speech is being synthesized or
@@ -95,7 +95,12 @@ timeout of 3 s or more, or start with `--preload` so the load happens at startup
 ### `GET /health`
 
 ```json
-{"status": "ok", "version": "0.1.0", "kokoro": {"loaded": false, "model": "kokoro-v1.0.onnx"}, "whisper": {"loaded": []}}
+{
+  "status": "ok",
+  "version": "0.1.0",
+  "kokoro": { "loaded": false, "model": "kokoro-v1.0.onnx" },
+  "whisper": { "loaded": [] }
+}
 ```
 
 ### `GET /voices`
@@ -107,22 +112,28 @@ timeout of 3 s or more, or start with `--preload` so the load happens at startup
 Voice ids encode language and gender in their prefix: the first letter is the language, the second is
 `f` (female) or `m` (male).
 
-| Letter | Language |
-|---|---|
-| `a` | US English |
-| `b` | UK English |
-| `e` | Spanish |
-| `f` | French |
-| `h` | Hindi |
-| `i` | Italian |
-| `j` | Japanese |
-| `p` | Brazilian Portuguese |
-| `z` | Mandarin |
+| Letter | Language             |
+| ------ | -------------------- |
+| `a`    | US English           |
+| `b`    | UK English           |
+| `e`    | Spanish              |
+| `f`    | French               |
+| `h`    | Hindi                |
+| `i`    | Italian              |
+| `j`    | Japanese             |
+| `p`    | Brazilian Portuguese |
+| `z`    | Mandarin             |
 
 ### `POST /tts`
 
 ```json
-{"text": "The Roman Empire did not fall in a day.", "voice": "am_michael", "speed": 1.05, "lang": "en", "out_path": "/abs/path/scene-1.wav"}
+{
+  "text": "The Roman Empire did not fall in a day.",
+  "voice": "am_michael",
+  "speed": 1.05,
+  "lang": "en",
+  "out_path": "/abs/path/scene-1.wav"
+}
 ```
 
 The response is `{"out_path": "...", "duration_ms": 2410, "sample_rate": 24000}`.
@@ -134,17 +145,17 @@ The response is `{"out_path": "...", "duration_ms": 2410, "sample_rate": 24000}`
 - `speed` must be between 0.5 and 2.0. `out_path` must be absolute.
 - Languages map from the engine's ISO codes. Kokoro's own codes are also accepted as-is.
 
-| Engine code | Kokoro code |
-|---|---|
-| `en`, `en-US` | `en-us` |
-| `en-GB` | `en-gb` |
-| `es` | `es` |
-| `fr` | `fr-fr` |
-| `hi` | `hi` |
-| `it` | `it` |
-| `ja` | `ja` |
-| `pt` | `pt-br` |
-| `zh` | `cmn` |
+| Engine code   | Kokoro code |
+| ------------- | ----------- |
+| `en`, `en-US` | `en-us`     |
+| `en-GB`       | `en-gb`     |
+| `es`          | `es`        |
+| `fr`          | `fr-fr`     |
+| `hi`          | `hi`        |
+| `it`          | `it`        |
+| `ja`          | `ja`        |
+| `pt`          | `pt-br`     |
+| `zh`          | `cmn`       |
 
 - Anything else returns 400, for example
   `{"detail": "Kokoro does not support language 'ur'. Use TTS_PROVIDER=elevenlabs."}`.
@@ -152,7 +163,7 @@ The response is `{"out_path": "...", "duration_ms": 2410, "sample_rate": 24000}`
 ### `POST /transcribe`
 
 ```json
-{"audio_path": "/abs/path/final.mp4", "language": "en", "initial_prompt": null}
+{ "audio_path": "/abs/path/final.mp4", "language": "en", "initial_prompt": null }
 ```
 
 The response:
@@ -201,16 +212,16 @@ The master gets a gentle −3 dB dip around 2.8 kHz to leave room for speech.
 
 Loudness and true peak are measured by `ffmpeg -af ebur128=peak=true` on the MP3s.
 
-| File | Title | BPM | Length | LUFS | dBTP | Feel |
-|---|---|---|---|---|---|---|
-| `mysterious.mp3` | Hidden Chambers | 72 | 80.0 s | −20.4 | −8.0 | D minor pads, sparse bells with dotted echo, distant toms |
-| `epic-dark.mp3` | Iron Requiem | 90 | 85.3 s | −20.5 | −5.1 | C minor saw pads, cello-style ostinato, taiko pattern, choir from bar 17 |
-| `uplifting.mp3` | Bright Horizon | 110 | 69.8 s | −20.4 | −8.6 | G major I–V–vi–IV, harp arpeggios, pumping pad, four-on-the-floor |
-| `calm.mp3` | Still Water | 64 | 75.0 s | −20.4 | −8.3 | F major felt piano over a warm pad, bells late |
-| `tense.mp3` | Countdown | 100 | 76.8 s | −20.5 | −7.5 | E pedal 16th bass, clock ticks, heartbeat, high strings |
-| `playful.mp3` | Paper Kites | 120 | 72.0 s | −20.4 | −6.4 | C major marimba motif, pizzicato bass, swing shaker, snaps |
-| `inspiring.mp3` | First Light | 96 | 80.0 s | −20.5 | −8.0 | D major piano 8ths, strings from bar 17, bells late |
-| `dramatic.mp3` | Fallen Empire | 80 | 72.0 s | −20.4 | −6.6 | A minor strings, low piano, ostinato, toms and booms |
+| File             | Title           | BPM | Length | LUFS  | dBTP | Feel                                                                     |
+| ---------------- | --------------- | --- | ------ | ----- | ---- | ------------------------------------------------------------------------ |
+| `mysterious.mp3` | Hidden Chambers | 72  | 80.0 s | −20.4 | −8.0 | D minor pads, sparse bells with dotted echo, distant toms                |
+| `epic-dark.mp3`  | Iron Requiem    | 90  | 85.3 s | −20.5 | −5.1 | C minor saw pads, cello-style ostinato, taiko pattern, choir from bar 17 |
+| `uplifting.mp3`  | Bright Horizon  | 110 | 69.8 s | −20.4 | −8.6 | G major I–V–vi–IV, harp arpeggios, pumping pad, four-on-the-floor        |
+| `calm.mp3`       | Still Water     | 64  | 75.0 s | −20.4 | −8.3 | F major felt piano over a warm pad, bells late                           |
+| `tense.mp3`      | Countdown       | 100 | 76.8 s | −20.5 | −7.5 | E pedal 16th bass, clock ticks, heartbeat, high strings                  |
+| `playful.mp3`    | Paper Kites     | 120 | 72.0 s | −20.4 | −6.4 | C major marimba motif, pizzicato bass, swing shaker, snaps               |
+| `inspiring.mp3`  | First Light     | 96  | 80.0 s | −20.5 | −8.0 | D major piano 8ths, strings from bar 17, bells late                      |
+| `dramatic.mp3`   | Fallen Empire   | 80  | 72.0 s | −20.4 | −6.6 | A minor strings, low piano, ostinato, toms and booms                     |
 
 Loop lengths are snapped to an FFT-friendly sample count, which changes tempo by less than 0.1%.
 `uplifting` actually runs at 109.989 BPM. Decoded MP3 lengths match the render sample-for-sample.
@@ -220,25 +231,25 @@ Loop lengths are snapped to an FFT-friendly sample count, which changes tempo by
 
 **SFX:** 44.1 kHz stereo 16-bit WAV, peak −6 dBFS.
 
-| Name | Length | Description |
-|---|---|---|
-| `whoosh` | 600 ms | Pink noise through a sweeping band-pass, panning left to right. |
-| `pop` | 120 ms | Soft bubble pop. |
-| `hit` | 1200 ms | Cinematic boom with a short room tail. |
-| `riser` | 1500 ms | Noise and tone sweep up with an accelerating tremolo. It ends at its peak; `alignEnd: true` means the engine puts its end on the scene start. |
-| `click` | 50 ms | Crisp UI click. |
+| Name     | Length  | Description                                                                                                                                   |
+| -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `whoosh` | 600 ms  | Pink noise through a sweeping band-pass, panning left to right.                                                                               |
+| `pop`    | 120 ms  | Soft bubble pop.                                                                                                                              |
+| `hit`    | 1200 ms | Cinematic boom with a short room tail.                                                                                                        |
+| `riser`  | 1500 ms | Noise and tone sweep up with an accelerating tremolo. It ends at its peak; `alignEnd: true` means the engine puts its end on the scene start. |
+| `click`  | 50 ms   | Crisp UI click.                                                                                                                               |
 
 ## Performance
 
 Measured on an Intel Core i9-8950HK (6 cores, macOS 15), CPU only, warm models, with other heavy work
 running on the machine:
 
-| Step | Measurement |
-|---|---|
-| Kokoro TTS | RTF ≈ 0.40–0.45. A 5.7 s sentence takes ~2.3–2.5 s. Cold start adds ~3 s of model load. |
-| faster-whisper `base.en` (int8) | ~0.75 s for 5.7 s of audio. Cold start adds ~2 s. |
-| `gen-assets` | ~55 s for all 8 tracks with 4 jobs, plus ~1 s for the SFX. |
-| `pytest -q` | ~40 s. |
+| Step                            | Measurement                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| Kokoro TTS                      | RTF ≈ 0.40–0.45. A 5.7 s sentence takes ~2.3–2.5 s. Cold start adds ~3 s of model load. |
+| faster-whisper `base.en` (int8) | ~0.75 s for 5.7 s of audio. Cold start adds ~2 s.                                       |
+| `gen-assets`                    | ~55 s for all 8 tracks with 4 jobs, plus ~1 s for the SFX.                              |
+| `pytest -q`                     | ~40 s.                                                                                  |
 
 ## Layout
 

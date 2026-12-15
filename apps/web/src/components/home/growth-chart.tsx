@@ -12,7 +12,12 @@ import type { GrowthPoint } from "./home-stats";
 const M = { top: 10, right: 10, bottom: 24, left: 30 };
 
 const dayFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
-const fullFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" });
+const fullFmt = new Intl.DateTimeFormat(undefined, {
+  weekday: "short",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 const asDate = (d: string) => {
   const [y, m, day] = d.split("-").map(Number);
   return new Date(Date.UTC(y!, m! - 1, day!));
@@ -49,7 +54,9 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
   const y = (v: number) => M.top + ih - (v / top) * ih;
 
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.total).toFixed(1)}`).join("");
-  const area = n ? `${line}L${x(n - 1).toFixed(1)},${(M.top + ih).toFixed(1)}L${x(0).toFixed(1)},${(M.top + ih).toFixed(1)}Z` : "";
+  const area = n
+    ? `${line}L${x(n - 1).toFixed(1)},${(M.top + ih).toFixed(1)}L${x(0).toFixed(1)},${(M.top + ih).toFixed(1)}Z`
+    : "";
   const yTicks = [0, top / 2, top];
   const every = n <= 8 ? 1 : n <= 31 ? 5 : 15;
   const xTicks = points.map((_, i) => i).filter((i) => (n - 1 - i) % every === 0);
@@ -81,7 +88,13 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
           e.preventDefault();
           const cur = at ?? n - 1;
-          setAt(e.key === "Home" ? 0 : e.key === "End" ? n - 1 : Math.max(0, Math.min(n - 1, cur + (e.key === "ArrowLeft" ? -1 : 1))));
+          setAt(
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? n - 1
+                : Math.max(0, Math.min(n - 1, cur + (e.key === "ArrowLeft" ? -1 : 1))),
+          );
         }}
         className="absolute inset-0 touch-none rounded-[10px] outline-none focus-visible:shadow-[0_0_0_2px_rgb(255_255_255/0.7)]"
       >
@@ -89,8 +102,21 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
           <svg width={size.w} height={size.h} className="block">
             {yTicks.map((t) => (
               <g key={t}>
-                <line x1={M.left} x2={size.w - M.right} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / 0.26)" strokeWidth={1} />
-                <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-white/75 text-[11px] tabular-nums">
+                <line
+                  x1={M.left}
+                  x2={size.w - M.right}
+                  y1={y(t)}
+                  y2={y(t)}
+                  stroke="rgb(255 255 255 / 0.26)"
+                  strokeWidth={1}
+                />
+                <text
+                  x={M.left - 8}
+                  y={y(t)}
+                  dy="0.32em"
+                  textAnchor="end"
+                  className="fill-white/75 text-[11px] tabular-nums"
+                >
                   {Number.isInteger(t) ? t : ""}
                 </text>
               </g>
@@ -106,7 +132,13 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
                 {dayFmt.format(asDate(points[i]!.date))}
               </text>
             ))}
-            <motion.path d={area} fill="rgb(255 255 255 / 0.16)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: reduce ? 0 : 0.35 }} />
+            <motion.path
+              d={area}
+              fill="rgb(255 255 255 / 0.16)"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: reduce ? 0 : 0.35 }}
+            />
             <motion.path
               d={line}
               fill="none"
@@ -119,12 +151,33 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             />
             {n > 0 && at === null && (
-              <circle cx={x(n - 1)} cy={y(points[n - 1]!.total)} r={4.5} fill="#fff" stroke="var(--orange)" strokeWidth={2} />
+              <circle
+                cx={x(n - 1)}
+                cy={y(points[n - 1]!.total)}
+                r={4.5}
+                fill="#fff"
+                stroke="var(--orange)"
+                strokeWidth={2}
+              />
             )}
             {hit && at !== null && (
               <g>
-                <line x1={x(at)} x2={x(at)} y1={M.top} y2={M.top + ih} stroke="rgb(255 255 255 / 0.7)" strokeWidth={1} />
-                <circle cx={x(at)} cy={y(hit.total)} r={5} fill="#fff" stroke="var(--orange)" strokeWidth={2} />
+                <line
+                  x1={x(at)}
+                  x2={x(at)}
+                  y1={M.top}
+                  y2={M.top + ih}
+                  stroke="rgb(255 255 255 / 0.7)"
+                  strokeWidth={1}
+                />
+                <circle
+                  cx={x(at)}
+                  cy={y(hit.total)}
+                  r={5}
+                  fill="#fff"
+                  stroke="var(--orange)"
+                  strokeWidth={2}
+                />
               </g>
             )}
           </svg>
@@ -142,7 +195,10 @@ export function GrowthChart({ points }: { points: GrowthPoint[] }) {
         >
           <p className="text-[11.5px] text-on-ink/70">{fullFmt.format(asDate(hit.date))}</p>
           <p className="display mt-0.5 text-[18px] leading-tight tabular-nums">
-            {hit.total} <span className="font-sans text-[12px] font-medium tracking-normal text-on-ink/75">{hit.total === 1 ? "video" : "videos"}</span>
+            {hit.total}{" "}
+            <span className="font-sans text-[12px] font-medium tracking-normal text-on-ink/75">
+              {hit.total === 1 ? "video" : "videos"}
+            </span>
           </p>
           <p className="mt-1 rounded-full bg-white/12 px-2 py-0.5 text-center text-[11.5px] tabular-nums">
             {hit.made ? `+${hit.made} that day` : "None that day"}

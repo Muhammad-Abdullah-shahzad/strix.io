@@ -51,7 +51,11 @@ export function registerProductRoutes<E extends AppEnv>(app: Hono<E>, deps: Prod
     const { url } = await readBody(c, ProductPreviewRequestSchema);
     const host = new URL(url).hostname;
     const s = settings.get();
-    const llm = createLLMProvider(cfg, { scriptMode: "ai-product" }, { harness: s.harness, ...(s.model ? { model: s.model } : {}) });
+    const llm = createLLMProvider(
+      cfg,
+      { scriptMode: "ai-product" },
+      { harness: s.harness, ...(s.model ? { model: s.model } : {}) },
+    );
     try {
       // No abort on disconnect: a read the user moved on from still fills the cache for the next try.
       const page = await reader.read(url);
@@ -62,14 +66,24 @@ export function registerProductRoutes<E extends AppEnv>(app: Hono<E>, deps: Prod
         cache,
         imageSrc: (file) => `/files/product/${page.key}/${file}`,
       });
-      await recordEvent(db, userId, "product_read", { host, ok: true, pictures: brief.images.length, features: brief.features.length, price: Boolean(brief.price) });
+      await recordEvent(db, userId, "product_read", {
+        host,
+        ok: true,
+        pictures: brief.images.length,
+        features: brief.features.length,
+        price: Boolean(brief.price),
+      });
       return c.json(brief);
     } catch (e) {
       if (e instanceof ProductReadFailure) {
         await recordEvent(db, userId, "product_read", { host, ok: false, reason: e.reason });
         return c.json({ error: PRODUCT_ERROR_TEXT[e.reason], reason: e.reason, detail: e.message }, 422);
       }
-      if (e instanceof LLMError) throw new HttpError(502, `Strix read the page but couldn't write the summary: ${e.message.split("\n")[0]}`);
+      if (e instanceof LLMError)
+        throw new HttpError(
+          502,
+          `Strix read the page but couldn't write the summary: ${e.message.split("\n")[0]}`,
+        );
       throw e;
     }
   });
@@ -77,20 +91,33 @@ export function registerProductRoutes<E extends AppEnv>(app: Hono<E>, deps: Prod
   app.get("/files/product/:key/:file", (c) => {
     const key = c.req.param("key");
     const file = c.req.param("file");
-    if (!isProductKey(key) || !isProductFile(file) || !reader.canRead(key, c.get("userId"))) throw new HttpError(404, "File not found");
+    if (!isProductKey(key) || !isProductFile(file) || !reader.canRead(key, c.get("userId")))
+      throw new HttpError(404, "File not found");
     const abs = path.join(reader.pageDir(key), file);
     if (!fs.existsSync(abs)) throw new HttpError(404, "File not found");
-    return fileResponse(abs, { type: pictureType(file), range: c.req.header("range"), method: c.req.method, cache: "private, max-age=3600" });
+    return fileResponse(abs, {
+      type: pictureType(file),
+      range: c.req.header("range"),
+      method: c.req.method,
+      cache: "private, max-age=3600",
+    });
   });
 
   app.get("/files/:id/product/:file", async (c) => {
     const id = c.req.param("id");
     const file = c.req.param("file");
-    if (!isSafeId(id) || id.startsWith(".") || !isProductFile(file) || !(await videos.ownedRow(id, c.get("userId")))) throw new HttpError(404, "File not found");
+    if (
+      !isSafeId(id) ||
+      id.startsWith(".") ||
+      !isProductFile(file) ||
+      !(await videos.ownedRow(id, c.get("userId")))
+    )
+      throw new HttpError(404, "File not found");
     const abs = path.join(cfg.runsDir, id, PRODUCT_DIR, file);
     if (!fs.existsSync(abs)) throw new HttpError(404, "File not found");
     return fileResponse(abs, { type: pictureType(file), range: c.req.header("range"), method: c.req.method });
   });
 }
 
-const pictureType = (file: string) => (file.endsWith(".png") ? "image/png" : file.endsWith(".webp") ? "image/webp" : "image/jpeg");
+const pictureType = (file: string) =>
+  file.endsWith(".png") ? "image/png" : file.endsWith(".webp") ? "image/webp" : "image/jpeg";

@@ -4,7 +4,14 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import pc from "picocolors";
 import { ActiveTestJobsError, openDb, purgeTestAccounts, TEST_EMAIL_DOMAIN } from "@strix/db";
-import { HostCharacterSchema, IMPLEMENTED_STYLES, InputValidationError, STYLE_INFO, StyleSchema, type HarnessStatus } from "@strix/shared";
+import {
+  HostCharacterSchema,
+  IMPLEMENTED_STYLES,
+  InputValidationError,
+  STYLE_INFO,
+  StyleSchema,
+  type HarnessStatus,
+} from "@strix/shared";
 import { getConfig } from "./config";
 import { generate, listRuns } from "./orchestrator";
 import { AudioServiceClient } from "./providers/audio-service";
@@ -17,7 +24,10 @@ import { isSafeId } from "./server/http";
 /** One line per style: id, label, and whether it renders yet. */
 function styleLines(indent: string): string {
   return StyleSchema.options
-    .map((id) => `${indent}${id.padEnd(18)} ${STYLE_INFO[id].label}${IMPLEMENTED_STYLES.includes(id) ? "" : pc.dim("  (coming soon)")}`)
+    .map(
+      (id) =>
+        `${indent}${id.padEnd(18)} ${STYLE_INFO[id].label}${IMPLEMENTED_STYLES.includes(id) ? "" : pc.dim("  (coming soon)")}`,
+    )
     .join("\n");
 }
 
@@ -58,7 +68,8 @@ async function main(): Promise<number> {
   if (command === "jobs") {
     const runs = await listRuns();
     if (!runs.length) console.log("No jobs yet.");
-    for (const r of runs) console.log(`${r.id}  ${r.status.padEnd(12)} ${r.durationSec ? `${r.durationSec.toFixed(1)} s` : ""}`);
+    for (const r of runs)
+      console.log(`${r.id}  ${r.status.padEnd(12)} ${r.durationSec ? `${r.durationSec.toFixed(1)} s` : ""}`);
     return 0;
   }
   console.error(`Unknown command "${command}".${HELP}`);
@@ -67,12 +78,17 @@ async function main(): Promise<number> {
 
 /** pnpm strix accounts:purge-test: remove the accounts made while testing (docs/decisions/phase-5.md §1). */
 async function purgeTest(argv: string[]): Promise<number> {
-  const { values } = parseArgs({ args: argv, options: { force: { type: "boolean", default: false } }, allowPositionals: false });
+  const { values } = parseArgs({
+    args: argv,
+    options: { force: { type: "boolean", default: false } },
+    allowPositionals: false,
+  });
   const cfg = getConfig();
   const db = await openDb(cfg.env.DATABASE_URL, cfg.root);
   try {
     const res = await purgeTestAccounts(db, { force: values.force });
-    if (res.handedBack) console.log("A test account owned the library; it went back to the local library first.");
+    if (res.handedBack)
+      console.log("A test account owned the library; it went back to the local library first.");
     if (!res.emails.length) {
       console.log(`No ${TEST_EMAIL_DOMAIN} accounts.`);
       return 0;
@@ -94,7 +110,10 @@ async function purgeTest(argv: string[]): Promise<number> {
     return 0;
   } catch (err) {
     if (err instanceof ActiveTestJobsError) {
-      console.error(pc.red(`${err.message}.`) + "\nWait for them to finish or cancel them, or run again with --force after stopping pnpm dev.");
+      console.error(
+        pc.red(`${err.message}.`) +
+          "\nWait for them to finish or cancel them, or run again with --force after stopping pnpm dev.",
+      );
       return 1;
     }
     throw err;
@@ -127,7 +146,9 @@ async function gen(argv: string[]): Promise<number> {
   }
   const host = values.host === undefined ? undefined : HostCharacterSchema.safeParse(values.host);
   if (host && !host.success) {
-    console.error(pc.red(`--host: "${values.host}" is not a host character (${HostCharacterSchema.options.join(", ")}).`));
+    console.error(
+      pc.red(`--host: "${values.host}" is not a host character (${HostCharacterSchema.options.join(", ")}).`),
+    );
     return 1;
   }
   let input: unknown;
@@ -147,7 +168,8 @@ async function gen(argv: string[]): Promise<number> {
   const regenScenes = values["regen-scene"]
     ? values["regen-scene"].split(",").map((s) => {
         const n = Number(s.trim());
-        if (!Number.isInteger(n) || n < 1) throw new InputValidationError([`--regen-scene: "${s}" is not a scene number (1, 2, 3…)`]);
+        if (!Number.isInteger(n) || n < 1)
+          throw new InputValidationError([`--regen-scene: "${s}" is not a scene number (1, 2, 3…)`]);
         return n - 1;
       })
     : undefined;
@@ -171,14 +193,26 @@ function printSummary(result: Awaited<ReturnType<typeof generate>>): void {
   const cfg = getConfig();
   const rel = (p: string) => path.relative(process.cwd(), p) || ".";
   console.log(pc.bold("\nOutputs"));
-  for (const f of ["final.mp4", "captions.srt", "thumbnail.png", "meta.json", "script.json", "scenes.json", "storyboard.json", "qa-report.json", "steps-log.json"]) {
+  for (const f of [
+    "final.mp4",
+    "captions.srt",
+    "thumbnail.png",
+    "meta.json",
+    "script.json",
+    "scenes.json",
+    "storyboard.json",
+    "qa-report.json",
+    "steps-log.json",
+  ]) {
     const p = path.join(result.dir, f);
     if (fs.existsSync(p)) console.log(`  ${rel(p)}`);
   }
 
   console.log(pc.bold("\nQA") + (result.qa.passed ? pc.green("  passed") : pc.yellow("  needs review")));
   for (const c of result.qa.checks) {
-    console.log(`  ${c.passed ? pc.green("✓") : pc.red("✗")} ${c.id.padEnd(16)} ${String(c.value).padEnd(10)} ${pc.dim(c.details)}`);
+    console.log(
+      `  ${c.passed ? pc.green("✓") : pc.red("✗")} ${c.id.padEnd(16)} ${String(c.value).padEnd(10)} ${pc.dim(c.details)}`,
+    );
   }
 
   console.log(pc.bold("\nSteps") + pc.dim("  (time · tokens in/out · cost as reported by the provider)"));
@@ -196,10 +230,18 @@ function printSummary(result: Awaited<ReturnType<typeof generate>>): void {
     );
   }
   const totals = `${tin.toLocaleString()} / ${tout.toLocaleString()}`;
-  console.log(`  ${"total".padEnd(20)} ${fmtMs(result.totalMs).padStart(8)}  ${totals.padEnd(16)} ${cost ? `$${cost.toFixed(4)}` : ""}`);
-  console.log(pc.dim(`\nJob id: ${result.runId}   (redo scene 3: pnpm gen --job ${result.runId} --regen-scene 3)`));
+  console.log(
+    `  ${"total".padEnd(20)} ${fmtMs(result.totalMs).padStart(8)}  ${totals.padEnd(16)} ${cost ? `$${cost.toFixed(4)}` : ""}`,
+  );
+  console.log(
+    pc.dim(`\nJob id: ${result.runId}   (redo scene 3: pnpm gen --job ${result.runId} --regen-scene 3)`),
+  );
   if (cfg.env.LLM_PROVIDER === "fixture") {
-    console.log(pc.yellow("Note: LLM_PROVIDER=fixture: research, script, scenes and storyboard came from examples/fixtures, not a live model."));
+    console.log(
+      pc.yellow(
+        "Note: LLM_PROVIDER=fixture: research, script, scenes and storyboard came from examples/fixtures, not a live model.",
+      ),
+    );
   }
 }
 
@@ -230,7 +272,11 @@ async function doctor(argv: string[]): Promise<number> {
   line(Boolean(uv), "uv", uv ?? "not found (https://docs.astral.sh/uv/)");
   const audio = new AudioServiceClient(cfg.env.AUDIO_SERVICE_URL, cfg.audioServiceDir);
   const h = await audio.health();
-  line(true, "Audio service", h ? `running at ${cfg.env.AUDIO_SERVICE_URL}` : "not running (the engine starts it automatically)");
+  line(
+    true,
+    "Audio service",
+    h ? `running at ${cfg.env.AUDIO_SERVICE_URL}` : "not running (the engine starts it automatically)",
+  );
   const models = process.env.STRIX_MODELS_DIR || path.join(cfg.audioServiceDir, ".models");
   const hasKokoro = fs.existsSync(path.join(models, "kokoro", "kokoro-v1.0.onnx"));
   line(hasKokoro, "Kokoro model", hasKokoro ? "downloaded" : "missing: run `pnpm setup`");
@@ -239,34 +285,53 @@ async function doctor(argv: string[]): Promise<number> {
   line(true, "Styles", IMPLEMENTED_STYLES.map((id) => `${id} (${STYLE_INFO[id].label})`).join(", "));
   const harness = harnessFromEnv(cfg);
   const cliHarnessActive = harness === "codex" || harness === "gemini";
-  const model = cliHarnessActive ? (modelForCli(cfg.env.LLM_MODEL) ?? "the CLI's own default") : cfg.env.LLM_MODEL;
+  const model = cliHarnessActive
+    ? (modelForCli(cfg.env.LLM_MODEL) ?? "the CLI's own default")
+    : cfg.env.LLM_MODEL;
   line(true, "LLM provider", `${harness} (model ${model})`);
   const statuses = await detectHarnesses(cfg, { checkLogin: values.llm });
   for (const s of values.llm ? statuses : statuses.filter((h) => h.id === harness)) {
     const active = s.id === harness;
     const { mark, detail, bad } = harnessLine(s, values.llm, active);
     if (active && bad) ok = false;
-    console.log(`  ${mark} ${s.label.padEnd(16)} ${detail}${active && values.llm ? pc.dim("  (selected)") : ""}`);
-    if (s.setupHint && (bad || (values.llm && s.available && !(s.installed && s.loggedIn)))) console.log(pc.dim(`      ${s.setupHint}`));
+    console.log(
+      `  ${mark} ${s.label.padEnd(16)} ${detail}${active && values.llm ? pc.dim("  (selected)") : ""}`,
+    );
+    if (s.setupHint && (bad || (values.llm && s.available && !(s.installed && s.loggedIn))))
+      console.log(pc.dim(`      ${s.setupHint}`));
   }
-  if (!values.llm) console.log(pc.dim("    (run `pnpm strix doctor --llm` to check every AI harness and its login)"));
+  if (!values.llm)
+    console.log(pc.dim("    (run `pnpm strix doctor --llm` to check every AI harness and its login)"));
   console.log(ok ? pc.green("\nAll good.\n") : pc.yellow("\nFix the items marked ✗ (see README).\n"));
   return ok ? 0 : 1;
 }
 
 /** One doctor row for an AI harness. Only the selected harness can fail the check. */
-function harnessLine(s: HarnessStatus, checkedLogin: boolean, active: boolean): { mark: string; detail: string; bad: boolean } {
+function harnessLine(
+  s: HarnessStatus,
+  checkedLogin: boolean,
+  active: boolean,
+): { mark: string; detail: string; bad: boolean } {
   const skip = pc.dim("–");
-  if (s.id === "fixture") return { mark: pc.green("✓"), detail: "ready (canned scripts in examples/fixtures)", bad: false };
+  if (s.id === "fixture")
+    return { mark: pc.green("✓"), detail: "ready (canned scripts in examples/fixtures)", bad: false };
   if (s.id === "anthropic-api") {
     const detail = `${s.installed ? "ANTHROPIC_API_KEY set" : "no ANTHROPIC_API_KEY"} · ${s.available ? "available" : "planned (Phase 6)"}`;
-    return active ? { mark: s.installed ? pc.green("✓") : pc.red("✗"), detail, bad: !s.installed } : { mark: skip, detail, bad: false };
+    return active
+      ? { mark: s.installed ? pc.green("✓") : pc.red("✗"), detail, bad: !s.installed }
+      : { mark: skip, detail, bad: false };
   }
   if (!s.installed) return { mark: active ? pc.red("✗") : skip, detail: "not installed", bad: true };
   const version = s.version ?? "installed (version unknown)";
   if (s.loggedIn === true) return { mark: pc.green("✓"), detail: `${version} · logged in`, bad: false };
-  if (s.loggedIn === false) return { mark: active ? pc.red("✗") : pc.yellow("!"), detail: `${version} · not logged in`, bad: true };
-  if (checkedLogin) return { mark: active ? pc.red("✗") : pc.yellow("?"), detail: `${version} · login not confirmed`, bad: true };
+  if (s.loggedIn === false)
+    return { mark: active ? pc.red("✗") : pc.yellow("!"), detail: `${version} · not logged in`, bad: true };
+  if (checkedLogin)
+    return {
+      mark: active ? pc.red("✗") : pc.yellow("?"),
+      detail: `${version} · login not confirmed`,
+      bad: true,
+    };
   return { mark: pc.green("✓"), detail: `${version} · login not checked`, bad: false };
 }
 

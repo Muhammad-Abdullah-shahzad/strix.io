@@ -1,7 +1,7 @@
 /**
  * The app's places, for the sidebar, the phone drawer and the phone's top bar (phase-5.md §10).
  */
-import { CalendarDays, GalleryVerticalEnd, House, Tv, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChartColumn, GalleryVerticalEnd, Tv, type LucideIcon } from "lucide-react";
 
 export interface Place {
   href: string;
@@ -9,11 +9,12 @@ export interface Place {
   icon: LucideIcon;
 }
 
+/** Under "New video", in this order (owner, 2026-12-15): Library, Calendar, Channels, then Analytics last. */
 export const PLACES: readonly Place[] = [
-  { href: "/home", label: "Home", icon: House },
   { href: "/library", label: "Library", icon: GalleryVerticalEnd },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/channels", label: "Channels", icon: Tv },
+  { href: "/analytics", label: "Analytics", icon: ChartColumn },
 ];
 
 /**
@@ -28,7 +29,7 @@ export function placeState(pathname: string, href: string): "page" | "section" |
 }
 
 const TITLES: Array<[string, string]> = [
-  ["/home", "Home"],
+  ["/analytics", "Analytics"],
   ["/library", "Library"],
   ["/videos/", "Video"],
   ["/calendar", "Calendar"],
@@ -41,7 +42,8 @@ const TITLES: Array<[string, string]> = [
 /** The title the phone's top bar shows for a page. */
 export function pageTitle(pathname: string): string {
   for (const [prefix, title] of TITLES) {
-    if (pathname === prefix || pathname.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`)) return title;
+    if (pathname === prefix || pathname.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`))
+      return title;
   }
   return "Strix";
 }

@@ -1,7 +1,16 @@
 import type { HarnessId, HarnessStatus } from "@strix/shared";
 import type { EngineConfig } from "../../config";
 import { ClaudeCodeCLIProvider } from "./claude-code";
-import { cleanDetail, cliEnv, cliHarness, defaultRunner, installLine, resolveCli, type CliHarnessId, type CliRunner } from "./cli-common";
+import {
+  cleanDetail,
+  cliEnv,
+  cliHarness,
+  defaultRunner,
+  installLine,
+  resolveCli,
+  type CliHarnessId,
+  type CliRunner,
+} from "./cli-common";
 import { findJsonObjects } from "./json";
 import { GeminiCLIProvider } from "./gemini";
 import { LLMError, type LLMProvider } from "./types";
@@ -38,7 +47,16 @@ export async function detectHarnesses(cfg: EngineConfig, opts: DetectOptions = {
 }
 
 function base(id: HarnessId, label: string): HarnessStatus {
-  return { id, label, blurb: BLURBS[id], installed: false, version: null, loggedIn: null, setupHint: null, available: true };
+  return {
+    id,
+    label,
+    blurb: BLURBS[id],
+    installed: false,
+    version: null,
+    loggedIn: null,
+    setupHint: null,
+    available: true,
+  };
 }
 
 function anthropicApi(cfg: EngineConfig): HarnessStatus {
@@ -78,13 +96,16 @@ async function detectCli(cfg: EngineConfig, id: CliHarnessId, opts: DetectOption
     const runner = opts.runner ?? defaultRunner;
     const [version, login] = await Promise.all([
       cliVersion(runner, bin),
-      opts.checkLogin ? capped(checkLogin(id, bin, runner), { loggedIn: null, note: "the login check took too long" }) : null,
+      opts.checkLogin
+        ? capped(checkLogin(id, bin, runner), { loggedIn: null, note: "the login check took too long" })
+        : null,
     ]);
     status.version = version;
     status.loggedIn = login?.loggedIn ?? null;
     if (!login) status.setupHint = `If you haven't logged in yet: ${info.login}.`;
     else if (login.loggedIn === false) status.setupHint = `Log in with ${info.login}.`;
-    else if (login.loggedIn === null) status.setupHint = `Couldn't confirm the login (${login.note ?? "no answer"}). Log in with ${info.login}.`;
+    else if (login.loggedIn === null)
+      status.setupHint = `Couldn't confirm the login (${login.note ?? "no answer"}). Log in with ${info.login}.`;
   } catch (err) {
     // Detection never throws: report what we know.
     status.setupHint = `Couldn't check ${info.label}: ${cleanDetail((err as Error).message, 200)}`;
@@ -95,8 +116,14 @@ async function detectCli(cfg: EngineConfig, id: CliHarnessId, opts: DetectOption
 /** First line the CLI prints for `--version` ("codex-cli 0.98.0", "2.1.346 (Claude Code)", "0.30.0"). */
 async function cliVersion(runner: CliRunner, bin: string): Promise<string | null> {
   try {
-    const res = await runner(bin, ["--version"], { timeoutMs: VERSION_TIMEOUT_MS, check: false, env: cliEnv() });
-    const line = cleanDetail(res.stdout || res.stderr, 200).split("\n")[0]?.trim();
+    const res = await runner(bin, ["--version"], {
+      timeoutMs: VERSION_TIMEOUT_MS,
+      check: false,
+      env: cliEnv(),
+    });
+    const line = cleanDetail(res.stdout || res.stderr, 200)
+      .split("\n")[0]
+      ?.trim();
     return res.code === 0 && line ? line : null;
   } catch {
     return null;
@@ -121,32 +148,51 @@ async function checkLogin(id: CliHarnessId, bin: string, runner: CliRunner): Pro
   switch (id) {
     case "claude-code": {
       // `claude auth status --json` prints {"loggedIn": boolean, ...}; only that boolean is read.
-      const res = await runner(bin, ["auth", "status", "--json"], { timeoutMs: CHECK_TIMEOUT_MS, check: false }).catch(() => null);
-      const loggedIn = res ? findJsonObjects(res.stdout).find((o) => typeof o.loggedIn === "boolean")?.loggedIn : undefined;
+      const res = await runner(bin, ["auth", "status", "--json"], {
+        timeoutMs: CHECK_TIMEOUT_MS,
+        check: false,
+      }).catch(() => null);
+      const loggedIn = res
+        ? findJsonObjects(res.stdout).find((o) => typeof o.loggedIn === "boolean")?.loggedIn
+        : undefined;
       if (typeof loggedIn === "boolean") return { loggedIn };
       // Older CLI without `auth status`: one tiny prompt, as `strix doctor --llm` always did.
-      return tinyPrompt(new ClaudeCodeCLIProvider({ cliPath: bin, model: "haiku", timeoutMs: CHECK_TIMEOUT_MS }));
+      return tinyPrompt(
+        new ClaudeCodeCLIProvider({ cliPath: bin, model: "haiku", timeoutMs: CHECK_TIMEOUT_MS }),
+      );
     }
     case "codex": {
       // `codex login status` exits 0 when logged in and prints "Not logged in" otherwise. For API-key logins it
       // also prints a masked key, so only the exit code and that phrase are used; the text is never shown.
-      const res = await runner(bin, ["login", "status"], { timeoutMs: CHECK_TIMEOUT_MS, check: false, env: cliEnv() }).catch(
-        (err: Error) => err,
-      );
-      if (res instanceof Error) return { loggedIn: null, note: /timed out/.test(res.message) ? "timed out" : "the status command failed" };
+      const res = await runner(bin, ["login", "status"], {
+        timeoutMs: CHECK_TIMEOUT_MS,
+        check: false,
+        env: cliEnv(),
+      }).catch((err: Error) => err);
+      if (res instanceof Error)
+        return {
+          loggedIn: null,
+          note: /timed out/.test(res.message) ? "timed out" : "the status command failed",
+        };
       if (res.code === 0) return { loggedIn: true };
       if (/not logged in/i.test(res.stdout + res.stderr)) return { loggedIn: false };
       return { loggedIn: null, note: "`codex login status` didn't answer; update the Codex CLI" };
     }
     case "gemini":
       // Gemini CLI has no auth status command: one tiny prompt (exit 41 = not logged in).
-      return tinyPrompt(new GeminiCLIProvider({ cliPath: bin, timeoutMs: CHECK_TIMEOUT_MS, transientRetries: 0, runner }));
+      return tinyPrompt(
+        new GeminiCLIProvider({ cliPath: bin, timeoutMs: CHECK_TIMEOUT_MS, transientRetries: 0, runner }),
+      );
   }
 }
 
 async function tinyPrompt(provider: LLMProvider): Promise<LoginResult> {
   try {
-    await provider.generateText({ system: "Reply with the single word: ready", prompt: "Status?", step: "harness-check" });
+    await provider.generateText({
+      system: "Reply with the single word: ready",
+      prompt: "Status?",
+      step: "harness-check",
+    });
     return { loggedIn: true };
   } catch (err) {
     const kind = err instanceof LLMError ? err.kind : undefined;

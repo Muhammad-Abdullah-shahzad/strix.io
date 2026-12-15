@@ -451,7 +451,9 @@ export function solveShot(shot: Shot, inp: ShotInput, shotIndex: number): ShotRi
   if (!r && shot.framing === "insert" && !subj && shot.prop !== null && inp.subjects.length) {
     // The prop can't be seen cleanly: cover the moment with a medium on the actor nearest to it.
     const p = inp.props.find((q) => q.index === shot.prop);
-    const near = [...inp.subjects].sort((a, b) => Math.abs(a.x - (p?.x ?? 0)) - Math.abs(b.x - (p?.x ?? 0)))[0];
+    const near = [...inp.subjects].sort(
+      (a, b) => Math.abs(a.x - (p?.x ?? 0)) - Math.abs(b.x - (p?.x ?? 0)),
+    )[0];
     if (near) return solveShot({ ...shot, framing: "medium", actor: near.index, prop: null }, inp, shotIndex);
   }
   if (!r) return { kind: "wide" };

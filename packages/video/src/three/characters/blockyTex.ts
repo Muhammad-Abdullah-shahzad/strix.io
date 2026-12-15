@@ -7,7 +7,12 @@ import * as THREE from "three";
 import type { CastMember } from "@strix/shared";
 
 const cache = new Map<string, THREE.CanvasTexture>();
-export function canvasTex(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void): THREE.CanvasTexture {
+export function canvasTex(
+  key: string,
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
+): THREE.CanvasTexture {
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement("canvas");
@@ -87,7 +92,15 @@ const buttons = (g: CanvasRenderingContext2D, x: number, ys: number[], c: string
     g.fill();
   }
 };
-const pocket = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: string, flap = true) => {
+const pocket = (
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  c: string,
+  flap = true,
+) => {
   g.fillStyle = shade(c, 0.92);
   g.fillRect(x, y, w, h);
   stitch(g, c, [x, y, x + w, y, x + w, y + h, x, y + h, x, y]);
@@ -111,7 +124,8 @@ export type ClothSpec = {
   hoodie: boolean;
 };
 
-const key = (s: ClothSpec) => `${s.outfit}|${s.hoodie ? 1 : 0}|${s.feminine ? 1 : 0}|${s.torso}|${s.cloth}|${s.second}|${s.skin}|${s.metal}|${s.accent}|${s.accentAlt}`;
+const key = (s: ClothSpec) =>
+  `${s.outfit}|${s.hoodie ? 1 : 0}|${s.feminine ? 1 : 0}|${s.torso}|${s.cloth}|${s.second}|${s.skin}|${s.metal}|${s.accent}|${s.accentAlt}`;
 
 /** Torso front (512 × 512, the front face of the 2 × 2 torso block). */
 export function torsoFront(s: ClothSpec): THREE.CanvasTexture {
@@ -574,43 +588,55 @@ export function torsoPlain(s: ClothSpec, side: boolean): THREE.CanvasTexture {
  * A limb block's side texture (256 × 512, top to bottom): `top` colour, then from `start` (0..1) the
  * `bottom` colour with a cuff band in between (sleeve end, trouser hem); optional shoe at the bottom.
  */
-export function limbTex(top: string, bottom: string, start: number, cuff: string | null, shoe?: { c: string; from: number; sole: string }, laces = false): THREE.CanvasTexture {
-  return canvasTex(`bl|${top}|${bottom}|${start}|${cuff}|${shoe ? `${shoe.c}${shoe.from}${shoe.sole}` : ""}|${laces}`, 256, 512, (g, w, h) => {
-    fabric(g, w, h, top);
-    if (start < 1) {
-      g.fillStyle = bottom;
-      g.fillRect(0, h * start, w, h * (1 - start));
-      if (cuff) {
-        g.fillStyle = cuff;
-        g.fillRect(0, h * start - 30, w, 30);
-        g.strokeStyle = shade(cuff, 0.78);
-        g.lineWidth = 3;
-        for (let x = 8; x < w; x += 16) {
-          g.beginPath();
-          g.moveTo(x, h * start - 28);
-          g.lineTo(x, h * start);
-          g.stroke();
+export function limbTex(
+  top: string,
+  bottom: string,
+  start: number,
+  cuff: string | null,
+  shoe?: { c: string; from: number; sole: string },
+  laces = false,
+): THREE.CanvasTexture {
+  return canvasTex(
+    `bl|${top}|${bottom}|${start}|${cuff}|${shoe ? `${shoe.c}${shoe.from}${shoe.sole}` : ""}|${laces}`,
+    256,
+    512,
+    (g, w, h) => {
+      fabric(g, w, h, top);
+      if (start < 1) {
+        g.fillStyle = bottom;
+        g.fillRect(0, h * start, w, h * (1 - start));
+        if (cuff) {
+          g.fillStyle = cuff;
+          g.fillRect(0, h * start - 30, w, 30);
+          g.strokeStyle = shade(cuff, 0.78);
+          g.lineWidth = 3;
+          for (let x = 8; x < w; x += 16) {
+            g.beginPath();
+            g.moveTo(x, h * start - 28);
+            g.lineTo(x, h * start);
+            g.stroke();
+          }
         }
       }
-    }
-    if (shoe) {
-      g.fillStyle = shoe.c;
-      g.fillRect(0, h * shoe.from, w, h * (1 - shoe.from));
-      g.fillStyle = shoe.sole;
-      g.fillRect(0, h * 0.9, w, h * 0.1);
-      if (laces) {
-        g.strokeStyle = shade(shoe.c, 0.7);
-        g.lineWidth = 5;
-        for (const y of [0.0, 0.06]) {
-          g.beginPath();
-          g.moveTo(70, h * (shoe.from + 0.06 + y));
-          g.lineTo(186, h * (shoe.from + 0.06 + y));
-          g.stroke();
+      if (shoe) {
+        g.fillStyle = shoe.c;
+        g.fillRect(0, h * shoe.from, w, h * (1 - shoe.from));
+        g.fillStyle = shoe.sole;
+        g.fillRect(0, h * 0.9, w, h * 0.1);
+        if (laces) {
+          g.strokeStyle = shade(shoe.c, 0.7);
+          g.lineWidth = 5;
+          for (const y of [0.0, 0.06]) {
+            g.beginPath();
+            g.moveTo(70, h * (shoe.from + 0.06 + y));
+            g.lineTo(186, h * (shoe.from + 0.06 + y));
+            g.stroke();
+          }
         }
       }
-    }
-    g.strokeStyle = shade(top, 0.86);
-    g.lineWidth = 4;
-    g.strokeRect(2, 2, w - 4, h - 4);
-  });
+      g.strokeStyle = shade(top, 0.86);
+      g.lineWidth = 4;
+      g.strokeRect(2, 2, w - 4, h - 4);
+    },
+  );
 }

@@ -4,7 +4,15 @@
  * Everything here is JSON-safe: no Dates, no class instances.
  */
 import { z } from "zod";
-import { StyleSchema, StoryLookSchema, VoiceConfigSchema, BrandKitSchema, CaptionLookSchema, FormatSchema, type VideoInput } from "./input";
+import {
+  StyleSchema,
+  StoryLookSchema,
+  VoiceConfigSchema,
+  BrandKitSchema,
+  CaptionLookSchema,
+  FormatSchema,
+  type VideoInput,
+} from "./input";
 import type { Meta, QAReport, Script } from "./pipeline";
 import { STEPS, type ProgressEvent, type StepName } from "./events";
 
@@ -93,7 +101,14 @@ export type Voice = z.infer<typeof VoiceSchema>;
 
 /* ---------- Videos and jobs ---------- */
 
-export const VideoStatusSchema = z.enum(["queued", "generating", "ready", "needs-review", "failed", "cancelled"]);
+export const VideoStatusSchema = z.enum([
+  "queued",
+  "generating",
+  "ready",
+  "needs-review",
+  "failed",
+  "cancelled",
+]);
 export type VideoStatus = z.infer<typeof VideoStatusSchema>;
 
 export const JobKindSchema = z.enum(["generate", "regen-scene", "edit-scene", "swap-voice", "duplicate"]);
@@ -142,6 +157,13 @@ export const VideoSummarySchema = z.object({
   videoUrl: z.string().nullable(),
   /** The latest job (running/queued/finished), for live badges. */
   job: JobStateSchema.nullable(),
+  /** The first paragraph of the written description (the reel caption), once the metadata is written. */
+  caption: z.string().nullable().optional(),
+  /** The video's hashtags ("#audio"), once the metadata is written. */
+  hashtags: z.array(z.string()).optional(),
+  /** When it went live on YouTube, and its YouTube id. */
+  publishedAt: z.string().nullable().optional(),
+  youtubeVideoId: z.string().nullable().optional(),
 });
 export type VideoSummary = z.infer<typeof VideoSummarySchema>;
 
@@ -179,7 +201,14 @@ export interface VideoDetail {
   qa: QAReport | null;
   files: { video: string | null; thumbnail: string | null; srt: string | null };
   /** Per-step time, tokens and cost of the last generate run. */
-  steps: Array<{ step: string; status: string; durationMs: number; tokensIn: number; tokensOut: number; costUsd: number }>;
+  steps: Array<{
+    step: string;
+    status: string;
+    durationMs: number;
+    tokensIn: number;
+    tokensOut: number;
+    costUsd: number;
+  }>;
 }
 
 /* ---------- Requests ---------- */
@@ -206,7 +235,9 @@ export const EditSceneRequestSchema = z
     narration: z.string().trim().min(1).max(1200).optional(),
     onScreenText: z.record(z.string(), z.string().max(120)).optional(),
   })
-  .refine((v) => v.narration !== undefined || v.onScreenText !== undefined, { message: "Change the narration or the on-screen text" });
+  .refine((v) => v.narration !== undefined || v.onScreenText !== undefined, {
+    message: "Change the narration or the on-screen text",
+  });
 export type EditSceneRequest = z.input<typeof EditSceneRequestSchema>;
 
 /** `POST /api/videos/:id/retry`: resume a failed or cancelled job from its first unfinished step (like `pnpm gen --job`). */
@@ -232,7 +263,11 @@ export const ChannelProfileInputSchema = z.object({
   bannedTopics: z.array(z.string().trim().min(1)).max(50).default([]),
 });
 export type ChannelProfileInput = z.input<typeof ChannelProfileInputSchema>;
-export type ChannelProfile = z.output<typeof ChannelProfileInputSchema> & { id: string; createdAt: string; videoCount: number };
+export type ChannelProfile = z.output<typeof ChannelProfileInputSchema> & {
+  id: string;
+  createdAt: string;
+  videoCount: number;
+};
 
 /* ---------- Server-sent events ---------- */
 

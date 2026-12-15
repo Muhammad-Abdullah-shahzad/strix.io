@@ -22,7 +22,8 @@ export function sniffImage(buf: Buffer): ImageInfo | null {
   // JPEG: SOI, then segments until a start-of-frame marker.
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return jpegSize(buf);
   // WebP: RIFF....WEBP, then the first chunk.
-  if (buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP") return webpSize(buf);
+  if (buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP")
+    return webpSize(buf);
   return null;
 }
 

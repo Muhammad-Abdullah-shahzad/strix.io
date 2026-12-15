@@ -1,5 +1,14 @@
 import path from "node:path";
-import { APP_NAME, DIMENSIONS, STYLE_INFO, resolveCaptionLook, type Storyboard, type Style, type Theme, type VideoProps } from "@strix/shared";
+import {
+  APP_NAME,
+  DIMENSIONS,
+  STYLE_INFO,
+  resolveCaptionLook,
+  type Storyboard,
+  type Style,
+  type Theme,
+  type VideoProps,
+} from "@strix/shared";
 import { runStep, type JobContext } from "../job";
 import { buildMix, loadMusicLibrary, loadSfxLibrary, pickMusic } from "../audio-mix";
 import { hashOf } from "../util/hash";
@@ -22,7 +31,11 @@ export interface ComposeOutput {
 }
 
 /** Story styles: each scene gets its stage (by scene id), the video its cast and art look. Pure. */
-export function withStoryboard(props: VideoProps, storyboard: Pick<Storyboard, "cast" | "scenes">, style: Style): VideoProps {
+export function withStoryboard(
+  props: VideoProps,
+  storyboard: Pick<Storyboard, "cast" | "scenes">,
+  style: Style,
+): VideoProps {
   const stages = new Map(storyboard.scenes.map((s) => [s.id, s.stage]));
   return {
     ...props,
@@ -64,7 +77,9 @@ export async function composeStep(
     summary: (c) =>
       `theme ${c.theme.id} · music ${c.music?.title ?? "none"} · ${(align.durationMs / 1000).toFixed(1)} s` +
       (c.props.host ? ` · host ${c.props.host.character}` : "") +
-      (c.props.cast ? ` · ${c.props.cast.length} characters, ${c.props.scenes.filter((s) => s.stage).length} stages` : ""),
+      (c.props.cast
+        ? ` · ${c.props.cast.length} characters, ${c.props.scenes.filter((s) => s.stage).length} stages`
+        : ""),
     compute: async (rec) => {
       const theme = pickTheme(ctx.seed, input.brandKit);
       const dims = DIMENSIONS[input.format];
@@ -100,7 +115,10 @@ export async function composeStep(
       const levels = () => {
         try {
           return voiceEnvelope(
-            align.scenes.map((t) => ({ file: path.join(ctx.dir, voice.scenes[t.index]!.file), offsetMs: t.voiceOffsetMs })),
+            align.scenes.map((t) => ({
+              file: path.join(ctx.dir, voice.scenes[t.index]!.file),
+              offsetMs: t.voiceOffsetMs,
+            })),
             align.fps,
             align.durationInFrames,
           );
@@ -127,9 +145,12 @@ export async function composeStep(
 
       const tracks = loadMusicLibrary(ctx.cfg.assetsDir);
       const track = input.music.volume > 0 ? pickMusic(tracks, input.music.mood, ctx.seed) : null;
-      if (input.music.volume > 0 && !track) rec.log("No music library found (run `pnpm setup`); rendering without music", "warn");
+      if (input.music.volume > 0 && !track)
+        rec.log("No music library found (run `pnpm setup`); rendering without music", "warn");
       const sfxLib = loadSfxLibrary(ctx.cfg.assetsDir);
-      const sfx = new Map([...sfxLib].map(([k, v]) => [k, { ...v, path: path.join(ctx.cfg.assetsDir, "sfx", v.file) }]));
+      const sfx = new Map(
+        [...sfxLib].map(([k, v]) => [k, { ...v, path: path.join(ctx.cfg.assetsDir, "sfx", v.file) }]),
+      );
       const mixScenes = align.scenes.map((t) => ({
         wav: path.join(ctx.dir, voice.scenes[t.index]!.file),
         voiceOffsetMs: t.voiceOffsetMs,
@@ -138,7 +159,8 @@ export async function composeStep(
       }));
       const musicFile = track ? path.join(ctx.cfg.assetsDir, "music", track.file) : null;
       const mixHash = hashOf(
-        "mix", "v1",
+        "mix",
+        "v1",
         voice.scenes.map((v) => v.hash),
         mixScenes.map((s) => [s.voiceOffsetMs, s.startMs, s.sfx]),
         align.durationMs,

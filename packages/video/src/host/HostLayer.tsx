@@ -16,7 +16,12 @@ const POSE_OUT = 9;
  * Narration level 0..1 at an absolute frame: from the measured voice envelope when the engine
  * supplies one, otherwise syllable-ish pulses inside each spoken word.
  */
-export function voiceLevelAt(absFrame: number, fps: number, levels: readonly number[] | null | undefined, words: readonly WordTiming[]): number {
+export function voiceLevelAt(
+  absFrame: number,
+  fps: number,
+  levels: readonly number[] | null | undefined,
+  words: readonly WordTiming[],
+): number {
   if (levels && levels.length > 0) {
     const at = (f: number) => (levels[Math.max(0, Math.min(levels.length - 1, f))] ?? 0) / 100;
     return Math.min(1, at(absFrame) * 0.6 + at(absFrame - 1) * 0.25 + at(absFrame + 1) * 0.15);
@@ -68,7 +73,18 @@ export type HostFigureProps = {
 };
 
 /** Owl + branch + glow fitted into a rect. Shared by the video and the thumbnail. */
-export const HostFigure: React.FC<HostFigureProps> = ({ rig, theme, rect, layout, t, level, blink, leftWingFront, enter = 1, hop = 0 }) => {
+export const HostFigure: React.FC<HostFigureProps> = ({
+  rig,
+  theme,
+  rect,
+  layout,
+  t,
+  level,
+  blink,
+  leftWingFront,
+  enter = 1,
+  hop = 0,
+}) => {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const s = Math.min((rect.height * 0.97) / (OWL_BOX.feetY - 14), (rect.width * 0.92) / 360);
   const feetY = rect.y + rect.height - 10 * layout.scale - 16 * s;
@@ -78,7 +94,11 @@ export const HostFigure: React.FC<HostFigureProps> = ({ rig, theme, rect, layout
   const oy = feetY - OWL_BOX.feetY * s;
   const lift = (1 - enter) * 140 + hop;
   return (
-    <svg width={layout.width} height={layout.height} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+    <svg
+      width={layout.width}
+      height={layout.height}
+      style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}
+    >
       <defs>
         <radialGradient id={`${uid}-glow`}>
           <stop offset="0%" stopColor={alpha(theme.accent, 0.26)} />
@@ -89,8 +109,18 @@ export const HostFigure: React.FC<HostFigureProps> = ({ rig, theme, rect, layout
       <g opacity={Math.min(1, enter * 1.6)}>
         <ellipse cx={cx} cy={feetY - 230 * s} rx={300 * s} ry={260 * s} fill={`url(#${uid}-glow)`} />
         <Branch x={cx - branchW / 2} y={feetY + 8 * s} width={branchW} s={s} theme={theme} />
-        <g transform={`translate(${ox} ${oy + lift * s}) translate(${OWL_BOX.centerX * s} ${OWL_BOX.feetY * s}) scale(${s * (0.86 + 0.14 * enter)}) translate(${-OWL_BOX.centerX} ${-OWL_BOX.feetY})`}>
-          <Owl rig={rig} theme={theme} t={t} level={level} blink={blink} leftWingFront={leftWingFront} id={uid} />
+        <g
+          transform={`translate(${ox} ${oy + lift * s}) translate(${OWL_BOX.centerX * s} ${OWL_BOX.feetY * s}) scale(${s * (0.86 + 0.14 * enter)}) translate(${-OWL_BOX.centerX} ${-OWL_BOX.feetY})`}
+        >
+          <Owl
+            rig={rig}
+            theme={theme}
+            t={t}
+            level={level}
+            blink={blink}
+            leftWingFront={leftWingFront}
+            id={uid}
+          />
         </g>
       </g>
     </svg>
@@ -110,7 +140,19 @@ export const HostLayer: React.FC<{
   seed: number;
   words: readonly WordTiming[];
   voiceLevels: readonly number[] | null | undefined;
-}> = ({ pose, startFrame, durationInFrames, sceneIndex, isFirst, isLast, theme, layout, seed, words, voiceLevels }) => {
+}> = ({
+  pose,
+  startFrame,
+  durationInFrames,
+  sceneIndex,
+  isFirst,
+  isLast,
+  theme,
+  layout,
+  seed,
+  words,
+  voiceLevels,
+}) => {
   const frame = useSceneFrame();
   const { fps } = useVideoConfig();
   if (!layout.host) return null;
@@ -129,7 +171,10 @@ export const HostLayer: React.FC<{
   const level = voiceLevelAt(abs, fps, voiceLevels, words);
   const blink = blinkAt(abs, fps, seed);
   const enter = isFirst ? springAt(frame, fps, 0, "pop") : 1;
-  const hop = pose === "surprised" ? -Math.sin(Math.PI * Math.min(1, frame / Math.min(POSE_IN, durationInFrames))) * 26 : 0;
+  const hop =
+    pose === "surprised"
+      ? -Math.sin(Math.PI * Math.min(1, frame / Math.min(POSE_IN, durationInFrames))) * 26
+      : 0;
   return (
     <HostFigure
       rig={rig}

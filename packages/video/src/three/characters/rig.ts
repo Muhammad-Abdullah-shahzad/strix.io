@@ -49,30 +49,116 @@ const BASE: Record<Look3D, Omit<Dims, "s" | "H">> = {
   // The classic 6-part blocky avatar (head 1.3 × 1.25, torso 2 × 2 × 1, limbs 1 × 2 × 1 studs; 1 stud = 0.32 m),
   // with elbows and knees: each limb is two blocks plus a hand / a shoe.
   blocky: {
-    hipY: 0.64, hipW: 0.16, thigh: 0.32, shin: 0.27, ankleY: 0.05, footL: 0.36, footW: 0.32, legW: 0.32, shinW: 0.32,
-    pelvisH: 0.1, torsoH: 0.64, torsoW: 0.64, torsoD: 0.32, waistW: 0.64, chestY: 0.32, shoulderW: 0.48, shoulderDrop: 0.032,
-    upper: 0.29, fore: 0.21, hand: 0.12, armW: 0.32, foreW: 0.32, neck: 0, neckW: 0.2, headW: 0.42, headH: 0.4, headD: 0.4,
+    hipY: 0.64,
+    hipW: 0.16,
+    thigh: 0.32,
+    shin: 0.27,
+    ankleY: 0.05,
+    footL: 0.36,
+    footW: 0.32,
+    legW: 0.32,
+    shinW: 0.32,
+    pelvisH: 0.1,
+    torsoH: 0.64,
+    torsoW: 0.64,
+    torsoD: 0.32,
+    waistW: 0.64,
+    chestY: 0.32,
+    shoulderW: 0.48,
+    shoulderDrop: 0.032,
+    upper: 0.29,
+    fore: 0.21,
+    hand: 0.12,
+    armW: 0.32,
+    foreW: 0.32,
+    neck: 0,
+    neckW: 0.2,
+    headW: 0.42,
+    headH: 0.4,
+    headD: 0.4,
   },
   lowpoly: {
-    hipY: 0.89, hipW: 0.088, thigh: 0.42, shin: 0.4, ankleY: 0.07, footL: 0.24, footW: 0.1, legW: 0.145, shinW: 0.11,
-    pelvisH: 0.17, torsoH: 0.5, torsoW: 0.38, torsoD: 0.22, waistW: 0.3, chestY: 0.28, shoulderW: 0.19, shoulderDrop: 0.05,
-    upper: 0.29, fore: 0.26, hand: 0.1, armW: 0.1, foreW: 0.085, neck: 0.08, neckW: 0.09, headW: 0.21, headH: 0.25, headD: 0.23,
+    hipY: 0.89,
+    hipW: 0.088,
+    thigh: 0.42,
+    shin: 0.4,
+    ankleY: 0.07,
+    footL: 0.24,
+    footW: 0.1,
+    legW: 0.145,
+    shinW: 0.11,
+    pelvisH: 0.17,
+    torsoH: 0.5,
+    torsoW: 0.38,
+    torsoD: 0.22,
+    waistW: 0.3,
+    chestY: 0.28,
+    shoulderW: 0.19,
+    shoulderDrop: 0.05,
+    upper: 0.29,
+    fore: 0.26,
+    hand: 0.1,
+    armW: 0.1,
+    foreW: 0.085,
+    neck: 0.08,
+    neckW: 0.09,
+    headW: 0.21,
+    headH: 0.25,
+    headD: 0.23,
   },
   toon: {
-    hipY: 0.63, hipW: 0.1, thigh: 0.3, shin: 0.27, ankleY: 0.06, footL: 0.22, footW: 0.13, legW: 0.15, shinW: 0.13,
-    pelvisH: 0.18, torsoH: 0.48, torsoW: 0.4, torsoD: 0.3, waistW: 0.42, chestY: 0.26, shoulderW: 0.215, shoulderDrop: 0.08,
-    upper: 0.24, fore: 0.22, hand: 0.12, armW: 0.115, foreW: 0.105, neck: 0.05, neckW: 0.12, headW: 0.52, headH: 0.5, headD: 0.47,
+    hipY: 0.63,
+    hipW: 0.1,
+    thigh: 0.3,
+    shin: 0.27,
+    ankleY: 0.06,
+    footL: 0.22,
+    footW: 0.13,
+    legW: 0.15,
+    shinW: 0.13,
+    pelvisH: 0.18,
+    torsoH: 0.48,
+    torsoW: 0.4,
+    torsoD: 0.3,
+    waistW: 0.42,
+    chestY: 0.26,
+    shoulderW: 0.215,
+    shoulderDrop: 0.08,
+    upper: 0.24,
+    fore: 0.22,
+    hand: 0.12,
+    armW: 0.115,
+    foreW: 0.105,
+    neck: 0.05,
+    neckW: 0.12,
+    headW: 0.52,
+    headH: 0.5,
+    headD: 0.47,
   },
 };
 
 /** Proportions for a look and build. Heights: child ≈ 1.05 m, elder ≈ 1.64 m, others ≈ 1.7 m. */
 export function makeDims(look: Look3D, build: CastMember["build"]): Dims {
   const b = { ...BASE[look] };
-  const scaleLen = (k: number, keys: Array<keyof typeof b>) => keys.forEach((key) => (b[key] = (b[key] as number) * k));
+  const scaleLen = (k: number, keys: Array<keyof typeof b>) =>
+    keys.forEach((key) => (b[key] = (b[key] as number) * k));
   const legs: Array<keyof typeof b> = ["hipY", "thigh", "shin", "ankleY"];
   const torso: Array<keyof typeof b> = ["torsoH", "chestY", "pelvisH", "shoulderDrop"];
   const arms: Array<keyof typeof b> = ["upper", "fore", "hand"];
-  const widths: Array<keyof typeof b> = ["torsoW", "torsoD", "waistW", "legW", "shinW", "armW", "foreW", "hipW", "shoulderW", "neckW", "footW", "footL"];
+  const widths: Array<keyof typeof b> = [
+    "torsoW",
+    "torsoD",
+    "waistW",
+    "legW",
+    "shinW",
+    "armW",
+    "foreW",
+    "hipW",
+    "shoulderW",
+    "neckW",
+    "footW",
+    "footL",
+  ];
   const head: Array<keyof typeof b> = ["headW", "headH", "headD", "neck"];
   let s = 1;
   if (build === "slim") {
@@ -161,10 +247,34 @@ export const HANG_M: ArmT = { at: "sh", o: [0.13, -0.95, 0.1], pole: [0.25, 0, -
 export const HANG_O: ArmT = { at: "sh", o: [0.12, -0.95, 0.08], pole: [0.25, 0, -1] };
 
 export const REST: Pose = {
-  x: 0, z: 0, lift: 0, squash: 1, drop: 0, hipRoll: 0, hipYaw: 0, lean: 0, side: 0, twist: 0, chest: 0,
-  head: [0, 0, 0], shrug: 0, armM: HANG_M, armO: HANG_O, wristM: [0, 0, 0], wristO: [0, 0, 0],
-  handM: "relaxed", handO: "relaxed", footM: [0, 0, 0], footO: [0, 0, 0], toeM: 0, toeO: 0,
-  lookX: 0, lookY: 0, mouth: 0, brow: 0, seat: 0,
+  x: 0,
+  z: 0,
+  lift: 0,
+  squash: 1,
+  drop: 0,
+  hipRoll: 0,
+  hipYaw: 0,
+  lean: 0,
+  side: 0,
+  twist: 0,
+  chest: 0,
+  head: [0, 0, 0],
+  shrug: 0,
+  armM: HANG_M,
+  armO: HANG_O,
+  wristM: [0, 0, 0],
+  wristO: [0, 0, 0],
+  handM: "relaxed",
+  handO: "relaxed",
+  footM: [0, 0, 0],
+  footO: [0, 0, 0],
+  toeM: 0,
+  toeO: 0,
+  lookX: 0,
+  lookY: 0,
+  mouth: 0,
+  brow: 0,
+  seat: 0,
 };
 
 /** Resolved pose: arm targets as side-normalised chest-space points (m) and elbow pole directions. */
@@ -172,7 +282,11 @@ export type RArm = { T: V3; P: V3 };
 export type RPose = Omit<Pose, "armM" | "armO"> & { armM: RArm; armO: RArm };
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const lerpV = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const lerpV = (a: V3, b: V3, t: number): V3 => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 
 /** Chest-space anchor points (side-normalised x). The chest pivot is `chestY` above the hip joint. */
 export function anchor(d: Dims, at: Anchor): V3 {
@@ -213,7 +327,27 @@ export function resolve(d: Dims, p: Partial<Pose>, base: Pose = REST): RPose {
   return { ...full, armM: resolveArm(d, full.armM), armO: resolveArm(d, full.armO) };
 }
 
-const NUM_KEYS = ["x", "z", "lift", "squash", "drop", "hipRoll", "hipYaw", "lean", "side", "twist", "chest", "shrug", "toeM", "toeO", "lookX", "lookY", "mouth", "brow", "seat"] as const;
+const NUM_KEYS = [
+  "x",
+  "z",
+  "lift",
+  "squash",
+  "drop",
+  "hipRoll",
+  "hipYaw",
+  "lean",
+  "side",
+  "twist",
+  "chest",
+  "shrug",
+  "toeM",
+  "toeO",
+  "lookX",
+  "lookY",
+  "mouth",
+  "brow",
+  "seat",
+] as const;
 
 export function mixPose(a: RPose, b: RPose, t: number): RPose {
   if (t <= 0) return a;
@@ -235,10 +369,21 @@ export function mixPose(a: RPose, b: RPose, t: number): RPose {
 /* ---------- IK ---------- */
 
 const DOWN = new THREE.Vector3(0, -1, 0);
-const tmp = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3() };
+const tmp = {
+  a: new THREE.Vector3(),
+  b: new THREE.Vector3(),
+  c: new THREE.Vector3(),
+  d: new THREE.Vector3(),
+};
 
 /** Two-bone IK: from root S toward target T with bone lengths a, b and a pole direction. Returns the joint and end points. */
-export function twoBone(S: THREE.Vector3, T: THREE.Vector3, a: number, b: number, pole: THREE.Vector3): { J: THREE.Vector3; E: THREE.Vector3 } {
+export function twoBone(
+  S: THREE.Vector3,
+  T: THREE.Vector3,
+  a: number,
+  b: number,
+  pole: THREE.Vector3,
+): { J: THREE.Vector3; E: THREE.Vector3 } {
   const dir = tmp.a.copy(T).sub(S);
   let dist = dir.length();
   if (dist < 1e-5) {
@@ -255,7 +400,9 @@ export function twoBone(S: THREE.Vector3, T: THREE.Vector3, a: number, b: number
     if (p.lengthSq() < 1e-8) p.set(1, 0, 0);
   }
   p.normalize();
-  const J = S.clone().addScaledVector(dir, a * cosA).addScaledVector(p, a * sinA);
+  const J = S.clone()
+    .addScaledVector(dir, a * cosA)
+    .addScaledVector(p, a * sinA);
   const E = S.clone().addScaledVector(dir, dist);
   return { J, E };
 }
@@ -306,12 +453,21 @@ export function solveBody(d: Dims, p: RPose, sM: 1 | -1, sHead: 1 | -1 = sM): Bo
     const qU = aimQuat(u);
     const qUF = new THREE.Quaternion().setFromUnitVectors(u, f);
     const qF = qU.clone().invert().multiply(qUF).multiply(qU);
-    return { side, S: [S.x, S.y, S.z], qU: qa(qU), qF: qa(qF), wrist: [wrist[0] * D, side * wrist[1] * D, side * wrist[2] * D], hand };
+    return {
+      side,
+      S: [S.x, S.y, S.z],
+      qU: qa(qU),
+      qF: qa(qF),
+      wrist: [wrist[0] * D, side * wrist[1] * D, side * wrist[2] * D],
+      hand,
+    };
   };
 
   const leg = (side: 1 | -1, f: V3, toe: number): LegXf => {
     const Hl = new THREE.Vector3(side * d.hipW, 0, 0);
-    const Hw = Hl.clone().applyQuaternion(qHips).add(new THREE.Vector3(hipsP[0], hipsP[1], hipsP[2]));
+    const Hw = Hl.clone()
+      .applyQuaternion(qHips)
+      .add(new THREE.Vector3(hipsP[0], hipsP[1], hipsP[2]));
     const A = new THREE.Vector3(side * (d.hipW + f[0] * s), d.ankleY + f[1] * s, f[2] * s);
     const pole = new THREE.Vector3(side * 0.12, 0, 1).normalize();
     const { J, E } = twoBone(Hw, A, d.thigh, d.shin, pole);

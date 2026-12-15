@@ -45,8 +45,13 @@ export function SettingsView() {
           />
         ) : (
           <>
-            <SectionPlaceholder id="ai-loading" index={0} title="AI harness" rows={["", "", ""]} />
-            <SectionPlaceholder id="defaults-loading" index={1} title="Defaults" rows={["Style", "Language", "Voice"]} />
+            <SectionPlaceholder id="ai-loading" index={0} title="AI" rows={["", "", ""]} />
+            <SectionPlaceholder
+              id="defaults-loading"
+              index={1}
+              title="Defaults"
+              rows={["Style", "Language", "Voice"]}
+            />
             <SystemSection />
           </>
         )}
@@ -55,7 +60,17 @@ export function SettingsView() {
   );
 }
 
-function SectionPlaceholder({ id, index, title, rows }: { id: string; index: number; title: string; rows: string[] }) {
+function SectionPlaceholder({
+  id,
+  index,
+  title,
+  rows,
+}: {
+  id: string;
+  index: number;
+  title: string;
+  rows: string[];
+}) {
   return (
     <SettingsSection id={id} index={index} title={title}>
       <div role="status" aria-label={`Loading ${title.toLowerCase()}`}>

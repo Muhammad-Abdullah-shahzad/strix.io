@@ -37,7 +37,14 @@ describe("job queue", () => {
     maxActive = Math.max(maxActive, active);
     try {
       bus.emitEvent({ type: "step", jobId: job.videoId, step: "research", status: "started" });
-      bus.emitEvent({ type: "step", jobId: job.videoId, step: "research", status: "succeeded", durationMs: 5, message: "8 facts" });
+      bus.emitEvent({
+        type: "step",
+        jobId: job.videoId,
+        step: "research",
+        status: "succeeded",
+        durationMs: 5,
+        message: "8 facts",
+      });
       bus.emitEvent({ type: "step", jobId: job.videoId, step: "render", status: "started" });
       bus.emitEvent({ type: "progress", jobId: job.videoId, step: "render", pct: 50, message: "scene 3/6" });
       const gate = deferred();
@@ -52,7 +59,14 @@ describe("job queue", () => {
   beforeEach(async () => {
     db = await openDb("file::memory:");
     for (const id of ["v1", "v2"]) {
-      await db.insert(videos).values({ id, projectId: LOCAL_PROJECT_ID, inputJson: {}, status: "queued", format: "short", style: "kinetic-explainer" });
+      await db.insert(videos).values({
+        id,
+        projectId: LOCAL_PROJECT_ID,
+        inputJson: {},
+        status: "queued",
+        format: "short",
+        style: "kinetic-explainer",
+      });
     }
     started = [];
     active = 0;
@@ -79,8 +93,16 @@ describe("job queue", () => {
     const live = await queue.stateOf("v1#1");
     expect(live.status).toBe("running");
     expect(live.currentStep).toBe("render");
-    expect(live.steps.find((s) => s.step === "research")).toMatchObject({ status: "done", message: "8 facts", durationMs: 5 });
-    expect(live.steps.find((s) => s.step === "render")).toMatchObject({ status: "running", pct: 50, message: "scene 3/6" });
+    expect(live.steps.find((s) => s.step === "research")).toMatchObject({
+      status: "done",
+      message: "8 facts",
+      durationMs: 5,
+    });
+    expect(live.steps.find((s) => s.step === "render")).toMatchObject({
+      status: "running",
+      pct: 50,
+      message: "scene 3/6",
+    });
     expect(live.progress).toBe(6 + 19 + 6); // research + half of render + storyboard skipped for kinetic
 
     gates.get("v1#1")!.resolve();
@@ -94,7 +116,13 @@ describe("job queue", () => {
     await queue.idle();
     expect(maxActive).toBe(1);
     const done = await queue.stateOf("v1#2");
-    expect(done).toMatchObject({ status: "succeeded", progress: 100, queuePosition: null, kind: "regen-scene", sceneIndex: 2 });
+    expect(done).toMatchObject({
+      status: "succeeded",
+      progress: 100,
+      queuePosition: null,
+      kind: "regen-scene",
+      sceneIndex: 2,
+    });
     expect((await queue.stateOf("v1#1")).sceneIndex).toBeNull();
   });
 
@@ -146,8 +174,21 @@ describe("job queue", () => {
   });
 
   it("re-queues jobs a previous server left running, and resumes them first", async () => {
-    await db.insert(jobs).values({ id: "v2#1", videoId: "v2", kind: "generate", status: "running", startedAt: new Date().toISOString(), createdAt: "2026-01-01T00:00:00.000Z" });
-    await db.insert(jobs).values({ id: "v1#1", videoId: "v1", kind: "generate", status: "queued", createdAt: "2026-01-01T00:00:01.000Z" });
+    await db.insert(jobs).values({
+      id: "v2#1",
+      videoId: "v2",
+      kind: "generate",
+      status: "running",
+      startedAt: new Date().toISOString(),
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    await db.insert(jobs).values({
+      id: "v1#1",
+      videoId: "v1",
+      kind: "generate",
+      status: "queued",
+      createdAt: "2026-01-01T00:00:01.000Z",
+    });
     expect(await queue.start()).toBe(1);
     await until(() => started.length === 1);
     expect(started).toEqual(["v2#1"]);
@@ -158,17 +199,29 @@ describe("job queue", () => {
     await queue.enqueue("v1", "generate", {});
     await until(() => started.length === 1);
     await queue.shutdown(2000);
-    expect((await db.select().from(jobs).where(eq(jobs.id, "v1#1")))[0]).toMatchObject({ status: "queued", startedAt: null });
+    expect((await db.select().from(jobs).where(eq(jobs.id, "v1#1")))[0]).toMatchObject({
+      status: "queued",
+      startedAt: null,
+    });
   });
 });
 
 describe("job errors", () => {
   it("passes engine messages through and hides database and internal errors behind a plain line", () => {
     const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    expect(jobError(new Error("claude: Not logged in. Run `claude` once."), "v#1")).toBe("claude: Not logged in. Run `claude` once.");
-    const sql = Object.assign(new Error('Failed query: insert into "job_steps" values (?)\nparams: v#5/research/1'), { cause: new Error("SQLITE_CONSTRAINT_PRIMARYKEY") });
-    expect(jobError(sql, "v#5")).toMatch(/^The engine couldn't save this job's progress \(a database error\)/);
-    expect(jobError(new TypeError("Cannot read properties of undefined (reading 'x')"), "v#6")).toMatch(/^Something went wrong inside the engine/);
+    expect(jobError(new Error("claude: Not logged in. Run `claude` once."), "v#1")).toBe(
+      "claude: Not logged in. Run `claude` once.",
+    );
+    const sql = Object.assign(
+      new Error('Failed query: insert into "job_steps" values (?)\nparams: v#5/research/1'),
+      { cause: new Error("SQLITE_CONSTRAINT_PRIMARYKEY") },
+    );
+    expect(jobError(sql, "v#5")).toMatch(
+      /^The engine couldn't save this job's progress \(a database error\)/,
+    );
+    expect(jobError(new TypeError("Cannot read properties of undefined (reading 'x')"), "v#6")).toMatch(
+      /^Something went wrong inside the engine/,
+    );
     expect(quiet).toHaveBeenCalled();
     quiet.mockRestore();
   });

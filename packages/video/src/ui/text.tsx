@@ -100,7 +100,29 @@ export function shinyText(
 
 /** Index of the word to highlight in a title: the longest "content" word (ties → later). */
 export function pickHighlightWord(words: readonly string[]): number {
-  const stop = new Set(["the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "why", "how", "what", "is", "was", "it", "its", "this", "that", "really"]);
+  const stop = new Set([
+    "the",
+    "a",
+    "an",
+    "and",
+    "or",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "with",
+    "why",
+    "how",
+    "what",
+    "is",
+    "was",
+    "it",
+    "its",
+    "this",
+    "that",
+    "really",
+  ]);
   let best = -1;
   let bestLen = 0;
   words.forEach((w, i) => {

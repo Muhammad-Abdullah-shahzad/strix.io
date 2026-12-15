@@ -1,0 +1,86 @@
+/* Section 4, after akai.run's models section: the title, a wide field of scattered marks on the
+ * left and the three blocks on the right. Same 1280px column as "How it works", so the outer edges match. */
+.models-screen {
+  justify-content: center;
+}
+.models-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 38fr);
+  column-gap: 5%;
+  align-items: center;
+  row-gap: clamp(28px, 7svh, 96px);
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.models-head {
+  grid-column: 1 / -1;
+}
+.models-field {
+  position: relative;
+  /* Holds the field's shape (ASPECT in models.tsx) before it is measured, so nothing jumps. */
+  aspect-ratio: 100 / 64;
+  touch-action: pan-y;
+}
+.models-hot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 16px;
+  cursor: default;
+}
+.models-tip {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: 290px;
+  translate: -50% 0;
+  padding: 14px 16px;
+  border: 1px solid var(--lp-hair);
+  border-radius: 10px;
+  background: rgb(30 30 30 / 96%);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
+  pointer-events: none;
+}
+.models-tip-below {
+  top: calc(100% + 4px);
+}
+.models-tip-above {
+  bottom: calc(100% + 4px);
+}
+.models-tip-start {
+  left: 0;
+  translate: 0 0;
+}
+.models-tip-end {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+.models-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 6svh, 72px);
+}
+.models-block-title {
+  font-size: clamp(20px, 1.45vw, 28px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--lp-paper);
+}
+.models-block-body {
+  margin-top: clamp(10px, 1.4svh, 18px);
+  font-size: clamp(14.5px, 1vw, 18px);
+  line-height: 1.6;
+}
+@media (max-width: 767px) {
+  .models-grid {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+  .models-blocks {
+    gap: 28px;
+  }
+  .models-field {
+    aspect-ratio: auto;
+  }
+}

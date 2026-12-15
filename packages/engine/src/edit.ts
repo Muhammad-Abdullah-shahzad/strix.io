@@ -131,13 +131,19 @@ export function loadSceneSources(dir: string, style: Style, index: number): Scen
   const plan = readIf<ScenePlan>(path.join(dir, FILES.scenes));
   if (!plan) throw new SceneEditError("This video has no scene plan yet");
   const scene = plan.scenes[index];
-  if (!scene) throw new SceneEditError(`Scene ${index} does not exist (this video has scenes 0–${plan.scenes.length - 1})`);
-  const visualOverride = readIf<Record<string, VisualOverride>>(path.join(dir, FILES.visualOverrides))?.[scene.id] ?? null;
+  if (!scene)
+    throw new SceneEditError(
+      `Scene ${index} does not exist (this video has scenes 0–${plan.scenes.length - 1})`,
+    );
+  const visualOverride =
+    readIf<Record<string, VisualOverride>>(path.join(dir, FILES.visualOverrides))?.[scene.id] ?? null;
   let stage: Stage | null = null;
   let stageFrom: SceneSources["stageFrom"] = null;
   let cast: CastMember[] = [];
   if (STYLE_INFO[style].family === "story") {
-    const sb = readIf<{ cast: CastMember[]; scenes: Array<{ id: string; stage: Stage }> }>(path.join(dir, FILES.storyboard));
+    const sb = readIf<{ cast: CastMember[]; scenes: Array<{ id: string; stage: Stage }> }>(
+      path.join(dir, FILES.storyboard),
+    );
     cast = sb?.cast ?? [];
     const override = readIf<Record<string, StageOverride>>(path.join(dir, FILES.stageOverrides))?.[scene.id];
     if (override) [stage, stageFrom] = [override.stage, "override"];
@@ -150,7 +156,11 @@ export function loadSceneSources(dir: string, style: Style, index: number): Scen
 }
 
 /** The visual, label chip and visual prompt the scene renders with (a regenerated visual wins). */
-export function effectiveVisual(src: SceneSources): { visual: KineticVisual; chip: string; visualPrompt: string } {
+export function effectiveVisual(src: SceneSources): {
+  visual: KineticVisual;
+  chip: string;
+  visualPrompt: string;
+} {
   const o = src.visualOverride;
   return o
     ? { visual: o.visual, chip: o.onScreenText, visualPrompt: o.visualPrompt }
@@ -182,7 +192,11 @@ export function cardTextFields(value: unknown, prefix = ""): Record<string, stri
 /** Speech-bubble keys: `bubble` when the scene has one, `bubble.<cast id>` when it has several. */
 export function bubbleKeys(stage: Stage | null): Array<{ key: string; cast: string; text: string }> {
   const withBubble = (stage?.actors ?? []).filter((a) => a.bubble);
-  return withBubble.map((a) => ({ key: withBubble.length === 1 ? "bubble" : `bubble.${a.cast}`, cast: a.cast, text: a.bubble!.text }));
+  return withBubble.map((a) => ({
+    key: withBubble.length === 1 ? "bubble" : `bubble.${a.cast}`,
+    cast: a.cast,
+    text: a.bubble!.text,
+  }));
 }
 
 /**
@@ -226,7 +240,8 @@ function setPath<T>(obj: T, dotted: string, value: string): T {
 }
 
 function friendly(issue: z.core.$ZodIssue): string {
-  if (issue.code === "too_big" && issue.origin === "string") return `At most ${String(issue.maximum)} characters`;
+  if (issue.code === "too_big" && issue.origin === "string")
+    return `At most ${String(issue.maximum)} characters`;
   if (issue.code === "too_small" && issue.origin === "string") return "Can't be empty";
   return issue.message;
 }
@@ -240,7 +255,10 @@ function editedVisual(src: SceneSources, card: Record<string, string>): KineticV
   for (const [k, v] of Object.entries(card)) visual = setPath(visual, `props.${k}`, v);
   const parsed = KineticVisualSchema.safeParse(visual);
   if (parsed.success) return parsed.data;
-  const issues = parsed.error.issues.map((i) => ({ path: `onScreenText.${i.path.slice(1).join(".")}`, message: friendly(i) }));
+  const issues = parsed.error.issues.map((i) => ({
+    path: `onScreenText.${i.path.slice(1).join(".")}`,
+    message: friendly(i),
+  }));
   throw new SceneEditError("The on-screen text doesn't fit the scene's card", issues);
 }
 
@@ -249,7 +267,10 @@ function editedVisual(src: SceneSources, card: Record<string, string>): KineticV
  * Throws SceneEditError with field issues (unknown key, text too long, required card text emptied),
  * or NothingChangedError.
  */
-export function planSceneEdit(src: SceneSources, req: { narration?: string; onScreenText?: Record<string, string> }): SceneEditPlan {
+export function planSceneEdit(
+  src: SceneSources,
+  req: { narration?: string; onScreenText?: Record<string, string> },
+): SceneEditPlan {
   const issues: EditIssue[] = [];
   const narration = req.narration === undefined ? null : clean(req.narration);
   if (narration === "") issues.push({ path: "narration", message: "Can't be empty" });
@@ -259,7 +280,10 @@ export function planSceneEdit(src: SceneSources, req: { narration?: string; onSc
   const text: Record<string, string> = {};
   for (const [key, raw] of Object.entries(req.onScreenText ?? {})) {
     if (!(key in fields)) {
-      issues.push({ path: `onScreenText.${key}`, message: `Not an on-screen text field of this scene (fields: ${Object.keys(fields).join(", ")})` });
+      issues.push({
+        path: `onScreenText.${key}`,
+        message: `Not an on-screen text field of this scene (fields: ${Object.keys(fields).join(", ")})`,
+      });
       continue;
     }
     const value = clean(raw);
@@ -274,9 +298,14 @@ export function planSceneEdit(src: SceneSources, req: { narration?: string; onSc
       else throw e;
     }
   }
-  if (text.chip !== undefined && text.chip.length > CHIP_MAX) issues.push({ path: "onScreenText.chip", message: `At most ${CHIP_MAX} characters` });
+  if (text.chip !== undefined && text.chip.length > CHIP_MAX)
+    issues.push({ path: "onScreenText.chip", message: `At most ${CHIP_MAX} characters` });
   for (const [k, v] of Object.entries(text)) {
-    if (isBubbleKey(k) && v.length > BUBBLE_MAX) issues.push({ path: `onScreenText.${k}`, message: `At most ${BUBBLE_MAX} characters (leave it empty to remove the bubble)` });
+    if (isBubbleKey(k) && v.length > BUBBLE_MAX)
+      issues.push({
+        path: `onScreenText.${k}`,
+        message: `At most ${BUBBLE_MAX} characters (leave it empty to remove the bubble)`,
+      });
   }
   if (issues.length) throw new SceneEditError("The edit has problems", issues);
 
@@ -303,7 +332,12 @@ export function planSceneEdit(src: SceneSources, req: { narration?: string; onSc
  * The script with one scene's narration replaced, so fullText stays exactly what is spoken. The beats
  * (hook, body, payoff, cta) that contain the old words verbatim are updated too.
  */
-export function withNarration(script: Script, oldText: string, newText: string, allNarrations: readonly string[]): Script {
+export function withNarration(
+  script: Script,
+  oldText: string,
+  newText: string,
+  allNarrations: readonly string[],
+): Script {
   const swap = (s: string) => (s.includes(oldText) ? s.replace(oldText, () => newText) : s);
   return {
     ...script,
@@ -319,7 +353,12 @@ export function withNarration(script: Script, oldText: string, newText: string, 
  * Apply an edit to the run's files. Returns the plan, or null when the files already say this (a job
  * re-queued after a restart re-applies its edit).
  */
-export function applySceneEdit(dir: string, style: Style, index: number, req: { narration?: string; onScreenText?: Record<string, string> }): SceneEditPlan | null {
+export function applySceneEdit(
+  dir: string,
+  style: Style,
+  index: number,
+  req: { narration?: string; onScreenText?: Record<string, string> },
+): SceneEditPlan | null {
   const src = loadSceneSources(dir, style, index);
   let plan: SceneEditPlan;
   try {
@@ -344,7 +383,15 @@ export function applySceneEdit(dir: string, style: Style, index: number, req: { 
     scenesChanged = true;
     const scriptFile = path.join(dir, FILES.script);
     if (fs.existsSync(scriptFile)) {
-      writeJson(scriptFile, withNarration(readJson<Script>(scriptFile), old, plan.narration, scenes.scenes.map((s) => s.narration)));
+      writeJson(
+        scriptFile,
+        withNarration(
+          readJson<Script>(scriptFile),
+          old,
+          plan.narration,
+          scenes.scenes.map((s) => s.narration),
+        ),
+      );
     }
   }
 
@@ -358,7 +405,12 @@ export function applySceneEdit(dir: string, style: Style, index: number, req: { 
       overrides[id] = { ...overrides[id]!, visual, onScreenText: chip };
       writeJson(file, overrides);
     } else {
-      scenes.scenes[index] = { ...scenes.scenes[index]!, visual, visualType: visual.component, onScreenText: chip };
+      scenes.scenes[index] = {
+        ...scenes.scenes[index]!,
+        visual,
+        visualType: visual.component,
+        onScreenText: chip,
+      };
       scenesChanged = true;
     }
   }

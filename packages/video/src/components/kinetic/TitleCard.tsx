@@ -41,7 +41,14 @@ export const TitleCard: React.FC<KineticSceneProps<"TitleCard">> = ({
 
   const subType = bodyType(theme, 500, { lineHeight: 1.28 });
   const sub = subtitle
-    ? fitText({ text: subtitle, type: subType, maxWidth: textW * 0.94, maxHeight: box.height * 0.2, maxFontSize: 46 * u, maxLines: 3 })
+    ? fitText({
+        text: subtitle,
+        type: subType,
+        maxWidth: textW * 0.94,
+        maxHeight: box.height * 0.2,
+        maxFontSize: 46 * u,
+        maxLines: 3,
+      })
     : null;
 
   const titleType = displayType(theme);
@@ -80,7 +87,13 @@ export const TitleCard: React.FC<KineticSceneProps<"TitleCard">> = ({
             opacity: 0.13 * fadeIn(frame, 0, 12),
           }}
         >
-          <Glyph name={icon ?? "Sparkles"} size={Math.min(box.width, box.height) * 0.95} color={theme.accent} strokeWidth={1.1} draw={lerp(frame, [0, 30], [0, 1])} />
+          <Glyph
+            name={icon ?? "Sparkles"}
+            size={Math.min(box.width, box.height) * 0.95}
+            color={theme.accent}
+            strokeWidth={1.1}
+            draw={lerp(frame, [0, 30], [0, 1])}
+          />
         </div>
       ) : null}
       {variant === 1 ? (
@@ -112,8 +125,19 @@ export const TitleCard: React.FC<KineticSceneProps<"TitleCard">> = ({
         }}
       >
         {showBadge ? (
-          <div style={{ transform: `scale(${0.4 + chipIn * 0.6}) translateY(${wave(frame, fps, 3.2) * 4 * u}px)`, opacity: fadeIn(frame, 0, 5) }}>
-            <IconBadge theme={theme} icon={icon} size={badge} draw={lerp(frame, [2, 22], [0, 1])} glow={0.8 + 0.2 * wave(frame, fps, 2.4)} />
+          <div
+            style={{
+              transform: `scale(${0.4 + chipIn * 0.6}) translateY(${wave(frame, fps, 3.2) * 4 * u}px)`,
+              opacity: fadeIn(frame, 0, 5),
+            }}
+          >
+            <IconBadge
+              theme={theme}
+              icon={icon}
+              size={badge}
+              draw={lerp(frame, [2, 22], [0, 1])}
+              glow={0.8 + 0.2 * wave(frame, fps, 2.4)}
+            />
           </div>
         ) : null}
         {kicker ? (
@@ -130,7 +154,9 @@ export const TitleCard: React.FC<KineticSceneProps<"TitleCard">> = ({
             style={{ textShadow: `0 ${6 * u}px ${40 * u}px ${alpha("#000", 0.45)}` }}
             wordStyle={({ index }) => ({
               ...blurIn(frame, titleStart + index * wordGap, { blurPx: 18 * u, distanceEm: 0.32 }),
-              ...(index === hi ? { ...shinyText(theme, frame, fps, { start: titleEnd }), textShadow: "none" } : {}),
+              ...(index === hi
+                ? { ...shinyText(theme, frame, fps, { start: titleEnd }), textShadow: "none" }
+                : {}),
             })}
           />
           <div
@@ -148,7 +174,9 @@ export const TitleCard: React.FC<KineticSceneProps<"TitleCard">> = ({
           />
         </div>
         {sub ? (
-          <div style={{ opacity: subIn, transform: `translateY(${(1 - subIn) * 20 * u}px)`, marginTop: 8 * u }}>
+          <div
+            style={{ opacity: subIn, transform: `translateY(${(1 - subIn) * 20 * u}px)`, marginTop: 8 * u }}
+          >
             <FittedText fit={sub} type={subType} color={alpha(theme.text, 0.78)} align={align} />
           </div>
         ) : null}

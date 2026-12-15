@@ -4,8 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { EASE } from "./motion";
 
-export const EASE_OUT = EASE;
-
 /** ids for a control's hint and error text, joined for aria-describedby. */
 export function describedBy(
   id: string,
@@ -71,7 +69,7 @@ export function OptionRow({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-x-6 gap-y-1.5 sm:grid-cols-[132px_minmax(0,1fr)]", className)}>
+    <div className={cn("grid gap-x-6 gap-y-1.5 sm:grid-cols-[128px_minmax(0,1fr)]", className)}>
       {labelId ? (
         <span id={labelId} className="pt-2.5 text-[15px] text-muted-foreground">
           {label}
@@ -107,12 +105,30 @@ export function OptionRow({
   );
 }
 
-/** A titled group of options in the drawer. */
+/** The More options sections, in order (advanced-dialog.tsx lists them beside the settings). */
+export const OPTION_GROUPS = [
+  "Story",
+  "Captions",
+  "Music",
+  "Ending and research",
+  "Keywords",
+  "Brand",
+] as const;
+
+/** The anchor id of a section, for the dialog's list. */
+export const groupId = (title: string) => `adv-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+
+/** A titled group of options: a soft tinted card, its title above the rows. */
 export function OptionGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="grid gap-4">
-      <h3 className="display text-[20px] text-foreground">{title}</h3>
-      <div className="grid gap-4">{children}</div>
+    <section
+      id={groupId(title)}
+      data-group={title}
+      aria-label={title}
+      className="grid scroll-mt-2 gap-5 rounded-[20px] bg-sand/45 p-5 sm:p-6"
+    >
+      <h3 className="text-[16px] font-semibold text-foreground">{title}</h3>
+      <div className="grid gap-5">{children}</div>
     </section>
   );
 }

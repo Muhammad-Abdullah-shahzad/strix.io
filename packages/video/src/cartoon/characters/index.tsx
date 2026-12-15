@@ -32,15 +32,41 @@ export const Character: React.FC<CharacterProps> = (props) => {
  *  - headX: head centre offset toward the facing side (animals hold their head forward; mirror it for
  *    facing "left", use 0 for "front").
  */
-export function characterMetrics(member: CastMember): { headTopY: number; headCenterY: number; headX: number; mouthY: number; handY: number; halfWidth: number } {
+export function characterMetrics(member: CastMember): {
+  headTopY: number;
+  headCenterY: number;
+  headX: number;
+  mouthY: number;
+  handY: number;
+  halfWidth: number;
+} {
   if (member.kind !== "person") {
     const h = KIND_HEIGHT[member.kind] * CHARACTER_HEIGHT;
-    const k = { owl: { top: 1, c: 0.62, x: 0, w: 0.45 }, dog: { top: 0.9, c: 0.7, x: 0.33, w: 0.6 }, cat: { top: 0.95, c: 0.68, x: 0.31, w: 0.55 }, bird: { top: 1.1, c: 0.74, x: 0.2, w: 0.45 } }[member.kind];
-    return { headTopY: -h * k.top, headCenterY: -h * k.c, headX: h * k.x, mouthY: -h * (k.c - 0.1), handY: -h * 0.4, halfWidth: h * k.w };
+    const k = {
+      owl: { top: 1, c: 0.62, x: 0, w: 0.45 },
+      dog: { top: 0.9, c: 0.7, x: 0.33, w: 0.6 },
+      cat: { top: 0.95, c: 0.68, x: 0.31, w: 0.55 },
+      bird: { top: 1.1, c: 0.74, x: 0.2, w: 0.45 },
+    }[member.kind];
+    return {
+      headTopY: -h * k.top,
+      headCenterY: -h * k.c,
+      headX: h * k.x,
+      mouthY: -h * (k.c - 0.1),
+      handY: -h * 0.4,
+      halfWidth: h * k.w,
+    };
   }
   const d = dimsFor(member);
   const { headCenterY, headTopY } = headMetrics(d);
-  const extra = member.headwear === "space-helmet" ? d.R * 0.55 : member.headwear === "crown" || member.headwear === "helmet" ? d.R * 0.35 : member.hair === "curly" || member.hair === "bun" ? d.R * 0.2 : 0;
+  const extra =
+    member.headwear === "space-helmet"
+      ? d.R * 0.55
+      : member.headwear === "crown" || member.headwear === "helmet"
+        ? d.R * 0.35
+        : member.hair === "curly" || member.hair === "bun"
+          ? d.R * 0.2
+          : 0;
   return {
     headTopY: headTopY - extra,
     headCenterY,

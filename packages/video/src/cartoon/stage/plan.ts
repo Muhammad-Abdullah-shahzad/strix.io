@@ -4,12 +4,25 @@
  * applied on top by World.tsx.
  */
 import { random } from "remotion";
-import { STAGE_X, type CartoonAction, type CastMember, type Stage, type StageActor, type StageProp } from "@strix/shared";
+import {
+  STAGE_X,
+  type CartoonAction,
+  type CastMember,
+  type Stage,
+  type StageActor,
+  type StageProp,
+} from "@strix/shared";
 import type { Rect, StageFrame } from "../../layout";
 import { CHARACTER_HEIGHT, KIND_HEIGHT, type ArtPack, type Facing } from "../types";
 
 /** Standing height by build (share of KIND_HEIGHT). The characters agent draws children and elders smaller. */
-export const BUILD_HEIGHT: Record<CastMember["build"], number> = { slim: 1, average: 1, broad: 1, child: 0.68, elder: 0.94 };
+export const BUILD_HEIGHT: Record<CastMember["build"], number> = {
+  slim: 1,
+  average: 1,
+  broad: 1,
+  child: 0.68,
+  elder: 0.94,
+};
 /** Actions that lower the head (bubble anchor). */
 /** Figure height while acting, as a share of standing (sitting drops the pelvis ~0.19; a bow leans the head down). */
 export const ACTION_HEIGHT: Partial<Record<CartoonAction, number>> = { sit: 0.82, bow: 0.86 };
@@ -25,7 +38,8 @@ export const HEAD: Record<CastMember["kind"], { r: number; forward: number }> = 
 };
 
 /** Head radius as a share of the figure height (children have bigger heads). */
-export const headRadius = (m: CastMember): number => (m.kind === "person" && m.build === "child" ? 0.15 : HEAD[m.kind].r);
+export const headRadius = (m: CastMember): number =>
+  m.kind === "person" && m.build === "child" ? 0.15 : HEAD[m.kind].r;
 
 /** How far headwear or big hair rises above the head, as a share of the figure height. */
 export function headTopExtra(m: CastMember): number {
@@ -39,7 +53,13 @@ export function headTopExtra(m: CastMember): number {
 
 /** Contact-shadow width in stage units per kind. */
 const SHADOW_W: Record<CastMember["kind"], number> = { person: 150, owl: 120, dog: 210, cat: 150, bird: 70 };
-const BUILD_WIDTH: Record<CastMember["build"], number> = { slim: 0.9, average: 1, broad: 1.18, child: 0.78, elder: 1 };
+const BUILD_WIDTH: Record<CastMember["build"], number> = {
+  slim: 0.9,
+  average: 1,
+  broad: 1.18,
+  child: 0.78,
+  elder: 1,
+};
 
 const SIZE_MULT: Record<StageProp["size"], number> = { small: 0.7, medium: 1, large: 1.35 };
 
@@ -121,9 +141,22 @@ const facingToward = (from: number, to: number): Facing => (to < from ? "left" :
  * the facing side, `hand` the resting hand height. From the pack's metrics when it has them, else from the
  * stage's generic proportions.
  */
-export type HeadGeo = { top: number; cy: number; r: number; x: number; mouth: number; hand: number; half: number };
+export type HeadGeo = {
+  top: number;
+  cy: number;
+  r: number;
+  x: number;
+  mouth: number;
+  hand: number;
+  half: number;
+};
 
-export function headGeo(member: CastMember, action: CartoonAction, personPx: number, pack?: Pick<ArtPack, "metrics">): HeadGeo {
+export function headGeo(
+  member: CastMember,
+  action: CartoonAction,
+  personPx: number,
+  pack?: Pick<ArtPack, "metrics">,
+): HeadGeo {
   const k = personPx / CHARACTER_HEIGHT;
   const share = ACTION_HEIGHT[action] ?? 1;
   const m = pack?.metrics?.(member) ?? null;
@@ -131,13 +164,34 @@ export function headGeo(member: CastMember, action: CartoonAction, personPx: num
     // Sitting / bowing lowers the head by the share of the standing height the action loses.
     const drop = (1 - share) * -m.headTopY * k;
     const extra = member.kind === "person" ? headTopExtra(member) / headRadius(member) : 0;
-    const r = m.headR !== undefined ? m.headR * k : member.kind === "person" ? ((m.headCenterY - m.headTopY) * k) / (1 + extra) : HEAD[member.kind].r * -m.headTopY * k;
-    return { top: m.headTopY * k + drop, cy: m.headCenterY * k + drop, r, x: m.headX * k, mouth: m.mouthY * k + drop, hand: m.handY * k + drop * 0.5, half: m.halfWidth * k };
+    const r =
+      m.headR !== undefined
+        ? m.headR * k
+        : member.kind === "person"
+          ? ((m.headCenterY - m.headTopY) * k) / (1 + extra)
+          : HEAD[member.kind].r * -m.headTopY * k;
+    return {
+      top: m.headTopY * k + drop,
+      cy: m.headCenterY * k + drop,
+      r,
+      x: m.headX * k,
+      mouth: m.mouthY * k + drop,
+      hand: m.handY * k + drop * 0.5,
+      half: m.halfWidth * k,
+    };
   }
   const h = figureHeight(member, action, personPx);
   const r = (headRadius(member) * h) / share;
   const cy = -h + r;
-  return { top: -h * (1 + headTopExtra(member)), cy, r, x: HEAD[member.kind].forward * h, mouth: cy + r * 0.57, hand: (-0.42 * h) / share, half: h * 0.2 };
+  return {
+    top: -h * (1 + headTopExtra(member)),
+    cy,
+    r,
+    x: HEAD[member.kind].forward * h,
+    mouth: cy + r * 0.57,
+    hand: (-0.42 * h) / share,
+    half: h * 0.2,
+  };
 }
 
 /** Head radius in px (sitting doesn't shrink the head). */
@@ -195,7 +249,8 @@ export function planStage(
     if (actor.facing) facing = actor.facing;
     else if (speaker) facing = facingToward(x, speaker.x);
     else if (Math.abs(x - centreX) > bandW * 0.05) facing = facingToward(x, centreX);
-    else if (others.length > 0 && (others.every((o) => o.x < x) || others.every((o) => o.x > x))) facing = facingToward(x, others[0]?.x ?? centreX);
+    else if (others.length > 0 && (others.every((o) => o.x < x) || others.every((o) => o.x > x)))
+      facing = facingToward(x, others[0]?.x ?? centreX);
     else facing = "front";
     const heightPx = figureHeight(member, actor.action, personPx);
     const sit = actor.action === "sit" ? 1.2 : 1;
@@ -211,13 +266,16 @@ export function planStage(
       heightPx,
       geo: headGeo(member, actor.action, personPx, pack),
       scale: k,
-      shadowRx: (SHADOW_W[member.kind] / 2) * k * (member.kind === "person" ? BUILD_WIDTH[member.build] : 1) * sit,
+      shadowRx:
+        (SHADOW_W[member.kind] / 2) * k * (member.kind === "person" ? BUILD_WIDTH[member.build] : 1) * sit,
       seed: seedOf(`actor:${seed}:${sceneIndex}:${member.id}`),
       order: (travels ? 20 : 0) + (actor.speaking ? 10 : 0) + i,
     };
   });
 
-  const faces = actors.filter((a) => !TRAVEL_ACTIONS.has(a.actor.action) || a.actor.action === "walk-out").map((a) => faceRect(a, groundY));
+  const faces = actors
+    .filter((a) => !TRAVEL_ACTIONS.has(a.actor.action) || a.actor.action === "walk-out")
+    .map((a) => faceRect(a, groundY));
 
   const props: PropPlan[] = [];
   stage.props.forEach((prop, pi) => {
@@ -255,14 +313,28 @@ export function planStage(
       // Front props must not hide a face: slide aside, else shrink, else go behind the actors.
       if (layer === "front") {
         const lift = prop.motion === "float" ? personPx * 0.16 : 0;
-        const box = (xx: number, sc: number): Rect => ({ x: xx - (base.width * sc) / 2, y: baseY - base.height * sc - lift, width: base.width * sc, height: base.height * sc + lift });
-        const hit = (rb: Rect) => faces.find((f) => rb.x < f.x + f.width && f.x < rb.x + rb.width && rb.y < f.y + f.height && f.y < rb.y + rb.height);
+        const box = (xx: number, sc: number): Rect => ({
+          x: xx - (base.width * sc) / 2,
+          y: baseY - base.height * sc - lift,
+          width: base.width * sc,
+          height: base.height * sc + lift,
+        });
+        const hit = (rb: Rect) =>
+          faces.find(
+            (f) =>
+              rb.x < f.x + f.width &&
+              f.x < rb.x + rb.width &&
+              rb.y < f.y + f.height &&
+              f.y < rb.y + rb.height,
+          );
         const face = hit(box(px, scale));
         if (face) {
           const w = base.width * scale;
           const left = face.x - w / 2 - 2;
           const right = face.x + face.width + w / 2 + 2;
-          const opts = [left, right].filter((v) => v >= band.x0 - w * 0.2 && v <= band.x1 + w * 0.2 && !hit(box(v, scale)));
+          const opts = [left, right].filter(
+            (v) => v >= band.x0 - w * 0.2 && v <= band.x1 + w * 0.2 && !hit(box(v, scale)),
+          );
           const best = opts.sort((a, b) => Math.abs(a - px) - Math.abs(b - px))[0];
           if (best !== undefined && Math.abs(best - px) <= personPx * 0.5) px = best;
           else {

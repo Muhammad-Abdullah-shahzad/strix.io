@@ -86,15 +86,19 @@ const FIGHT_WEAPONS: ReadonlySet<HandheldProp> = new Set(["sword", "spear", "tor
 /** The pose with the prop moved off the face. */
 export function gripPose(p: Pose, grip: Grip, kind: HandheldProp): Pose {
   if (grip === "main") return p;
-  if (grip === "swap") return { ...p, armM: p.armO, armO: p.armM, handM: "grip", handO: p.handM, item: "auto" };
+  if (grip === "swap")
+    return { ...p, armM: p.armO, armO: p.armM, handM: "grip", handO: p.handM, item: "auto" };
   if (grip === "low-swing") {
     const arm = p.armM;
-    return arm.k === "fk" && arm.a > 80 ? { ...p, armM: fk(80 + (arm.a - 80) * 0.25, Math.max(arm.e, 0)) } : p;
+    return arm.k === "fk" && arm.a > 80
+      ? { ...p, armM: fk(80 + (arm.a - 80) * 0.25, Math.max(arm.e, 0)) }
+      : p;
   }
   // Dipping the colours: the pole points forward and down, clear of a bowed head.
   if (grip === "dip") return { ...p, armM: fk(64, 4), handM: "grip", item: "thrust" };
   const pole = POLES.has(kind);
-  const arm = grip === "carry-back" ? fk(-24, 10) : grip === "carry-wide" ? fk(48, 22) : pole ? fk(32, 40) : fk(20, 62);
+  const arm =
+    grip === "carry-back" ? fk(-24, 10) : grip === "carry-wide" ? fk(48, 22) : pole ? fk(32, 40) : fk(20, 62);
   return { ...p, armM: arm, handM: "grip", item: "auto" };
 }
 
@@ -108,15 +112,41 @@ export function gripFor(d: Dims, action: CartoonAction, kind: HandheldProp, fron
   if (hit) return hit;
   const samples: Pose[] = [];
   for (let t = 0; t < 7.2; t += 0.3)
-    for (const rnd of [0.1, 0.6]) samples.push(poseAt(action, { t, lt: t, gait: null, sinceArrive: t, speed: 1, front, holding: kind, rnd }, d.stoop));
+    for (const rnd of [0.1, 0.6])
+      samples.push(
+        poseAt(
+          action,
+          { t, lt: t, gait: null, sinceArrive: t, speed: 1, front, holding: kind, rnd },
+          d.stoop,
+        ),
+      );
   // Walk and run cycles swing the arms fast: sample two strides finely.
   if (TRAVEL.has(action))
-    for (let t = 0; t < 2; t += 0.04) samples.push(poseAt(action, { t, lt: t, gait: action === "run" ? "run" : "walk", sinceArrive: null, speed: 1, front, holding: kind, rnd: 0.3 }, d.stoop));
+    for (let t = 0; t < 2; t += 0.04)
+      samples.push(
+        poseAt(
+          action,
+          {
+            t,
+            lt: t,
+            gait: action === "run" ? "run" : "walk",
+            sinceArrive: null,
+            speed: 1,
+            front,
+            holding: kind,
+            rnd: 0.3,
+          },
+          d.stoop,
+        ),
+      );
   const clear = (g: Grip) => samples.every((p) => !coversFace(d, gripPose(p, g, kind), front, kind));
   const fight = action === "fight" && FIGHT_WEAPONS.has(kind);
   const options: Grip[] = fight
     ? ["main", "low-swing"]
-    : [...(["main", "swap", "carry", front ? "carry-wide" : "carry-back"] as const), ...(POLES.has(kind) ? (["dip"] as const) : [])];
+    : [
+        ...(["main", "swap", "carry", front ? "carry-wide" : "carry-back"] as const),
+        ...(POLES.has(kind) ? (["dip"] as const) : []),
+      ];
   const grip: Grip = options.find(clear) ?? (fight ? "low-swing" : "carry");
   CACHE.set(key, grip);
   return grip;

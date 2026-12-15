@@ -115,24 +115,69 @@ export const starPath = (x: number, y: number, s: number): string => {
 
 /* ---------- primitives ---------- */
 
-type StrokeProps = { d: string; color?: string; w?: number; opacity?: number; dash?: string; dashOffset?: number };
+type StrokeProps = {
+  d: string;
+  color?: string;
+  w?: number;
+  opacity?: number;
+  dash?: string;
+  dashOffset?: number;
+};
 
 /** Stroke-only line (round caps). */
 export const Line: React.FC<StrokeProps> = ({ d, color = INK, w = SW_IN, opacity, dash, dashOffset }) => (
-  <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={opacity} strokeDasharray={dash} strokeDashoffset={dashOffset} />
+  <path
+    d={d}
+    fill="none"
+    stroke={color}
+    strokeWidth={w}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    opacity={opacity}
+    strokeDasharray={dash}
+    strokeDashoffset={dashOffset}
+  />
 );
 
 /** A thick stroke with an ink outline (poles, legs, stems, ropes). `w` is the coloured width. */
-export const Rod: React.FC<{ d: string; color: string; w: number; outline?: number; cap?: "round" | "butt" }> = ({ d, color, w, outline = SW, cap = "round" }) => (
+export const Rod: React.FC<{
+  d: string;
+  color: string;
+  w: number;
+  outline?: number;
+  cap?: "round" | "butt";
+}> = ({ d, color, w, outline = SW, cap = "round" }) => (
   <g>
-    <path d={d} fill="none" stroke={INK} strokeWidth={w + outline * 2} strokeLinecap={cap} strokeLinejoin="round" />
+    <path
+      d={d}
+      fill="none"
+      stroke={INK}
+      strokeWidth={w + outline * 2}
+      strokeLinecap={cap}
+      strokeLinejoin="round"
+    />
     <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap={cap} strokeLinejoin="round" />
   </g>
 );
 
 /** Filled shape with the ink outline. */
-export const Ink: React.FC<{ d: string; fill: string; sw?: number; opacity?: number; transform?: string }> = ({ d, fill, sw = SW, opacity, transform }) => (
-  <path d={d} fill={fill} stroke={INK} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" opacity={opacity} transform={transform} />
+export const Ink: React.FC<{
+  d: string;
+  fill: string;
+  sw?: number;
+  opacity?: number;
+  transform?: string;
+}> = ({ d, fill, sw = SW, opacity, transform }) => (
+  <path
+    d={d}
+    fill={fill}
+    stroke={INK}
+    strokeWidth={sw}
+    strokeLinejoin="round"
+    strokeLinecap="round"
+    opacity={opacity}
+    transform={transform}
+  />
 );
 
 /**
@@ -155,7 +200,9 @@ export const Shaded: React.FC<{
   const id = useUid();
   return (
     <g>
-      {outline === "under" ? <path d={d} fill="none" stroke={INK} strokeWidth={sw * 2} strokeLinejoin="round" /> : null}
+      {outline === "under" ? (
+        <path d={d} fill="none" stroke={INK} strokeWidth={sw * 2} strokeLinejoin="round" />
+      ) : null}
       <clipPath id={id}>
         <path d={d} />
       </clipPath>
@@ -164,7 +211,9 @@ export const Shaded: React.FC<{
         <path d={d} fill={fill} transform={dx !== 0 || dy !== 0 ? `translate(${-dx} ${-dy})` : undefined} />
         {children}
       </g>
-      {outline === "over" ? <path d={d} fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" /> : null}
+      {outline === "over" ? (
+        <path d={d} fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />
+      ) : null}
     </g>
   );
 };
@@ -183,12 +232,21 @@ export const Clip: React.FC<{ d: string; children: React.ReactNode }> = ({ d, ch
 };
 
 /** Small curved highlight stroke (upper-left of a shape). */
-export const Gloss: React.FC<{ d: string; color?: string; w?: number; opacity?: number }> = ({ d, color = "#FFFFFF", w = 5, opacity = 0.75 }) => (
-  <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" opacity={opacity} />
-);
+export const Gloss: React.FC<{ d: string; color?: string; w?: number; opacity?: number }> = ({
+  d,
+  color = "#FFFFFF",
+  w = 5,
+  opacity = 0.75,
+}) => <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" opacity={opacity} />;
 
 /** Stepped (flat) glow: three translucent discs. `strength` 0..~1.4. */
-export const Glow: React.FC<{ cx: number; cy: number; r: number; color: string; strength: number }> = ({ cx, cy, r, color, strength }) =>
+export const Glow: React.FC<{ cx: number; cy: number; r: number; color: string; strength: number }> = ({
+  cx,
+  cy,
+  r,
+  color,
+  strength,
+}) =>
   strength <= 0.01 ? null : (
     <g>
       {[
@@ -196,13 +254,27 @@ export const Glow: React.FC<{ cx: number; cy: number; r: number; color: string; 
         [0.7, 0.13],
         [0.44, 0.18],
       ].map(([k, o], i) => (
-        <circle key={i} cx={f(cx)} cy={f(cy)} r={f(r * k!)} fill={color} opacity={f(Math.min(0.9, o! * strength) * 1000) / 1000} />
+        <circle
+          key={i}
+          cx={f(cx)}
+          cy={f(cy)}
+          r={f(r * k!)}
+          fill={color}
+          opacity={f(Math.min(0.9, o! * strength) * 1000) / 1000}
+        />
       ))}
     </g>
   );
 
 /** Twinkling sparkle (gold, steel, gems). */
-export const Twinkle: React.FC<{ x: number; y: number; size: number; t: number; period?: number; phase?: number }> = ({ x, y, size, t, period = 2.2, phase = 0 }) => {
+export const Twinkle: React.FC<{
+  x: number;
+  y: number;
+  size: number;
+  t: number;
+  period?: number;
+  phase?: number;
+}> = ({ x, y, size, t, period = 2.2, phase = 0 }) => {
   const e = Math.max(0, Math.sin((t / period) * Math.PI * 2 + phase));
   const s = size * e ** 3;
   return s < 0.8 ? null : <path d={starPath(x, y, s)} fill="#FFFFFF" opacity={0.95} />;
@@ -212,7 +284,8 @@ export const Twinkle: React.FC<{ x: number; y: number; size: number; t: number; 
 
 /** One flame tongue cluster: base at (cx, by), `w` wide, `h` tall; flickers with t (seconds). */
 export function flamePath(cx: number, by: number, w: number, h: number, t: number, ph: number): string {
-  const s = (k: number, sp: number) => Math.sin(t * sp + ph + k) * 0.6 + Math.sin(t * sp * 1.7 + ph * 2 + k * 3) * 0.4;
+  const s = (k: number, sp: number) =>
+    Math.sin(t * sp + ph + k) * 0.6 + Math.sin(t * sp * 1.7 + ph * 2 + k * 3) * 0.4;
   const hw = w / 2;
   const tipX = cx + s(0, 7) * w * 0.1;
   const tipY = by - h * (1 + 0.08 * s(1, 11));
@@ -235,11 +308,25 @@ export function flamePath(cx: number, by: number, w: number, h: number, t: numbe
 }
 
 /** Three-layer cartoon flame with an ink outline. */
-export const Flame: React.FC<{ cx: number; by: number; w: number; h: number; t: number; seed?: number; sw?: number }> = ({ cx, by, w, h, t, seed = 0, sw = SW }) => {
+export const Flame: React.FC<{
+  cx: number;
+  by: number;
+  w: number;
+  h: number;
+  t: number;
+  seed?: number;
+  sw?: number;
+}> = ({ cx, by, w, h, t, seed = 0, sw = SW }) => {
   const ph = (seed % 97) * 0.37;
   return (
     <g>
-      <path d={flamePath(cx, by, w, h, t, ph)} fill={PAL.flameOuter} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
+      <path
+        d={flamePath(cx, by, w, h, t, ph)}
+        fill={PAL.flameOuter}
+        stroke={INK}
+        strokeWidth={sw}
+        strokeLinejoin="round"
+      />
       <path d={flamePath(cx, by - h * 0.03, w * 0.66, h * 0.72, t * 1.15, ph + 1.7)} fill={PAL.flameMid} />
       <path d={flamePath(cx, by - h * 0.05, w * 0.36, h * 0.42, t * 1.3, ph + 3.1)} fill={PAL.flameCore} />
     </g>
@@ -247,15 +334,26 @@ export const Flame: React.FC<{ cx: number; by: number; w: number; h: number; t: 
 };
 
 /** Rising embers/sparks. */
-export const Embers: React.FC<{ cx: number; by: number; spread: number; rise: number; t: number; count?: number; size?: number; seed?: number }> = ({ cx, by, spread, rise, t, count = 4, size = 5, seed = 0 }) => (
+export const Embers: React.FC<{
+  cx: number;
+  by: number;
+  spread: number;
+  rise: number;
+  t: number;
+  count?: number;
+  size?: number;
+  seed?: number;
+}> = ({ cx, by, spread, rise, t, count = 4, size = 5, seed = 0 }) => (
   <g>
     {Array.from({ length: count }, (_, i) => {
       const period = 1.6 + (i % 3) * 0.35;
-      const age = (((t + i * 0.53 + seed * 0.11) / period) % 1 + 1) % 1;
+      const age = ((((t + i * 0.53 + seed * 0.11) / period) % 1) + 1) % 1;
       const x = cx + Math.sin(i * 2.3 + seed) * spread * 0.5 + Math.sin(age * 6 + i) * spread * 0.25;
       const y = by - age * rise;
       const s = size * (1 - age * 0.6);
-      return <path key={i} d={starPath(x, y, s)} fill={PAL.flameCore} opacity={Math.min(1, (1 - age) * 1.4)} />;
+      return (
+        <path key={i} d={starPath(x, y, s)} fill={PAL.flameCore} opacity={Math.min(1, (1 - age) * 1.4)} />
+      );
     })}
   </g>
 );
@@ -300,7 +398,14 @@ export const Smoke: React.FC<{
  * A flag attached along a vertical pole edge at x0 (from yTop to yBot), `len` long, waving to +x.
  * Returns the outline path and shading strips for the troughs.
  */
-export function waveCloth(x0: number, yTop: number, yBot: number, len: number, t: number, opts: { amp?: number; waves?: number; speed?: number; taper?: number; phase?: number } = {}) {
+export function waveCloth(
+  x0: number,
+  yTop: number,
+  yBot: number,
+  len: number,
+  t: number,
+  opts: { amp?: number; waves?: number; speed?: number; taper?: number; phase?: number } = {},
+) {
   const { amp = len * 0.09, waves = 1.25, speed = 2.6, taper = 0, phase = 0 } = opts;
   const N = 14;
   const h = yBot - yTop;
@@ -325,7 +430,9 @@ export function waveCloth(x0: number, yTop: number, yBot: number, len: number, t
       const b = top[i + 1]!;
       const c = bot[i + 1]!;
       const e = bot[i]!;
-      strips.push(`M ${f(a[0])},${f(a[1])} L ${f(b[0] + 0.6)},${f(b[1])} L ${f(c[0] + 0.6)},${f(c[1])} L ${f(e[0])},${f(e[1])} Z`);
+      strips.push(
+        `M ${f(a[0])},${f(a[1])} L ${f(b[0] + 0.6)},${f(b[1])} L ${f(c[0] + 0.6)},${f(c[1])} L ${f(e[0])},${f(e[1])} Z`,
+      );
     }
   }
   /** Point on the cloth at (s along, v down 0..1). */
@@ -353,7 +460,14 @@ export const Cloth: React.FC<{
   phase?: number;
 }> = ({ x0, yTop, yBot, len, t, color, band, amp, speed, taper, phase }) => {
   const c = waveCloth(x0, yTop, yBot, len, t, { amp, speed, taper, phase });
-  const b = band ? waveCloth(x0, yTop + (yBot - yTop) * 0.36, yBot - (yBot - yTop) * 0.36, len, t, { amp, speed, phase, taper: 0 }) : null;
+  const b = band
+    ? waveCloth(x0, yTop + (yBot - yTop) * 0.36, yBot - (yBot - yTop) * 0.36, len, t, {
+        amp,
+        speed,
+        phase,
+        taper: 0,
+      })
+    : null;
   return (
     <g>
       <Clip d={c.d}>

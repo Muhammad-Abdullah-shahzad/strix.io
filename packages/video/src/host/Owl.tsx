@@ -47,12 +47,38 @@ export type OwlProps = {
 const WING_PATH =
   "M -10,-4 C 34,-2 56,52 46,104 C 40,128 28,140 16,148 C 8,128 -4,120 -14,106 C -27,72 -28,24 -10,-4 Z";
 
-const Wing: React.FC<{ x: number; y: number; angle: number; mirror: boolean }> = ({ x, y, angle, mirror }) => (
+const Wing: React.FC<{ x: number; y: number; angle: number; mirror: boolean }> = ({
+  x,
+  y,
+  angle,
+  mirror,
+}) => (
   <g transform={`translate(${x} ${y}) scale(${mirror ? -1 : 1} 1) rotate(${angle})`}>
     <path d={WING_PATH} fill={C.plumeDark} stroke={C.outline} strokeWidth={5} strokeLinejoin="round" />
-    <path d="M 32,96 Q 27,116 19,132" fill="none" stroke={C.outline} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
-    <path d="M 17,92 Q 11,110 3,121" fill="none" stroke={C.outline} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
-    <path d="M 4,30 Q 14,40 26,38" fill="none" stroke={C.plume} strokeWidth={5} strokeLinecap="round" opacity={0.9} />
+    <path
+      d="M 32,96 Q 27,116 19,132"
+      fill="none"
+      stroke={C.outline}
+      strokeWidth={4}
+      strokeLinecap="round"
+      opacity={0.55}
+    />
+    <path
+      d="M 17,92 Q 11,110 3,121"
+      fill="none"
+      stroke={C.outline}
+      strokeWidth={4}
+      strokeLinecap="round"
+      opacity={0.55}
+    />
+    <path
+      d="M 4,30 Q 14,40 26,38"
+      fill="none"
+      stroke={C.plume}
+      strokeWidth={5}
+      strokeLinecap="round"
+      opacity={0.9}
+    />
   </g>
 );
 
@@ -87,7 +113,17 @@ const Eye: React.FC<{
         <circle cx={cx + look.x - 11} cy={cy + look.y - 12} r={8.5} fill="#FFFFFF" />
         <circle cx={cx + look.x + 10} cy={cy + look.y + 9} r={3.5} fill="#FFFFFF" opacity={0.85} />
         {/* Lower lid (smiling eyes): an ellipse rising from below leaves a ∩-shaped eye. */}
-        {rig.lowerLid > 0.01 ? <ellipse cx={cx} cy={lowerTop + r * 1.05} rx={r * 1.35} ry={r * 1.05} fill={C.lid} stroke={C.outline} strokeWidth={5} /> : null}
+        {rig.lowerLid > 0.01 ? (
+          <ellipse
+            cx={cx}
+            cy={lowerTop + r * 1.05}
+            rx={r * 1.35}
+            ry={r * 1.05}
+            fill={C.lid}
+            stroke={C.outline}
+            strokeWidth={5}
+          />
+        ) : null}
         {open < 0.999 ? (
           <path
             d={`M ${cx - r - 6},${cy - r - 6} L ${cx + r + 6},${cy - r - 6} L ${cx + r + 6},${lidBottom} Q ${cx},${lidBottom + 10 * open} ${cx - r - 6},${lidBottom} Z`}
@@ -129,7 +165,9 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
   return (
     <g transform={`translate(0 ${bounce}) rotate(${rig.lean} 200 410)`}>
       {/* Body */}
-      <g transform={`translate(200 410) scale(${1 - breathe * 0.006} ${1 + breathe * 0.012}) translate(-200 -410)`}>
+      <g
+        transform={`translate(200 410) scale(${1 - breathe * 0.006} ${1 + breathe * 0.012}) translate(-200 -410)`}
+      >
         <ellipse cx={200} cy={302} rx={120} ry={110} fill={C.plume} stroke={C.outline} strokeWidth={6} />
         <ellipse cx={200} cy={322} rx={80} ry={80} fill={C.belly} />
         {[
@@ -140,7 +178,14 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
           [236, 352],
           [200, 378],
         ].map(([x, y], i) => (
-          <path key={i} d={`M ${x! - 9},${y! - 5} Q ${x},${y! + 4} ${x! + 9},${y! - 5}`} fill="none" stroke={C.bellyMark} strokeWidth={4} strokeLinecap="round" />
+          <path
+            key={i}
+            d={`M ${x! - 9},${y! - 5} Q ${x},${y! + 4} ${x! + 9},${y! - 5}`}
+            fill="none"
+            stroke={C.bellyMark}
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
         ))}
         <Wing x={296} y={266} angle={wingR} mirror={false} />
         {leftWingFront ? null : leftWing}
@@ -149,12 +194,38 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
       {/* Head */}
       <g transform={`translate(0 ${headY}) rotate(${headTilt} 200 262)`}>
         <g transform={`rotate(${tuft} 200 66)`}>
-          <path d="M 186,70 C 180,46 188,30 200,22 C 198,38 204,52 210,70 Z" fill={C.plume} stroke={C.outline} strokeWidth={5} strokeLinejoin="round" />
-          <path d="M 204,70 C 208,52 220,42 234,40 C 224,52 222,62 222,74 Z" fill={C.plumeDark} stroke={C.outline} strokeWidth={5} strokeLinejoin="round" />
+          <path
+            d="M 186,70 C 180,46 188,30 200,22 C 198,38 204,52 210,70 Z"
+            fill={C.plume}
+            stroke={C.outline}
+            strokeWidth={5}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 204,70 C 208,52 220,42 234,40 C 224,52 222,62 222,74 Z"
+            fill={C.plumeDark}
+            stroke={C.outline}
+            strokeWidth={5}
+            strokeLinejoin="round"
+          />
         </g>
         <ellipse cx={200} cy={176} rx={134} ry={116} fill={C.plume} stroke={C.outline} strokeWidth={6} />
-        <path d="M 96,120 Q 120,84 168,80" fill="none" stroke={C.plumeDark} strokeWidth={6} strokeLinecap="round" opacity={0.6} />
-        <path d="M 304,120 Q 280,84 232,80" fill="none" stroke={C.plumeDark} strokeWidth={6} strokeLinecap="round" opacity={0.6} />
+        <path
+          d="M 96,120 Q 120,84 168,80"
+          fill="none"
+          stroke={C.plumeDark}
+          strokeWidth={6}
+          strokeLinecap="round"
+          opacity={0.6}
+        />
+        <path
+          d="M 304,120 Q 280,84 232,80"
+          fill="none"
+          stroke={C.plumeDark}
+          strokeWidth={6}
+          strokeLinecap="round"
+          opacity={0.6}
+        />
         {/* Facial disc: two overlapping rings meeting in a V at the beak */}
         <circle cx={150} cy={182} r={66} fill={C.discRim} />
         <circle cx={250} cy={182} r={66} fill={C.discRim} />
@@ -172,7 +243,14 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
           strokeWidth={3}
           strokeLinejoin="round"
         />
-        <path d={`M 190,${226 + beakOpen * 17} Q 200,${238 + beakOpen * 21} 210,${226 + beakOpen * 17}`} fill="none" stroke="#C2453A" strokeWidth={5} strokeLinecap="round" opacity={beakOpen > 0.15 ? 0.9 : 0} />
+        <path
+          d={`M 190,${226 + beakOpen * 17} Q 200,${238 + beakOpen * 21} 210,${226 + beakOpen * 17}`}
+          fill="none"
+          stroke="#C2453A"
+          strokeWidth={5}
+          strokeLinecap="round"
+          opacity={beakOpen > 0.15 ? 0.9 : 0}
+        />
         <path
           d={`M 188,${226 + beakOpen * 27} Q 200,${231 + beakOpen * 28} 212,${226 + beakOpen * 27} L 200,${240 + beakOpen * 29} Z`}
           fill={mix(C.beak, C.beakDark, 0.22)}
@@ -187,22 +265,65 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
           strokeWidth={3}
           strokeLinejoin="round"
         />
-        <path d="M 191,211 Q 199,207 207,210" fill="none" stroke="#FFE3A3" strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+        <path
+          d="M 191,211 Q 199,207 207,210"
+          fill="none"
+          stroke="#FFE3A3"
+          strokeWidth={3}
+          strokeLinecap="round"
+          opacity={0.8}
+        />
         {/* Bow tie in the theme accent */}
         <g transform="translate(200 282)">
-          <path d="M 0,0 L -34,-16 Q -40,0 -34,16 Z" fill={accent} stroke={darken(accent, 0.45)} strokeWidth={4} strokeLinejoin="round" />
-          <path d="M 0,0 L 34,-16 Q 40,0 34,16 Z" fill={accent} stroke={darken(accent, 0.45)} strokeWidth={4} strokeLinejoin="round" />
-          <rect x={-9} y={-10} width={18} height={20} rx={6} fill={mix(accent, "#ffffff", 0.15)} stroke={darken(accent, 0.45)} strokeWidth={4} />
+          <path
+            d="M 0,0 L -34,-16 Q -40,0 -34,16 Z"
+            fill={accent}
+            stroke={darken(accent, 0.45)}
+            strokeWidth={4}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0,0 L 34,-16 Q 40,0 34,16 Z"
+            fill={accent}
+            stroke={darken(accent, 0.45)}
+            strokeWidth={4}
+            strokeLinejoin="round"
+          />
+          <rect
+            x={-9}
+            y={-10}
+            width={18}
+            height={20}
+            rx={6}
+            fill={mix(accent, "#ffffff", 0.15)}
+            stroke={darken(accent, 0.45)}
+            strokeWidth={4}
+          />
           <path d="M -26,-6 L -14,-2" stroke={alpha("#ffffff", 0.35)} strokeWidth={3} strokeLinecap="round" />
         </g>
       </g>
-      {leftWingFront ? <g transform={`translate(200 410) scale(${1 - breathe * 0.006} ${1 + breathe * 0.012}) translate(-200 -410)`}>{leftWing}</g> : null}
+      {leftWingFront ? (
+        <g
+          transform={`translate(200 410) scale(${1 - breathe * 0.006} ${1 + breathe * 0.012}) translate(-200 -410)`}
+        >
+          {leftWing}
+        </g>
+      ) : null}
 
       {/* Feet gripping the branch */}
       {[168, 232].map((x) => (
         <g key={x} transform={`translate(${x} 404)`}>
           {[-11, 0, 11].map((dx) => (
-            <ellipse key={dx} cx={dx} cy={6} rx={6.5} ry={11} fill={C.beak} stroke={C.beakDark} strokeWidth={3} />
+            <ellipse
+              key={dx}
+              cx={dx}
+              cy={6}
+              rx={6.5}
+              ry={11}
+              fill={C.beak}
+              stroke={C.beakDark}
+              strokeWidth={3}
+            />
           ))}
         </g>
       ))}
@@ -211,7 +332,13 @@ export const Owl: React.FC<OwlProps> = ({ rig, theme, t, level, blink, leftWingF
 };
 
 /** The branch the owl perches on, spanning `width` around its feet (drawn in band pixels). */
-export const Branch: React.FC<{ x: number; y: number; width: number; s: number; theme: Theme }> = ({ x, y, width, s, theme }) => {
+export const Branch: React.FC<{ x: number; y: number; width: number; s: number; theme: Theme }> = ({
+  x,
+  y,
+  width,
+  s,
+  theme,
+}) => {
   const h = 22 * s;
   const leaf = mix("#5E9E45", theme.accentAlt, 0.12);
   const leafAt = (px: number, py: number, rot: number, size: number, key: string) => (

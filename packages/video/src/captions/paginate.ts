@@ -31,7 +31,14 @@ export const PAGING: Record<CaptionStyleName, PagingOptions> = {
   minimal: { maxWords: 7, maxChars: 40, holdMs: 450, pauseBreakMs: 800, bridgeMs: 600, commaMinWords: 4 },
   karaoke: { maxWords: 7, maxChars: 38, holdMs: 450, pauseBreakMs: 800, bridgeMs: 600, commaMinWords: 4 },
   // One word at a time, on the exact word.
-  "single-word": { maxWords: 1, maxChars: 40, holdMs: 220, pauseBreakMs: 500, bridgeMs: 500, commaMinWords: 1 },
+  "single-word": {
+    maxWords: 1,
+    maxChars: 40,
+    holdMs: 220,
+    pauseBreakMs: 500,
+    bridgeMs: 500,
+    commaMinWords: 1,
+  },
   "two-word": { maxWords: 2, maxChars: 16, holdMs: 260, pauseBreakMs: 600, bridgeMs: 500, commaMinWords: 2 },
 };
 
@@ -49,7 +56,8 @@ export type CaptionPage = {
 const HARD_STOP = /[.!?…;:]["'”’)\]]*$/;
 const SOFT_STOP = /[,—–-]["'”’)\]]*$/;
 
-const textLength = (words: WordTiming[]) => words.reduce((n, w) => n + w.text.length, 0) + Math.max(0, words.length - 1);
+const textLength = (words: WordTiming[]) =>
+  words.reduce((n, w) => n + w.text.length, 0) + Math.max(0, words.length - 1);
 
 /**
  * Split words into caption pages.
@@ -120,7 +128,13 @@ export function paginateWords(
       }
       if (sceneEnd !== undefined) end = Math.min(end, sceneEnd);
       end = Math.max(end, last.endMs, first.startMs + 1);
-      pages.push({ sceneIndex: group.sceneIndex, words: pw, startMs: first.startMs, lastWordEndMs: last.endMs, endMs: end });
+      pages.push({
+        sceneIndex: group.sceneIndex,
+        words: pw,
+        startMs: first.startMs,
+        lastWordEndMs: last.endMs,
+        endMs: end,
+      });
     });
   }
   return pages;

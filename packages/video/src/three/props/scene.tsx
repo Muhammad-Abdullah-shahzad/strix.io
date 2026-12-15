@@ -8,7 +8,22 @@
 import React from "react";
 import * as THREE from "three";
 import type { SceneProp, Theme, TimeOfDay } from "@strix/shared";
-import { Ball, Box, Cap, Cone, Cyl, Dome, Frustum, Halo, M, Ring, geom, mixHex, useLook, type V3 } from "../characters/parts";
+import {
+  Ball,
+  Box,
+  Cap,
+  Cone,
+  Cyl,
+  Dome,
+  Frustum,
+  Halo,
+  M,
+  Ring,
+  geom,
+  mixHex,
+  useLook,
+  type V3,
+} from "../characters/parts";
 import { canvasTex } from "../characters/blockyTex";
 import { Bed, DeskTable, Laptop, Sofa } from "./furniture";
 import { CrownShape, Flame, GOLD, STEEL, WOOD, Wave } from "./held";
@@ -47,9 +62,39 @@ const mapTex = () =>
       g.fill();
       g.stroke();
     };
-    land([[60, 80], [170, 50], [230, 110], [210, 200], [140, 250], [70, 200], [50, 140]], "#B8C98A");
-    land([[280, 70], [420, 60], [470, 150], [430, 260], [330, 300], [290, 220], [310, 150]], "#C9C08A");
-    land([[120, 290], [200, 280], [230, 330], [150, 345]], "#B8C98A");
+    land(
+      [
+        [60, 80],
+        [170, 50],
+        [230, 110],
+        [210, 200],
+        [140, 250],
+        [70, 200],
+        [50, 140],
+      ],
+      "#B8C98A",
+    );
+    land(
+      [
+        [280, 70],
+        [420, 60],
+        [470, 150],
+        [430, 260],
+        [330, 300],
+        [290, 220],
+        [310, 150],
+      ],
+      "#C9C08A",
+    );
+    land(
+      [
+        [120, 290],
+        [200, 280],
+        [230, 330],
+        [150, 345],
+      ],
+      "#B8C98A",
+    );
     g.strokeStyle = "#B8322D";
     g.lineWidth = 5;
     g.setLineDash([10, 8]);
@@ -140,18 +185,39 @@ const screenTex = (accent: string) =>
 
 /* ---------- Small reusable bits ---------- */
 
-const Planks: React.FC<{ w: number; h: number; d: number; n: number; c: string; p?: V3 }> = ({ w, h, d, n, c, p = [0, 0, 0] }) => (
+const Planks: React.FC<{ w: number; h: number; d: number; n: number; c: string; p?: V3 }> = ({
+  w,
+  h,
+  d,
+  n,
+  c,
+  p = [0, 0, 0],
+}) => (
   <group position={p}>
     {Array.from({ length: n }, (_, i) => (
-      <Box key={i} s={[w, h / n - 0.008, d]} p={[0, (i + 0.5) * (h / n), 0]} c={i % 2 ? c : mixHex(c, "#000000", 0.07)} />
+      <Box
+        key={i}
+        s={[w, h / n - 0.008, d]}
+        p={[0, (i + 0.5) * (h / n), 0]}
+        c={i % 2 ? c : mixHex(c, "#000000", 0.07)}
+      />
     ))}
   </group>
 );
 
-const Window: React.FC<{ s: [number, number]; p: V3; night: number; frame?: string }> = ({ s, p, night, frame = "#F3EEE4" }) => (
+const Window: React.FC<{ s: [number, number]; p: V3; night: number; frame?: string }> = ({
+  s,
+  p,
+  night,
+  frame = "#F3EEE4",
+}) => (
   <group position={p}>
     <Box s={[s[0] + 0.1, s[1] + 0.1, 0.06]} c={frame} />
-    <Box s={[s[0], s[1], 0.07]} c={night > 0 ? "#FFD772" : "#7FB3D9"} o={{ glow: night * 1.1 + 0.02, raw: night > 0 }} />
+    <Box
+      s={[s[0], s[1], 0.07]}
+      c={night > 0 ? "#FFD772" : "#7FB3D9"}
+      o={{ glow: night * 1.1 + 0.02, raw: night > 0 }}
+    />
     <Box s={[0.04, s[1], 0.08]} c={frame} />
     <Box s={[s[0], 0.04, 0.08]} c={frame} />
   </group>
@@ -179,10 +245,25 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           <Dome s={[0.36, 0.26, 0.28]} c={GOLD} o={metal} />
           {coins.slice(0, 12).map((p, i) => (
-            <Cyl key={i} s={[0.07, 0.014, 0.07]} p={[p[0] * 1.4, 0.06 + p[1], p[2] * 1.4 + 0.03]} r={[0.3 * Math.sin(i), 0, 0.35 * Math.cos(i * 2)]} c={i % 3 ? GOLD : "#F1CB5A"} o={metal} seg={look === "lowpoly" ? 8 : 18} />
+            <Cyl
+              key={i}
+              s={[0.07, 0.014, 0.07]}
+              p={[p[0] * 1.4, 0.06 + p[1], p[2] * 1.4 + 0.03]}
+              r={[0.3 * Math.sin(i), 0, 0.35 * Math.cos(i * 2)]}
+              c={i % 3 ? GOLD : "#F1CB5A"}
+              o={metal}
+              seg={look === "lowpoly" ? 8 : 18}
+            />
           ))}
           {[-0.14, 0.15].map((x, i) => (
-            <Cyl key={x} s={[0.07, 0.014, 0.07]} p={[x, 0.007, 0.13 - i * 0.02]} c={GOLD} o={metal} seg={look === "lowpoly" ? 8 : 18} />
+            <Cyl
+              key={x}
+              s={[0.07, 0.014, 0.07]}
+              p={[x, 0.007, 0.13 - i * 0.02]}
+              c={GOLD}
+              o={metal}
+              seg={look === "lowpoly" ? 8 : 18}
+            />
           ))}
         </group>
       );
@@ -206,11 +287,27 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Box key={x} s={[0.06, 0.37, 0.52]} p={[x, 0.18, 0]} c={BRASS} o={metal} />
           ))}
           <Box s={[0.76, 0.06, 0.46]} p={[0, 0.36, 0]} c={GOLD} o={{ ...metal, glow: 0.15 + night * 0.2 }} />
-          {[[-0.15, 0.05], [0.1, -0.05], [0.22, 0.08], [-0.25, -0.08]].map(([x, z], i) => (
-            <Ball key={i} s={[0.1, 0.07, 0.1]} p={[x!, 0.4, z!]} c={i === 1 ? theme.accent : GOLD} o={metal} round />
+          {[
+            [-0.15, 0.05],
+            [0.1, -0.05],
+            [0.22, 0.08],
+            [-0.25, -0.08],
+          ].map(([x, z], i) => (
+            <Ball
+              key={i}
+              s={[0.1, 0.07, 0.1]}
+              p={[x!, 0.4, z!]}
+              c={i === 1 ? theme.accent : GOLD}
+              o={metal}
+              round
+            />
           ))}
           <group position={[0, 0.36, -0.25]} rotation={[-lid - 0.9, 0, 0]}>
-            {blocky ? <Box s={[0.8, 0.5, 0.12]} p={[0, 0.25, 0]} c={DARK_WOOD} /> : <Cyl s={[0.5, 0.8, 0.24]} p={[0, 0.25, 0]} r={[0, 0, Math.PI / 2]} c={DARK_WOOD} />}
+            {blocky ? (
+              <Box s={[0.8, 0.5, 0.12]} p={[0, 0.25, 0]} c={DARK_WOOD} />
+            ) : (
+              <Cyl s={[0.5, 0.8, 0.24]} p={[0, 0.25, 0]} r={[0, 0, Math.PI / 2]} c={DARK_WOOD} />
+            )}
             <Box s={[0.82, 0.06, 0.13]} p={[0, 0.48, 0]} c={BRASS} o={metal} />
           </group>
           <Box s={[0.1, 0.12, 0.03]} p={[0, 0.3, 0.26]} c={BRASS} o={metal} />
@@ -229,7 +326,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Cyl s={[0.05, 0.6, 0.05]} r={[0, 0, Math.PI / 2]} c={DARK_WOOD} />
             <Box s={[0.5, 0.56, 0.01]} p={[0, -0.3, 0]} c={PARCH} />
             {[0.12, 0.2, 0.28, 0.36].map((y, i) => (
-              <Box key={y} s={[0.36 - (i % 2) * 0.08, 0.018, 0.012]} p={[-(i % 2) * 0.04, -y, 0.004]} c="#8A6E4E" />
+              <Box
+                key={y}
+                s={[0.36 - (i % 2) * 0.08, 0.018, 0.012]}
+                p={[-(i % 2) * 0.04, -y, 0.004]}
+                c="#8A6E4E"
+              />
             ))}
             <Box s={[0.08, 0.08, 0.012]} p={[0.14, -0.46, 0.004]} c="#B8322D" />
             <Cyl s={[0.065, 0.56, 0.065]} p={[0, -0.6, 0]} r={[0, 0, Math.PI / 2]} c={PARCH} />
@@ -242,7 +344,11 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
       return (
         <group>
           {[0, 1, 2].map((i) => (
-            <group key={i} position={[(i % 2) * 0.03 - 0.015, 0.035 + i * 0.07, 0]} rotation={[0, (i - 1) * 0.18, 0]}>
+            <group
+              key={i}
+              position={[(i % 2) * 0.03 - 0.015, 0.035 + i * 0.07, 0]}
+              rotation={[0, (i - 1) * 0.18, 0]}
+            >
               <Box s={[0.36, 0.07, 0.26]} c={cols[i]!} />
               <Box s={[0.34, 0.06, 0.24]} p={[0.012, 0, 0]} c="#F4EEDC" />
             </group>
@@ -259,9 +365,20 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
     case "crown":
       return (
         <group>
-          <Cyl s={[0.3, 0.12, 0.3]} taper={0.9} p={[0, 0.06, 0]} c={mixHex(MARBLE, STONE, 0.3)} seg={blocky ? 4 : undefined} />
+          <Cyl
+            s={[0.3, 0.12, 0.3]}
+            taper={0.9}
+            p={[0, 0.06, 0]}
+            c={mixHex(MARBLE, STONE, 0.3)}
+            seg={blocky ? 4 : undefined}
+          />
           <Box s={[0.34, 0.08, 0.34]} p={[0, 0.16, 0]} c="#B8322D" round={blocky ? 0.02 : 0.035} />
-          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
+          {[
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ].map(([x, z], i) => (
             <Ball key={i} s={0.035} p={[x! * 0.16, 0.14, z! * 0.16]} c={GOLD} round />
           ))}
           <group position={[0, 0.2, 0]}>
@@ -320,7 +437,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
     case "cart": {
       const wheel = (x: number, z: number) => (
         <group key={`${x}${z}`} position={[x, 0.3, z]}>
-          <Cyl s={[0.6, 0.07, 0.6]} r={[Math.PI / 2, 0, 0]} c={DARK_WOOD} seg={blocky ? 8 : look === "lowpoly" ? 8 : 20} />
+          <Cyl
+            s={[0.6, 0.07, 0.6]}
+            r={[Math.PI / 2, 0, 0]}
+            c={DARK_WOOD}
+            seg={blocky ? 8 : look === "lowpoly" ? 8 : 20}
+          />
           <Cyl s={[0.14, 0.1, 0.14]} r={[Math.PI / 2, 0, 0]} c={IRON} />
           <Box s={[0.5, 0.04, 0.08]} c={WOOD} />
           <Box s={[0.04, 0.5, 0.08]} c={WOOD} />
@@ -338,7 +460,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[0.05, 0.36, 0.9]} p={[-0.68, 0.72, 0]} c={WOOD} />
           <Box s={[0.05, 0.36, 0.9]} p={[0.68, 0.72, 0]} c={WOOD} />
           {[-0.3, 0.05, 0.35].map((x, i) => (
-            <Ball key={x} s={[0.32, 0.26, 0.3]} p={[x, 0.82, (i - 1) * 0.12]} c={i === 1 ? "#C9A66B" : "#D9B86A"} />
+            <Ball
+              key={x}
+              s={[0.32, 0.26, 0.3]}
+              p={[x, 0.82, (i - 1) * 0.12]}
+              c={i === 1 ? "#C9A66B" : "#D9B86A"}
+            />
           ))}
           <Box s={[0.06, 0.06, 1.0]} p={[0.95, 0.5, 0.25]} r={[0, 0.25, 0.2]} c={WOOD} />
           <Box s={[0.06, 0.06, 1.0]} p={[0.95, 0.5, -0.25]} r={[0, -0.25, 0.2]} c={WOOD} />
@@ -353,7 +480,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Frustum s={[4.2, 0.9, 1.5]} taper={1.25} p={[0, 0.45, 0]} c="#7A4E2E" />
           <Box s={[4.6, 0.14, 1.7]} p={[0, 0.95, 0]} c={DARK_WOOD} />
           <Box s={[4.4, 0.06, 1.62]} p={[0, 0.62, 0]} c="#E8D7B0" />
-          <Cone s={[1.5, 1.2, 0.9]} p={[2.6, 0.62, 0]} r={[0, 0, -Math.PI / 2]} c="#7A4E2E" seg={blocky ? 4 : look === "lowpoly" ? 5 : 16} />
+          <Cone
+            s={[1.5, 1.2, 0.9]}
+            p={[2.6, 0.62, 0]}
+            r={[0, 0, -Math.PI / 2]}
+            c="#7A4E2E"
+            seg={blocky ? 4 : look === "lowpoly" ? 5 : 16}
+          />
           <Box s={[1.0, 0.6, 1.4]} p={[-1.6, 1.3, 0]} c="#8E5E38" />
           <Cyl s={[0.14, 4.0, 0.14]} p={[0.2, 2.9, 0]} c={WOOD} />
           <Box s={[0.08, 0.08, 2.0]} p={[0.2, 4.4, 0]} c={WOOD} />
@@ -385,7 +518,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Cone s={[2.4, 2.0, 2.2]} p={[0, 1.0, 0]} c={cloth} seg={look === "lowpoly" ? 6 : 24} />
           )}
           {[0, 1, 2].map((i) => (
-            <Box key={i} s={[0.12, 1.9, 0.02]} p={[(i - 1) * 0.42, 0.95, 0.9 - Math.abs(i - 1) * 0.08]} r={[0.47, 0, -(i - 1) * 0.2]} c={stripe} />
+            <Box
+              key={i}
+              s={[0.12, 1.9, 0.02]}
+              p={[(i - 1) * 0.42, 0.95, 0.9 - Math.abs(i - 1) * 0.08]}
+              r={[0.47, 0, -(i - 1) * 0.2]}
+              c={stripe}
+            />
           ))}
           <Box s={[0.7, 1.1, 0.05]} p={[0, 0.55, 1.02]} r={[0.48, 0, 0]} c="#3B2F2A" />
           <Cyl s={[0.05, 0.45, 0.05]} p={[0, 2.15, 0]} c={WOOD} />
@@ -400,10 +539,23 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           <Box s={[0.7, 0.16, 0.7]} p={[0, 0.08, 0]} c={MARBLE} />
           <Cyl s={[0.56, 0.12, 0.56]} p={[0, 0.22, 0]} c={MARBLE} />
-          <Cyl s={[0.46, 2.6, 0.46]} taper={0.9} p={[0, 1.58, 0]} c={MARBLE} seg={blocky ? 8 : look === "lowpoly" ? 8 : 20} />
+          <Cyl
+            s={[0.46, 2.6, 0.46]}
+            taper={0.9}
+            p={[0, 1.58, 0]}
+            c={MARBLE}
+            seg={blocky ? 8 : look === "lowpoly" ? 8 : 20}
+          />
           {Array.from({ length: look === "lowpoly" ? 0 : 8 }, (_, i) => {
             const a = (i / 8) * Math.PI * 2;
-            return <Box key={i} s={[0.03, 2.5, 0.03]} p={[Math.sin(a) * 0.22, 1.58, Math.cos(a) * 0.22]} c={mixHex(MARBLE, STONE, 0.35)} />;
+            return (
+              <Box
+                key={i}
+                s={[0.03, 2.5, 0.03]}
+                p={[Math.sin(a) * 0.22, 1.58, Math.cos(a) * 0.22]}
+                c={mixHex(MARBLE, STONE, 0.35)}
+              />
+            );
           })}
           <Cyl s={[0.6, 0.14, 0.6]} taper={1.2} p={[0, 2.95, 0]} c={MARBLE} />
           <Box s={[0.72, 0.16, 0.72]} p={[0, 3.12, 0]} c={MARBLE} />
@@ -490,11 +642,16 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
                 <Box s={[1.6, 0.45, 1.8]} p={[0, 1.2, 0]} c={ROOF} />
               </>
             ) : (
-              <M g={geom(`roof|${look}`, () => {
-                const g = new THREE.CylinderGeometry(0.001, 1, 1, 4, 1);
-                g.rotateY(Math.PI / 4);
-                return look === "lowpoly" ? g.toNonIndexed() : g;
-              })} s={[2.6, 1.5, 2.2]} p={[0, 0.75, 0]} c={ROOF} />
+              <M
+                g={geom(`roof|${look}`, () => {
+                  const g = new THREE.CylinderGeometry(0.001, 1, 1, 4, 1);
+                  g.rotateY(Math.PI / 4);
+                  return look === "lowpoly" ? g.toNonIndexed() : g;
+                })}
+                s={[2.6, 1.5, 2.2]}
+                p={[0, 0.75, 0]}
+                c={ROOF}
+              />
             )}
           </group>
           <Box s={[0.36, 0.9, 0.36]} p={[0.8, 3.4, -0.3]} c="#9C5A44" />
@@ -507,11 +664,30 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
     case "tower":
       return (
         <group>
-          <Cyl s={[2.2, 5.6, 2.2]} taper={0.92} p={[0, 2.8, 0]} c={STONE} seg={blocky ? 4 : look === "lowpoly" ? 8 : 24} />
-          <Cyl s={[2.5, 0.5, 2.5]} p={[0, 5.85, 0]} c={STONE_DARK} seg={blocky ? 4 : look === "lowpoly" ? 8 : 24} />
+          <Cyl
+            s={[2.2, 5.6, 2.2]}
+            taper={0.92}
+            p={[0, 2.8, 0]}
+            c={STONE}
+            seg={blocky ? 4 : look === "lowpoly" ? 8 : 24}
+          />
+          <Cyl
+            s={[2.5, 0.5, 2.5]}
+            p={[0, 5.85, 0]}
+            c={STONE_DARK}
+            seg={blocky ? 4 : look === "lowpoly" ? 8 : 24}
+          />
           {Array.from({ length: 8 }, (_, i) => {
             const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-            return <Box key={i} s={[0.4, 0.4, 0.4]} p={[Math.sin(a) * 1.1, 6.3, Math.cos(a) * 1.1]} r={[0, a, 0]} c={STONE_DARK} />;
+            return (
+              <Box
+                key={i}
+                s={[0.4, 0.4, 0.4]}
+                p={[Math.sin(a) * 1.1, 6.3, Math.cos(a) * 1.1]}
+                r={[0, a, 0]}
+                c={STONE_DARK}
+              />
+            );
           })}
           <Box s={[0.9, 1.5, 0.2]} p={[0, 0.75, 1.02]} c="#5B3E2A" />
           <Window s={[0.4, 0.7]} p={[0, 3.2, 1.04]} night={night} frame={STONE_DARK} />
@@ -528,7 +704,16 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[4.0, 1.8, 0.6]} p={[0, 0.9, 0]} c={STONE} />
           {[0, 1, 2, 3].flatMap((row) =>
             [0, 1, 2, 3, 4].map((i) => (
-              <Box key={`${row}${i}`} s={[0.7, 0.38, 0.03]} p={[-1.6 + i * 0.8 + (row % 2) * 0.4 - (row % 2 && i === 4 ? 0.4 : 0), 0.24 + row * 0.44, 0.3]} c={(row + i) % 3 ? STONE : STONE_DARK} />
+              <Box
+                key={`${row}${i}`}
+                s={[0.7, 0.38, 0.03]}
+                p={[
+                  -1.6 + i * 0.8 + (row % 2) * 0.4 - (row % 2 && i === 4 ? 0.4 : 0),
+                  0.24 + row * 0.44,
+                  0.3,
+                ]}
+                c={(row + i) % 3 ? STONE : STONE_DARK}
+              />
             )),
           )}
           {[0, 1, 2, 3, 4].map((i) => (
@@ -568,7 +753,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
       return (
         <group>
           <Box s={[1.4, 0.07, 0.8]} p={[0, 0.715, 0]} c={WOOD} />
-          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
+          {[
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ].map(([x, z], i) => (
             <Box key={i} s={[0.08, 0.68, 0.08]} p={[x! * 0.6, 0.34, z! * 0.32]} c={DARK_WOOD} />
           ))}
           <Box s={[1.2, 0.08, 0.04]} p={[0, 0.62, 0.32]} c={DARK_WOOD} />
@@ -585,7 +775,14 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[0.08, 0.22, 0.08]} p={[0, 0.86, -0.12]} c="#3A3E46" />
           <Box s={[0.26, 0.02, 0.18]} p={[0, 0.76, -0.12]} c="#3A3E46" />
           <Box s={[0.68, 0.44, 0.05]} p={[0, 1.17, -0.12]} c="#2B2E35" />
-          <M g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))} s={[0.62, 0.38, 1]} p={[0, 1.17, -0.093]} c="#FFFFFF" o={{ map: scr, raw: true, glow: 0.35 + night * 0.6, glowColor: "#9FD0FF" }} shadow={false} />
+          <M
+            g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))}
+            s={[0.62, 0.38, 1]}
+            p={[0, 1.17, -0.093]}
+            c="#FFFFFF"
+            o={{ map: scr, raw: true, glow: 0.35 + night * 0.6, glowColor: "#9FD0FF" }}
+            shadow={false}
+          />
           <Box s={[0.5, 0.02, 0.16]} p={[0, 0.76, 0.12]} c="#E6E9EE" />
           <Box s={[0.07, 0.025, 0.1]} p={[0.34, 0.76, 0.13]} c="#E6E9EE" />
           {night > 0 ? <Halo p={[0, 1.17, 0.1]} size={0.9} color="#8FC8FF" strength={night * 0.4} /> : null}
@@ -601,7 +798,14 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           ))}
           <Box s={[0.05, 1.1, 0.05]} p={[0, 0.55, -0.3]} r={[0.5, 0, 0]} c={IRON} />
           <Box s={[1.0, 0.76, 0.05]} p={[0, 1.32, 0.02]} c="#E6E9EE" />
-          <M g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))} s={[0.92, 0.68, 1]} p={[0, 1.32, 0.047]} c="#FFFFFF" o={{ map: tex, raw: true }} shadow={false} />
+          <M
+            g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))}
+            s={[0.92, 0.68, 1]}
+            p={[0, 1.32, 0.047]}
+            c="#FFFFFF"
+            o={{ map: tex, raw: true }}
+            shadow={false}
+          />
           <Box s={[0.9, 0.04, 0.08]} p={[0, 0.92, 0.06]} c="#9AA3AE" />
         </group>
       );
@@ -616,8 +820,19 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Ring s={0.56} tube={0.03} r={[0, Math.PI / 2, 0]} c={BRASS} o={metal} />
             <group rotation={[0, spin, 0]}>
               <Ball s={0.48} c="#5AA6D6" round />
-              {[[0.3, 0.6], [2.2, -0.2], [4.0, 0.3], [1.2, -0.7]].map(([a, y], i) => (
-                <Ball key={i} s={[0.2, 0.16, 0.12]} p={[Math.sin(a!) * 0.2, y! * 0.18, Math.cos(a!) * 0.2]} r={[0, a!, 0]} c={i % 2 ? "#7FB069" : "#9CC07A"} />
+              {[
+                [0.3, 0.6],
+                [2.2, -0.2],
+                [4.0, 0.3],
+                [1.2, -0.7],
+              ].map(([a, y], i) => (
+                <Ball
+                  key={i}
+                  s={[0.2, 0.16, 0.12]}
+                  p={[Math.sin(a!) * 0.2, y! * 0.18, Math.cos(a!) * 0.2]}
+                  r={[0, a!, 0]}
+                  c={i % 2 ? "#7FB069" : "#9CC07A"}
+                />
               ))}
             </group>
           </group>
@@ -634,7 +849,14 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           ))}
           <Box s={[0.05, 1.0, 0.05]} p={[0, 0.5, -0.24]} r={[0.45, 0, 0]} c={WOOD} />
           <Box s={[1.14, 0.86, 0.04]} p={[0, 1.05, 0.02]} c={DARK_WOOD} />
-          <M g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))} s={[1.06, 0.78, 1]} p={[0, 1.05, 0.042]} c="#FFFFFF" o={{ map: tex, raw: true }} shadow={false} />
+          <M
+            g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))}
+            s={[1.06, 0.78, 1]}
+            p={[0, 1.05, 0.042]}
+            c="#FFFFFF"
+            o={{ map: tex, raw: true }}
+            shadow={false}
+          />
           <Ball s={0.05} p={[0.24, 1.07, 0.06]} c={theme.accent} round />
         </group>
       );
@@ -652,12 +874,26 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Cyl s={[0.8, 0.4, 0.8]} taper={1.3} p={[0, 0.5, 0]} c="#5A6270" seg={seg} />
           {[0, 1, 2].map((i) => {
             const a = (i / 3) * Math.PI * 2;
-            return <Box key={i} s={[0.08, 1.0, 0.6]} p={[Math.sin(a) * 0.6, 0.95, Math.cos(a) * 0.6]} r={[0, a + Math.PI / 2, 0]} c={RED} />;
+            return (
+              <Box
+                key={i}
+                s={[0.08, 1.0, 0.6]}
+                p={[Math.sin(a) * 0.6, 0.95, Math.cos(a) * 0.6]}
+                r={[0, a + Math.PI / 2, 0]}
+                c={RED}
+              />
+            );
           })}
           <Ring s={0.42} tube={0.12} p={[0, 2.9, 0.5]} c={theme.accent} o={metal} />
           <Ball s={[0.34, 0.34, 0.1]} p={[0, 2.9, 0.48]} c="#8FD3FF" o={{ glow: 0.2 + night * 0.5 }} round />
           <group position={[0, 0.3, 0]} rotation={[Math.PI, 0, 0]} scale={[1, flick, 1]}>
-            <Cone s={[0.5, 0.5, 0.5]} p={[0, 0.25, 0]} c="#FFB347" o={{ glow: 0.6 + night * 0.5, basic: true }} seg={blocky ? 4 : 8} />
+            <Cone
+              s={[0.5, 0.5, 0.5]}
+              p={[0, 0.25, 0]}
+              c="#FFB347"
+              o={{ glow: 0.6 + night * 0.5, basic: true }}
+              seg={blocky ? 4 : 8}
+            />
           </group>
         </group>
       );
@@ -684,25 +920,49 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
       return (
         <group>
           <Box s={[0.8, 0.05, 0.5]} p={[0, 0.8, 0]} c="#E6E9EE" />
-          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
+          {[
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ].map(([x, z], i) => (
             <Box key={i} s={[0.05, 0.8, 0.05]} p={[x! * 0.36, 0.4, z! * 0.2]} c="#9AA3AE" />
           ))}
           <Box s={[0.6, 0.05, 0.12]} p={[0, 0.98, 0]} c={WOOD} />
           {cols.map((c, i) => {
             const x = -0.22 + i * 0.145;
-            const b = ((c.length + t * (0.6 + i * 0.2) + i * 0.3) % 1 + 1) % 1;
+            const b = (((c.length + t * (0.6 + i * 0.2) + i * 0.3) % 1) + 1) % 1;
             return (
               <group key={c} position={[x, 0.83, 0]}>
-                <Cyl s={[0.06, 0.3, 0.06]} p={[0, 0.15, 0]} c={GLASS} o={{ opacity: 0.35, raw: true }} shadow={false} />
+                <Cyl
+                  s={[0.06, 0.3, 0.06]}
+                  p={[0, 0.15, 0]}
+                  c={GLASS}
+                  o={{ opacity: 0.35, raw: true }}
+                  shadow={false}
+                />
                 <Cap d={0.05} len={0.17 - i * 0.02} p={[0, 0.09, 0]} c={c} o={{ glow: 0.25 + night * 0.5 }} />
                 <Ball s={0.018} p={[0.006, 0.04 + b * 0.18, 0.006]} c="#FFFFFF" o={{ basic: true }} round />
               </group>
             );
           })}
           <group position={[0.25, 0.83, 0.12]}>
-            <Ball s={[0.18, 0.16, 0.18]} p={[0, 0.08, 0]} c={GLASS} o={{ opacity: 0.35, raw: true }} round shadow={false} />
+            <Ball
+              s={[0.18, 0.16, 0.18]}
+              p={[0, 0.08, 0]}
+              c={GLASS}
+              o={{ opacity: 0.35, raw: true }}
+              round
+              shadow={false}
+            />
             <Ball s={[0.14, 0.09, 0.14]} p={[0, 0.06, 0]} c="#9B6CF0" o={{ glow: 0.3 + night * 0.5 }} round />
-            <Cyl s={[0.05, 0.12, 0.05]} p={[0, 0.2, 0]} c={GLASS} o={{ opacity: 0.4, raw: true }} shadow={false} />
+            <Cyl
+              s={[0.05, 0.12, 0.05]}
+              p={[0, 0.2, 0]}
+              c={GLASS}
+              o={{ opacity: 0.4, raw: true }}
+              shadow={false}
+            />
           </group>
         </group>
       );
@@ -719,7 +979,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           ))}
           <Cyl s={[0.22, 0.14, 0.22]} taper={1.6} p={[0, 0.34, 0]} c="#FFF4C2" o={{ glow, raw: true }} />
           <Ball s={[0.56, 0.6, 0.56]} p={[0, 0.66, 0]} c="#FFF0A8" o={{ glow, raw: true }} round />
-          <Cyl s={[0.04, 0.22, 0.04]} p={[-0.06, 0.55, 0]} c="#F2A93B" o={{ glow: glow * 1.2, basic: true }} />
+          <Cyl
+            s={[0.04, 0.22, 0.04]}
+            p={[-0.06, 0.55, 0]}
+            c="#F2A93B"
+            o={{ glow: glow * 1.2, basic: true }}
+          />
           <Cyl s={[0.04, 0.22, 0.04]} p={[0.06, 0.55, 0]} c="#F2A93B" o={{ glow: glow * 1.2, basic: true }} />
           <Halo p={[0, 0.66, 0]} size={1.5} color="#FFE07A" strength={(0.12 + night * 0.88) * pulse} />
         </group>
@@ -734,16 +999,36 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           <Box s={[0.6, 0.3, 0.4]} p={[0, 0.15, 0]} c={DARK_WOOD} />
           <Box s={[0.48, 1.2, 0.34]} p={[0, 0.9, 0]} c={WOOD} />
-          <Box s={[0.32, 0.9, 0.02]} p={[0, 0.88, 0.175]} c={GLASS} o={{ opacity: 0.3, raw: true }} shadow={false} />
+          <Box
+            s={[0.32, 0.9, 0.02]}
+            p={[0, 0.88, 0.175]}
+            c={GLASS}
+            o={{ opacity: 0.3, raw: true }}
+            shadow={false}
+          />
           <group position={[0, 1.35, 0.1]} rotation={[0, 0, pend]}>
             <Box s={[0.02, 0.62, 0.02]} p={[0, -0.31, 0]} c={BRASS} o={metal} />
             <Cyl s={[0.13, 0.02, 0.13]} p={[0, -0.62, 0]} r={[Math.PI / 2, 0, 0]} c={GOLD} o={metal} />
           </group>
           <Box s={[0.6, 0.56, 0.42]} p={[0, 1.78, 0]} c={DARK_WOOD} />
-          <Cyl s={[0.44, 0.03, 0.44]} p={[0, 1.78, 0.215]} r={[Math.PI / 2, 0, 0]} c="#F4EEDC" seg={blocky ? 24 : undefined} />
+          <Cyl
+            s={[0.44, 0.03, 0.44]}
+            p={[0, 1.78, 0.215]}
+            r={[Math.PI / 2, 0, 0]}
+            c="#F4EEDC"
+            seg={blocky ? 24 : undefined}
+          />
           {Array.from({ length: 12 }, (_, i) => {
             const a = (i / 12) * Math.PI * 2;
-            return <Box key={i} s={[0.015, i % 3 ? 0.025 : 0.045, 0.01]} p={[Math.sin(a) * 0.18, 1.78 + Math.cos(a) * 0.18, 0.233]} r={[0, 0, -a]} c="#2B2233" />;
+            return (
+              <Box
+                key={i}
+                s={[0.015, i % 3 ? 0.025 : 0.045, 0.01]}
+                p={[Math.sin(a) * 0.18, 1.78 + Math.cos(a) * 0.18, 0.233]}
+                r={[0, 0, -a]}
+                c="#2B2233"
+              />
+            );
           })}
           <group position={[0, 1.78, 0.24]}>
             <group rotation={[0, 0, -hour]}>
@@ -759,7 +1044,7 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
       );
     }
     case "hourglass": {
-      const u = ((c.frame / c.fps / 8 + (seed % 10) * 0.07) % 1 + 1) % 1;
+      const u = (((c.frame / c.fps / 8 + (seed % 10) * 0.07) % 1) + 1) % 1;
       const top = 1 - u;
       return (
         <group>
@@ -767,12 +1052,44 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Cyl s={[0.4, 0.06, 0.4]} p={[0, 0.67, 0]} c={DARK_WOOD} seg={blocky ? 4 : undefined} />
           {[0, 1, 2].map((i) => {
             const a = (i / 3) * Math.PI * 2;
-            return <Cyl key={i} s={[0.035, 0.6, 0.035]} p={[Math.sin(a) * 0.16, 0.35, Math.cos(a) * 0.16]} c={WOOD} />;
+            return (
+              <Cyl
+                key={i}
+                s={[0.035, 0.6, 0.035]}
+                p={[Math.sin(a) * 0.16, 0.35, Math.cos(a) * 0.16]}
+                c={WOOD}
+              />
+            );
           })}
-          <Cyl s={[0.26, 0.29, 0.26]} taper={2.0} p={[0, 0.505, 0]} c={GLASS} o={{ opacity: 0.3, raw: true }} shadow={false} />
-          <Cyl s={[0.26, 0.29, 0.26]} taper={0.12} p={[0, 0.205, 0]} c={GLASS} o={{ opacity: 0.3, raw: true }} shadow={false} />
-          {top > 0.02 ? <Cone s={[0.22 * Math.sqrt(top), 0.24 * top, 0.22 * Math.sqrt(top)]} p={[0, 0.375 + 0.12 * top, 0]} r={[Math.PI, 0, 0]} c="#E9C46A" /> : null}
-          <Cone s={[0.24 * Math.sqrt(u + 0.05), 0.22 * u + 0.01, 0.24 * Math.sqrt(u + 0.05)]} p={[0, 0.07 + (0.22 * u + 0.01) / 2, 0]} c="#E9C46A" />
+          <Cyl
+            s={[0.26, 0.29, 0.26]}
+            taper={2.0}
+            p={[0, 0.505, 0]}
+            c={GLASS}
+            o={{ opacity: 0.3, raw: true }}
+            shadow={false}
+          />
+          <Cyl
+            s={[0.26, 0.29, 0.26]}
+            taper={0.12}
+            p={[0, 0.205, 0]}
+            c={GLASS}
+            o={{ opacity: 0.3, raw: true }}
+            shadow={false}
+          />
+          {top > 0.02 ? (
+            <Cone
+              s={[0.22 * Math.sqrt(top), 0.24 * top, 0.22 * Math.sqrt(top)]}
+              p={[0, 0.375 + 0.12 * top, 0]}
+              r={[Math.PI, 0, 0]}
+              c="#E9C46A"
+            />
+          ) : null}
+          <Cone
+            s={[0.24 * Math.sqrt(u + 0.05), 0.22 * u + 0.01, 0.24 * Math.sqrt(u + 0.05)]}
+            p={[0, 0.07 + (0.22 * u + 0.01) / 2, 0]}
+            c="#E9C46A"
+          />
           {u < 0.98 ? <Cyl s={[0.012, 0.28, 0.012]} p={[0, 0.215, 0]} c="#E9C46A" /> : null}
         </group>
       );
@@ -785,7 +1102,7 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Ball s={[0.5, 0.12, 0.3]} p={[0, 0.06, 0]} c="#A98A55" />
           {stalks.map((i) => {
             const x = (i - 4) * 0.1;
-            const z = ((i * 37) % 5 - 2) * 0.05;
+            const z = (((i * 37) % 5) - 2) * 0.05;
             const lean = (i - 4) * 0.06 + sway;
             return (
               <group key={i} position={[x * 0.6, 0.05, z]} rotation={[z * 0.6, 0, -lean]}>
@@ -801,12 +1118,29 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
     case "barrel":
       return (
         <group>
-          {blocky ? <Box s={[0.56, 0.85, 0.56]} p={[0, 0.425, 0]} c={WOOD} /> : <Ball s={[0.6, 0.95, 0.6]} p={[0, 0.425, 0]} c={WOOD} />}
+          {blocky ? (
+            <Box s={[0.56, 0.85, 0.56]} p={[0, 0.425, 0]} c={WOOD} />
+          ) : (
+            <Ball s={[0.6, 0.95, 0.6]} p={[0, 0.425, 0]} c={WOOD} />
+          )}
           {!blocky ? <Cyl s={[0.5, 0.86, 0.5]} p={[0, 0.425, 0]} c={WOOD} /> : null}
           {[0.12, 0.73].map((y) => (
-            <Cyl key={y} s={blocky ? [0.58, 0.05, 0.58] : [0.55, 0.05, 0.55]} p={[0, y, 0]} c={IRON} square={blocky} o={{ metal: 0.3 }} />
+            <Cyl
+              key={y}
+              s={blocky ? [0.58, 0.05, 0.58] : [0.55, 0.05, 0.55]}
+              p={[0, y, 0]}
+              c={IRON}
+              square={blocky}
+              o={{ metal: 0.3 }}
+            />
           ))}
-          <Cyl s={blocky ? [0.6, 0.05, 0.6] : [0.61, 0.05, 0.61]} p={[0, 0.425, 0]} c={IRON} square={blocky} o={{ metal: 0.3 }} />
+          <Cyl
+            s={blocky ? [0.6, 0.05, 0.6] : [0.61, 0.05, 0.61]}
+            p={[0, 0.425, 0]}
+            c={IRON}
+            square={blocky}
+            o={{ metal: 0.3 }}
+          />
           <Cyl s={[0.46, 0.02, 0.46]} p={[0, 0.85, 0]} c={DARK_WOOD} square={blocky} />
         </group>
       );
@@ -815,10 +1149,24 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           {Array.from({ length: 7 }, (_, i) => {
             const a = (i / 7) * Math.PI * 2;
-            return <Ball key={i} s={[0.22, 0.16, 0.2]} p={[Math.sin(a) * 0.36, 0.07, Math.cos(a) * 0.36]} c={i % 2 ? STONE : STONE_DARK} detail={0} />;
+            return (
+              <Ball
+                key={i}
+                s={[0.22, 0.16, 0.2]}
+                p={[Math.sin(a) * 0.36, 0.07, Math.cos(a) * 0.36]}
+                c={i % 2 ? STONE : STONE_DARK}
+                detail={0}
+              />
+            );
           })}
           {[0, 1, 2].map((i) => (
-            <Cyl key={i} s={[0.1, 0.62, 0.1]} p={[0, 0.1, 0]} r={[Math.PI / 2 - 0.25, (i / 3) * Math.PI * 2, 0]} c={i % 2 ? DARK_WOOD : WOOD} />
+            <Cyl
+              key={i}
+              s={[0.1, 0.62, 0.1]}
+              p={[0, 0.1, 0]}
+              r={[Math.PI / 2 - 0.25, (i / 3) * Math.PI * 2, 0]}
+              c={i % 2 ? DARK_WOOD : WOOD}
+            />
           ))}
           <group position={[0, 0.12, 0]}>
             <Flame h={0.62} frame={frame} seed={seed} glow={1 + night} halo={0.3 + night * 1.8} />
@@ -845,14 +1193,22 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Cone s={[0.2, 0.14, 0.2]} p={[0, 0.24, 0]} c={theme.accent} o={{ glow: night * 0.4 }} />
           </group>
           <Cyl s={[0.09, 0.1, 0.09]} taper={0.85} p={[0.3, 0.79, 0.2]} c="#F4F0E8" />
-          {night > 0 ? <Halo p={[0.35, 1.0, 0.1]} size={1.0} color="#FFE2A0" strength={night * 0.35} /> : null}
+          {night > 0 ? (
+            <Halo p={[0.35, 1.0, 0.1]} size={1.0} color="#FFE2A0" strength={night * 0.35} />
+          ) : null}
         </group>
       );
     case "sofa":
       return (
         <group>
           <Sofa h={0.42} c={mixHex(theme.accentAlt, "#6B7280", 0.45)} />
-          <Box s={[0.36, 0.34, 0.12]} p={[-0.5, 0.6, -0.14]} r={[-0.2, 0.2, 0.1]} c={theme.accent} round={0.05} />
+          <Box
+            s={[0.36, 0.34, 0.12]}
+            p={[-0.5, 0.6, -0.14]}
+            r={[-0.2, 0.2, 0.1]}
+            c={theme.accent}
+            round={0.05}
+          />
         </group>
       );
     case "bed":
@@ -881,7 +1237,11 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           {boxes.slice(0, n).map((b, i) => (
             <group key={i} rotation={[0, b.r, 0]}>
-              <Parcel s={b.s} p={b.p} accent={i % 3 === 0 ? theme.accent : i % 3 === 1 ? theme.accentAlt : "#E6D3A8"} />
+              <Parcel
+                s={b.s}
+                p={b.p}
+                accent={i % 3 === 0 ? theme.accent : i % 3 === 1 ? theme.accentAlt : "#E6D3A8"}
+              />
             </group>
           ))}
         </group>
@@ -906,26 +1266,71 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
     case "shopping-cart":
       return (
         <group>
-          {[-1, 1].flatMap((x) => [-1, 1].map((z) => <Cyl key={`${x}${z}`} s={[0.12, 0.04, 0.12]} r={[Math.PI / 2, 0, 0]} p={[x * 0.32, 0.06, z * 0.22]} c={INK2} />))}
+          {[-1, 1].flatMap((x) =>
+            [-1, 1].map((z) => (
+              <Cyl
+                key={`${x}${z}`}
+                s={[0.12, 0.04, 0.12]}
+                r={[Math.PI / 2, 0, 0]}
+                p={[x * 0.32, 0.06, z * 0.22]}
+                c={INK2}
+              />
+            )),
+          )}
           <Box s={[0.8, 0.03, 0.5]} p={[0, 0.16, 0]} c={STEEL} o={metal} />
           <Box s={[0.84, 0.035, 0.54]} p={[0, 0.5, 0]} c={STEEL} o={metal} />
-          <Box s={[0.9, 0.035, 0.58]} p={[0, 0.9, 0]} c={STEEL} o={{ ...metal, opacity: 0.001 }} shadow={false} />
+          <Box
+            s={[0.9, 0.035, 0.58]}
+            p={[0, 0.9, 0]}
+            c={STEEL}
+            o={{ ...metal, opacity: 0.001 }}
+            shadow={false}
+          />
           {[-1, 1].map((x) => (
             <Box key={x} s={[0.03, 0.44, 0.56]} p={[x * 0.43, 0.7, 0]} c={STEEL} o={metal} />
           ))}
           {[-1, 1].map((z) => (
-            <Box key={`f${z}`} s={[0.86, 0.44, 0.02]} p={[0, 0.7, z * 0.27]} c="#BFC8D2" o={{ opacity: 0.45 }} />
+            <Box
+              key={`f${z}`}
+              s={[0.86, 0.44, 0.02]}
+              p={[0, 0.7, z * 0.27]}
+              c="#BFC8D2"
+              o={{ opacity: 0.45 }}
+            />
           ))}
           {[-0.3, -0.1, 0.1, 0.3].map((x) => (
             <Box key={x} s={[0.02, 0.44, 0.022]} p={[x, 0.7, 0.275]} c={STEEL} o={metal} />
           ))}
-          {[-1, 1].flatMap((x) => [-1, 1].map((z) => <Box key={`l${x}${z}`} s={[0.03, 0.36, 0.03]} p={[x * 0.36, 0.33, z * 0.22]} c={STEEL} o={metal} />))}
+          {[-1, 1].flatMap((x) =>
+            [-1, 1].map((z) => (
+              <Box
+                key={`l${x}${z}`}
+                s={[0.03, 0.36, 0.03]}
+                p={[x * 0.36, 0.33, z * 0.22]}
+                c={STEEL}
+                o={metal}
+              />
+            )),
+          )}
           <Cyl s={[0.035, 0.6, 0.035]} r={[Math.PI / 2, 0, 0]} p={[-0.52, 1.0, 0]} c={theme.accent} />
           {[-1, 1].map((z) => (
-            <Box key={`h${z}`} s={[0.14, 0.03, 0.03]} p={[-0.47, 0.96, z * 0.27]} r={[0, 0, -0.6]} c={STEEL} o={metal} />
+            <Box
+              key={`h${z}`}
+              s={[0.14, 0.03, 0.03]}
+              p={[-0.47, 0.96, z * 0.27]}
+              r={[0, 0, -0.6]}
+              c={STEEL}
+              o={metal}
+            />
           ))}
           <Parcel s={[0.3, 0.26, 0.28]} p={[-0.18, 0.52, 0]} accent={theme.accent} />
-          <Box s={[0.2, 0.42, 0.2]} p={[0.18, 0.73, 0.02]} r={[0, 0.3, 0.1]} c={theme.accentAlt} round={0.02} />
+          <Box
+            s={[0.2, 0.42, 0.2]}
+            p={[0.18, 0.73, 0.02]}
+            r={[0, 0.3, 0.1]}
+            c={theme.accentAlt}
+            round={0.02}
+          />
           <Ball s={[0.2, 0.2, 0.2]} p={[0.02, 0.86, -0.08]} c="#E8743B" />
         </group>
       );
@@ -943,7 +1348,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <Cyl s={[0.16, 0.03, 0.16]} r={[Math.PI / 2, 0, 0]} c="#4A4E57" />
             <Cyl s={[0.09, 0.045, 0.09]} r={[Math.PI / 2, 0, 0]} c="#1B1D22" />
           </group>
-          <Box s={[0.1, 0.012, 0.01]} p={[0, 0.9, 0.192]} c={theme.accent} o={{ glow: 0.8, raw: true }} round={0} />
+          <Box
+            s={[0.1, 0.012, 0.01]}
+            p={[0, 0.9, 0.192]}
+            c={theme.accent}
+            o={{ glow: 0.8, raw: true }}
+            round={0}
+          />
         </group>
       );
     }
@@ -974,7 +1385,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Cyl s={[0.1, 0.08, 0.1]} p={[0, 1.1, 0]} c="#4A4E57" />
           <Box s={[0.34, 0.22, 0.2]} p={[0, 1.26, 0]} c="#2B2E35" round={0.02} />
           <Cyl s={[0.16, 0.14, 0.16]} r={[Math.PI / 2, 0, 0]} p={[0, 1.25, 0.16]} c="#3A3E46" />
-          <Cyl s={[0.12, 0.15, 0.12]} r={[Math.PI / 2, 0, 0]} p={[0, 1.25, 0.165]} c="#7FB7E8" o={{ glow: 0.2 }} />
+          <Cyl
+            s={[0.12, 0.15, 0.12]}
+            r={[Math.PI / 2, 0, 0]}
+            p={[0, 1.25, 0.165]}
+            c="#7FB7E8"
+            o={{ glow: 0.2 }}
+          />
           <Box s={[0.08, 0.05, 0.1]} p={[-0.08, 1.39, 0]} c="#3A3E46" />
           <Ball s={0.035} p={[0.13, 1.33, 0.1]} c="#FF3B30" o={{ glow: rec, raw: true }} round />
         </group>
@@ -994,7 +1411,14 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[0.36, 0.03, 0.2]} p={[0, 0.475, 0]} c={INK2} />
           <Box s={[0.08, 0.1, 0.05]} p={[0, 0.53, 0]} c={INK2} />
           <Box s={[1.36, 0.8, 0.05]} p={[0, 0.98, 0]} c="#1B1D22" round={0.015} />
-          <M g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))} s={[1.28, 0.72, 1]} p={[0, 0.98, 0.027]} c="#FFFFFF" o={{ map: scr, raw: true, glow: 0.35 + night * 0.6, glowColor: "#9FD0FF" }} shadow={false} />
+          <M
+            g={geom("unit-plane", () => new THREE.PlaneGeometry(1, 1))}
+            s={[1.28, 0.72, 1]}
+            p={[0, 0.98, 0.027]}
+            c="#FFFFFF"
+            o={{ map: scr, raw: true, glow: 0.35 + night * 0.6, glowColor: "#9FD0FF" }}
+            shadow={false}
+          />
           {night > 0 ? <Halo p={[0, 0.98, 0.2]} size={1.6} color="#8FC8FF" strength={night * 0.4} /> : null}
         </group>
       );
@@ -1014,7 +1438,12 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
               return (
                 <group key={i} rotation={[0, a, 0]}>
                   <group rotation={[tilt, 0, 0]}>
-                    <Ball s={[0.16, len, 0.05]} p={[0, len / 2, 0]} c={i % 2 ? LEAF : LEAF_DARK} detail={blocky ? 0 : 1} />
+                    <Ball
+                      s={[0.16, len, 0.05]}
+                      p={[0, len / 2, 0]}
+                      c={i % 2 ? LEAF : LEAF_DARK}
+                      detail={blocky ? 0 : 1}
+                    />
                   </group>
                 </group>
               );
@@ -1030,7 +1459,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         <group>
           <Cyl s={[0.34, 0.04, 0.34]} p={[0, 0.02, 0]} c={INK2} />
           <Cyl s={[0.03, 1.36, 0.03]} p={[0, 0.7, 0]} c="#6B7078" o={metal} />
-          <Frustum s={[0.46, 0.34, 0.46]} taper={0.62} p={[0, 1.5, 0]} c="#FFE9B8" o={{ glow, raw: night > 0 }} />
+          <Frustum
+            s={[0.46, 0.34, 0.46]}
+            taper={0.62}
+            p={[0, 1.5, 0]}
+            c="#FFE9B8"
+            o={{ glow, raw: night > 0 }}
+          />
           <Halo p={[0, 1.45, 0]} size={1.9} color="#FFE2A0" strength={0.08 + night * 0.75} />
         </group>
       );
@@ -1053,11 +1488,29 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
       return (
         <group>
           <Box s={[3.5, 0.6, 1.5]} p={[0, 0.58, 0]} c={body} round={0.14} o={{ metal: 0.2, rough: 0.35 }} />
-          <Box s={[1.9, 0.56, 1.36]} p={[-0.15, 1.08, 0]} c={body} round={0.16} o={{ metal: 0.2, rough: 0.35 }} />
+          <Box
+            s={[1.9, 0.56, 1.36]}
+            p={[-0.15, 1.08, 0]}
+            c={body}
+            round={0.16}
+            o={{ metal: 0.2, rough: 0.35 }}
+          />
           {[-1, 1].map((z) => (
             <React.Fragment key={z}>
-              <Box s={[0.74, 0.36, 0.02]} p={[-0.58, 1.1, z * 0.685]} c={GLASS} o={{ glow: night * 0.3 }} round={0.03} />
-              <Box s={[0.74, 0.36, 0.02]} p={[0.28, 1.1, z * 0.685]} c={GLASS} o={{ glow: night * 0.3 }} round={0.03} />
+              <Box
+                s={[0.74, 0.36, 0.02]}
+                p={[-0.58, 1.1, z * 0.685]}
+                c={GLASS}
+                o={{ glow: night * 0.3 }}
+                round={0.03}
+              />
+              <Box
+                s={[0.74, 0.36, 0.02]}
+                p={[0.28, 1.1, z * 0.685]}
+                c={GLASS}
+                o={{ glow: night * 0.3 }}
+                round={0.03}
+              />
               <Box s={[3.3, 0.06, 0.02]} p={[0, 0.5, z * 0.755]} c={dark} round={0} />
               {[-1.1, 1.1].map((x) => (
                 <group key={x} position={[x, 0.32, z * 0.7]}>
@@ -1071,8 +1524,19 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[0.02, 0.4, 1.2]} p={[-1.1, 1.08, 0]} r={[0, 0, 0.25]} c={GLASS} round={0} />
           {[-1, 1].map((z) => (
             <React.Fragment key={`l${z}`}>
-              <Ball s={[0.08, 0.16, 0.3]} p={[1.74, 0.64, z * 0.5]} c="#FFF4C2" o={{ glow: 0.4 + night * 1.2, raw: true }} />
-              <Box s={[0.05, 0.12, 0.28]} p={[-1.74, 0.66, z * 0.5]} c="#E0443A" o={{ glow: 0.2 + night * 0.8, raw: true }} round={0.02} />
+              <Ball
+                s={[0.08, 0.16, 0.3]}
+                p={[1.74, 0.64, z * 0.5]}
+                c="#FFF4C2"
+                o={{ glow: 0.4 + night * 1.2, raw: true }}
+              />
+              <Box
+                s={[0.05, 0.12, 0.28]}
+                p={[-1.74, 0.66, z * 0.5]}
+                c="#E0443A"
+                o={{ glow: 0.2 + night * 0.8, raw: true }}
+                round={0.02}
+              />
             </React.Fragment>
           ))}
           <Box s={[0.1, 0.14, 1.52]} p={[1.74, 0.4, 0]} c={dark} round={0.04} />
@@ -1086,7 +1550,15 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
         const dx = b[0] - a[0];
         const dy = b[1] - a[1];
         const len = Math.hypot(dx, dy);
-        return <Cyl key={key} s={[w, len, w]} p={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]} r={[0, 0, Math.atan2(dy, dx) - Math.PI / 2]} c={col} />;
+        return (
+          <Cyl
+            key={key}
+            s={[w, len, w]}
+            p={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]}
+            r={[0, 0, Math.atan2(dy, dx) - Math.PI / 2]}
+            c={col}
+          />
+        );
       };
       const rear: V3 = [-0.52, 0.34, 0];
       const front: V3 = [0.54, 0.34, 0];
@@ -1100,7 +1572,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
               <Ring s={0.68} tube={0.05} c="#1F2126" />
               <Ring s={0.6} tube={0.015} c="#C9CED6" o={metal} />
               {[0, 1, 2, 3].map((k) => (
-                <Box key={k} s={[0.58, 0.008, 0.008]} r={[0, 0, (k / 4) * Math.PI + t * 0]} c="#C9CED6" round={0} />
+                <Box
+                  key={k}
+                  s={[0.58, 0.008, 0.008]}
+                  r={[0, 0, (k / 4) * Math.PI + t * 0]}
+                  c="#C9CED6"
+                  round={0}
+                />
               ))}
               <Cyl s={[0.06, 0.06, 0.06]} r={[Math.PI / 2, 0, 0]} c="#6B7078" />
             </group>
@@ -1141,7 +1619,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
               />
             );
           })}
-          <Box s={[0.3, 0.004, 0.22]} p={[n * 0.006 + 0.03, 0.054 * n + 0.006, 0.02]} r={[0, 0.45, 0]} c="#FFFFFF" round={0} />
+          <Box
+            s={[0.3, 0.004, 0.22]}
+            p={[n * 0.006 + 0.03, 0.054 * n + 0.006, 0.02]}
+            r={[0, 0.45, 0]}
+            c="#FFFFFF"
+            round={0}
+          />
           <Box s={[0.3, 0.004, 0.22]} p={[0.3, 0.004, 0.16]} r={[0, -0.7, 0]} c="#FBFBF8" round={0} />
         </group>
       );
@@ -1156,7 +1640,13 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             [0.08, 0.68, -0.04, 0.14],
             [0.02, 0.74, 0.06, 0.12],
           ].map(([x, y, z, d], i) => (
-            <Ball key={i} s={d!} p={[x!, y!, z!]} c={i === 1 ? mixHex(theme.accent, "#FFFFFF", 0.5) : "#F4F0E8"} detail={0} />
+            <Ball
+              key={i}
+              s={d!}
+              p={[x!, y!, z!]}
+              c={i === 1 ? mixHex(theme.accent, "#FFFFFF", 0.5) : "#F4F0E8"}
+              detail={0}
+            />
           ))}
           <Ball s={0.13} p={[0.34, 0.065, 0.14]} c="#F4F0E8" detail={0} />
         </group>
@@ -1174,8 +1664,18 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
           <Box s={[1.42, 0.9, 0.045]} p={[0, 1.24, 0]} c="#FDFDFB" round={0} />
           {[0, 1, 2].map((i) => (
             <React.Fragment key={i}>
-              <Box s={[0.09, 0.09, 0.05]} p={[-0.54, 1.5 - i * 0.22, 0]} c={i < 2 ? theme.accent : "#C9CED6"} round={0.01} />
-              <Box s={[0.66 - i * 0.12, 0.035, 0.05]} p={[-0.1 - i * 0.06, 1.5 - i * 0.22, 0]} c="#3A3E46" round={0} />
+              <Box
+                s={[0.09, 0.09, 0.05]}
+                p={[-0.54, 1.5 - i * 0.22, 0]}
+                c={i < 2 ? theme.accent : "#C9CED6"}
+                round={0.01}
+              />
+              <Box
+                s={[0.66 - i * 0.12, 0.035, 0.05]}
+                p={[-0.1 - i * 0.06, 1.5 - i * 0.22, 0]}
+                c="#3A3E46"
+                round={0}
+              />
             </React.Fragment>
           ))}
           <Box s={[0.4, 0.03, 0.05]} p={[0.42, 0.92, 0]} r={[0, 0, 0.5]} c={theme.accentAlt} round={0} />
@@ -1193,7 +1693,14 @@ const Item: React.FC<{ kind: SceneProp; c: Ctx }> = ({ kind, c }) => {
             <group key={i} position={[b.x, 0.11 * b.k, b.z]} rotation={[0, b.r, 0]} scale={b.k}>
               <Cyl s={[0.05, 0.36, 0.05]} r={[Math.PI / 2, 0, 0]} c="#9AA3AE" o={metal} />
               {[-1, 1].map((k) => (
-                <Cyl key={k} s={[0.22, 0.1, 0.22]} r={[Math.PI / 2, 0, 0]} p={[0, 0, k * 0.17]} c={i ? theme.accent : "#2B2E35"} seg={look === "lowpoly" ? 6 : 16} />
+                <Cyl
+                  key={k}
+                  s={[0.22, 0.1, 0.22]}
+                  r={[Math.PI / 2, 0, 0]}
+                  p={[0, 0, k * 0.17]}
+                  c={i ? theme.accent : "#2B2E35"}
+                  seg={look === "lowpoly" ? 6 : 16}
+                />
               ))}
             </group>
           ))}
@@ -1208,13 +1715,35 @@ const Parcel: React.FC<{ s: V3; p: V3; accent: string }> = ({ s, p, accent }) =>
     <Box s={s} c="#C99A5B" round={0.012} />
     <Box s={[s[0] * 0.16, s[1] + 0.004, s[2] + 0.004]} c="#E6D3A8" round={0} />
     <Box s={[s[0] + 0.004, s[1] * 0.02 + 0.01, s[2] + 0.004]} p={[0, s[1] * 0.3, 0]} c="#B58548" round={0} />
-    <Box s={[s[0] * 0.3, s[1] * 0.3, 0.006]} p={[s[0] * 0.26, -s[1] * 0.12, s[2] / 2]} c="#F8F4E6" round={0} />
-    <Box s={[s[0] * 0.2, s[1] * 0.06, 0.008]} p={[s[0] * 0.26, -s[1] * 0.06, s[2] / 2]} c={accent} round={0} />
+    <Box
+      s={[s[0] * 0.3, s[1] * 0.3, 0.006]}
+      p={[s[0] * 0.26, -s[1] * 0.12, s[2] / 2]}
+      c="#F8F4E6"
+      round={0}
+    />
+    <Box
+      s={[s[0] * 0.2, s[1] * 0.06, 0.008]}
+      p={[s[0] * 0.26, -s[1] * 0.06, s[2] / 2]}
+      c={accent}
+      round={0}
+    />
   </group>
 );
 
-
-export const SceneItem: React.FC<{ kind: SceneProp; frame: number; fps: number; seed: number; theme: Theme; time: TimeOfDay; fill?: number }> = ({ kind, frame, fps, seed, theme, time, fill = 1 }) => {
+export const SceneItem: React.FC<{
+  kind: SceneProp;
+  frame: number;
+  fps: number;
+  seed: number;
+  theme: Theme;
+  time: TimeOfDay;
+  fill?: number;
+}> = ({ kind, frame, fps, seed, theme, time, fill = 1 }) => {
   const night = time === "night" ? 1 : time === "sunset" ? 0.4 : 0;
-  return <Item kind={kind} c={{ frame, fps, seed, theme, night, t: frame / fps, fill: Math.max(0, Math.min(1, fill)) }} />;
+  return (
+    <Item
+      kind={kind}
+      c={{ frame, fps, seed, theme, night, t: frame / fps, fill: Math.max(0, Math.min(1, fill)) }}
+    />
+  );
 };

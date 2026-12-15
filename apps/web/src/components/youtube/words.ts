@@ -18,22 +18,34 @@ export const PRIVACY_WORD: Record<YouTubePrivacy, string> = {
 };
 
 /** What went wrong, and the one next step, for a failed post. */
-export function failureWords(p: Pick<Publish, "errorCode" | "error">): { line: string; next: "reconnect" | "retry" | "wait" } {
+export function failureWords(p: Pick<Publish, "errorCode" | "error">): {
+  line: string;
+  next: "reconnect" | "retry" | "wait";
+} {
   const code: PublishErrorCode | null = p.errorCode;
   switch (code) {
     case "reconnect":
-      return { line: "YouTube stopped accepting this connection. Reconnect, then post again.", next: "reconnect" };
+      return {
+        line: "YouTube stopped accepting this connection. Reconnect, then post again.",
+        next: "reconnect",
+      };
     case "quota":
       return {
         line: "Strix has used today's YouTube uploads. Try again tomorrow; the count resets at midnight Pacific time.",
         next: "wait",
       };
     case "channel-limit":
-      return { line: "This channel reached YouTube's own daily upload limit. Try again tomorrow.", next: "wait" };
+      return {
+        line: "This channel reached YouTube's own daily upload limit. Try again tomorrow.",
+        next: "wait",
+      };
     case "file":
       return { line: "The video file is missing or can't be read, so nothing was sent.", next: "retry" };
     case "rejected":
-      return { line: p.error ? `YouTube refused it: ${sentence(p.error)}` : "YouTube refused the upload.", next: "retry" };
+      return {
+        line: p.error ? `YouTube refused it: ${sentence(p.error)}` : "YouTube refused the upload.",
+        next: "retry",
+      };
     default:
       return { line: p.error ? sentence(p.error) : "The upload didn't finish.", next: "retry" };
   }

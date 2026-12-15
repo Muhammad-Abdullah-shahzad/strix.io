@@ -1,0 +1,99 @@
+/* The landing footer (footer.tsx, footer-wordmark.tsx). */
+.lp-foot {
+  position: relative;
+  padding: calc(var(--lp-nav-h, 72px) + clamp(24px, 6svh, 64px)) var(--lp-gutter) 24px;
+  background: var(--lp-bg);
+  color: var(--lp-paper);
+}
+.lp-foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px 64px;
+}
+.lp-foot-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 8px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.lp-foot-tag {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--lp-paper);
+}
+.lp-foot-cols {
+  display: flex;
+  gap: clamp(40px, 7vw, 112px);
+}
+.lp-foot-cols ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.lp-foot-link {
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--lp-ink-72);
+  transition: color 0.2s;
+}
+.lp-foot-link:hover {
+  color: #fff;
+}
+
+/* The glittering wordmark: its lower part fades into the black. */
+.lp-foot-word {
+  margin-top: clamp(48px, 9svh, 96px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+}
+.lp-foot-word canvas {
+  height: 26vw;
+}
+
+.lp-foot-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--lp-ink-40);
+}
+.lp-foot-bottom ul {
+  display: flex;
+  gap: 20px;
+}
+.lp-foot-legal {
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+.lp-foot-legal:hover {
+  color: var(--lp-paper);
+}
+
+/* The legal pages (footer-legal.tsx): one readable column under the navbar. */
+.lp-legal {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: calc(var(--lp-nav-h, 72px) + clamp(40px, 8svh, 88px)) var(--lp-gutter) 24px;
+}
+.lp-legal-date {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--lp-ink-40);
+}
+.lp-legal section {
+  margin-top: 40px;
+}
+.lp-legal h2 {
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--lp-paper);
+}
+.lp-legal section p {
+  margin-top: 10px;
+}

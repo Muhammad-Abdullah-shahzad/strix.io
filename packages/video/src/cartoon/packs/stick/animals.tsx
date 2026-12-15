@@ -9,7 +9,21 @@ import React from "react";
 import type { CartoonAction, Expression } from "@strix/shared";
 import { actionTravel, type CharacterProps } from "../../types";
 import type { TimeOfDay } from "@strix/shared";
-import { ell, type Grads, LIGHT, mix, type P, RIM, RimFill, RimStroke, rnd, shade, smooth, Stroke, useGrads } from "./draw";
+import {
+  ell,
+  type Grads,
+  LIGHT,
+  mix,
+  type P,
+  RIM,
+  RimFill,
+  RimStroke,
+  rnd,
+  shade,
+  smooth,
+  Stroke,
+  useGrads,
+} from "./draw";
 import { StickHeldProp } from "./held";
 import { COLORS, FACE, INK, INK_FAR, TEAR } from "./look";
 import { type Arm, IMPLIED, poseAt } from "./pose";
@@ -36,8 +50,29 @@ type Motion = {
   flap: number;
 };
 
-function motionOf(action: CartoonAction, t: number, lt: number, gait: "walk" | "run" | null, rk: number): Motion {
-  const m: Motion = { lift: 0, crouch: 0, lean: 0, head: 2 * wave(lt, 4.3), wag: wave(lt, 1.1), wagAmp: 0.35, gait, phase: fract(t / (gait === "run" ? 0.42 : 0.7) + rk), tailDown: false, sit: false, bow: 0, spikes: false, paw: 0, flap: 0 };
+function motionOf(
+  action: CartoonAction,
+  t: number,
+  lt: number,
+  gait: "walk" | "run" | null,
+  rk: number,
+): Motion {
+  const m: Motion = {
+    lift: 0,
+    crouch: 0,
+    lean: 0,
+    head: 2 * wave(lt, 4.3),
+    wag: wave(lt, 1.1),
+    wagAmp: 0.35,
+    gait,
+    phase: fract(t / (gait === "run" ? 0.42 : 0.7) + rk),
+    tailDown: false,
+    sit: false,
+    bow: 0,
+    spikes: false,
+    paw: 0,
+    flap: 0,
+  };
   switch (action) {
     case "talk":
     case "explain":
@@ -156,12 +191,35 @@ const litOff = (l: Lit, amt: number, rot = 0): P => {
 };
 
 /** White eyes for an animal: ovals, closed arcs, "^" joy arcs or ring eyes. */
-const Eyes: React.FC<{ eyes: P[]; r: number; ex: Expression; blink: number; joy: boolean; look?: P }> = ({ eyes, r, ex, blink, joy, look = [0, 0] }) => (
+const Eyes: React.FC<{ eyes: P[]; r: number; ex: Expression; blink: number; joy: boolean; look?: P }> = ({
+  eyes,
+  r,
+  ex,
+  blink,
+  joy,
+  look = [0, 0],
+}) => (
   <g>
     {eyes.map(([x, y], i) => {
       const k = eyes.length > 1 && i === 0 ? 0.85 : 1;
-      if (blink > 0.5) return <Stroke key={i} d={`M${x - r * k},${y}Q${x},${y + r * 0.6} ${x + r * k},${y}`} w={r * 0.55} c={FACE} />;
-      if (joy || ex === "happy") return <Stroke key={i} d={`M${x - r * 1.05 * k},${y + r * 0.4}Q${x},${y - r * 1.2} ${x + r * 1.05 * k},${y + r * 0.4}`} w={r * 0.6} c={FACE} />;
+      if (blink > 0.5)
+        return (
+          <Stroke
+            key={i}
+            d={`M${x - r * k},${y}Q${x},${y + r * 0.6} ${x + r * k},${y}`}
+            w={r * 0.55}
+            c={FACE}
+          />
+        );
+      if (joy || ex === "happy")
+        return (
+          <Stroke
+            key={i}
+            d={`M${x - r * 1.05 * k},${y + r * 0.4}Q${x},${y - r * 1.2} ${x + r * 1.05 * k},${y + r * 0.4}`}
+            w={r * 0.6}
+            c={FACE}
+          />
+        );
       if (ex === "surprised" || ex === "angry")
         return (
           <g key={i}>
@@ -169,14 +227,30 @@ const Eyes: React.FC<{ eyes: P[]; r: number; ex: Expression; blink: number; joy:
             <circle cx={x + look[0] * r * 0.3} cy={y + look[1] * r * 0.3} r={r * 0.45 * k} fill={FACE} />
           </g>
         );
-      return <ellipse key={i} cx={x + look[0] * r * 0.2} cy={y + look[1] * r * 0.2} rx={r * 0.72 * k} ry={r * (ex === "sad" ? 0.8 : 1)} fill={FACE} />;
+      return (
+        <ellipse
+          key={i}
+          cx={x + look[0] * r * 0.2}
+          cy={y + look[1] * r * 0.2}
+          rx={r * 0.72 * k}
+          ry={r * (ex === "sad" ? 0.8 : 1)}
+          fill={FACE}
+        />
+      );
     })}
     {ex === "angry" || ex === "sad" || ex === "worried"
       ? eyes.map(([x, y], i) => {
           const inner = i === 0 ? 1 : -1;
           const tilt = ex === "angry" ? 1 : -1;
           const by = y - r * 2.1;
-          return <Stroke key={`b${i}`} d={`M${x - inner * r * 1.2},${by - tilt * r * 0.4}L${x + inner * r * 1.1},${by + tilt * r * 0.4}`} w={r * 0.5} c={FACE} />;
+          return (
+            <Stroke
+              key={`b${i}`}
+              d={`M${x - inner * r * 1.2},${by - tilt * r * 0.4}L${x + inner * r * 1.1},${by + tilt * r * 0.4}`}
+              w={r * 0.5}
+              c={FACE}
+            />
+          );
         })
       : null}
   </g>
@@ -184,11 +258,46 @@ const Eyes: React.FC<{ eyes: P[]; r: number; ex: Expression; blink: number; joy:
 
 /* ---------- dog & cat ---------- */
 
-type QuadDims = { bx: number; by: number; rx: number; ry: number; hx: number; hy: number; hr: number; leg: number; legW: number; stride: number };
-const DOG: QuadDims = { bx: -12, by: -94, rx: 70, ry: 33, hx: 92, hy: -146, hr: 44, leg: 48, legW: 15, stride: 30 };
-const CAT: QuadDims = { bx: -8, by: -60, rx: 52, ry: 23, hx: 60, hy: -102, hr: 33, leg: 31, legW: 10, stride: 22 };
+type QuadDims = {
+  bx: number;
+  by: number;
+  rx: number;
+  ry: number;
+  hx: number;
+  hy: number;
+  hr: number;
+  leg: number;
+  legW: number;
+  stride: number;
+};
+const DOG: QuadDims = {
+  bx: -12,
+  by: -94,
+  rx: 70,
+  ry: 33,
+  hx: 92,
+  hy: -146,
+  hr: 44,
+  leg: 48,
+  legW: 15,
+  stride: 30,
+};
+const CAT: QuadDims = {
+  bx: -8,
+  by: -60,
+  rx: 52,
+  ry: 23,
+  hx: 60,
+  hy: -102,
+  hr: 33,
+  leg: 31,
+  legW: 10,
+  stride: 22,
+};
 
-const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expression; t: number; l: Lit }> = ({ cat, m, ex, t, l, member, mouth, blink, action }) => {
+const Quadruped: React.FC<
+  CharacterProps & { cat: boolean; m: Motion; ex: Expression; t: number; l: Lit }
+> = ({ cat, m, ex, t, l, member, mouth, blink, action }) => {
   const Q = cat ? CAT : DOG;
   const col = COLORS[member.outfitColor];
   const k = cat ? 0.72 : 1;
@@ -233,8 +342,21 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
     const foot = pts[2]!;
     return (
       <g key={key}>
-        <RimStroke d={smooth(pts)} w={Q.legW} color={far ? INK_FAR : INK} rim={l.rim} off={litOff(l, 2.4)} o={far ? 0.45 : 0.95} />
-        <RimStroke d={`M${foot[0] - 2},${foot[1] - Q.legW * 0.3}L${foot[0] + Q.legW * 0.6},${foot[1] - Q.legW * 0.3}`} w={Q.legW * 1.05} color={far ? INK_FAR : INK} rim={null} off={[0, 0]} />
+        <RimStroke
+          d={smooth(pts)}
+          w={Q.legW}
+          color={far ? INK_FAR : INK}
+          rim={l.rim}
+          off={litOff(l, 2.4)}
+          o={far ? 0.45 : 0.95}
+        />
+        <RimStroke
+          d={`M${foot[0] - 2},${foot[1] - Q.legW * 0.3}L${foot[0] + Q.legW * 0.6},${foot[1] - Q.legW * 0.3}`}
+          w={Q.legW * 1.05}
+          color={far ? INK_FAR : INK}
+          rim={null}
+          off={[0, 0]}
+        />
       </g>
     );
   };
@@ -243,17 +365,34 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
   const tailBase: P = [Q.bx - Q.rx * 0.92, bodyY - Q.ry * 0.25 + tiltY(-Q.rx)];
   const wagA = m.wag * m.wagAmp * 26 * k;
   const tail: P[] = cat
-    ? [tailBase, [tailBase[0] - 22 * k, tailBase[1] - 8 * k], [tailBase[0] - 30 * k + wagA * 0.4, tailBase[1] - 50 * k], [tailBase[0] - 12 * k + wagA, tailBase[1] - 72 * k]]
+    ? [
+        tailBase,
+        [tailBase[0] - 22 * k, tailBase[1] - 8 * k],
+        [tailBase[0] - 30 * k + wagA * 0.4, tailBase[1] - 50 * k],
+        [tailBase[0] - 12 * k + wagA, tailBase[1] - 72 * k],
+      ]
     : m.tailDown
       ? [tailBase, [tailBase[0] - 18, tailBase[1] + 14], [tailBase[0] - 22 + wagA * 0.3, tailBase[1] + 36]]
       : [tailBase, [tailBase[0] - 22, tailBase[1] - 18], [tailBase[0] - 24 + wagA, tailBase[1] - 48]];
-  out.push(<RimStroke key="tail" d={smooth(tail)} w={(cat ? 8 : 12) * (cat ? 1 : 1)} color={INK} rim={l.rim} off={litOff(l, 2.4)} />);
+  out.push(
+    <RimStroke
+      key="tail"
+      d={smooth(tail)}
+      w={(cat ? 8 : 12) * (cat ? 1 : 1)}
+      color={INK}
+      rim={l.rim}
+      off={litOff(l, 2.4)}
+    />,
+  );
   // body
   const bc: P = [Q.bx, bodyY];
   const bodyRot = -lean * 0.6 - (m.sit ? 22 : 0);
   const spikes = m.spikes
     ? smooth(
-        Array.from({ length: 11 }, (_, i): P => [bc[0] - Q.rx * 0.75 + i * Q.rx * 0.15, bc[1] - Q.ry * 0.85 - (i % 2 ? 14 : 0) * k]),
+        Array.from({ length: 11 }, (_, i): P => [
+          bc[0] - Q.rx * 0.75 + i * Q.rx * 0.15,
+          bc[1] - Q.ry * 0.85 - (i % 2 ? 14 : 0) * k,
+        ]),
         false,
       ) + `L${bc[0] + Q.rx * 0.75},${bc[1]}L${bc[0] - Q.rx * 0.75},${bc[1]}Z`
     : null;
@@ -265,13 +404,32 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
   );
   legs.slice(2).forEach(([x, ph, f], i) => out.push(legNode(legPts(x, ph, f), false, `nl${i}`)));
   // neck + head
-  const hc: P = [Q.hx + (m.bow > 0 ? 6 * m.bow : 0), Q.hy + bodyY - Q.by + (m.bow > 0 ? 40 * k * m.bow : 0) + tiltY(Q.rx) * 0.4];
+  const hc: P = [
+    Q.hx + (m.bow > 0 ? 6 * m.bow : 0),
+    Q.hy + bodyY - Q.by + (m.bow > 0 ? 40 * k * m.bow : 0) + tiltY(Q.rx) * 0.4,
+  ];
   const hr = Q.hr;
   const neckA: P = [Q.bx + Q.rx * 0.55, bodyY - Q.ry * 0.4 + tiltY(Q.rx * 0.55)];
   const neckB: P = [hc[0] - hr * 0.3, hc[1] + hr * 0.45];
-  out.push(<RimStroke key="neck" d={`M${neckA[0]},${neckA[1]}L${neckB[0]},${neckB[1]}`} w={hr * 0.75} color={INK} rim={l.rim} off={litOff(l, 2.6)} />);
+  out.push(
+    <RimStroke
+      key="neck"
+      d={`M${neckA[0]},${neckA[1]}L${neckB[0]},${neckB[1]}`}
+      w={hr * 0.75}
+      color={INK}
+      rim={l.rim}
+      off={litOff(l, 2.6)}
+    />,
+  );
   const cA: P = [neckA[0] + (neckB[0] - neckA[0]) * 0.62, neckA[1] + (neckB[1] - neckA[1]) * 0.62];
-  out.push(<Stroke key="collar" d={`M${cA[0] - hr * 0.3},${cA[1] - hr * 0.22}L${cA[0] + hr * 0.3},${cA[1] + hr * 0.22}`} w={hr * 0.26} c={col} />);
+  out.push(
+    <Stroke
+      key="collar"
+      d={`M${cA[0] - hr * 0.3},${cA[1] - hr * 0.22}L${cA[0] + hr * 0.3},${cA[1] + hr * 0.22}`}
+      w={hr * 0.26}
+      c={col}
+    />,
+  );
   out.push(<circle key="tag" cx={cA[0] + hr * 0.08} cy={cA[1] + hr * 0.3} r={hr * 0.1} fill="#F2C21A" />);
   const rot = m.head;
   const silBack: string[] = [];
@@ -279,11 +437,30 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
   const face: React.ReactNode[] = [];
   const earSw = m.tailDown ? 10 : wave(t, 0.6) * 4 * m.wagAmp;
   if (cat) {
-    sil.push(`M${-hr * 0.82},${-hr * 0.4}L${-hr * 0.62},${-hr * 1.42}L${-hr * 0.05},${-hr * 0.85}Z`, `M${hr * 0.0},${-hr * 0.92}L${hr * 0.5},${-hr * 1.5}L${hr * 0.82},${-hr * 0.45}Z`);
-    face.push(<path key="ei" d={`M${hr * 0.18},${-hr * 0.9}L${hr * 0.48},${-hr * 1.28}L${hr * 0.64},${-hr * 0.66}Z`} fill={INK_FAR} />);
+    sil.push(
+      `M${-hr * 0.82},${-hr * 0.4}L${-hr * 0.62},${-hr * 1.42}L${-hr * 0.05},${-hr * 0.85}Z`,
+      `M${hr * 0.0},${-hr * 0.92}L${hr * 0.5},${-hr * 1.5}L${hr * 0.82},${-hr * 0.45}Z`,
+    );
+    face.push(
+      <path
+        key="ei"
+        d={`M${hr * 0.18},${-hr * 0.9}L${hr * 0.48},${-hr * 1.28}L${hr * 0.64},${-hr * 0.66}Z`}
+        fill={INK_FAR}
+      />,
+    );
   } else {
     sil.push(ell(hr * 0.78, hr * 0.3, hr * 0.66, hr * 0.42));
-    silBack.push(smooth([[-hr * 0.2, -hr * 0.85], [-hr * 0.85, -hr * 0.5 + earSw * 0.5], [-hr * 1.0, hr * 0.5 + earSw], [-hr * 0.62, hr * 0.55]], true));
+    silBack.push(
+      smooth(
+        [
+          [-hr * 0.2, -hr * 0.85],
+          [-hr * 0.85, -hr * 0.5 + earSw * 0.5],
+          [-hr * 1.0, hr * 0.5 + earSw],
+          [-hr * 0.62, hr * 0.55],
+        ],
+        true,
+      ),
+    );
   }
   const eyes: P[] = cat
     ? [
@@ -294,23 +471,102 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
         [hr * 0.12, -hr * 0.3],
         [hr * 0.58, -hr * 0.32],
       ];
-  face.push(<Eyes key="eyes" eyes={eyes} r={hr * (cat ? 0.17 : 0.15)} ex={ex} blink={blink} joy={action === "cheer"} />);
-  const open = Math.max(mouth, ex === "surprised" ? 0.5 : 0, action === "angry" || action === "fight" ? 0.3 + 0.3 * Math.max(0, Math.sin(t * 9)) : 0);
+  face.push(
+    <Eyes
+      key="eyes"
+      eyes={eyes}
+      r={hr * (cat ? 0.17 : 0.15)}
+      ex={ex}
+      blink={blink}
+      joy={action === "cheer"}
+    />,
+  );
+  const open = Math.max(
+    mouth,
+    ex === "surprised" ? 0.5 : 0,
+    action === "angry" || action === "fight" ? 0.3 + 0.3 * Math.max(0, Math.sin(t * 9)) : 0,
+  );
   const happy = ex === "happy" || action === "cheer" || action === "wave";
   if (cat) {
-    face.push(<path key="cn" d={`M${hr * 0.34},${hr * 0.16}l${-hr * 0.12},${-hr * 0.1}h${hr * 0.24}z`} fill="#F29AC0" />);
-    if (open > 0.1) face.push(<ellipse key="co" cx={hr * 0.34} cy={hr * 0.48} rx={hr * 0.14} ry={hr * 0.08 + open * hr * 0.16} fill={FACE} />);
-    else face.push(<Stroke key="cm" d={`M${hr * 0.14},${hr * 0.34}Q${hr * 0.24},${hr * 0.46} ${hr * 0.34},${hr * 0.24}Q${hr * 0.44},${hr * 0.46} ${hr * 0.56},${hr * 0.34}`} w={hr * 0.07} c={FACE} />);
-    [-1, 1].forEach((sg, i) => face.push(<Stroke key={`wh${i}`} d={`M${hr * 0.74},${hr * 0.24 + sg * 3}L${hr * 1.3},${hr * 0.16 + sg * 9}`} w={1.6} c={FACE} o={0.75} />));
+    face.push(
+      <path
+        key="cn"
+        d={`M${hr * 0.34},${hr * 0.16}l${-hr * 0.12},${-hr * 0.1}h${hr * 0.24}z`}
+        fill="#F29AC0"
+      />,
+    );
+    if (open > 0.1)
+      face.push(
+        <ellipse
+          key="co"
+          cx={hr * 0.34}
+          cy={hr * 0.48}
+          rx={hr * 0.14}
+          ry={hr * 0.08 + open * hr * 0.16}
+          fill={FACE}
+        />,
+      );
+    else
+      face.push(
+        <Stroke
+          key="cm"
+          d={`M${hr * 0.14},${hr * 0.34}Q${hr * 0.24},${hr * 0.46} ${hr * 0.34},${hr * 0.24}Q${hr * 0.44},${hr * 0.46} ${hr * 0.56},${hr * 0.34}`}
+          w={hr * 0.07}
+          c={FACE}
+        />,
+      );
+    [-1, 1].forEach((sg, i) =>
+      face.push(
+        <Stroke
+          key={`wh${i}`}
+          d={`M${hr * 0.74},${hr * 0.24 + sg * 3}L${hr * 1.3},${hr * 0.16 + sg * 9}`}
+          w={1.6}
+          c={FACE}
+          o={0.75}
+        />,
+      ),
+    );
   } else {
-    face.push(<ellipse key="nose" cx={hr * 1.36} cy={hr * 0.12} rx={hr * 0.17} ry={hr * 0.13} fill="#2C2833" />);
+    face.push(
+      <ellipse key="nose" cx={hr * 1.36} cy={hr * 0.12} rx={hr * 0.17} ry={hr * 0.13} fill="#2C2833" />,
+    );
     face.push(<circle key="ng" cx={hr * 1.4} cy={hr * 0.07} r={hr * 0.045} fill={FACE} />);
     if (open > 0.08) {
-      face.push(<path key="do" d={`M${hr * 0.62},${hr * 0.56}Q${hr * 1.0},${hr * (0.62 + open * 0.55)} ${hr * 1.36},${hr * 0.5}Q${hr * 1.0},${hr * 0.62} ${hr * 0.62},${hr * 0.56}Z`} fill={FACE} />);
-    } else face.push(<Stroke key="dm" d={`M${hr * 1.3},${hr * 0.5}Q${hr * 0.98},${hr * (happy ? 0.82 : 0.62)} ${hr * 0.6},${hr * 0.55}`} w={hr * 0.07} c={FACE} />);
-    if (happy && open < 0.3) face.push(<path key="tg" d={`M${hr * 0.86},${hr * 0.66}q${hr * 0.08},${hr * 0.46} ${hr * 0.3},0z`} fill="#EE6F7C" />);
+      face.push(
+        <path
+          key="do"
+          d={`M${hr * 0.62},${hr * 0.56}Q${hr * 1.0},${hr * (0.62 + open * 0.55)} ${hr * 1.36},${hr * 0.5}Q${hr * 1.0},${hr * 0.62} ${hr * 0.62},${hr * 0.56}Z`}
+          fill={FACE}
+        />,
+      );
+    } else
+      face.push(
+        <Stroke
+          key="dm"
+          d={`M${hr * 1.3},${hr * 0.5}Q${hr * 0.98},${hr * (happy ? 0.82 : 0.62)} ${hr * 0.6},${hr * 0.55}`}
+          w={hr * 0.07}
+          c={FACE}
+        />,
+      );
+    if (happy && open < 0.3)
+      face.push(
+        <path
+          key="tg"
+          d={`M${hr * 0.86},${hr * 0.66}q${hr * 0.08},${hr * 0.46} ${hr * 0.3},0z`}
+          fill="#EE6F7C"
+        />,
+      );
   }
-  if (ex === "sad") face.push(<circle key="tear" cx={eyes[1]![0]} cy={eyes[1]![1] + hr * 0.3 + ((t * 20) % 20)} r={hr * 0.08} fill={TEAR} />);
+  if (ex === "sad")
+    face.push(
+      <circle
+        key="tear"
+        cx={eyes[1]![0]}
+        cy={eyes[1]![1] + hr * 0.3 + ((t * 20) % 20)}
+        r={hr * 0.08}
+        fill={TEAR}
+      />,
+    );
   const ro = litOff(l, hr * 0.075, rot);
   out.push(
     <g key="head" transform={`translate(${hc[0].toFixed(1)} ${hc[1].toFixed(1)}) rotate(${rot.toFixed(1)})`}>
@@ -328,13 +584,32 @@ const Quadruped: React.FC<CharacterProps & { cat: boolean; m: Motion; ex: Expres
       {face}
     </g>,
   );
-  if (m.spikes && action === "shocked") [-40, -10, 20].forEach((a, i) => out.push(<Stroke key={`sk${i}`} d={`M${hc[0] + Math.sin(rad(a)) * hr * 1.4},${hc[1] - Math.cos(rad(a)) * hr * 1.4}L${hc[0] + Math.sin(rad(a)) * hr * 1.9},${hc[1] - Math.cos(rad(a)) * hr * 1.9}`} w={4} c={l.rim} />));
+  if (m.spikes && action === "shocked")
+    [-40, -10, 20].forEach((a, i) =>
+      out.push(
+        <Stroke
+          key={`sk${i}`}
+          d={`M${hc[0] + Math.sin(rad(a)) * hr * 1.4},${hc[1] - Math.cos(rad(a)) * hr * 1.4}L${hc[0] + Math.sin(rad(a)) * hr * 1.9},${hc[1] - Math.cos(rad(a)) * hr * 1.9}`}
+          w={4}
+          c={l.rim}
+        />,
+      ),
+    );
   return <g>{out}</g>;
 };
 
 /* ---------- bird ---------- */
 
-const Bird: React.FC<CharacterProps & { m: Motion; ex: Expression; t: number; l: Lit }> = ({ m, ex, t, l, member, mouth, blink, action }) => {
+const Bird: React.FC<CharacterProps & { m: Motion; ex: Expression; t: number; l: Lit }> = ({
+  m,
+  ex,
+  t,
+  l,
+  member,
+  mouth,
+  blink,
+  action,
+}) => {
   const col = COLORS[member.outfitColor];
   const hop = m.gait ? Math.abs(Math.sin(m.phase * TAU)) * 10 : 0;
   const by = -40 - m.lift * 0.6 + m.crouch * 0.5 - hop;
@@ -350,12 +625,23 @@ const Bird: React.FC<CharacterProps & { m: Motion; ex: Expression; t: number; l:
       <RimFill d={ell(-4, by, 30, 25)} fill={INK} rim={l.rim} off={litOff(l, 2.4)} />
       <g transform={`translate(${hc[0]} ${hc[1]}) rotate(${m.head.toFixed(1)})`}>
         <RimFill d={ell(0, 0, hr)} fill={INK} rim={l.rim} off={litOff(l, 2.2, m.head)} />
-        <path d={`M${hr * 0.8},${-hr * 0.22 - mouth * 4}L${hr * 1.65},${hr * 0.02}L${hr * 0.8},${hr * 0.26 + mouth * 4}Z`} fill={l.g.side("#F4B740", 0.3)} />
-        {mouth > 0.1 ? <Stroke d={`M${hr * 0.85},${hr * 0.03}L${hr * 1.4},${hr * 0.03}`} w={2} c={shade("#F4B740", 0.5)} /> : null}
+        <path
+          d={`M${hr * 0.8},${-hr * 0.22 - mouth * 4}L${hr * 1.65},${hr * 0.02}L${hr * 0.8},${hr * 0.26 + mouth * 4}Z`}
+          fill={l.g.side("#F4B740", 0.3)}
+        />
+        {mouth > 0.1 ? (
+          <Stroke d={`M${hr * 0.85},${hr * 0.03}L${hr * 1.4},${hr * 0.03}`} w={2} c={shade("#F4B740", 0.5)} />
+        ) : null}
         <Eyes eyes={[[hr * 0.32, -hr * 0.18]]} r={hr * 0.2} ex={ex} blink={blink} joy={action === "cheer"} />
       </g>
       <g transform={`translate(-6 ${by - 4}) rotate(${wingA.toFixed(1)})`}>
-        <RimFill d={ell(-14, 0, 22, 12)} fill={l.g.side(col, 0.3)} rim={l.rim} off={litOff(l, 2, wingA)} o={0.8} />
+        <RimFill
+          d={ell(-14, 0, 22, 12)}
+          fill={l.g.side(col, 0.3)}
+          rim={l.rim}
+          off={litOff(l, 2, wingA)}
+          o={0.8}
+        />
       </g>
     </g>
   );
@@ -384,14 +670,22 @@ const wingAngle = (a: Arm): number => {
   }
 };
 
-const Owl: React.FC<CharacterProps & { ex: Expression; t: number; lt: number; gait: "walk" | "run" | null; l: Lit }> = ({ ex, t, lt, gait, l, action, facing, mouth, blink, holding, frame, fps, seed, theme, member }) => {
-  const p = poseAt(action, { t, lt, gait, sinceArrive: null, speed: 1, front: true, holding, rnd: rnd(seed, 3) }, 0);
-  const lift = p.lift * 0.8 + (gait ? Math.abs(Math.sin((t / (gait === "run" ? 0.3 : 0.5)) * Math.PI)) * 8 : 0);
+const Owl: React.FC<
+  CharacterProps & { ex: Expression; t: number; lt: number; gait: "walk" | "run" | null; l: Lit }
+> = ({ ex, t, lt, gait, l, action, facing, mouth, blink, holding, frame, fps, seed, theme, member }) => {
+  const p = poseAt(
+    action,
+    { t, lt, gait, sinceArrive: null, speed: 1, front: true, holding, rnd: rnd(seed, 3) },
+    0,
+  );
+  const lift =
+    p.lift * 0.8 + (gait ? Math.abs(Math.sin((t / (gait === "run" ? 0.3 : 0.5)) * Math.PI)) * 8 : 0);
   const crouch = p.by * 0.35;
   const W = 72;
   const H = 98;
   const cy = -110 - lift + crouch;
-  const tilt = (p.lean * 0.15 + (gait ? Math.sin((t / 0.5) * Math.PI) * 6 : 0)) * (facing === "left" ? -1 : 1);
+  const tilt =
+    (p.lean * 0.15 + (gait ? Math.sin((t / 0.5) * Math.PI) * 6 : 0)) * (facing === "left" ? -1 : 1);
   const lookDir = facing === "right" ? 1 : facing === "left" ? -1 : 0;
   const lx = lookDir * 0.6 + p.lookX * 0.3;
   const ly = p.lookY * 0.4 + p.head * 0.02;
@@ -403,7 +697,22 @@ const Owl: React.FC<CharacterProps & { ex: Expression; t: number; lt: number; ga
     const rot = -side * ang;
     return (
       <g transform={`translate(${piv[0].toFixed(1)} ${piv[1].toFixed(1)}) rotate(${rot.toFixed(1)})`}>
-        <RimFill d={smooth([[0, -12], [side * 24, 6], [side * 20, 52], [0, 82], [-side * 14, 42], [-side * 10, 0]], true)} fill={INK} rim={l.rim} off={litOff(lit, 3, rot)} />
+        <RimFill
+          d={smooth(
+            [
+              [0, -12],
+              [side * 24, 6],
+              [side * 20, 52],
+              [0, 82],
+              [-side * 14, 42],
+              [-side * 10, 0],
+            ],
+            true,
+          )}
+          fill={INK}
+          rim={l.rim}
+          off={litOff(lit, 3, rot)}
+        />
         <Stroke d={`M${side * 4},28l${side * 9},8M${side * 2},46l${side * 9},8`} w={3} c={INK_FAR} />
       </g>
     );
@@ -428,9 +737,16 @@ const Owl: React.FC<CharacterProps & { ex: Expression; t: number; lt: number; ga
   return (
     <g>
       {[-1, 1].map((sd) => (
-        <Stroke key={sd} d={`M${sd * 24 - 9},-3L${sd * 24 + 9},-3M${sd * 24},${cy + H * 0.9}L${sd * 24},-3`} w={6} c={OWL_BEAK} />
+        <Stroke
+          key={sd}
+          d={`M${sd * 24 - 9},-3L${sd * 24 + 9},-3M${sd * 24},${cy + H * 0.9}L${sd * 24},-3`}
+          w={6}
+          c={OWL_BEAK}
+        />
       ))}
-      <g transform={`rotate(${tilt.toFixed(1)} 0 ${cy + H * 0.6}) translate(0 ${cy}) scale(1 ${sq.toFixed(3)}) translate(0 ${-cy})`}>
+      <g
+        transform={`rotate(${tilt.toFixed(1)} 0 ${cy + H * 0.6}) translate(0 ${cy}) scale(1 ${sq.toFixed(3)}) translate(0 ${-cy})`}
+      >
         <g transform={`translate(${ro[0].toFixed(2)} ${ro[1].toFixed(2)})`}>
           <path d={tufts} fill={l.rim} />
           <path d={body} fill={l.rim} />
@@ -442,7 +758,14 @@ const Owl: React.FC<CharacterProps & { ex: Expression; t: number; lt: number; ga
           (r === 1 ? [-0.5, 0.5] : [-1, 0, 1]).map((c, j) => {
             const x = c * 20;
             const y = cy + H * 0.12 + r * 19;
-            return <Stroke key={`${r}-${j}`} d={`M${x - 6},${y}L${x},${y + 6}L${x + 6},${y}`} w={2.8} c={mix(INK_FAR, "#FFFFFF", 0.18)} />;
+            return (
+              <Stroke
+                key={`${r}-${j}`}
+                d={`M${x - 6},${y}L${x},${y + 6}L${x + 6},${y}`}
+                w={2.8}
+                c={mix(INK_FAR, "#FFFFFF", 0.18)}
+              />
+            );
           }),
         )}
         {eyes.map(([x, y], i) => (
@@ -457,20 +780,42 @@ const Owl: React.FC<CharacterProps & { ex: Expression; t: number; lt: number; ga
             ) : joy ? (
               <>
                 <circle cx={x} cy={y} r={er} fill={INK} />
-                <Stroke d={`M${x - er * 0.65},${y + 6}Q${x},${y - 14} ${x + er * 0.65},${y + 6}`} w={5} c={FACE} />
+                <Stroke
+                  d={`M${x - er * 0.65},${y + 6}Q${x},${y - 14} ${x + er * 0.65},${y + 6}`}
+                  w={5}
+                  c={FACE}
+                />
               </>
             ) : (
               <>
                 <circle cx={x + lx * 8} cy={y + ly * 8} r={ex === "surprised" ? 6 : 11} fill={INK} />
                 <circle cx={x + lx * 8 + 4} cy={y + ly * 8 - 4} r={3} fill={FACE} />
-                {ex === "smug" || ex === "sad" || ex === "worried" ? <path d={`M${x - er - 1},${y - 3}A${er + 1},${er + 1} 0 0 1 ${x + er + 1},${y - 3}Z`} fill={INK} /> : null}
-                {ex === "angry" ? <path d={`M${x - er - 2},${y - er - 2}L${x + er + 2},${y - er - 2}L${x + (i ? -er - 2 : er + 2)},${y - 1}Z`} fill={INK} /> : null}
+                {ex === "smug" || ex === "sad" || ex === "worried" ? (
+                  <path
+                    d={`M${x - er - 1},${y - 3}A${er + 1},${er + 1} 0 0 1 ${x + er + 1},${y - 3}Z`}
+                    fill={INK}
+                  />
+                ) : null}
+                {ex === "angry" ? (
+                  <path
+                    d={`M${x - er - 2},${y - er - 2}L${x + er + 2},${y - er - 2}L${x + (i ? -er - 2 : er + 2)},${y - 1}Z`}
+                    fill={INK}
+                  />
+                ) : null}
               </>
             )}
           </g>
         ))}
-        <path d={`M-10,${cy - H * 0.22}L10,${cy - H * 0.22}L0,${cy - H * 0.22 + 16 - beakOpen * 4}Z`} fill={l.g.side(OWL_BEAK, 0.3)} />
-        {beakOpen > 0.08 ? <path d={`M-8,${cy - H * 0.22 + 5 + beakOpen * 4}L8,${cy - H * 0.22 + 5 + beakOpen * 4}L0,${cy - H * 0.22 + 11 + beakOpen * 12}Z`} fill={shade(OWL_BEAK, 0.15)} /> : null}
+        <path
+          d={`M-10,${cy - H * 0.22}L10,${cy - H * 0.22}L0,${cy - H * 0.22 + 16 - beakOpen * 4}Z`}
+          fill={l.g.side(OWL_BEAK, 0.3)}
+        />
+        {beakOpen > 0.08 ? (
+          <path
+            d={`M-8,${cy - H * 0.22 + 5 + beakOpen * 4}L8,${cy - H * 0.22 + 5 + beakOpen * 4}L0,${cy - H * 0.22 + 11 + beakOpen * 12}Z`}
+            fill={shade(OWL_BEAK, 0.15)}
+          />
+        ) : null}
         <path d={`M0,${cy + H * 0.02}l-17,-10v20zM0,${cy + H * 0.02}l17,-10v20z`} fill={l.g.side(col, 0.3)} />
         <circle cx={0} cy={cy + H * 0.02} r={5} fill={shade(col, 0.3)} />
         {wing(-1, p.armO)}
@@ -504,7 +849,11 @@ export const Animal: React.FC<CharacterProps & { time?: TimeOfDay }> = (props) =
   const flip = facing === "left" ? "scale(-1,1)" : undefined;
   return (
     <g transform={flip}>
-      {member.kind === "bird" ? <Bird {...props} m={m} ex={ex} t={t} l={l} /> : <Quadruped {...props} cat={member.kind === "cat"} m={m} ex={ex} t={t} l={l} />}
+      {member.kind === "bird" ? (
+        <Bird {...props} m={m} ex={ex} t={t} l={l} />
+      ) : (
+        <Quadruped {...props} cat={member.kind === "cat"} m={m} ex={ex} t={t} l={l} />
+      )}
       {g.node()}
     </g>
   );

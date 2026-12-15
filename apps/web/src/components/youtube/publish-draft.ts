@@ -143,7 +143,8 @@ export function usePublishDraft(videoId: string, meta: Meta | null, fallbackTitl
 
   const set = useCallback(<K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
-    if (key === "visibility" && (value === "private" || value === "unlisted")) store(KEY_VISIBILITY, String(value));
+    if (key === "visibility" && (value === "private" || value === "unlisted"))
+      store(KEY_VISIBILITY, String(value));
     if (key === "categoryId") store(KEY_CATEGORY, String(value));
     if (key === "connectionId" && value) store(KEY_CONNECTION, String(value));
   }, []);
@@ -175,12 +176,17 @@ export function usePublishDraft(videoId: string, meta: Meta | null, fallbackTitl
    * Everything checked; the request if it's ready, else null (and every problem shows from now on).
    * The shared schema is the last word, so the request the engine gets is the one it accepts.
    */
-  const request = (connection: YouTubeConnection | null, hasThumbnail: boolean): { req: PublishRequest | null; problems: Problems } => {
+  const request = (
+    connection: YouTubeConnection | null,
+    hasThumbnail: boolean,
+  ): { req: PublishRequest | null; problems: Problems } => {
     setTried(true);
     const problems = draftProblems(draft, true);
     if (!connection) problems.connection = "Pick a channel to post to.";
-    else if (connection.status !== "active") problems.connection = "This connection stopped working. Reconnect it first.";
-    if (Object.keys(problems).length || !connection || draft.madeForKids === null) return { req: null, problems };
+    else if (connection.status !== "active")
+      problems.connection = "This connection stopped working. Reconnect it first.";
+    if (Object.keys(problems).length || !connection || draft.madeForKids === null)
+      return { req: null, problems };
     const schedule = draft.visibility === "schedule";
     const parsed = PublishRequestSchema.safeParse({
       connectionId: connection.id,

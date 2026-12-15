@@ -56,12 +56,17 @@ const HORIZON = -16;
 /** Columns spread across the world box every `step`, starting near x0, jittered. */
 function spots(c: SCtx, step: number, salt: string, jitter = 0.3): number[] {
   const out: number[] = [];
-  for (let x = c.geo.x0 + Math.round(step / 2); x < c.geo.x1; x += step) out.push(x + Math.round((c.rnd(`${salt}${x}`) - 0.5) * step * jitter));
+  for (let x = c.geo.x0 + Math.round(step / 2); x < c.geo.x1; x += step)
+    out.push(x + Math.round((c.rnd(`${salt}${x}`) - 0.5) * step * jitter));
   return out;
 }
 
 /** Standard outdoor sky with clouds and stars. */
-function outdoorSky(c: SCtx, horizon = HORIZON, cloudCount = 5): { g: Grid; anim: (tick: number, l: Layers) => void } {
+function outdoorSky(
+  c: SCtx,
+  horizon = HORIZON,
+  cloudCount = 5,
+): { g: Grid; anim: (tick: number, l: Layers) => void } {
   const g = layerGrid(c.geo);
   sky(c, g, horizon);
   celestial(c, g, horizon);
@@ -71,7 +76,14 @@ function outdoorSky(c: SCtx, horizon = HORIZON, cloudCount = 5): { g: Grid; anim
     anim: (tick, l) => {
       const s = layerGrid(c.geo);
       twinkle(c, s, horizon, tick);
-      if (cloudCount) clouds(c, s, tick, [Math.round(top + 4), Math.round(Math.min(horizon - 10, top + (c.geo.portrait ? 30 : 18)))], cloudCount);
+      if (cloudCount)
+        clouds(
+          c,
+          s,
+          tick,
+          [Math.round(top + 4), Math.round(Math.min(horizon - 10, top + (c.geo.portrait ? 30 : 18)))],
+          cloudCount,
+        );
       l.sky = s;
     },
   };
@@ -122,7 +134,8 @@ function ancientCity(c: SCtx): Built {
   const far = layerGrid(c.geo);
   const fc = hazed(c, 0.45);
   hills(fc, far, HORIZON + 4, 6, 0.06, fc.r({ d: "#6A7A4A", b: "#8A9A5E", l: "#A8B676" }), "ach");
-  for (const x of spots(c, 34, "act")) temple(fc, far, x, HORIZON + 2 + Math.round(c.rnd(`tt${x}`) * 3), 12, 13, fc.r(MAT.cream));
+  for (const x of spots(c, 34, "act"))
+    temple(fc, far, x, HORIZON + 2 + Math.round(c.rnd(`tt${x}`) * 3), 12, 13, fc.r(MAT.cream));
   const mid = layerGrid(c.geo);
   const mc = hazed(c, 0.12);
   const stone = mc.r(MAT.cream);
@@ -137,7 +150,8 @@ function ancientCity(c: SCtx): Built {
       const h = 14 + Math.round(c.rnd(`hh${x}`) * 8);
       wallBox(mid, x - Math.round(w / 2), BACK + 1 - h, w, h, wall);
       roof(mid, x - Math.round(w / 2) - 1, BACK + 1 - h, w + 2, terra, 0.35);
-      for (let k = 0; k < 2; k++) win(mc, mid, x - Math.round(w / 2) + 3 + k * (w - 8), BACK + 1 - h + 3, 2, 3, wall.d, true, false);
+      for (let k = 0; k < 2; k++)
+        win(mc, mid, x - Math.round(w / 2) + 3 + k * (w - 8), BACK + 1 - h + 3, 2, 3, wall.d, true, false);
       door(mid, x - 2, BACK + 1, 4, 7, mc.r(MAT.darkwood));
     }
     const cx = x + 15;
@@ -148,10 +162,20 @@ function ancientCity(c: SCtx): Built {
   });
   const ground = layerGrid(c.geo);
   floor(c, ground, "pavers", BACK);
-  return { sky: s.g, far, mid, ground, anim: (t) => withSky(s, t, (l) => (l.far = birdLayer(c, t, 3, HORIZON - 22))) };
+  return {
+    sky: s.g,
+    far,
+    mid,
+    ground,
+    anim: (t) => withSky(s, t, (l) => (l.far = birdLayer(c, t, 3, HORIZON - 22))),
+  };
 }
 
-function withSky(s: { anim: (t: number, l: Layers) => void }, t: number, extra?: (l: Layers) => void): Layers {
+function withSky(
+  s: { anim: (t: number, l: Layers) => void },
+  t: number,
+  extra?: (l: Layers) => void,
+): Layers {
   const l: Layers = {};
   s.anim(t, l);
   extra?.(l);
@@ -295,7 +319,13 @@ function countryside(c: SCtx): Built {
           g.line(cx, cy, ex, ey, bladeD);
           const px = cx + Math.round(Math.cos(ang) * 6) + Math.round(Math.cos(ang + Math.PI / 2) * 2);
           const py = cy + Math.round(Math.sin(ang) * 6) + Math.round(Math.sin(ang + Math.PI / 2) * 2);
-          g.line(px, py, ex + Math.round(Math.cos(ang + Math.PI / 2) * 2), ey + Math.round(Math.sin(ang + Math.PI / 2) * 2), blade);
+          g.line(
+            px,
+            py,
+            ex + Math.round(Math.cos(ang + Math.PI / 2) * 2),
+            ey + Math.round(Math.sin(ang + Math.PI / 2) * 2),
+            blade,
+          );
         }
         g.rect(cx - 1, cy - 1, 2, 2, bladeD);
         l.mid = g;
@@ -330,7 +360,8 @@ function village(c: SCtx): Built {
     const h = 12 + Math.round(c.rnd(`vhh${x}`) * 5);
     const left = x - Math.round(w / 2);
     wallBox(mid, left, BACK + 1 - h, w, h, wall);
-    for (let k = 0; k <= w; k += Math.max(4, Math.round(w / 3))) mid.vline(left + Math.min(k, w - 1), BACK + 1 - h, BACK, timber.b);
+    for (let k = 0; k <= w; k += Math.max(4, Math.round(w / 3)))
+      mid.vline(left + Math.min(k, w - 1), BACK + 1 - h, BACK, timber.b);
     mid.hline(left, left + w - 1, BACK + 1 - h, timber.b);
     roof(mid, left - 2, BACK + 1 - h, w + 4, thatch, 0.55);
     mid.rect(left + w - 6, BACK - h - 9, 3, 6, stone.b);
@@ -371,13 +402,15 @@ function desert(c: SCtx): Built {
     const base = HORIZON + 2;
     for (let j = 0; j < h; j++) {
       for (let i = -j; i <= j; i++) far.set(x + i, base - h + j, i < 0 ? fc.k(MAT.sand.l) : fc.k(MAT.sand.d));
-      if (j % 3 === 2) for (let i = -j; i <= j; i += 2) far.set(x + i, base - h + j, fc.k(darken(MAT.sand.d, 0.1)));
+      if (j % 3 === 2)
+        for (let i = -j; i <= j; i += 2) far.set(x + i, base - h + j, fc.k(darken(MAT.sand.d, 0.1)));
     }
   }
   const mid = layerGrid(c.geo);
   const mc = hazed(c, 0.1);
   hills(mc, mid, BACK - 1, 5, 0.06, mc.r({ d: "#C09A5A", b: "#D8B472", l: "#ECCE90" }), "dd2");
-  for (let y = c.geo.y0; y < c.geo.y1; y++) for (let x = c.geo.x0; x < c.geo.x1; x++) if (y > BACK + 1) mid.set(x, y, 0);
+  for (let y = c.geo.y0; y < c.geo.y1; y++)
+    for (let x = c.geo.x0; x < c.geo.x1; x++) if (y > BACK + 1) mid.set(x, y, 0);
   spots(c, 34, "dpm").forEach((x, i) => {
     if (i % 2 === 0) palm(mc, mid, x, BACK + 1, 16 + Math.round(c.rnd(`pl${x}`) * 6));
     else {
@@ -445,7 +478,12 @@ function harbor(c: SCtx): Built {
   const lhX = Math.round(c.geo.fx1 * 0.15);
   for (let j = 0; j < 16; j++) {
     const hw = 2 + Math.round((j / 16) * 1.5);
-    far.hline(lhX - hw, lhX + hw - 1, HORIZON - 14 + j, Math.floor(j / 3) % 2 ? fc.k("#F2F0EA") : fc.k("#C8383E"));
+    far.hline(
+      lhX - hw,
+      lhX + hw - 1,
+      HORIZON - 14 + j,
+      Math.floor(j / 3) % 2 ? fc.k("#F2F0EA") : fc.k("#C8383E"),
+    );
   }
   far.rect(lhX - 2, HORIZON - 17, 4, 3, c.lit(c.time === "day" ? "#E6EEF4" : LIGHT.on));
   far.rect(lhX - 3, HORIZON - 18, 6, 1, fc.k("#3A3A44"));
@@ -487,7 +525,8 @@ function harbor(c: SCtx): Built {
           for (let i = 3; i < len; i++) {
             const x = lhX + Math.sign(dir) * i;
             const spread = Math.floor(i / 6);
-            for (let k = -spread; k <= spread; k++) if (bayer(x, HORIZON - 16 + k) < 0.5) f.set(x, HORIZON - 16 + k, c.lit("#FFF0B0"));
+            for (let k = -spread; k <= spread; k++)
+              if (bayer(x, HORIZON - 16 + k) < 0.5) f.set(x, HORIZON - 16 + k, c.lit("#FFF0B0"));
           }
         }
         l.far = f;
@@ -502,7 +541,15 @@ function forest(c: SCtx): Built {
   treeline(f1, far, HORIZON + 4, 6, f1.r({ d: "#2E5A3A", b: "#3E7046", l: "#5A8A56" }), "ft1");
   const f2 = hazed(c, 0.25);
   const g2 = layerGrid(c.geo);
-  for (const x of spots(c, 9, "fp")) pine(f2, g2, x, BACK - 2, 22 + Math.round(c.rnd(`fph${x}`) * 10), f2.r({ d: "#1E4228", b: "#2C5A34", l: "#447A44" }));
+  for (const x of spots(c, 9, "fp"))
+    pine(
+      f2,
+      g2,
+      x,
+      BACK - 2,
+      22 + Math.round(c.rnd(`fph${x}`) * 10),
+      f2.r({ d: "#1E4228", b: "#2C5A34", l: "#447A44" }),
+    );
   far.blit(g2);
   const mid = layerGrid(c.geo);
   const mc = hazed(c, 0.06);
@@ -512,7 +559,8 @@ function forest(c: SCtx): Built {
     const w = 5 + Math.round(c.rnd(`tw${x}`) * 3);
     for (let y = c.geo.y0; y <= BACK; y++) {
       const flare = y > BACK - 4 ? BACK - 4 - y + 4 : 0;
-      for (let i = -flare; i < w + flare; i++) mid.set(x + i, y, i <= 0 ? bark.l : i >= w - 1 ? bark.d : (y + i * 3) % 7 === 0 ? bark.d : bark.b);
+      for (let i = -flare; i < w + flare; i++)
+        mid.set(x + i, y, i <= 0 ? bark.l : i >= w - 1 ? bark.d : (y + i * 3) % 7 === 0 ? bark.d : bark.b);
     }
     // canopy clumps high up
     const cy = c.geo.fy0 + 8 + Math.round(c.rnd(`cy${x}`) * 6);
@@ -549,7 +597,8 @@ function forest(c: SCtx): Built {
         for (let i = 0; i < 10; i++) {
           const x = c.geo.x0 + Math.floor(c.rnd(`ff${i}`) * span) + Math.round(Math.sin(t * 0.07 + i) * 6);
           if (c.night) {
-            const y = BACK - 4 - Math.floor(c.rnd(`fy${i}`) * 22) + Math.round(Math.cos(t * 0.09 + i * 2) * 3);
+            const y =
+              BACK - 4 - Math.floor(c.rnd(`fy${i}`) * 22) + Math.round(Math.cos(t * 0.09 + i * 2) * 3);
             if ((t + i * 5) % 14 < 9) g.set(x, y, fly);
           } else {
             const y = c.geo.fy0 + 14 + ((Math.floor(c.rnd(`fl${i}`) * 60) + Math.floor(t * 0.4)) % 60);
@@ -565,17 +614,50 @@ function mountainsSet(c: SCtx): Built {
   const s = outdoorSky(c, HORIZON - 4, 5);
   const far = layerGrid(c.geo);
   const f1 = hazed(c, 0.55);
-  mountains(f1, far, HORIZON + 2, 30, f1.r({ d: "#5A6A8A", b: "#7A8AA8", l: "#9AA8C2" }), c.k("#F4F8FF"), "m1", 34);
+  mountains(
+    f1,
+    far,
+    HORIZON + 2,
+    30,
+    f1.r({ d: "#5A6A8A", b: "#7A8AA8", l: "#9AA8C2" }),
+    c.k("#F4F8FF"),
+    "m1",
+    34,
+  );
   const f2 = hazed(c, 0.3);
-  mountains(f2, far, HORIZON + 8, 20, f2.r({ d: "#4E5A6A", b: "#6A7686", l: "#8A96A4" }), c.k("#E6EEF8"), "m2", 24);
+  mountains(
+    f2,
+    far,
+    HORIZON + 8,
+    20,
+    f2.r({ d: "#4E5A6A", b: "#6A7686", l: "#8A96A4" }),
+    c.k("#E6EEF8"),
+    "m2",
+    24,
+  );
   const mid = layerGrid(c.geo);
   const mc = hazed(c, 0.08);
   hills(mc, mid, BACK - 2, 3, 0.08, mc.r({ d: "#3E6A3A", b: "#548A46", l: "#72A85A" }), "mh");
-  for (const x of spots(c, 8, "mp", 0.5)) if (c.rnd(`mpp${x}`) > 0.3) pine(mc, mid, x, BACK - 1, 12 + Math.round(c.rnd(`mph${x}`) * 10), mc.r({ d: "#1E4228", b: "#2C5A34", l: "#447A44" }));
+  for (const x of spots(c, 8, "mp", 0.5))
+    if (c.rnd(`mpp${x}`) > 0.3)
+      pine(
+        mc,
+        mid,
+        x,
+        BACK - 1,
+        12 + Math.round(c.rnd(`mph${x}`) * 10),
+        mc.r({ d: "#1E4228", b: "#2C5A34", l: "#447A44" }),
+      );
   for (let y = BACK + 2; y < c.geo.y1; y++) mid.hline(c.geo.x0, c.geo.x1 - 1, y, 0);
   const ground = layerGrid(c.geo);
   floor(c, ground, "snowrock", BACK);
-  return { sky: s.g, far, mid, ground, anim: (t) => withSky(s, t, (l) => (l.far = birdLayer(c, t, 2, HORIZON - 34))) };
+  return {
+    sky: s.g,
+    far,
+    mid,
+    ground,
+    anim: (t) => withSky(s, t, (l) => (l.far = birdLayer(c, t, 2, HORIZON - 34))),
+  };
 }
 
 function market(c: SCtx): Built {
@@ -607,10 +689,14 @@ function market(c: SCtx): Built {
     mid.rect(x - 9, BACK - 5, 18, 6, wood.d);
     // goods on the counter
     const goods = ["#E2483A", "#F2C230", "#6AC04A", "#F08A2A"];
-    for (let k = 0; k < 8; k++) mid.rect(x - 8 + k * 2, BACK - 10 + (k % 2), 2, 2, mc.k(goods[(k + i) % goods.length]!));
+    for (let k = 0; k < 8; k++)
+      mid.rect(x - 8 + k * 2, BACK - 10 + (k % 2), 2, 2, mc.k(goods[(k + i) % goods.length]!));
     // striped awning with scalloped edge
-    for (let j = 0; j < 5; j++) for (let k = -12 + j; k <= 11 - j + 0; k++) mid.set(x + k, BACK - 23 + j, Math.floor((k + 12) / 3) % 2 ? A.b : A.l);
-    for (let k = -11; k <= 10; k += 3) mid.rect(x + k, BACK - 18, 2, 1, Math.floor((k + 12) / 3) % 2 ? A.b : A.l);
+    for (let j = 0; j < 5; j++)
+      for (let k = -12 + j; k <= 11 - j + 0; k++)
+        mid.set(x + k, BACK - 23 + j, Math.floor((k + 12) / 3) % 2 ? A.b : A.l);
+    for (let k = -11; k <= 10; k += 3)
+      mid.rect(x + k, BACK - 18, 2, 1, Math.floor((k + 12) / 3) % 2 ? A.b : A.l);
     lanterns.push([x + 13, BACK - 16]);
   });
   // bunting string
@@ -639,7 +725,13 @@ function market(c: SCtx): Built {
         const g = layerGrid(c.geo);
         for (const [x, y] of lanterns) {
           g.vline(x, y - 3, y - 1, c.k("#3A3036"));
-          g.rect(x - 1, y, 3, 4, c.time === "day" ? c.k("#C83A3A") : c.lit((t + x) % 5 === 0 ? LIGHT.glow : LIGHT.on));
+          g.rect(
+            x - 1,
+            y,
+            3,
+            4,
+            c.time === "day" ? c.k("#C83A3A") : c.lit((t + x) % 5 === 0 ? LIGHT.glow : LIGHT.on),
+          );
           g.hline(x - 1, x + 1, y + 4, c.k("#3A3036"));
         }
         l.mid = g;
@@ -656,10 +748,15 @@ function modernCity(c: SCtx): Built {
     const w = 6 + Math.round(c.rnd(`mtw${x}`) * 6);
     const h = 18 + Math.round(c.rnd(`mth${x}`) * 26);
     towers.push({ x, w, h });
-    const r = fc.r(c.rnd(`mtc${x}`) > 0.5 ? { d: "#5A6A84", b: "#7488A4", l: "#94A8C2" } : { d: "#6A6A7A", b: "#8A8A9A", l: "#A6A6B6" });
+    const r = fc.r(
+      c.rnd(`mtc${x}`) > 0.5
+        ? { d: "#5A6A84", b: "#7488A4", l: "#94A8C2" }
+        : { d: "#6A6A7A", b: "#8A8A9A", l: "#A6A6B6" },
+    );
     wallBox(far, x, HORIZON + 4 - h, w, h, r);
     for (let y = HORIZON + 6 - h; y < HORIZON + 2; y += 3)
-      for (let i = 1; i < w - 1; i += 2) far.set(x + i, y, c.time !== "day" && hash01(x + i, y, 5) > 0.45 ? c.lit(LIGHT.on) : r.d);
+      for (let i = 1; i < w - 1; i += 2)
+        far.set(x + i, y, c.time !== "day" && hash01(x + i, y, 5) > 0.45 ? c.lit(LIGHT.on) : r.d);
     if (c.rnd(`ant${x}`) > 0.7) far.vline(x + Math.floor(w / 2), HORIZON - h - 2, HORIZON + 3 - h, r.d);
   }
   const mid = layerGrid(c.geo);
@@ -669,7 +766,9 @@ function modernCity(c: SCtx): Built {
     const w = 20;
     const h = 22 + Math.round(c.rnd(`mch${x}`) * 10);
     const left = x - 10;
-    const brick = mc.r(i % 2 ? { d: "#7A3A32", b: "#9A4E42", l: "#B8665A" } : { d: "#8A8274", b: "#ACA494", l: "#C8C0B0" });
+    const brick = mc.r(
+      i % 2 ? { d: "#7A3A32", b: "#9A4E42", l: "#B8665A" } : { d: "#8A8274", b: "#ACA494", l: "#C8C0B0" },
+    );
     masonry(mid, left, BACK + 1 - h, w, h, brick, 4, 2);
     mid.hline(left - 1, left + w, BACK - h, brick.d);
     // shop window + awning
@@ -678,7 +777,8 @@ function modernCity(c: SCtx): Built {
     for (let k = 0; k < w - 2; k += 2) mid.set(left + 1 + k, BACK - 10, awn);
     win(mc, mid, left + 3, BACK - 8, 8, 6, mc.k("#2A2A34"), true, false);
     door(mid, left + w - 7, BACK + 1, 4, 8, mc.r({ d: "#2A2A34", b: "#3E3E4A", l: "#5A5A68" }));
-    for (let k = 0; k < 3; k++) win(mc, mid, left + 2 + k * 6, BACK + 3 - h, 3, 4, brick.d, c.rnd(`mcw${x}${k}`) > 0.35);
+    for (let k = 0; k < 3; k++)
+      win(mc, mid, left + 2 + k * 6, BACK + 3 - h, 3, 4, brick.d, c.rnd(`mcw${x}${k}`) > 0.35);
     lamps.push(x + 11);
   });
   for (const x of lamps) lamp(mc, mid, x, BACK + 1, 14);
@@ -698,10 +798,18 @@ function modernCity(c: SCtx): Built {
         if (c.time === "day") return;
         const g = layerGrid(c.geo);
         for (const tw of towers) {
-          const y = HORIZON + 6 - tw.h + 3 * (Math.floor(hash01(tw.x, Math.floor(t / 20), 3) * (tw.h / 3)) % Math.max(1, Math.floor(tw.h / 3)));
+          const y =
+            HORIZON +
+            6 -
+            tw.h +
+            3 *
+              (Math.floor(hash01(tw.x, Math.floor(t / 20), 3) * (tw.h / 3)) %
+                Math.max(1, Math.floor(tw.h / 3)));
           const i = 1 + 2 * Math.floor(hash01(tw.x, Math.floor(t / 20), 4) * Math.max(1, (tw.w - 2) / 2));
-          if (y < HORIZON + 2) g.set(tw.x + i, y, c.lit(hash01(tw.x, Math.floor(t / 20), 6) > 0.5 ? LIGHT.on : "#3A4A6A"));
-          if (tw.h > 36 && t % 10 < 5) g.set(tw.x + Math.floor(tw.w / 2), HORIZON - tw.h - 3, c.lit("#FF4A4A"));
+          if (y < HORIZON + 2)
+            g.set(tw.x + i, y, c.lit(hash01(tw.x, Math.floor(t / 20), 6) > 0.5 ? LIGHT.on : "#3A4A6A"));
+          if (tw.h > 36 && t % 10 < 5)
+            g.set(tw.x + Math.floor(tw.w / 2), HORIZON - tw.h - 3, c.lit("#FF4A4A"));
         }
         l.far = g;
       }),
@@ -777,7 +885,9 @@ function space(c: SCtx): Built {
         const cx = c.geo.x0 + 20 + k * 3;
         const cy = c.geo.fy0 + 8 + Math.floor(k / 2);
         g.rect(cx, cy, 2, 2, cid("#FFFFFF"));
-        for (let i = 1; i < 8; i++) if (bayer(cx - i * 2, cy) < 1 - i / 8) g.set(cx - i * 2, cy - Math.floor(i / 2) + 1, cid("#9AB8FF"));
+        for (let i = 1; i < 8; i++)
+          if (bayer(cx - i * 2, cy) < 1 - i / 8)
+            g.set(cx - i * 2, cy - Math.floor(i / 2) + 1, cid("#9AB8FF"));
       }
       const m = layerGrid(c.geo);
       if (t % 12 < 6) m.set(domeX + 12, BACK - 20, cid("#FF4A4A"));
@@ -790,11 +900,23 @@ function space(c: SCtx): Built {
 
 /** Rooms are lamp-lit: night and sunset only shift the palette a little (the windows show the time). */
 function indoors(c: SCtx): SCtx {
-  const k = (h: string) => cid(c.time === "night" ? mix(desat(h, 0.15), "#2E2A56", 0.3) : c.time === "sunset" ? mix(h, "#FF9A6A", 0.08) : h);
+  const k = (h: string) =>
+    cid(
+      c.time === "night"
+        ? mix(desat(h, 0.15), "#2E2A56", 0.3)
+        : c.time === "sunset"
+          ? mix(h, "#FF9A6A", 0.08)
+          : h,
+    );
   return { ...c, k, r: (ramp) => ({ d: k(ramp.d), b: k(ramp.b), l: k(ramp.l) }) };
 }
 
-function interior(c: SCtx, wallR: { d: string; b: string; l: string }, pattern: Parameters<typeof backWall>[4], fl: FloorKind): { mid: Grid; ground: Grid; mc: SCtx } {
+function interior(
+  c: SCtx,
+  wallR: { d: string; b: string; l: string },
+  pattern: Parameters<typeof backWall>[4],
+  fl: FloorKind,
+): { mid: Grid; ground: Grid; mc: SCtx } {
   const mid = layerGrid(c.geo);
   const mc = hazed(c, 0.04);
   backWall(mc, mid, WALL, mc.r(wallR), pattern);
@@ -825,7 +947,8 @@ function palace(c: SCtx): Built {
     mid.rect(x - 4, Math.round(top * 0.5 + WALL * 0.5) - 26, 8, 2, gold.b);
     // between columns: arched window or banner
     const bx = x + 13;
-    if (i % 2 === 0) skyWindow(mc, mid, bx - 4, WALL - 34, 8, 20, mc.r({ d: "#8A6A4A", b: "#B89A6A", l: "#D8BC8A" }), true);
+    if (i % 2 === 0)
+      skyWindow(mc, mid, bx - 4, WALL - 34, 8, 20, mc.r({ d: "#8A6A4A", b: "#B89A6A", l: "#D8BC8A" }), true);
     else {
       const A = { b: mc.k(c.accent), d: mc.k(darken(c.accent, 0.3)), l: mc.k(lighten(c.accent, 0.3)) };
       mid.hline(bx - 6, bx + 5, WALL - 38, gold.d);
@@ -843,7 +966,8 @@ function palace(c: SCtx): Built {
   }
   // carpet runner
   const red = c.r({ d: "#6A1626", b: "#A42A3A", l: "#C8404E" });
-  for (let y = -2; y <= 4; y++) ground.hline(c.geo.x0, c.geo.x1 - 1, y, y === -2 || y === 4 ? c.k(MAT.gold.b) : y === 3 ? red.d : red.b);
+  for (let y = -2; y <= 4; y++)
+    ground.hline(c.geo.x0, c.geo.x1 - 1, y, y === -2 || y === 4 ? c.k(MAT.gold.b) : y === 3 ? red.d : red.b);
   const glow = layerGrid(c.geo);
   for (const [x, y] of torches) glowDisc(glow, x, y - 2, c.night ? 7 : 5);
   return {
@@ -869,11 +993,18 @@ function office(c: SCtx): Built {
       skyWindow(mc, mid, x - 10, WALL - 38, 20, 22, frame);
       // skyline inside the window: flat-topped blocks
       const sil = cid(c.time === "day" ? "#7A8CA8" : c.time === "sunset" ? "#4A2E4A" : "#1E2440");
-      for (let k = 1; k < 20; ) {
+      for (let k = 1; k < 20;) {
         const bw = 3 + Math.floor(hash01(x + k, 1, 3) * 3);
         const h = 4 + Math.round(hash01(x + k, 0, 3) * 9);
         for (let i = 0; i < bw && k + i < 20; i++)
-          for (let j = 0; j < h; j++) mid.set(x - 10 + k + i, WALL - 17 - j, c.time !== "day" && i % 2 === 1 && j % 2 === 1 && hash01(k + i, j, 2) > 0.45 ? cid(LIGHT.on) : sil);
+          for (let j = 0; j < h; j++)
+            mid.set(
+              x - 10 + k + i,
+              WALL - 17 - j,
+              c.time !== "day" && i % 2 === 1 && j % 2 === 1 && hash01(k + i, j, 2) > 0.45
+                ? cid(LIGHT.on)
+                : sil,
+            );
         k += bw + (hash01(x + k, 2, 3) > 0.6 ? 1 : 0);
       }
       mid.vline(x, WALL - 38, WALL - 17, frame.b);
@@ -882,14 +1013,17 @@ function office(c: SCtx): Built {
       mid.rect(x - 9, WALL - 34, 18, 13, frame.d);
       mid.rect(x - 8, WALL - 33, 16, 11, mc.k("#F6F8FA"));
       const hs = [3, 5, 4, 8];
-      hs.forEach((h, k) => mid.rect(x - 6 + k * 3, WALL - 23 - h, 2, h, mc.k(k === 3 ? c.accent : "#5A8AE0")));
+      hs.forEach((h, k) =>
+        mid.rect(x - 6 + k * 3, WALL - 23 - h, 2, h, mc.k(k === 3 ? c.accent : "#5A8AE0")),
+      );
       // plant
       mid.rect(x + 12, WALL - 6, 4, 4, mc.k("#B85A3A"));
       bush(mc, mid, x + 14, WALL - 6, 7, mc.r(MAT.green));
     }
   });
   // ceiling lights
-  for (let x = c.geo.x0; x < c.geo.x1; x += 18) mid.rect(x, top - 1, 8, 1, c.lit(c.night ? "#FFF6D8" : "#F4F8FF"));
+  for (let x = c.geo.x0; x < c.geo.x1; x += 18)
+    mid.rect(x, top - 1, 8, 1, c.lit(c.night ? "#FFF6D8" : "#F4F8FF"));
   // clock
   const cx = Math.round(c.geo.fx1 * 0.5);
   mid.ellipse(cx - 3, WALL - 46, 6, 6, mc.k("#F6F8FA"));
@@ -901,7 +1035,13 @@ function office(c: SCtx): Built {
     anim: (t) => {
       const g = layerGrid(c.geo);
       const a = (t / 600) * Math.PI * 2;
-      g.line(cx, WALL - 43, cx + Math.round(Math.sin(a) * 2), WALL - 43 - Math.round(Math.cos(a) * 2), cid("#2A2232"));
+      g.line(
+        cx,
+        WALL - 43,
+        cx + Math.round(Math.sin(a) * 2),
+        WALL - 43 - Math.round(Math.cos(a) * 2),
+        cid("#2A2232"),
+      );
       return { mid: g };
     },
   };
@@ -911,7 +1051,8 @@ function classroom(c: SCtx): Built {
   const { mid, ground, mc } = interior(c, { d: "#C8B48A", b: "#E8DAB8", l: "#F6ECD4" }, "plain", "planks");
   // wooden wainscot
   const wood = mc.r(MAT.wood);
-  for (let y = WALL - 10; y < WALL - 2; y++) mid.hline(c.geo.x0, c.geo.x1 - 1, y, y === WALL - 10 ? wood.l : (y % 2 === 0 ? wood.b : wood.b));
+  for (let y = WALL - 10; y < WALL - 2; y++)
+    mid.hline(c.geo.x0, c.geo.x1 - 1, y, y === WALL - 10 ? wood.l : y % 2 === 0 ? wood.b : wood.b);
   for (let x = c.geo.x0; x < c.geo.x1; x += 8) mid.vline(x, WALL - 9, WALL - 3, wood.d);
   const chalk = mc.k("#F2F4EE");
   spots(c, 46, "cl", 0).forEach((x, i) => {
@@ -920,7 +1061,8 @@ function classroom(c: SCtx): Built {
       const bw = 34;
       mid.rect(x - bw / 2 - 1, WALL - 40, bw + 2, 24, wood.d);
       mid.rect(x - bw / 2, WALL - 39, bw, 22, mc.k("#2E5A44"));
-      for (let y = WALL - 39; y < WALL - 17; y++) for (let k = 0; k < bw; k++) if (hash01(k, y, 9) > 0.96) mid.set(x - bw / 2 + k, y, mc.k("#3E6A52"));
+      for (let y = WALL - 39; y < WALL - 17; y++)
+        for (let k = 0; k < bw; k++) if (hash01(k, y, 9) > 0.96) mid.set(x - bw / 2 + k, y, mc.k("#3E6A52"));
       // doodles: a triangle, a + sign, wavy line
       mid.line(x - 13, WALL - 22, x - 8, WALL - 32, chalk);
       mid.line(x - 8, WALL - 32, x - 3, WALL - 22, chalk);
@@ -929,7 +1071,8 @@ function classroom(c: SCtx): Built {
       mid.vline(x + 3, WALL - 32, WALL - 28, chalk);
       mid.hline(x + 8, x + 12, WALL - 31, chalk);
       mid.hline(x + 8, x + 12, WALL - 29, chalk);
-      for (let k = 0; k < 12; k++) mid.set(x + 1 + k, WALL - 24 + Math.round(Math.sin(k * 0.8) * 1.5), mc.k(lighten(c.accent, 0.4)));
+      for (let k = 0; k < 12; k++)
+        mid.set(x + 1 + k, WALL - 24 + Math.round(Math.sin(k * 0.8) * 1.5), mc.k(lighten(c.accent, 0.4)));
       mid.rect(x - bw / 2, WALL - 17, bw, 1, wood.l);
     } else {
       skyWindow(mc, mid, x - 6, WALL - 38, 12, 18, wood);
@@ -938,7 +1081,14 @@ function classroom(c: SCtx): Built {
       mid.rect(sx, WALL - 26, 10, 18, wood.d);
       for (let sh = 0; sh < 3; sh++) {
         const y = WALL - 25 + sh * 6;
-        for (let k = 0; k < 8; k++) mid.rect(sx + 1 + k, y, 1, 5, mc.k(["#C8383E", "#3A64C4", "#2F9A4C", "#E2A23A", "#7440AE"][(k + sh * 2) % 5]!));
+        for (let k = 0; k < 8; k++)
+          mid.rect(
+            sx + 1 + k,
+            y,
+            1,
+            5,
+            mc.k(["#C8383E", "#3A64C4", "#2F9A4C", "#E2A23A", "#7440AE"][(k + sh * 2) % 5]!),
+          );
         mid.hline(sx, sx + 9, y + 5, wood.l);
       }
     }
@@ -953,7 +1103,13 @@ function classroom(c: SCtx): Built {
     anim: (t) => {
       const g = layerGrid(c.geo);
       const a = (t / 600) * Math.PI * 2;
-      g.line(cx, WALL - 45, cx + Math.round(Math.sin(a) * 2), WALL - 45 - Math.round(Math.cos(a) * 2), cid("#2A2232"));
+      g.line(
+        cx,
+        WALL - 45,
+        cx + Math.round(Math.sin(a) * 2),
+        WALL - 45 - Math.round(Math.cos(a) * 2),
+        cid("#2A2232"),
+      );
       g.set(cx, WALL - 46, cid("#C8303A"));
       return { mid: g };
     },
@@ -984,7 +1140,8 @@ function lab(c: SCtx): Built {
       // wall screen with a graph
       mid.rect(x - 9, WALL - 36, 18, 12, mc.k("#2A2A34"));
       mid.rect(x - 8, WALL - 35, 16, 10, c.lit("#14304A"));
-      for (let k = 0; k < 16; k++) mid.set(x - 8 + k, WALL - 30 + Math.round(Math.sin(k * 0.7) * 3), c.lit("#6AE8C8"));
+      for (let k = 0; k < 16; k++)
+        mid.set(x - 8 + k, WALL - 30 + Math.round(Math.sin(k * 0.7) * 3), c.lit("#6AE8C8"));
       // machine with lights
       mid.rect(x - 7, WALL - 18, 14, 14, steel.b);
       mid.vline(x + 6, WALL - 18, WALL - 5, steel.d);
@@ -1004,7 +1161,13 @@ function lab(c: SCtx): Built {
         const k = (t + i * 3) % 9;
         if (k < 6) g.set(x + (i % 2), y - Math.floor(k / 2), c.lit(lighten(col, 0.5)));
       });
-      lights.forEach(([x, y], i) => g.set(x, y, c.lit(((t >> 2) + i) % 3 === 0 ? "#FF5A5A" : ((t >> 2) + i) % 3 === 1 ? "#6CFF8A" : "#FFD84A")));
+      lights.forEach(([x, y], i) =>
+        g.set(
+          x,
+          y,
+          c.lit(((t >> 2) + i) % 3 === 0 ? "#FF5A5A" : ((t >> 2) + i) % 3 === 1 ? "#6CFF8A" : "#FFD84A"),
+        ),
+      );
       return { mid: g };
     },
   };
@@ -1051,7 +1214,9 @@ function factory(c: SCtx): Built {
   for (let x = c.geo.x0; x < c.geo.x1; x += 6) mid.ellipse(x, belt + 2, 3, 3, pipe.b);
   for (let x = c.geo.x0; x < c.geo.x1; x += 12) mid.vline(x, belt + 3, WALL - 3, pipe.d);
   // hazard stripes on the floor edge
-  for (let x = c.geo.x0; x < c.geo.x1; x++) for (let y = WALL + 1; y <= WALL + 2; y++) ground.set(x, y, c.k(Math.floor((x + y) / 2) % 2 ? "#F2C230" : "#2A2A34"));
+  for (let x = c.geo.x0; x < c.geo.x1; x++)
+    for (let y = WALL + 1; y <= WALL + 2; y++)
+      ground.set(x, y, c.k(Math.floor((x + y) / 2) % 2 ? "#F2C230" : "#2A2A34"));
   const glow = layerGrid(c.geo);
   if (c.time !== "day") for (const x of lampsAt) glowDisc(glow, x, top + 18, 7);
   const gc = mc.k("#9AA4B4");
@@ -1065,7 +1230,9 @@ function factory(c: SCtx): Built {
     depth: { mid: 0.75 },
     anim: (t) => {
       const g = layerGrid(c.geo);
-      gears.forEach(([x, y, r], i) => gear(g, x, y, r, (i % 2 ? -1 : 1) * t * (0.12 * (7 / r)) * 0.5, gc, gd));
+      gears.forEach(([x, y, r], i) =>
+        gear(g, x, y, r, (i % 2 ? -1 : 1) * t * (0.12 * (7 / r)) * 0.5, gc, gd),
+      );
       for (const x of lampsAt) g.rect(x - 2, top + 17, 5, 1, c.lit(c.time === "day" ? "#F4F8FF" : LIGHT.on));
       const span = c.geo.x1 - c.geo.x0;
       for (let b = c.geo.x0; b < c.geo.x1; b += 20) {
@@ -1086,7 +1253,11 @@ function home(c: SCtx): Built {
   spots(c, 40, "hm", 0).forEach((x, i) => {
     if (i % 2 === 0) {
       skyWindow(mc, mid, x - 8, WALL - 36, 16, 16, mc.r({ d: "#D8D0C8", b: "#F4F0EA", l: "#FFFFFF" }));
-      const cur = mc.r({ d: darken(c.accent, 0.35), b: mix(c.accent, "#F4E6D0", 0.3), l: mix(c.accent, "#FFFFFF", 0.5) });
+      const cur = mc.r({
+        d: darken(c.accent, 0.35),
+        b: mix(c.accent, "#F4E6D0", 0.3),
+        l: mix(c.accent, "#FFFFFF", 0.5),
+      });
       for (let j = 0; j < 22; j++) {
         mid.rect(x - 12, WALL - 40 + j, 3, 1, j % 3 === 0 ? cur.d : cur.b);
         mid.rect(x + 9, WALL - 40 + j, 3, 1, j % 3 === 0 ? cur.d : cur.b);
@@ -1113,11 +1284,22 @@ function home(c: SCtx): Built {
     }
   });
   for (const [x, y] of lamps) {
-    for (let j = 0; j < 4; j++) mid.hline(x - 2 - Math.floor(j / 2), x + 2 + Math.floor(j / 2), y + j, c.time === "day" ? mc.k("#F4E6C8") : c.lit(LIGHT.on));
+    for (let j = 0; j < 4; j++)
+      mid.hline(
+        x - 2 - Math.floor(j / 2),
+        x + 2 + Math.floor(j / 2),
+        y + j,
+        c.time === "day" ? mc.k("#F4E6C8") : c.lit(LIGHT.on),
+      );
   }
   // rug
-  const rug = c.r({ d: darken(c.accent, 0.45), b: mix(c.accent, "#8A3A3A", 0.5), l: mix(c.accent, "#F4E6D0", 0.4) });
-  for (let y = -1; y <= 4; y++) ground.hline(c.geo.x0, c.geo.x1 - 1, y, y === -1 || y === 4 ? rug.l : (y % 2 === 0 ? rug.b : rug.d));
+  const rug = c.r({
+    d: darken(c.accent, 0.45),
+    b: mix(c.accent, "#8A3A3A", 0.5),
+    l: mix(c.accent, "#F4E6D0", 0.4),
+  });
+  for (let y = -1; y <= 4; y++)
+    ground.hline(c.geo.x0, c.geo.x1 - 1, y, y === -1 || y === 4 ? rug.l : y % 2 === 0 ? rug.b : rug.d);
   const glow = layerGrid(c.geo);
   if (c.time !== "day") for (const [x, y] of lamps) glowDisc(glow, x, y + 3, 8);
   return { sky: blankSky(c), mid, ground, glow: c.time !== "day" ? glow : undefined, depth: { mid: 0.75 } };

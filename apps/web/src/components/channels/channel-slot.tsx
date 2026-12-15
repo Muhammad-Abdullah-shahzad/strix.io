@@ -90,43 +90,48 @@ export function ChannelSlot({
   return (
     <article
       id={`${formKey}-slot`}
+      data-editing={editing || !shown}
       aria-labelledby={editing ? undefined : headingId}
-      aria-label={editing ? (shown ? `Editing ${shown.name}` : "New channel") : undefined}
+      aria-label={editing ? (shown ? `Editing ${shown.name}` : "New channel preset") : undefined}
       className={cn(
-        "relative isolate scroll-mt-10 overflow-hidden rounded-[26px] bg-card shadow-card ring-1 ring-border transition-shadow duration-300",
-        editing && "ember-edge shadow-lift",
+        "relative isolate scroll-mt-10 overflow-hidden rounded-[24px] bg-card shadow-card ring-1 ring-border transition-shadow duration-300",
+        editing ? "shadow-lift" : "hover:shadow-lift",
       )}
     >
-      {/* A soft wash of the channel's colour from the left edge: a tint, never a fill. */}
-      <motion.span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[75%]"
-        initial={false}
-        animate={{ color: glow, opacity: editing ? 0.07 : 0.12 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-        style={{ background: "radial-gradient(55% 130% at 0% 50%, currentColor, transparent 72%)" }}
-      />
-      <motion.span
-        aria-hidden
-        className="pointer-events-none absolute top-8 bottom-8 left-0 w-[3px] rounded-r-full"
-        initial={false}
-        animate={{ backgroundColor: glow }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-      />
-      {/* The channel's world, faint on the right, like a banner image. */}
-      <AnimatePresence>
-        {still && (
-          <motion.img
-            key={still}
-            src={still}
-            alt=""
+      {/* The cover: the channel's look, washed in its colour, with its first letter on top. */}
+      <AnimatePresence initial={false}>
+        {shown && !editing && (
+          <motion.div
+            key="cover"
             aria-hidden
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.13 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[42%] object-cover object-[50%_18%] sepia-[.55] [mask-image:linear-gradient(90deg,transparent,#000_70%)]"
-          />
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 96 }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden"
+          >
+            {still && (
+              <img src={still} alt="" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+            )}
+            <span
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(100deg, ${glow} 0%, ${glow}cc 35%, ${glow}33 100%)` }}
+            />
+          </motion.div>
+        )}
+        {shown && !editing && (
+          <motion.span
+            key="mark"
+            aria-hidden
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="display absolute top-[68px] left-6 z-10 grid size-14 place-items-center rounded-[16px] bg-card text-[24px] shadow-card ring-4 ring-card"
+            style={{ color: glow }}
+          >
+            {shown.name.trim().charAt(0).toUpperCase() || "C"}
+          </motion.span>
         )}
       </AnimatePresence>
 

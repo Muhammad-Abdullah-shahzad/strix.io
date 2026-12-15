@@ -31,7 +31,10 @@ export const users = sqliteTable("users", {
   /** An OnboardingStep (packages/shared/src/plans.ts); "start" (the old default) reads as "welcome". */
   onboardingStep: text("onboarding_step").notNull().default("start"),
   /** OnboardingAnswers as JSON. */
-  onboardingJson: text("onboarding_json", { mode: "json" }).$type<Record<string, unknown>>().notNull().default(sql`'{}'`),
+  onboardingJson: text("onboarding_json", { mode: "json" })
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default(sql`'{}'`),
   owner: integer("owner", { mode: "boolean" }).notNull().default(false),
   referredBy: text("referred_by"),
 });
@@ -93,7 +96,9 @@ export const verifications = sqliteTable(
 
 export const channelProfiles = sqliteTable("channel_profiles", {
   id: text("id").primaryKey(),
-  userId: text("user_id").notNull().references(() => users.id),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
   name: text("name").notNull(),
   niche: text("niche"),
   audience: text("audience"),
@@ -102,7 +107,10 @@ export const channelProfiles = sqliteTable("channel_profiles", {
   voiceJson: text("voice_json", { mode: "json" }),
   brandKitJson: text("brand_kit_json", { mode: "json" }),
   defaultStyle: text("default_style").notNull().default("kinetic-explainer"),
-  bannedTopics: text("banned_topics", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  bannedTopics: text("banned_topics", { mode: "json" })
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'`),
   youtubeChannelId: text("youtube_channel_id"),
   createdAt: text("created_at").notNull().default(now),
 });
@@ -111,7 +119,9 @@ export const projects = sqliteTable(
   "projects",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull().references(() => users.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
     channelProfileId: text("channel_profile_id").references(() => channelProfiles.id),
     title: text("title").notNull(),
     createdAt: text("created_at").notNull().default(now),
@@ -123,7 +133,9 @@ export const videos = sqliteTable(
   "videos",
   {
     id: text("id").primaryKey(),
-    projectId: text("project_id").notNull().references(() => projects.id),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id),
     inputJson: text("input_json", { mode: "json" }).notNull(),
     status: text("status").notNull().default("draft"),
     format: text("format").notNull(),
@@ -151,7 +163,9 @@ export const jobs = sqliteTable(
   "jobs",
   {
     id: text("id").primaryKey(),
-    videoId: text("video_id").notNull().references(() => videos.id),
+    videoId: text("video_id")
+      .notNull()
+      .references(() => videos.id),
     /** generate | regen-scene */
     kind: text("kind").notNull().default("generate"),
     paramsJson: text("params_json", { mode: "json" }),
@@ -171,7 +185,9 @@ export const jobSteps = sqliteTable(
   "job_steps",
   {
     id: text("id").primaryKey(),
-    jobId: text("job_id").notNull().references(() => jobs.id),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id),
     step: text("step").notNull(),
     /** running | succeeded | cached | failed */
     status: text("status").notNull(),
@@ -191,7 +207,9 @@ export const scenes = sqliteTable(
   "scenes",
   {
     id: text("id").primaryKey(),
-    videoId: text("video_id").notNull().references(() => videos.id),
+    videoId: text("video_id")
+      .notNull()
+      .references(() => videos.id),
     idx: integer("idx").notNull(),
     narration: text("narration").notNull(),
     startMs: integer("start_ms"),
@@ -206,7 +224,9 @@ export const scenes = sqliteTable(
 
 export const creditsLedger = sqliteTable("credits_ledger", {
   id: text("id").primaryKey(),
-  userId: text("user_id").notNull().references(() => users.id),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
   delta: integer("delta").notNull(),
   reason: text("reason").notNull(),
   videoId: text("video_id").references(() => videos.id),
@@ -252,7 +272,9 @@ export const events = sqliteTable(
 
 export const videoMetrics = sqliteTable("video_metrics", {
   id: text("id").primaryKey(),
-  videoId: text("video_id").notNull().references(() => videos.id),
+  videoId: text("video_id")
+    .notNull()
+    .references(() => videos.id),
   date: text("date").notNull(),
   views: integer("views").notNull().default(0),
   avgViewPct: real("avg_view_pct"),
@@ -345,7 +367,11 @@ export const publishes = sqliteTable(
     updatedAt: text("updated_at").notNull().default(now),
     finishedAt: text("finished_at"),
   },
-  (t) => [index("publishes_video_idx").on(t.videoId, t.createdAt), index("publishes_user_idx").on(t.userId), index("publishes_status_idx").on(t.status)],
+  (t) => [
+    index("publishes_video_idx").on(t.videoId, t.createdAt),
+    index("publishes_user_idx").on(t.userId),
+    index("publishes_status_idx").on(t.status),
+  ],
 );
 
 /* ---------- Content calendar (docs/decisions/phase-5.md §9; contract: packages/shared/src/calendar.ts) ---------- */
@@ -403,5 +429,8 @@ export const calendarEntries = sqliteTable(
     createdAt: text("created_at").notNull().default(now),
     updatedAt: text("updated_at").notNull().default(now),
   },
-  (t) => [index("calendar_entries_user_date_idx").on(t.userId, t.date), index("calendar_entries_status_idx").on(t.status)],
+  (t) => [
+    index("calendar_entries_user_date_idx").on(t.userId, t.date),
+    index("calendar_entries_status_idx").on(t.status),
+  ],
 );

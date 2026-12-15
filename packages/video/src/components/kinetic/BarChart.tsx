@@ -37,14 +37,28 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
   const maxAbs = Math.max(1e-9, ...bars.map((b) => Math.abs(b.value)));
   const explicit = bars.findIndex((b) => b.highlight);
   const hiSet = new Set(
-    explicit >= 0 ? bars.map((b, i) => (b.highlight ? i : -1)).filter((i) => i >= 0) : [bars.reduce((best, b, i) => (Math.abs(b.value) > Math.abs(bars[best]?.value ?? -Infinity) ? i : best), 0)],
+    explicit >= 0
+      ? bars.map((b, i) => (b.highlight ? i : -1)).filter((i) => i >= 0)
+      : [
+          bars.reduce(
+            (best, b, i) => (Math.abs(b.value) > Math.abs(bars[best]?.value ?? -Infinity) ? i : best),
+            0,
+          ),
+        ],
   );
   const decimals = Math.max(...bars.map((b) => autoDecimals(b.value)));
   const valueText = (v: number) => withUnit(formatNumber(v, decimals), unit);
 
   const titleType = displayType(theme);
   const titleFit = title
-    ? fitText({ text: title, type: titleType, maxWidth: box.width, maxHeight: Math.min(160 * u, box.height * 0.18), maxFontSize: 84 * u, maxLines: 2 })
+    ? fitText({
+        text: title,
+        type: titleType,
+        maxWidth: box.width,
+        maxHeight: Math.min(160 * u, box.height * 0.18),
+        maxFontSize: 84 * u,
+        maxLines: 2,
+      })
     : null;
   const titleH = titleFit ? titleFit.height + 40 * u : 0;
   const areaH = box.height - titleH;
@@ -54,7 +68,10 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
   const grow = (i: number) => springAt(frame, fps, growAt(i), "soft");
 
   const labelType = bodyType(theme, 600, { lineHeight: 1.15 });
-  const valueType = displayType(theme, { lineHeight: 1, letterSpacingEm: theme.fontDisplay === "Anton" ? 0.01 : -0.02 });
+  const valueType = displayType(theme, {
+    lineHeight: 1,
+    letterSpacingEm: theme.fontDisplay === "Anton" ? 0.01 : -0.02,
+  });
   const shimmer = ((frame / fps) % 2.4) / 2.4;
 
   const fillStyle = (i: number, vertical: boolean): React.CSSProperties => {
@@ -86,21 +103,72 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
   if (columns) {
     const colW = box.width / n;
     const barW = Math.min(170 * u, colW * 0.58);
-    const labelFits0 = bars.map((b) => fitText({ text: b.label, type: labelType, maxWidth: colW - 20 * u, maxHeight: 84 * u, maxFontSize: 34 * u, maxLines: 2 }));
+    const labelFits0 = bars.map((b) =>
+      fitText({
+        text: b.label,
+        type: labelType,
+        maxWidth: colW - 20 * u,
+        maxHeight: 84 * u,
+        maxFontSize: 34 * u,
+        maxLines: 2,
+      }),
+    );
     const lSize = Math.min(...labelFits0.map((f) => f.fontSize));
-    const labelFits = bars.map((b) => fitText({ text: b.label, type: labelType, maxWidth: colW - 20 * u, maxHeight: 84 * u, maxFontSize: lSize, maxLines: 2 }));
+    const labelFits = bars.map((b) =>
+      fitText({
+        text: b.label,
+        type: labelType,
+        maxWidth: colW - 20 * u,
+        maxHeight: 84 * u,
+        maxFontSize: lSize,
+        maxLines: 2,
+      }),
+    );
     const labelH = Math.max(...labelFits.map((f) => f.height));
-    const vSize = Math.min(64 * u, ...bars.map((b) => ((colW - 16 * u) * 100) / Math.max(1, measureLine(valueText(b.value), valueType, 100))));
+    const vSize = Math.min(
+      64 * u,
+      ...bars.map(
+        (b) => ((colW - 16 * u) * 100) / Math.max(1, measureLine(valueText(b.value), valueType, 100)),
+      ),
+    );
     const valueH = vSize * 1.1;
     const baseY = titleH + areaH - labelH - 24 * u;
     const maxBarH = baseY - titleH - valueH - 20 * u;
     return (
       <BoxFrame box={box}>
-        {titleFit ? <FittedText fit={titleFit} type={titleType} color={theme.text} wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })} /> : null}
+        {titleFit ? (
+          <FittedText
+            fit={titleFit}
+            type={titleType}
+            color={theme.text}
+            wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })}
+          />
+        ) : null}
         {[0.25, 0.5, 0.75, 1].map((g) => (
-          <div key={g} style={{ position: "absolute", left: 0, right: 0, top: baseY - maxBarH * g, height: 1.5 * u, background: alpha(theme.text, 0.06), opacity: fadeIn(frame, 0, 10) }} />
+          <div
+            key={g}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: baseY - maxBarH * g,
+              height: 1.5 * u,
+              background: alpha(theme.text, 0.06),
+              opacity: fadeIn(frame, 0, 10),
+            }}
+          />
         ))}
-        <div style={{ position: "absolute", left: 0, right: 0, top: baseY, height: 3 * u, borderRadius: 3 * u, background: alpha(theme.text, 0.22) }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: baseY,
+            height: 3 * u,
+            borderRadius: 3 * u,
+            background: alpha(theme.text, 0.22),
+          }}
+        />
         {bars.map((b, i) => {
           const g = grow(i);
           const h = Math.max(6 * u, (Math.abs(b.value) / maxAbs) * maxBarH * g);
@@ -109,7 +177,18 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
           const lf = labelFits[i];
           return (
             <React.Fragment key={i}>
-              <div style={{ position: "absolute", left: cx - barW / 2, top: baseY - h, width: barW, height: h, borderRadius: `${18 * u}px ${18 * u}px ${4 * u}px ${4 * u}px`, ...fillStyle(i, true), opacity: fadeIn(frame, growAt(i), 4) }}>
+              <div
+                style={{
+                  position: "absolute",
+                  left: cx - barW / 2,
+                  top: baseY - h,
+                  width: barW,
+                  height: h,
+                  borderRadius: `${18 * u}px ${18 * u}px ${4 * u}px ${4 * u}px`,
+                  ...fillStyle(i, true),
+                  opacity: fadeIn(frame, growAt(i), 4),
+                }}
+              >
                 {hot ? shine(true) : null}
               </div>
               <div
@@ -132,7 +211,15 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
                 {valueText(b.value * g)}
               </div>
               {lf ? (
-                <div style={{ position: "absolute", left: cx - colW / 2, width: colW, top: baseY + 18 * u, opacity: fadeIn(frame, growAt(i), 8) }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    left: cx - colW / 2,
+                    width: colW,
+                    top: baseY + 18 * u,
+                    opacity: fadeIn(frame, growAt(i), 8),
+                  }}
+                >
                   <FittedText fit={lf} type={labelType} color={hot ? theme.text : theme.textMuted} />
                 </div>
               ) : null}
@@ -150,26 +237,64 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
   const lineH = rowH - barH - 12 * u;
   const riding = variant === 1;
   const vSize = Math.min(lineH * 0.9, (riding ? 44 : 52) * u);
-  const valueW = riding ? Math.max(...bars.map((b) => measureLine(valueText(b.value), valueType, vSize))) + 24 * u : 0;
+  const valueW = riding
+    ? Math.max(...bars.map((b) => measureLine(valueText(b.value), valueType, vSize))) + 24 * u
+    : 0;
   const trackW = box.width - valueW;
-  const labelMaxW = riding ? box.width : box.width - Math.max(...bars.map((b) => measureLine(valueText(b.value), valueType, vSize))) - 32 * u;
-  const labelFits0 = bars.map((b) => fitText({ text: b.label, type: labelType, maxWidth: labelMaxW, maxHeight: lineH, maxFontSize: 38 * u, maxLines: 1 }));
+  const labelMaxW = riding
+    ? box.width
+    : box.width - Math.max(...bars.map((b) => measureLine(valueText(b.value), valueType, vSize))) - 32 * u;
+  const labelFits0 = bars.map((b) =>
+    fitText({
+      text: b.label,
+      type: labelType,
+      maxWidth: labelMaxW,
+      maxHeight: lineH,
+      maxFontSize: 38 * u,
+      maxLines: 1,
+    }),
+  );
   const lSize = Math.min(...labelFits0.map((f) => f.fontSize));
   const blockH = rowH * n + rowGap * (n - 1);
   const top = titleH + (areaH - blockH) / 2;
 
   return (
     <BoxFrame box={box}>
-      {titleFit ? <FittedText fit={titleFit} type={titleType} color={theme.text} wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })} /> : null}
+      {titleFit ? (
+        <FittedText
+          fit={titleFit}
+          type={titleType}
+          color={theme.text}
+          wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })}
+        />
+      ) : null}
       {[0.25, 0.5, 0.75, 1].map((g) => (
-        <div key={g} style={{ position: "absolute", top: top - 10 * u, height: blockH + 20 * u, left: trackW * g, width: 1.5 * u, background: alpha(theme.text, 0.05), opacity: fadeIn(frame, 0, 10) }} />
+        <div
+          key={g}
+          style={{
+            position: "absolute",
+            top: top - 10 * u,
+            height: blockH + 20 * u,
+            left: trackW * g,
+            width: 1.5 * u,
+            background: alpha(theme.text, 0.05),
+            opacity: fadeIn(frame, 0, 10),
+          }}
+        />
       ))}
       {bars.map((b, i) => {
         const g = grow(i);
         const y = top + i * (rowH + rowGap);
         const w = Math.max(barH, (Math.abs(b.value) / maxAbs) * trackW * g);
         const hot = hiSet.has(i);
-        const lf = fitText({ text: b.label, type: labelType, maxWidth: labelMaxW, maxHeight: lineH, maxFontSize: lSize, maxLines: 1 });
+        const lf = fitText({
+          text: b.label,
+          type: labelType,
+          maxWidth: labelMaxW,
+          maxHeight: lineH,
+          maxFontSize: lSize,
+          maxLines: 1,
+        });
         const k = fadeIn(frame, growAt(i), 6);
         const valueEl = (
           <span
@@ -188,12 +313,41 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
           </span>
         );
         return (
-          <div key={i} style={{ position: "absolute", left: 0, top: y, width: box.width, height: rowH, opacity: k, transform: `translateX(${(1 - k) * -30 * u}px)` }}>
-            <div style={{ height: lineH, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: y,
+              width: box.width,
+              height: rowH,
+              opacity: k,
+              transform: `translateX(${(1 - k) * -30 * u}px)`,
+            }}
+          >
+            <div
+              style={{
+                height: lineH,
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+              }}
+            >
               <FittedText fit={lf} type={labelType} color={hot ? theme.text : theme.textMuted} align="left" />
               {riding ? null : valueEl}
             </div>
-            <div style={{ position: "absolute", left: 0, bottom: 0, width: trackW, height: barH, borderRadius: barH / 2, background: alpha(theme.text, 0.07), boxShadow: `inset 0 0 0 ${1 * u}px ${alpha(theme.text, 0.05)}` }} />
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                bottom: 0,
+                width: trackW,
+                height: barH,
+                borderRadius: barH / 2,
+                background: alpha(theme.text, 0.07),
+                boxShadow: `inset 0 0 0 ${1 * u}px ${alpha(theme.text, 0.05)}`,
+              }}
+            />
             <div
               style={{
                 position: "absolute",
@@ -209,7 +363,18 @@ export const BarChart: React.FC<KineticSceneProps<"BarChart">> = ({
               {hot ? shine(false) : null}
             </div>
             {riding ? (
-              <div style={{ position: "absolute", left: w + 14 * u, bottom: (barH - vSize) / 2, height: vSize, display: "flex", alignItems: "center" }}>{valueEl}</div>
+              <div
+                style={{
+                  position: "absolute",
+                  left: w + 14 * u,
+                  bottom: (barH - vSize) / 2,
+                  height: vSize,
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {valueEl}
+              </div>
             ) : null}
           </div>
         );

@@ -31,9 +31,19 @@ export const OVERLAY_COMPONENTS: ReadonlySet<KineticComponent> = new Set<Kinetic
   "MapPin",
 ]);
 
-export type StoryScene = Pick<ScenePlanItem, "id" | "narration" | "visual" | "sfx" | "visualPrompt" | "onScreenText">;
+export type StoryScene = Pick<
+  ScenePlanItem,
+  "id" | "narration" | "visual" | "sfx" | "visualPrompt" | "onScreenText"
+>;
 
-export const CAMERAS = ["static", "zoom-in", "zoom-out", "pan-left", "pan-right", "focus"] as const satisfies readonly Stage["camera"][];
+export const CAMERAS = [
+  "static",
+  "zoom-in",
+  "zoom-out",
+  "pan-left",
+  "pan-right",
+  "focus",
+] as const satisfies readonly Stage["camera"][];
 
 export const MIRROR: Record<StagePosition, StagePosition> = {
   left: "right",
@@ -62,24 +72,314 @@ export function keywordHits(words: readonly string[], keys: readonly string[]): 
 }
 
 const SET_KEYWORDS: ReadonlyArray<readonly [CartoonSet, readonly string[]]> = [
-  ["palace", ["emperor*", "empress", "king", "kings", "queen*", "throne*", "palace*", "court", "royal*", "crown*", "pharaoh*", "sultan*", "tsar*", "prince*", "monarch*", "dynast*", "reign*", "ruler*"]],
-  ["battlefield", ["war", "wars", "battle*", "army", "armies", "soldier*", "legion*", "fight*", "siege*", "invad*", "barbarian*", "troop*", "warrior*", "conquer*", "attack*", "sword*", "frontier*", "enem*"]],
-  ["market", ["price*", "trade*", "trading", "merchant*", "market*", "buy*", "sell*", "sold", "coin*", "money", "silver", "tax*", "inflation", "bazaar*", "shop*", "cheap*", "wealth*", "goods"]],
-  ["harbor", ["port", "ports", "harbor*", "harbour*", "fleet*", "navy", "dock*", "cargo", "export*", "import*"]],
-  ["ocean", ["ocean*", "sea", "seas", "swim*", "whale*", "octopus*", "fish*", "wave", "waves", "pacific", "atlantic", "island*", "sail*", "voyag*", "canoe*", "boat*", "ship", "ships", "navigat*", "coral*", "shark*"]],
-  ["lab", ["experiment*", "scientist*", "lab", "labs", "laborator*", "chemi*", "atom*", "molecul*", "dna", "cell", "cells", "gene*", "virus*", "bacteri*", "blood", "research*", "discover*", "invent*", "physic*", "biolog*", "medicin*", "vaccine*", "mold", "mould"]],
-  ["space", ["space", "planet*", "galax*", "orbit*", "moon", "rocket*", "astronaut*", "mars", "jupiter", "universe", "cosmos", "nasa", "satellite*", "star", "stars"]],
-  ["classroom", ["school*", "student*", "teacher*", "learn*", "lesson*", "exam*", "class", "classes", "classroom*", "homework", "universit*", "professor*"]],
-  ["office", ["company", "companies", "business*", "office*", "boss*", "ceo", "startup*", "meeting*", "job", "jobs", "salar*", "bank*", "invest*", "profit*", "employ*", "manager*", "official*", "ministry", "hotel*", "deal", "contract*"]],
-  ["factory", ["factor*", "industr*", "machine*", "steam", "production", "produc*", "manufactur*", "worker*", "coal", "assembl*", "scrap"]],
-  ["modern-city", ["city", "cities", "today", "modern", "street*", "car", "cars", "traffic", "smartphone*", "phone*", "internet", "app", "apps", "downtown", "skyscraper*", "tower", "paris", "london", "york"]],
-  ["countryside", ["farm*", "field*", "crop*", "wheat", "harvest*", "grain*", "cattle", "plough*", "plow*", "rural", "emu", "emus"]],
+  [
+    "palace",
+    [
+      "emperor*",
+      "empress",
+      "king",
+      "kings",
+      "queen*",
+      "throne*",
+      "palace*",
+      "court",
+      "royal*",
+      "crown*",
+      "pharaoh*",
+      "sultan*",
+      "tsar*",
+      "prince*",
+      "monarch*",
+      "dynast*",
+      "reign*",
+      "ruler*",
+    ],
+  ],
+  [
+    "battlefield",
+    [
+      "war",
+      "wars",
+      "battle*",
+      "army",
+      "armies",
+      "soldier*",
+      "legion*",
+      "fight*",
+      "siege*",
+      "invad*",
+      "barbarian*",
+      "troop*",
+      "warrior*",
+      "conquer*",
+      "attack*",
+      "sword*",
+      "frontier*",
+      "enem*",
+    ],
+  ],
+  [
+    "market",
+    [
+      "price*",
+      "trade*",
+      "trading",
+      "merchant*",
+      "market*",
+      "buy*",
+      "sell*",
+      "sold",
+      "coin*",
+      "money",
+      "silver",
+      "tax*",
+      "inflation",
+      "bazaar*",
+      "shop*",
+      "cheap*",
+      "wealth*",
+      "goods",
+    ],
+  ],
+  [
+    "harbor",
+    ["port", "ports", "harbor*", "harbour*", "fleet*", "navy", "dock*", "cargo", "export*", "import*"],
+  ],
+  [
+    "ocean",
+    [
+      "ocean*",
+      "sea",
+      "seas",
+      "swim*",
+      "whale*",
+      "octopus*",
+      "fish*",
+      "wave",
+      "waves",
+      "pacific",
+      "atlantic",
+      "island*",
+      "sail*",
+      "voyag*",
+      "canoe*",
+      "boat*",
+      "ship",
+      "ships",
+      "navigat*",
+      "coral*",
+      "shark*",
+    ],
+  ],
+  [
+    "lab",
+    [
+      "experiment*",
+      "scientist*",
+      "lab",
+      "labs",
+      "laborator*",
+      "chemi*",
+      "atom*",
+      "molecul*",
+      "dna",
+      "cell",
+      "cells",
+      "gene*",
+      "virus*",
+      "bacteri*",
+      "blood",
+      "research*",
+      "discover*",
+      "invent*",
+      "physic*",
+      "biolog*",
+      "medicin*",
+      "vaccine*",
+      "mold",
+      "mould",
+    ],
+  ],
+  [
+    "space",
+    [
+      "space",
+      "planet*",
+      "galax*",
+      "orbit*",
+      "moon",
+      "rocket*",
+      "astronaut*",
+      "mars",
+      "jupiter",
+      "universe",
+      "cosmos",
+      "nasa",
+      "satellite*",
+      "star",
+      "stars",
+    ],
+  ],
+  [
+    "classroom",
+    [
+      "school*",
+      "student*",
+      "teacher*",
+      "learn*",
+      "lesson*",
+      "exam*",
+      "class",
+      "classes",
+      "classroom*",
+      "homework",
+      "universit*",
+      "professor*",
+    ],
+  ],
+  [
+    "office",
+    [
+      "company",
+      "companies",
+      "business*",
+      "office*",
+      "boss*",
+      "ceo",
+      "startup*",
+      "meeting*",
+      "job",
+      "jobs",
+      "salar*",
+      "bank*",
+      "invest*",
+      "profit*",
+      "employ*",
+      "manager*",
+      "official*",
+      "ministry",
+      "hotel*",
+      "deal",
+      "contract*",
+    ],
+  ],
+  [
+    "factory",
+    [
+      "factor*",
+      "industr*",
+      "machine*",
+      "steam",
+      "production",
+      "produc*",
+      "manufactur*",
+      "worker*",
+      "coal",
+      "assembl*",
+      "scrap",
+    ],
+  ],
+  [
+    "modern-city",
+    [
+      "city",
+      "cities",
+      "today",
+      "modern",
+      "street*",
+      "car",
+      "cars",
+      "traffic",
+      "smartphone*",
+      "phone*",
+      "internet",
+      "app",
+      "apps",
+      "downtown",
+      "skyscraper*",
+      "tower",
+      "paris",
+      "london",
+      "york",
+    ],
+  ],
+  [
+    "countryside",
+    [
+      "farm*",
+      "field*",
+      "crop*",
+      "wheat",
+      "harvest*",
+      "grain*",
+      "cattle",
+      "plough*",
+      "plow*",
+      "rural",
+      "emu",
+      "emus",
+    ],
+  ],
   ["village", ["village*", "peasant*", "tribe*", "hut", "huts", "townsfolk", "neighbo*", "town"]],
-  ["forest", ["forest*", "tree", "trees", "wood", "woods", "jungle*", "wild", "hunt*", "wolf", "wolves", "bear", "bears"]],
+  [
+    "forest",
+    [
+      "forest*",
+      "tree",
+      "trees",
+      "wood",
+      "woods",
+      "jungle*",
+      "wild",
+      "hunt*",
+      "wolf",
+      "wolves",
+      "bear",
+      "bears",
+    ],
+  ],
   ["mountains", ["mountain*", "alps", "climb*", "peak*", "snow*", "himalaya*", "volcano*", "cliff*"]],
   ["desert", ["desert*", "sand*", "egypt*", "pyramid*", "camel*", "sahara", "dune*", "drought*", "nile"]],
-  ["ancient-city", ["rome", "roman*", "athens", "greek*", "greece", "ancient", "senate*", "forum", "temple*", "empire*", "republic*", "citizen*", "colosseum"]],
-  ["home", ["home*", "house", "houses", "kitchen*", "sleep*", "bed", "dinner*", "family", "families", "child*", "mother*", "father*", "kid", "kids", "parent*", "wife", "husband"]],
+  [
+    "ancient-city",
+    [
+      "rome",
+      "roman*",
+      "athens",
+      "greek*",
+      "greece",
+      "ancient",
+      "senate*",
+      "forum",
+      "temple*",
+      "empire*",
+      "republic*",
+      "citizen*",
+      "colosseum",
+    ],
+  ],
+  [
+    "home",
+    [
+      "home*",
+      "house",
+      "houses",
+      "kitchen*",
+      "sleep*",
+      "bed",
+      "dinner*",
+      "family",
+      "families",
+      "child*",
+      "mother*",
+      "father*",
+      "kid",
+      "kids",
+      "parent*",
+      "wife",
+      "husband",
+    ],
+  ],
 ];
 
 /** Set scores for a text: narration counts double, the visual's wording once. */
@@ -116,11 +416,89 @@ type Era = "ancient" | "medieval" | "egypt" | "science" | "space" | "business" |
 const ERA_KEYWORDS: ReadonlyArray<readonly [Era, readonly string[]]> = [
   ["space", ["space", "planet*", "rocket*", "astronaut*", "nasa", "orbit*", "galax*", "mars", "moon"]],
   ["egypt", ["egypt*", "pharaoh*", "pyramid*", "nile", "cleopatra"]],
-  ["ancient", ["rome", "roman*", "caesar", "augustus", "athens", "athenian*", "greek*", "greece", "sparta*", "legion*", "senate", "gladiator*", "empire", "emperor*", "denarius"]],
-  ["medieval", ["medieval", "knight*", "castle*", "viking*", "crusade*", "plague", "feudal", "peasant*", "monk*", "king", "queen"]],
+  [
+    "ancient",
+    [
+      "rome",
+      "roman*",
+      "caesar",
+      "augustus",
+      "athens",
+      "athenian*",
+      "greek*",
+      "greece",
+      "sparta*",
+      "legion*",
+      "senate",
+      "gladiator*",
+      "empire",
+      "emperor*",
+      "denarius",
+    ],
+  ],
+  [
+    "medieval",
+    [
+      "medieval",
+      "knight*",
+      "castle*",
+      "viking*",
+      "crusade*",
+      "plague",
+      "feudal",
+      "peasant*",
+      "monk*",
+      "king",
+      "queen",
+    ],
+  ],
   ["sea", ["navigat*", "canoe*", "sail*", "voyag*", "pacific", "island*", "pirate*", "sailor*"]],
-  ["science", ["scien*", "lab", "laborator*", "experiment*", "atom*", "dna", "cell", "cells", "molecul*", "chemi*", "biolog*", "physic*", "octopus*", "blood", "brain*", "virus*", "bacteri*", "evolution", "penicillin", "medicin*"]],
-  ["business", ["company", "companies", "startup*", "econom*", "bank*", "stock*", "invest*", "profit*", "ceo", "brand*", "business*", "dollar*", "con", "scam*", "fraud*", "swindl*"]],
+  [
+    "science",
+    [
+      "scien*",
+      "lab",
+      "laborator*",
+      "experiment*",
+      "atom*",
+      "dna",
+      "cell",
+      "cells",
+      "molecul*",
+      "chemi*",
+      "biolog*",
+      "physic*",
+      "octopus*",
+      "blood",
+      "brain*",
+      "virus*",
+      "bacteri*",
+      "evolution",
+      "penicillin",
+      "medicin*",
+    ],
+  ],
+  [
+    "business",
+    [
+      "company",
+      "companies",
+      "startup*",
+      "econom*",
+      "bank*",
+      "stock*",
+      "invest*",
+      "profit*",
+      "ceo",
+      "brand*",
+      "business*",
+      "dollar*",
+      "con",
+      "scam*",
+      "fraud*",
+      "swindl*",
+    ],
+  ],
 ];
 
 type Look = Omit<CastMember, "id" | "kind">;
@@ -131,36 +509,164 @@ const look = (name: string, l: Partial<Look>): Look => {
 
 const ERA_CAST: Record<Era, readonly [Look, Look]> = {
   ancient: [
-    look("The storyteller", { build: "average", skin: "tan", hair: "short", hairColor: "gray", outfit: "toga", outfitColor: "white", headwear: "laurel", facialHair: "beard", accessory: "sash" }),
-    look("A soldier", { build: "broad", skin: "brown", hair: "short", hairColor: "black", outfit: "armor", outfitColor: "red", headwear: "helmet", facialHair: "stubble" }),
+    look("The storyteller", {
+      build: "average",
+      skin: "tan",
+      hair: "short",
+      hairColor: "gray",
+      outfit: "toga",
+      outfitColor: "white",
+      headwear: "laurel",
+      facialHair: "beard",
+      accessory: "sash",
+    }),
+    look("A soldier", {
+      build: "broad",
+      skin: "brown",
+      hair: "short",
+      hairColor: "black",
+      outfit: "armor",
+      outfitColor: "red",
+      headwear: "helmet",
+      facialHair: "stubble",
+    }),
   ],
   medieval: [
-    look("The storyteller", { build: "average", skin: "fair", hair: "long", hairColor: "brown", outfit: "robe", outfitColor: "purple", headwear: "hood", facialHair: "beard" }),
-    look("A peasant", { build: "slim", skin: "tan", hair: "curly", hairColor: "red", outfit: "peasant", outfitColor: "brown", headwear: "none" }),
+    look("The storyteller", {
+      build: "average",
+      skin: "fair",
+      hair: "long",
+      hairColor: "brown",
+      outfit: "robe",
+      outfitColor: "purple",
+      headwear: "hood",
+      facialHair: "beard",
+    }),
+    look("A peasant", {
+      build: "slim",
+      skin: "tan",
+      hair: "curly",
+      hairColor: "red",
+      outfit: "peasant",
+      outfitColor: "brown",
+      headwear: "none",
+    }),
   ],
   egypt: [
-    look("The storyteller", { build: "average", skin: "brown", hair: "short", hairColor: "black", outfit: "robe", outfitColor: "white", headwear: "headscarf", accessory: "necklace" }),
-    look("A worker", { build: "broad", skin: "brown", hair: "bald", hairColor: "black", outfit: "tunic", outfitColor: "gold" }),
+    look("The storyteller", {
+      build: "average",
+      skin: "brown",
+      hair: "short",
+      hairColor: "black",
+      outfit: "robe",
+      outfitColor: "white",
+      headwear: "headscarf",
+      accessory: "necklace",
+    }),
+    look("A worker", {
+      build: "broad",
+      skin: "brown",
+      hair: "bald",
+      hairColor: "black",
+      outfit: "tunic",
+      outfitColor: "gold",
+    }),
   ],
   science: [
-    look("The scientist", { build: "average", skin: "fair", hair: "bun", hairColor: "brown", outfit: "lab-coat", outfitColor: "white", accessory: "glasses" }),
-    look("A curious friend", { build: "slim", skin: "brown", hair: "curly", hairColor: "black", outfit: "casual", outfitColor: "orange" }),
+    look("The scientist", {
+      build: "average",
+      skin: "fair",
+      hair: "bun",
+      hairColor: "brown",
+      outfit: "lab-coat",
+      outfitColor: "white",
+      accessory: "glasses",
+    }),
+    look("A curious friend", {
+      build: "slim",
+      skin: "brown",
+      hair: "curly",
+      hairColor: "black",
+      outfit: "casual",
+      outfitColor: "orange",
+    }),
   ],
   space: [
-    look("The astronaut", { build: "average", skin: "tan", hair: "short", hairColor: "brown", outfit: "spacesuit", outfitColor: "white", headwear: "space-helmet" }),
-    look("Mission control", { build: "slim", skin: "dark", hair: "braids", hairColor: "black", outfit: "lab-coat", outfitColor: "white", accessory: "glasses" }),
+    look("The astronaut", {
+      build: "average",
+      skin: "tan",
+      hair: "short",
+      hairColor: "brown",
+      outfit: "spacesuit",
+      outfitColor: "white",
+      headwear: "space-helmet",
+    }),
+    look("Mission control", {
+      build: "slim",
+      skin: "dark",
+      hair: "braids",
+      hairColor: "black",
+      outfit: "lab-coat",
+      outfitColor: "white",
+      accessory: "glasses",
+    }),
   ],
   business: [
-    look("The narrator", { build: "average", skin: "tan", hair: "short", hairColor: "black", outfit: "suit", outfitColor: "gray", accessory: "glasses" }),
-    look("A customer", { build: "average", skin: "fair", hair: "ponytail", hairColor: "blonde", outfit: "casual", outfitColor: "teal" }),
+    look("The narrator", {
+      build: "average",
+      skin: "tan",
+      hair: "short",
+      hairColor: "black",
+      outfit: "suit",
+      outfitColor: "gray",
+      accessory: "glasses",
+    }),
+    look("A customer", {
+      build: "average",
+      skin: "fair",
+      hair: "ponytail",
+      hairColor: "blonde",
+      outfit: "casual",
+      outfitColor: "teal",
+    }),
   ],
   sea: [
-    look("The navigator", { build: "broad", skin: "brown", hair: "long", hairColor: "black", outfit: "tunic", outfitColor: "teal", accessory: "necklace" }),
-    look("A young sailor", { build: "slim", skin: "brown", hair: "curly", hairColor: "black", outfit: "tunic", outfitColor: "orange" }),
+    look("The navigator", {
+      build: "broad",
+      skin: "brown",
+      hair: "long",
+      hairColor: "black",
+      outfit: "tunic",
+      outfitColor: "teal",
+      accessory: "necklace",
+    }),
+    look("A young sailor", {
+      build: "slim",
+      skin: "brown",
+      hair: "curly",
+      hairColor: "black",
+      outfit: "tunic",
+      outfitColor: "orange",
+    }),
   ],
   modern: [
-    look("The narrator", { build: "average", skin: "tan", hair: "short", hairColor: "brown", outfit: "casual", outfitColor: "blue", accessory: "glasses" }),
-    look("A friend", { build: "slim", skin: "brown", hair: "ponytail", hairColor: "black", outfit: "casual", outfitColor: "orange" }),
+    look("The narrator", {
+      build: "average",
+      skin: "tan",
+      hair: "short",
+      hairColor: "brown",
+      outfit: "casual",
+      outfitColor: "blue",
+      accessory: "glasses",
+    }),
+    look("A friend", {
+      build: "slim",
+      skin: "brown",
+      hair: "ponytail",
+      hairColor: "black",
+      outfit: "casual",
+      outfitColor: "orange",
+    }),
   ],
 };
 
@@ -177,7 +683,12 @@ function eraOf(topic: string, narration: string): Era {
 }
 
 /** The owl host as a cast member (the narrator of a cartoon-story video with `--host owl`). */
-export const OWL_NARRATOR: CastMember = CastMemberSchema.parse({ id: "c1", name: "The owl (narrator)", kind: "owl", outfitColor: "brown" });
+export const OWL_NARRATOR: CastMember = CastMemberSchema.parse({
+  id: "c1",
+  name: "The owl (narrator)",
+  kind: "owl",
+  outfitColor: "brown",
+});
 
 /** A two-person cast dressed for the topic's era (plus the owl narrator in front when asked). */
 export function autoCast(topic: string, narration: string, host: "owl" | "none" = "none"): CastMember[] {
@@ -198,19 +709,117 @@ interface Mood {
 }
 
 const MOOD_KEYWORDS: ReadonlyArray<readonly [readonly string[], Omit<Mood, "fromWords">]> = [
-  [["money", "coin*", "silver", "gold", "pay", "pays", "paying", "price*", "tax*", "wealth*", "cost*", "cheap*", "cash", "bribe*", "dollar*", "franc*"], { action: "count-money", expression: "smug", holding: "coin" }],
-  [["war", "wars", "battle*", "fight*", "army", "armies", "soldier*", "legion*", "sword*", "attack*", "invad*", "barbarian*", "siege*", "troop*"], { action: "fight", expression: "angry", holding: "sword" }],
-  [["revolt*", "riot*", "protest*", "rebel*", "furious", "angry", "anger", "unpaid", "betray*"], { action: "angry", expression: "angry" }],
-  [["fell", "fall", "falls", "collaps*", "lost", "lose", "loses", "broke", "broken", "died", "death", "dead", "ruin*", "weak*", "declin*", "poor", "humiliat*", "fail*"], { action: "sad", expression: "sad" }],
-  [["won", "win", "wins", "victor*", "success*", "triumph*", "celebrat*", "rose", "rise", "rises", "richer", "best", "saved"], { action: "cheer", expression: "happy" }],
-  [["explod*", "crash*", "suddenly", "shock*", "barely", "astonish*", "incredib*", "unbelievab*"], { action: "shocked", expression: "surprised" }],
-  [["arriv*", "came", "comes", "enter*", "walked", "march*", "travel*", "journey*", "returned", "back"], { action: "walk-in", expression: "smug" }],
-  [["left", "leave*", "gone", "remov*", "fled", "flee*", "escap*", "abandon*", "depart*", "vanish*"], { action: "walk-out", expression: "neutral" }],
+  [
+    [
+      "money",
+      "coin*",
+      "silver",
+      "gold",
+      "pay",
+      "pays",
+      "paying",
+      "price*",
+      "tax*",
+      "wealth*",
+      "cost*",
+      "cheap*",
+      "cash",
+      "bribe*",
+      "dollar*",
+      "franc*",
+    ],
+    { action: "count-money", expression: "smug", holding: "coin" },
+  ],
+  [
+    [
+      "war",
+      "wars",
+      "battle*",
+      "fight*",
+      "army",
+      "armies",
+      "soldier*",
+      "legion*",
+      "sword*",
+      "attack*",
+      "invad*",
+      "barbarian*",
+      "siege*",
+      "troop*",
+    ],
+    { action: "fight", expression: "angry", holding: "sword" },
+  ],
+  [
+    ["revolt*", "riot*", "protest*", "rebel*", "furious", "angry", "anger", "unpaid", "betray*"],
+    { action: "angry", expression: "angry" },
+  ],
+  [
+    [
+      "fell",
+      "fall",
+      "falls",
+      "collaps*",
+      "lost",
+      "lose",
+      "loses",
+      "broke",
+      "broken",
+      "died",
+      "death",
+      "dead",
+      "ruin*",
+      "weak*",
+      "declin*",
+      "poor",
+      "humiliat*",
+      "fail*",
+    ],
+    { action: "sad", expression: "sad" },
+  ],
+  [
+    [
+      "won",
+      "win",
+      "wins",
+      "victor*",
+      "success*",
+      "triumph*",
+      "celebrat*",
+      "rose",
+      "rise",
+      "rises",
+      "richer",
+      "best",
+      "saved",
+    ],
+    { action: "cheer", expression: "happy" },
+  ],
+  [
+    ["explod*", "crash*", "suddenly", "shock*", "barely", "astonish*", "incredib*", "unbelievab*"],
+    { action: "shocked", expression: "surprised" },
+  ],
+  [
+    ["arriv*", "came", "comes", "enter*", "walked", "march*", "travel*", "journey*", "returned", "back"],
+    { action: "walk-in", expression: "smug" },
+  ],
+  [
+    ["left", "leave*", "gone", "remov*", "fled", "flee*", "escap*", "abandon*", "depart*", "vanish*"],
+    { action: "walk-out", expression: "neutral" },
+  ],
   [["run", "runs", "ran", "running", "race*", "rush*", "chase*"], { action: "run", expression: "worried" }],
-  [["give", "gave", "gives", "handed", "offer*", "gift*", "paid", "deliver*"], { action: "give", expression: "happy", holding: "money-bag" }],
-  [["bow*", "obey*", "loyal*", "kneel*", "serve*", "honou*", "honor*"], { action: "bow", expression: "neutral" }],
+  [
+    ["give", "gave", "gives", "handed", "offer*", "gift*", "paid", "deliver*"],
+    { action: "give", expression: "happy", holding: "money-bag" },
+  ],
+  [
+    ["bow*", "obey*", "loyal*", "kneel*", "serve*", "honou*", "honor*"],
+    { action: "bow", expression: "neutral" },
+  ],
   [["wait*", "sat", "sit", "sits", "rest*"], { action: "sit", expression: "neutral" }],
-  [["why", "how", "wonder*", "myster*", "secret*", "question*", "suspicious", "doubt*"], { action: "think", expression: "worried" }],
+  [
+    ["why", "how", "wonder*", "myster*", "secret*", "question*", "suspicious", "doubt*"],
+    { action: "think", expression: "worried" },
+  ],
 ];
 
 const COMPONENT_MOOD: Record<KineticComponent, Omit<Mood, "fromWords">> = {
@@ -237,7 +846,8 @@ export function moodFor(scene: StoryScene): Mood {
     if (n > bestHits) [best, bestHits] = [mood, n];
   }
   if (best) return { ...best, fromWords: true };
-  if (scene.narration.trim().endsWith("?")) return { action: "think", expression: "worried", fromWords: true };
+  if (scene.narration.trim().endsWith("?"))
+    return { action: "think", expression: "worried", fromWords: true };
   if (scene.sfx === "hit") return { action: "shocked", expression: "surprised", fromWords: false };
   return { ...COMPONENT_MOOD[scene.visual.component], fromWords: false };
 }
@@ -251,7 +861,10 @@ const PROP_KEYWORDS: ReadonlyArray<readonly [readonly string[], SceneProp]> = [
   [["emperor*", "king", "kings", "queen*", "throne*", "crown*", "reign*"], "throne"],
   [["army", "armies", "soldier*", "legion*", "war", "battle*", "border*", "frontier*"], "shield"],
   [["book*", "study", "studied", "history", "learn*"], "books"],
-  [["scroll*", "law", "laws", "letter*", "record*", "document*", "paper*", "newspaper*", "contract*"], "scroll"],
+  [
+    ["scroll*", "law", "laws", "letter*", "record*", "document*", "paper*", "newspaper*", "contract*"],
+    "scroll",
+  ],
   [["map", "maps", "split", "region*", "territor*", "east", "west", "halves"], "map"],
   [["world", "global*", "globe", "countr*"], "globe"],
   [["year", "years", "centur*", "decade*", "clock*", "hour*", "time", "month*"], "hourglass"],
@@ -286,14 +899,26 @@ function autoProps(scene: StoryScene, taken: ReadonlySet<StagePosition>, max: nu
     kind,
     position: free[i]!,
     size: kind === "coin-pile" || kind === "hourglass" || kind === "lightbulb" ? "small" : "medium",
-    motion: kind === "coin-pile" ? "fall" : i === 0 && scene.sfx === "pop" ? "pop" : kind === "chart-board" ? "grow" : "none",
+    motion:
+      kind === "coin-pile"
+        ? "fall"
+        : i === 0 && scene.sfx === "pop"
+          ? "pop"
+          : kind === "chart-board"
+            ? "grow"
+            : "none",
     count: kind === "coin-pile" ? 3 : kind === "column" || kind === "tree" ? 2 : 1,
   }));
 }
 
 /* ---------- Stages ---------- */
 
-const actor = (cast: string, position: StagePosition, mood: Omit<Mood, "fromWords">, speaking: boolean): StageActor => ({
+const actor = (
+  cast: string,
+  position: StagePosition,
+  mood: Omit<Mood, "fromWords">,
+  speaking: boolean,
+): StageActor => ({
   cast,
   position,
   action: mood.action,
@@ -337,7 +962,12 @@ function pickTime(scene: StoryScene, set: CartoonSet, c: AutoStageContext): Time
   return c.prev && c.prev.set === set ? c.prev.time : "day";
 }
 
-function pickCamera(scene: StoryScene, actors: StageActor[], overlay: boolean, c: AutoStageContext): Stage["camera"] {
+function pickCamera(
+  scene: StoryScene,
+  actors: StageActor[],
+  overlay: boolean,
+  c: AutoStageContext,
+): Stage["camera"] {
   const last = c.index === c.count - 1;
   let cam: Stage["camera"];
   if (c.index === 0) cam = "zoom-in";
@@ -365,24 +995,53 @@ export function autoStage(scene: StoryScene, c: AutoStageContext): Stage {
 
   if (last || comp === "Outro") {
     const ids = [narrator, ...others].slice(0, 3);
-    const spots: StagePosition[][] = [["center"], ["center-left", "center-right"], ["left", "center", "right"]];
-    actors = ids.map((id, i) => ({ ...actor(id, spots[ids.length - 1]![i]!, { action: "wave", expression: "happy" }, id === narrator), facing: "front" as const }));
+    const spots: StagePosition[][] = [
+      ["center"],
+      ["center-left", "center-right"],
+      ["left", "center", "right"],
+    ];
+    actors = ids.map((id, i) => ({
+      ...actor(id, spots[ids.length - 1]![i]!, { action: "wave", expression: "happy" }, id === narrator),
+      facing: "front" as const,
+    }));
   } else if (c.index === 0) {
     actors = [actor(narrator, "center-left", { action: "point", expression: "smug" }, true)];
-    if (other) actors.push(actor(other, "center-right", mood.fromWords ? mood : { action: "shocked", expression: "surprised" }, false));
+    if (other)
+      actors.push(
+        actor(
+          other,
+          "center-right",
+          mood.fromWords ? mood : { action: "shocked", expression: "surprised" },
+          false,
+        ),
+      );
   } else if (overlay) {
     actors = [actor(narrator, "left", COMPONENT_MOOD[comp], true)];
-    if (comp === "Comparison" && other) actors.push(actor(other, "right", { action: "shrug", expression: "worried" }, false));
-    else if (comp === "BigNumber" && other) actors.push(actor(other, "right", { action: "shocked", expression: "surprised" }, false));
+    if (comp === "Comparison" && other)
+      actors.push(actor(other, "right", { action: "shrug", expression: "worried" }, false));
+    else if (comp === "BigNumber" && other)
+      actors.push(actor(other, "right", { action: "shocked", expression: "surprised" }, false));
   } else if (comp === "QuoteCard" && other) {
-    actors = [actor(other, "center-right", { action: "talk", expression: "neutral" }, true), actor(narrator, "center-left", { action: "nod", expression: "neutral" }, false)];
+    actors = [
+      actor(other, "center-right", { action: "talk", expression: "neutral" }, true),
+      actor(narrator, "center-left", { action: "nod", expression: "neutral" }, false),
+    ];
   } else if (mood.fromWords && other) {
     // A story beat: the second character acts it out, alone or watched by the narrator.
     actors =
       c.index % 2 === 1
         ? [actor(other, "center", mood, false)]
-        : [actor(narrator, "center-left", { action: question ? "think" : "explain", expression: "neutral" }, true), actor(other, "center-right", mood, false)];
-    if (third && c.index % 3 === 0 && actors.length === 1) actors.push(actor(third, "left", { action: "nod", expression: mood.expression }, false));
+        : [
+            actor(
+              narrator,
+              "center-left",
+              { action: question ? "think" : "explain", expression: "neutral" },
+              true,
+            ),
+            actor(other, "center-right", mood, false),
+          ];
+    if (third && c.index % 3 === 0 && actors.length === 1)
+      actors.push(actor(third, "left", { action: "nod", expression: mood.expression }, false));
   } else {
     actors = [actor(narrator, "center", mood.fromWords ? mood : COMPONENT_MOOD[comp], true)];
   }
@@ -406,13 +1065,20 @@ export function autoStage(scene: StoryScene, c: AutoStageContext): Stage {
 }
 
 /** A whole storyboard from rules: a 2-person cast for the topic's era, one stage per scene. */
-export function autoStoryboard(scenes: readonly StoryScene[], opts: { topic: string; host?: "owl" | "none" }): Storyboard {
+export function autoStoryboard(
+  scenes: readonly StoryScene[],
+  opts: { topic: string; host?: "owl" | "none" },
+): Storyboard {
   const cast = autoCast(opts.topic, scenes.map((s) => s.narration).join(" "), opts.host ?? "none");
-  const topicSet = setForText(opts.topic) ?? setForText(scenes.map((s) => s.narration).join(" ")) ?? "modern-city";
+  const topicSet =
+    setForText(opts.topic) ?? setForText(scenes.map((s) => s.narration).join(" ")) ?? "modern-city";
   const out: Storyboard["scenes"] = [];
   scenes.forEach((scene, index) => {
     const prev = out[index - 1]?.stage ?? null;
-    out.push({ id: scene.id, stage: autoStage(scene, { index, count: scenes.length, cast, prev, topicSet }) });
+    out.push({
+      id: scene.id,
+      stage: autoStage(scene, { index, count: scenes.length, cast, prev, topicSet }),
+    });
   });
   return { cast, scenes: out };
 }
@@ -468,7 +1134,14 @@ const ALT_EXPRESSION: Record<Expression, Expression> = {
   smug: "happy",
 };
 
-const VARIANT_CAMERAS: readonly Stage["camera"][] = ["zoom-in", "pan-right", "zoom-out", "pan-left", "focus", "static"];
+const VARIANT_CAMERAS: readonly Stage["camera"][] = [
+  "zoom-in",
+  "pan-right",
+  "zoom-out",
+  "pan-left",
+  "focus",
+  "static",
+];
 
 /**
  * A clearly different staging of the same scene, deterministic per attempt: the actors swap sides and
@@ -483,7 +1156,8 @@ export function stageVariant(stage: Stage, cast: readonly CastMember[], attempt:
       })
     : [actor(castRoles(cast).narrator, "center", { action: "explain", expression: "happy" }, true)];
   // A lone actor at centre would stay put: move it to one side.
-  if (actors.length === 1 && actors[0]!.position === "center") actors[0]!.position = attempt % 2 ? "center-left" : "center-right";
+  if (actors.length === 1 && actors[0]!.position === "center")
+    actors[0]!.position = attempt % 2 ? "center-left" : "center-right";
   const taken = new Set(actors.map((a) => a.position));
   const props = stage.props
     .map((p) => ({ ...p, position: MIRROR[p.position] }))

@@ -1,6 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Composition, Still, useCurrentFrame, useVideoConfig } from "remotion";
-import { HANDHELD_PROPS, SCENE_PROPS, THEMES, type HandheldProp, type SceneProp, type Theme, type TimeOfDay } from "@strix/shared";
+import {
+  HANDHELD_PROPS,
+  SCENE_PROPS,
+  THEMES,
+  type HandheldProp,
+  type SceneProp,
+  type Theme,
+  type TimeOfDay,
+} from "@strix/shared";
 import { CHARACTER_HEIGHT } from "../types";
 import { HELD_HAND_BEHIND, HeldProp, PROP_LAYER, PROP_SIZE, PropArt } from "./index";
 import { INK } from "./paint";
@@ -88,9 +96,28 @@ const SceneSheet: React.FC<{ time: TimeOfDay }> = ({ time }) => {
               {r.items.map((it, i) => (
                 <g key={i}>
                   <g transform={`translate(${margin + it.x * s} ${gy}) scale(${s})`}>
-                    {it.kind === "person" ? <Person night={time === "night"} /> : <PropArt kind={it.kind} frame={frame + 20} fps={fps} seed={7 + i} theme={THEME} time={time} />}
+                    {it.kind === "person" ? (
+                      <Person night={time === "night"} />
+                    ) : (
+                      <PropArt
+                        kind={it.kind}
+                        frame={frame + 20}
+                        fps={fps}
+                        seed={7 + i}
+                        theme={THEME}
+                        time={time}
+                      />
+                    )}
                   </g>
-                  <text x={margin + it.x * s} y={gy + labelPx + 2} fontSize={labelPx * 0.8} fontFamily={LABEL_FONT} fontWeight={600} textAnchor="middle" fill={bg.text}>
+                  <text
+                    x={margin + it.x * s}
+                    y={gy + labelPx + 2}
+                    fontSize={labelPx * 0.8}
+                    fontFamily={LABEL_FONT}
+                    fontWeight={600}
+                    textAnchor="middle"
+                    fill={bg.text}
+                  >
                     {it.kind === "person" ? "person 400" : it.kind}
                   </text>
                 </g>
@@ -106,7 +133,13 @@ const SceneSheet: React.FC<{ time: TimeOfDay }> = ({ time }) => {
 /** A simple skin-tone fist + forearm around the grip point (0,0). */
 const Hand: React.FC<{ part: "arm" | "fist" }> = ({ part }) =>
   part === "arm" ? (
-    <path d="M -12,10 L -18,74 Q 0,82 18,74 L 12,10 Z" fill="#D9A27E" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path
+      d="M -12,10 L -18,74 Q 0,82 18,74 L 12,10 Z"
+      fill="#D9A27E"
+      stroke={INK}
+      strokeWidth={4}
+      strokeLinejoin="round"
+    />
   ) : (
     <g>
       <rect x={-15} y={-15} width={30} height={30} rx={11} fill="#E8B58F" stroke={INK} strokeWidth={4} />
@@ -140,7 +173,15 @@ const HeldSheet: React.FC = () => {
                   <HeldProp kind={k} frame={frame + 20} fps={fps} seed={i + 3} theme={THEME} />
                   {behind ? null : <Hand part="fist" />}
                 </g>
-                <text x={cx} y={gy + 150} fontSize={26} fontFamily={LABEL_FONT} fontWeight={600} textAnchor="middle" fill={BG.day.text}>
+                <text
+                  x={cx}
+                  y={gy + 150}
+                  fontSize={26}
+                  fontFamily={LABEL_FONT}
+                  fontWeight={600}
+                  textAnchor="middle"
+                  fill={BG.day.text}
+                >
                   {k}
                 </text>
               </g>
@@ -153,7 +194,23 @@ const HeldSheet: React.FC = () => {
 };
 
 /** Animated props, each fitted to a cell (not to scale). */
-const MOTION: SceneProp[] = ["fire", "torch", "flag", "rocket", "clock", "hourglass", "lightbulb", "computer", "planet", "wheat", "tree", "house", "test-tubes", "globe", "map"];
+const MOTION: SceneProp[] = [
+  "fire",
+  "torch",
+  "flag",
+  "rocket",
+  "clock",
+  "hourglass",
+  "lightbulb",
+  "computer",
+  "planet",
+  "wheat",
+  "tree",
+  "house",
+  "test-tubes",
+  "globe",
+  "map",
+];
 
 const MotionSheet: React.FC<{ time: TimeOfDay }> = ({ time }) => {
   const { width, height, fps } = useVideoConfig();
@@ -173,11 +230,26 @@ const MotionSheet: React.FC<{ time: TimeOfDay }> = ({ time }) => {
           const s = Math.min((cw - 40) / (sz.width * 1.3), (ch - 70) / (sz.height * 1.3));
           return (
             <g key={k}>
-              <line x1={cx - cw / 2 + 12} x2={cx + cw / 2 - 12} y1={gy} y2={gy} stroke={bg.line} strokeWidth={2} />
+              <line
+                x1={cx - cw / 2 + 12}
+                x2={cx + cw / 2 - 12}
+                y1={gy}
+                y2={gy}
+                stroke={bg.line}
+                strokeWidth={2}
+              />
               <g transform={`translate(${cx} ${gy}) scale(${s})`}>
                 <PropArt kind={k} frame={frame} fps={fps} seed={i * 5} theme={THEME} time={time} />
               </g>
-              <text x={cx} y={gy + 24} fontSize={18} fontFamily={LABEL_FONT} fontWeight={600} textAnchor="middle" fill={bg.text}>
+              <text
+                x={cx}
+                y={gy + 24}
+                fontSize={18}
+                fontFamily={LABEL_FONT}
+                fontWeight={600}
+                textAnchor="middle"
+                fill={bg.text}
+              >
                 {k}
               </text>
             </g>
@@ -218,13 +290,23 @@ const ZoomSheet: React.FC = () => {
             </g>
           ) : (
             <g>
-              <rect x={-box.width / 2} y={-box.height} width={box.width} height={box.height} fill="none" stroke={time === "night" ? "#7FD1FF" : "#3A8DDE"} strokeWidth={1.5 / s} strokeDasharray={`${6 / s} ${4 / s}`} />
+              <rect
+                x={-box.width / 2}
+                y={-box.height}
+                width={box.width}
+                height={box.height}
+                fill="none"
+                stroke={time === "night" ? "#7FD1FF" : "#3A8DDE"}
+                strokeWidth={1.5 / s}
+                strokeDasharray={`${6 / s} ${4 / s}`}
+              />
               <PropArt kind={kind as SceneProp} frame={40} fps={fps} seed={1} theme={THEME} time={time} />
             </g>
           )}
         </g>
         <text x={x0 + 20} y={40} fontSize={26} fontFamily={LABEL_FONT} fontWeight={700} fill={bg.text}>
-          {held ? `held: ${kind}` : `${kind} · ${box.width}×${box.height} · ${PROP_LAYER[kind as SceneProp]}`} · {time}
+          {held ? `held: ${kind}` : `${kind} · ${box.width}×${box.height} · ${PROP_LAYER[kind as SceneProp]}`}{" "}
+          · {time}
         </text>
       </g>
     );
@@ -248,7 +330,21 @@ export const PropsPreviews: React.FC = () => (
     <Still id="Cartoon-Props-Sheet-Day" component={DaySheet} width={1920} height={1080} />
     <Still id="Cartoon-Props-Sheet-Night" component={NightSheet} width={1920} height={1080} />
     <Still id="Cartoon-Props-Held" component={HeldSheet} width={1920} height={1080} />
-    <Composition id="Cartoon-Props-Motion" component={MotionDay} width={1920} height={1080} fps={30} durationInFrames={90} />
-    <Composition id="Cartoon-Props-Zoom" component={ZoomSheet} width={1600} height={900} fps={30} durationInFrames={ZOOM.length} />
+    <Composition
+      id="Cartoon-Props-Motion"
+      component={MotionDay}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={90}
+    />
+    <Composition
+      id="Cartoon-Props-Zoom"
+      component={ZoomSheet}
+      width={1600}
+      height={900}
+      fps={30}
+      durationInFrames={ZOOM.length}
+    />
   </>
 );

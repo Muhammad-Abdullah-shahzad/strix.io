@@ -24,7 +24,13 @@ export type HeadAnchor = {
 };
 
 export type BubbleSize = { fit: FitResult; type: TypeSpec; w: number; h: number; padX: number; padY: number };
-export type BubbleGeom = { box: Rect; tip: { x: number; y: number }; base: { x: number; y: number }; edge: "h" | "v"; candidate: number };
+export type BubbleGeom = {
+  box: Rect;
+  tip: { x: number; y: number };
+  base: { x: number; y: number };
+  edge: "h" | "v";
+  candidate: number;
+};
 export type Obstacle = { rect: Rect; weight: number };
 
 /**
@@ -36,13 +42,30 @@ export function bubbleType(theme: Theme, fontFamily: string | null): TypeSpec {
   if (!fontFamily) return displayType(theme, { lineHeight: 1.08 });
   if (isBundledFont(fontFamily)) {
     const info = FONT_INFO[fontFamily];
-    return { fontFamily: fontStack(fontFamily), fontWeight: info.displayWeight, letterSpacingEm: info.displayLetterSpacingEm, lineHeight: 1.08, uppercase: info.displayUppercase };
+    return {
+      fontFamily: fontStack(fontFamily),
+      fontWeight: info.displayWeight,
+      letterSpacingEm: info.displayLetterSpacingEm,
+      lineHeight: 1.08,
+      uppercase: info.displayUppercase,
+    };
   }
-  return { fontFamily: fontStack(fontFamily), fontWeight: 700, letterSpacingEm: 0, lineHeight: 1.08, uppercase: false };
+  return {
+    fontFamily: fontStack(fontFamily),
+    fontWeight: 700,
+    letterSpacingEm: 0,
+    lineHeight: 1.08,
+    uppercase: false,
+  };
 }
 
 /** Fit the bubble text and size the bubble around it. */
-export function measureBubble(text: string, kind: BubbleKind, theme: Theme, opts: { maxWidth: number; maxFontSize: number; u: number; fontFamily: string | null }): BubbleSize {
+export function measureBubble(
+  text: string,
+  kind: BubbleKind,
+  theme: Theme,
+  opts: { maxWidth: number; maxFontSize: number; u: number; fontFamily: string | null },
+): BubbleSize {
   const { u } = opts;
   const type = bubbleType(theme, opts.fontFamily);
   const padX = (kind === "think" ? 40 : 28) * u;
@@ -61,12 +84,20 @@ export function measureBubble(text: string, kind: BubbleKind, theme: Theme, opts
   return { fit, type, w, h, padX, padY };
 }
 
-const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+const overlap = (a: Rect, b: Rect) =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
 const CANDIDATES = 5;
 
 /** Geometry of one placement candidate: 0/1 above (leaning either way), 2/3 beside the head, 4 high above. */
-export function bubbleGeom(c: number, size: BubbleSize, head: HeadAnchor, safe: Rect, tail: number): BubbleGeom & { shift: number } {
+export function bubbleGeom(
+  c: number,
+  size: BubbleSize,
+  head: HeadAnchor,
+  safe: Rect,
+  tail: number,
+): BubbleGeom & { shift: number } {
   const { w, h } = size;
   const lean = c === 1 || c === 3 ? -head.lean : head.lean;
   let x: number;
@@ -106,17 +137,29 @@ export function bubbleGeom(c: number, size: BubbleSize, head: HeadAnchor, safe: 
 }
 
 /** Pick the candidate that keeps the bubble inside the safe area and off the obstacles (others' bubbles, faces, the card). */
-export function chooseBubble(size: BubbleSize, head: HeadAnchor, safe: Rect, tail: number, obstacles: readonly Obstacle[]): BubbleGeom {
+export function chooseBubble(
+  size: BubbleSize,
+  head: HeadAnchor,
+  safe: Rect,
+  tail: number,
+  obstacles: readonly Obstacle[],
+): BubbleGeom {
   let best: (BubbleGeom & { shift: number }) | null = null;
   let bestScore = Infinity;
   for (let c = 0; c < CANDIDATES; c++) {
     const g = bubbleGeom(c, size, head, safe, tail);
     const area = size.w * size.h;
-    let score = c * 0.06 + g.shift / Math.max(1, size.h) * 0.25;
+    let score = c * 0.06 + (g.shift / Math.max(1, size.h)) * 0.25;
     for (const o of obstacles) score += (overlap(g.box, o.rect) / area) * o.weight;
     const tailLen = Math.hypot(g.base.x - g.tip.x, g.base.y - g.tip.y);
     if (tailLen > tail * 3.2) score += (tailLen / (tail * 3.2) - 1) * 0.6;
-    if (g.tip.x > g.box.x && g.tip.x < g.box.x + g.box.width && g.tip.y > g.box.y && g.tip.y < g.box.y + g.box.height) score += 3;
+    if (
+      g.tip.x > g.box.x &&
+      g.tip.x < g.box.x + g.box.width &&
+      g.tip.y > g.box.y &&
+      g.tip.y < g.box.y + g.box.height
+    )
+      score += 3;
     if (score < bestScore) {
       bestScore = score;
       best = g;
@@ -156,12 +199,22 @@ export const BubbleView: React.FC<{
     const b1 = { x: base.x - e.x * tw, y: base.y - e.y * tw };
     const b2 = { x: base.x + e.x * tw, y: base.y + e.y * tw };
     // Pull the tail's base inside the body so the fill pass covers the outline at the joint.
-    const inward = edge === "h" ? { x: 0, y: base.y > box.y + box.height / 2 ? -sw * 1.5 : sw * 1.5 } : { x: base.x > box.x + box.width / 2 ? -sw * 1.5 : sw * 1.5, y: 0 };
-    const ctrl = { x: (b1.x + tip.x) / 2 + (b2.x - b1.x) * 0.35, y: (b1.y + tip.y) / 2 + (b2.y - b1.y) * 0.35 };
+    const inward =
+      edge === "h"
+        ? { x: 0, y: base.y > box.y + box.height / 2 ? -sw * 1.5 : sw * 1.5 }
+        : { x: base.x > box.x + box.width / 2 ? -sw * 1.5 : sw * 1.5, y: 0 };
+    const ctrl = {
+      x: (b1.x + tip.x) / 2 + (b2.x - b1.x) * 0.35,
+      y: (b1.y + tip.y) / 2 + (b2.y - b1.y) * 0.35,
+    };
     const tail = `M${b1.x + inward.x} ${b1.y + inward.y}Q${ctrl.x} ${ctrl.y} ${tip.x} ${tip.y}L${b2.x + inward.x} ${b2.y + inward.y}Z`;
     const rect = rr(box, r);
-    accent = <path d={`${rect}${tail}`} fill={theme.accent} transform={`translate(${shadow.x} ${shadow.y})`} />;
-    outline = <path d={`${rect}${tail}`} fill={INK} stroke={INK} strokeWidth={sw * 2} strokeLinejoin="round" />;
+    accent = (
+      <path d={`${rect}${tail}`} fill={theme.accent} transform={`translate(${shadow.x} ${shadow.y})`} />
+    );
+    outline = (
+      <path d={`${rect}${tail}`} fill={INK} stroke={INK} strokeWidth={sw * 2} strokeLinejoin="round" />
+    );
     body = <path d={`${rect}${tail}`} fill={fill} />;
   } else {
     // Cloud: bumps around the box perimeter, plus three shrinking dots trailing toward the head.
@@ -206,8 +259,23 @@ export const BubbleView: React.FC<{
   const ox = tip.x;
   const oy = tip.y;
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width, height, transform: `scale(${pop})`, transformOrigin: `${ox}px ${oy}px`, opacity }}>
-      <svg width={width} height={height} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width,
+        height,
+        transform: `scale(${pop})`,
+        transformOrigin: `${ox}px ${oy}px`,
+        opacity,
+      }}
+    >
+      <svg
+        width={width}
+        height={height}
+        style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}
+      >
         {accent}
         {outline}
         {body}

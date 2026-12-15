@@ -36,9 +36,16 @@ export async function ensureUserProject(db: LibSQLDatabase<typeof schema>, userI
 }
 
 /** Write a product event (SPEC §10; mirrored to PostHog in Phase 6). Never throws: events are best effort. */
-export async function recordEvent(db: LibSQLDatabase<typeof schema>, userId: string | null, name: EventName, props: Record<string, unknown> = {}): Promise<void> {
+export async function recordEvent(
+  db: LibSQLDatabase<typeof schema>,
+  userId: string | null,
+  name: EventName,
+  props: Record<string, unknown> = {},
+): Promise<void> {
   try {
-    await db.insert(events).values({ id: `ev_${crypto.randomUUID().replace(/-/g, "")}`, userId, name, propsJson: props });
+    await db
+      .insert(events)
+      .values({ id: `ev_${crypto.randomUUID().replace(/-/g, "")}`, userId, name, propsJson: props });
   } catch (e) {
     console.warn(`Couldn't record the ${name} event: ${(e as Error).message.split("\n")[0]}`);
   }
@@ -54,10 +61,22 @@ export async function adoptLocalLibrary(db: Db, user: { id: string; email: strin
   const isOwner = "EXISTS (SELECT 1 FROM users WHERE id = ? AND owner = 1)";
   await db.$client.batch(
     [
-      { sql: "UPDATE users SET owner = 1 WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users WHERE owner = 1)", args: [user.id] },
-      { sql: `UPDATE projects SET user_id = ? WHERE user_id = ? AND ${isOwner}`, args: [user.id, LOCAL_DEV_ID, user.id] },
-      { sql: `UPDATE channel_profiles SET user_id = ? WHERE user_id = ? AND ${isOwner}`, args: [user.id, LOCAL_DEV_ID, user.id] },
-      { sql: `UPDATE events SET user_id = ? WHERE user_id = ? AND ${isOwner}`, args: [user.id, LOCAL_DEV_ID, user.id] },
+      {
+        sql: "UPDATE users SET owner = 1 WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users WHERE owner = 1)",
+        args: [user.id],
+      },
+      {
+        sql: `UPDATE projects SET user_id = ? WHERE user_id = ? AND ${isOwner}`,
+        args: [user.id, LOCAL_DEV_ID, user.id],
+      },
+      {
+        sql: `UPDATE channel_profiles SET user_id = ? WHERE user_id = ? AND ${isOwner}`,
+        args: [user.id, LOCAL_DEV_ID, user.id],
+      },
+      {
+        sql: `UPDATE events SET user_id = ? WHERE user_id = ? AND ${isOwner}`,
+        args: [user.id, LOCAL_DEV_ID, user.id],
+      },
     ],
     "write",
   );
@@ -86,7 +105,9 @@ export interface PurgeResult {
 
 export class ActiveTestJobsError extends Error {
   constructor(readonly videoIds: string[]) {
-    super(`${videoIds.length} test video(s) are still being made or posted to YouTube: ${videoIds.join(", ")}`);
+    super(
+      `${videoIds.length} test video(s) are still being made or posted to YouTube: ${videoIds.join(", ")}`,
+    );
     this.name = "ActiveTestJobsError";
   }
 }
@@ -105,7 +126,9 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
   const list = await db
     .select({ id: users.id, email: users.email, owner: users.owner })
     .from(users)
-    .where(and(sql`lower(${users.email}) LIKE ${`%${TEST_EMAIL_DOMAIN}`}`, sql`${users.id} <> ${LOCAL_DEV_ID}`));
+    .where(
+      and(sql`lower(${users.email}) LIKE ${`%${TEST_EMAIL_DOMAIN}`}`, sql`${users.id} <> ${LOCAL_DEV_ID}`),
+    );
   const empty: PurgeResult = {
     emails: [],
     videoIds: [],
@@ -128,7 +151,10 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
       owners.flatMap((id) => [
         { sql: "UPDATE projects SET user_id = ? WHERE user_id = ?", args: [LOCAL_DEV_ID, id] },
         { sql: "UPDATE channel_profiles SET user_id = ? WHERE user_id = ?", args: [LOCAL_DEV_ID, id] },
-        { sql: "UPDATE events SET user_id = ? WHERE user_id = ? AND name NOT IN ('signup', 'login')", args: [LOCAL_DEV_ID, id] },
+        {
+          sql: "UPDATE events SET user_id = ? WHERE user_id = ? AND name NOT IN ('signup', 'login')",
+          args: [LOCAL_DEV_ID, id],
+        },
         { sql: "UPDATE users SET owner = 0 WHERE id = ?", args: [id] },
       ]),
       "write",
@@ -142,7 +168,9 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
       .selectDistinct({ id: jobs.videoId })
       .from(jobs)
       .where(and(inArray(jobs.videoId, videoIds), inArray(jobs.status, ["queued", "running"])));
-    const posting = await db.$client.execute(`SELECT DISTINCT video_id FROM publishes WHERE user_id IN (${TEST_USERS}) AND status IN ('queued', 'uploading', 'processing')`);
+    const posting = await db.$client.execute(
+      `SELECT DISTINCT video_id FROM publishes WHERE user_id IN (${TEST_USERS}) AND status IN ('queued', 'uploading', 'processing')`,
+    );
     const ids = new Set([...active.map((a) => a.id), ...posting.rows.map((r) => String(r[0]))]);
     if (ids.size) throw new ActiveTestJobsError([...ids]);
   }
@@ -152,7 +180,9 @@ export async function purgeTestAccounts(db: Db, opts: { force?: boolean } = {}):
     events: await n(`SELECT count(*) FROM events WHERE user_id IN (${TEST_USERS})`),
     sessions: await n(`SELECT count(*) FROM sessions WHERE user_id IN (${TEST_USERS})`),
     youtubeConnections: await n(`SELECT count(*) FROM youtube_connections WHERE user_id IN (${TEST_USERS})`),
-    publishes: await n(`SELECT count(*) FROM publishes WHERE user_id IN (${TEST_USERS}) OR video_id IN (${TEST_VIDEOS})`),
+    publishes: await n(
+      `SELECT count(*) FROM publishes WHERE user_id IN (${TEST_USERS}) OR video_id IN (${TEST_VIDEOS})`,
+    ),
     calendarEntries: await n(`SELECT count(*) FROM calendar_entries WHERE user_id IN (${TEST_USERS})`),
     calendarSettings: await n(`SELECT count(*) FROM calendar_settings WHERE user_id IN (${TEST_USERS})`),
   };

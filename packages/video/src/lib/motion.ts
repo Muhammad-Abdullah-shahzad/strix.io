@@ -74,4 +74,5 @@ export const sceneProgress = (frame: number, durationInFrames: number): number =
   lerp(frame, [0, Math.max(1, durationInFrames - 1)], [0, 1]);
 
 /** CSS blur filter, omitted when negligible (filters are expensive to render). */
-export const blurFilter = (px: number): string | undefined => (px > 0.25 ? `blur(${px.toFixed(2)}px)` : undefined);
+export const blurFilter = (px: number): string | undefined =>
+  px > 0.25 ? `blur(${px.toFixed(2)}px)` : undefined;

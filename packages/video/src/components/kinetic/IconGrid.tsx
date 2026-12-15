@@ -30,7 +30,16 @@ export function bestColumns(n: number, width: number, height: number, gap: numbe
  * Grid of icon tiles that pop in with a stagger; afterwards a spotlight walks across the tiles so
  * long scenes keep moving. Variants: 0 glass tiles · 1 open layout (no tiles) · 2 numbered tiles.
  */
-export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({ title, items, theme, box, layout, durationInFrames, seed, sceneIndex }) => {
+export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({
+  title,
+  items,
+  theme,
+  box,
+  layout,
+  durationInFrames,
+  seed,
+  sceneIndex,
+}) => {
   const frame = useSceneFrame();
   const { fps } = useVideoConfig();
   const u = layout.scale;
@@ -39,7 +48,14 @@ export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({ title, items
 
   const titleType = displayType(theme);
   const titleFit = title
-    ? fitText({ text: title, type: titleType, maxWidth: box.width, maxHeight: Math.min(170 * u, box.height * 0.2), maxFontSize: 88 * u, maxLines: 2 })
+    ? fitText({
+        text: title,
+        type: titleType,
+        maxWidth: box.width,
+        maxHeight: Math.min(170 * u, box.height * 0.2),
+        maxFontSize: 88 * u,
+        maxLines: 2,
+      })
     : null;
   const titleH = titleFit ? titleFit.height + 44 * u : 0;
   const areaH = box.height - titleH;
@@ -55,11 +71,34 @@ export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({ title, items
 
   const lType = bodyType(theme, 700, { lineHeight: 1.12, letterSpacingEm: -0.01 });
   const labelMaxH = tileH - iconSize - 70 * u;
-  const fits0 = items.map((it) => fitText({ text: it.label, type: lType, maxWidth: tileW - 36 * u, maxHeight: labelMaxH, maxFontSize: 38 * u, maxLines: 2 }));
+  const fits0 = items.map((it) =>
+    fitText({
+      text: it.label,
+      type: lType,
+      maxWidth: tileW - 36 * u,
+      maxHeight: labelMaxH,
+      maxFontSize: 38 * u,
+      maxLines: 2,
+    }),
+  );
   const common = Math.min(...fits0.map((f) => f.fontSize));
-  const fits = items.map((it) => fitText({ text: it.label, type: lType, maxWidth: tileW - 36 * u, maxHeight: labelMaxH, maxFontSize: common, maxLines: 2 }));
+  const fits = items.map((it) =>
+    fitText({
+      text: it.label,
+      type: lType,
+      maxWidth: tileW - 36 * u,
+      maxHeight: labelMaxH,
+      maxFontSize: common,
+      maxLines: 2,
+    }),
+  );
 
-  const reveals = staggerFrames(n, durationInFrames, fps, { start: titleFit ? 2 : 0, span: 0.35, minGapSec: 0.08, maxGapSec: 0.3 });
+  const reveals = staggerFrames(n, durationInFrames, fps, {
+    start: titleFit ? 2 : 0,
+    span: 0.35,
+    minGapSec: 0.08,
+    maxGapSec: 0.3,
+  });
   const revealEnd = (reveals[n - 1] ?? 0) + 10;
   const cycle = Math.max(0.6 * fps, (durationInFrames - revealEnd) / n);
   const spot = frame >= revealEnd ? Math.floor((frame - revealEnd) / cycle) % n : -1;
@@ -68,7 +107,12 @@ export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({ title, items
     <BoxFrame box={box}>
       {titleFit ? (
         <div style={{ position: "absolute", left: 0, top: 0, width: box.width }}>
-          <FittedText fit={titleFit} type={titleType} color={theme.text} wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })} />
+          <FittedText
+            fit={titleFit}
+            type={titleType}
+            color={theme.text}
+            wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })}
+          />
         </div>
       ) : null}
       {items.map((it, i) => {
@@ -80,7 +124,8 @@ export const IconGrid: React.FC<KineticSceneProps<"IconGrid">> = ({ title, items
         const y = top + row * (tileH + gap);
         const at = reveals[i] ?? 0;
         const s = springAt(frame, fps, at, "pop");
-        const lit = spot === i ? lerp((frame - revealEnd) % cycle, [0, 6, cycle - 6, cycle], [0, 1, 1, 0]) : 0;
+        const lit =
+          spot === i ? lerp((frame - revealEnd) % cycle, [0, 6, cycle - 6, cycle], [0, 1, 1, 0]) : 0;
         const fit = fits[i];
         const bob = wave(frame, fps, 3.2, i * 1.3) * 4 * u;
         return (

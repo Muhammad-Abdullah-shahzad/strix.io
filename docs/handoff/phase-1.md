@@ -8,21 +8,22 @@ Nothing is committed yet. The repo is `git init`-ed on `main` with all files uns
 
 ## 1. Acceptance checklist (Phase 1)
 
-| Criterion | Status | Evidence |
-|---|---|---|
-| `pnpm gen --input examples/short-history.json` runs the full pipeline | ✅ offline · ✅ live | Both exit 0. Live: Claude wrote research, script, scene plan and meta. |
-| `runs/<jobId>/` has `final.mp4` (1080×1920, 30 fps, H.264/AAC), `captions.srt`, `script.json`, `scenes.json`, `qa-report.json`, `meta.json` (3 titles, description with sources, tags) | ✅ | ffprobe: h264 1080×1920 30/1 + aac 48 kHz stereo, 54.6 s. Also `thumbnail.png`, `steps-log.json`. |
-| Natural Kokoro voice | ✅ (listen yourself) | Kokoro v1.0 `am_michael` @ 1.05. Whisper reads it back at 4.3% word error. |
-| Word-by-word captions, drift < 150 ms | ✅ | QA re-transcribes the final MP4: median drift **13 ms**, p95 173 ms. |
-| ≥ 6 kinetic-explainer components, no blank scene | ✅ | 10 distinct of 11 in the example. Blank-frame scan: no run ≥ 0.5 s. |
-| Re-running the same input uses the cache | ✅ | Every step is a cache hit; only the concat/mux re-runs. |
-| `--regen-scene 3` re-renders only scene 3 | ✅ | Only `segments/scene-03.mp4` changes (md5 checked); the previous video is kept as `final.prev.mp4`. |
-| Tokens and time logged per step | ✅ | CLI table, `runs/<id>/steps-log.json`, and the `job_steps` table. Tokens are 0 with fixtures and real with a live LLM. |
-| A 45–60 s short renders in under 5 minutes | ✅ offline · ✅ live (just) | Offline cold run: **3 m 54 s**. Live, with the owl host: **4 m 47 s** for a 52 s short (research reused from the previous run; a fully fresh live run adds its 15 s, about 5 min 02 s). LLM steps took 15 s (research), 28 s (script), 33 s (scenes), 5 s (meta, in parallel). |
-| README covers setup (Node, pnpm, Python + uv, FFmpeg, `claude` login) | ✅ | [README.md](../../README.md), with Windows/macOS/Linux commands. |
-| Hand-off note with exact commands and 3 example inputs | ✅ | This file. |
+| Criterion                                                                                                                                                                              | Status                      | Evidence                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm gen --input examples/short-history.json` runs the full pipeline                                                                                                                  | ✅ offline · ✅ live        | Both exit 0. Live: Claude wrote research, script, scene plan and meta.                                                                                                                                                                                                         |
+| `runs/<jobId>/` has `final.mp4` (1080×1920, 30 fps, H.264/AAC), `captions.srt`, `script.json`, `scenes.json`, `qa-report.json`, `meta.json` (3 titles, description with sources, tags) | ✅                          | ffprobe: h264 1080×1920 30/1 + aac 48 kHz stereo, 54.6 s. Also `thumbnail.png`, `steps-log.json`.                                                                                                                                                                              |
+| Natural Kokoro voice                                                                                                                                                                   | ✅ (listen yourself)        | Kokoro v1.0 `am_michael` @ 1.05. Whisper reads it back at 4.3% word error.                                                                                                                                                                                                     |
+| Word-by-word captions, drift < 150 ms                                                                                                                                                  | ✅                          | QA re-transcribes the final MP4: median drift **13 ms**, p95 173 ms.                                                                                                                                                                                                           |
+| ≥ 6 kinetic-explainer components, no blank scene                                                                                                                                       | ✅                          | 10 distinct of 11 in the example. Blank-frame scan: no run ≥ 0.5 s.                                                                                                                                                                                                            |
+| Re-running the same input uses the cache                                                                                                                                               | ✅                          | Every step is a cache hit; only the concat/mux re-runs.                                                                                                                                                                                                                        |
+| `--regen-scene 3` re-renders only scene 3                                                                                                                                              | ✅                          | Only `segments/scene-03.mp4` changes (md5 checked); the previous video is kept as `final.prev.mp4`.                                                                                                                                                                            |
+| Tokens and time logged per step                                                                                                                                                        | ✅                          | CLI table, `runs/<id>/steps-log.json`, and the `job_steps` table. Tokens are 0 with fixtures and real with a live LLM.                                                                                                                                                         |
+| A 45–60 s short renders in under 5 minutes                                                                                                                                             | ✅ offline · ✅ live (just) | Offline cold run: **3 m 54 s**. Live, with the owl host: **4 m 47 s** for a 52 s short (research reused from the previous run; a fully fresh live run adds its 15 s, about 5 min 02 s). LLM steps took 15 s (research), 28 s (script), 33 s (scenes), 5 s (meta, in parallel). |
+| README covers setup (Node, pnpm, Python + uv, FFmpeg, `claude` login)                                                                                                                  | ✅                          | [README.md](../../README.md), with Windows/macOS/Linux commands.                                                                                                                                                                                                               |
+| Hand-off note with exact commands and 3 example inputs                                                                                                                                 | ✅                          | This file.                                                                                                                                                                                                                                                                     |
 
 Phase 0 done-criteria:
+
 - `pnpm lint` ✅, `pnpm typecheck` ✅, `pnpm test` ✅ (db 1, engine 13, audio service 38).
 - `pnpm dev` starts the audio service (:8765) and Remotion Studio (:3005) ✅.
 
@@ -79,6 +80,7 @@ pnpm gen --input examples/short-history.json
 ```
 
 Then:
+
 - note the total time in the summary;
 - check the per-step tokens and cost columns;
 - read `runs/<jobId>/script.json` to judge the writing.
@@ -112,11 +114,11 @@ Then open http://localhost:3005.
 
 ## 3. The three example inputs
 
-| File | What it exercises |
-|---|---|
-| [examples/short-history.json](../../examples/short-history.json) | The spec's example. AI research and script, contrarian hook, fast pacing, `am_michael` voice, "epic-dark" music. Has an offline fixture set in `examples/fixtures/short-history/`. |
-| [examples/short-science.json](../../examples/short-science.json) | Research from a given source URL (fetched and cited), question hook, medium pacing, karaoke captions at the bottom, `af_heart` voice, `include` term, the owl host. |
-| [examples/user-script-wayfinding.json](../../examples/user-script-wayfinding.json) | `scriptMode: "user-script"`: your words are spoken exactly; research is skipped. Slow pacing, minimal captions, British voice `bf_emma`, brand-kit accent colour and handle. |
+| File                                                                               | What it exercises                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [examples/short-history.json](../../examples/short-history.json)                   | The spec's example. AI research and script, contrarian hook, fast pacing, `am_michael` voice, "epic-dark" music. Has an offline fixture set in `examples/fixtures/short-history/`. |
+| [examples/short-science.json](../../examples/short-science.json)                   | Research from a given source URL (fetched and cited), question hook, medium pacing, karaoke captions at the bottom, `af_heart` voice, `include` term, the owl host.                |
+| [examples/user-script-wayfinding.json](../../examples/user-script-wayfinding.json) | `scriptMode: "user-script"`: your words are spoken exactly; research is skipped. Slow pacing, minimal captions, British voice `bf_emma`, brand-kit accent colour and handle.       |
 
 ## 4. Measured on this machine
 
@@ -132,6 +134,7 @@ i9-8950HK, 12 threads, 32 GB. Full table in [docs/decisions/phase-0-1.md §11](.
 - **Live (Claude Code, Sonnet 5.5), 52 s short with the owl host:** 4 m 47 s. Research 15 s · script 28 s · scenes 33 s · meta 5 s · voice 25 s · align 13 s · render 2 m 33 s (10.4 fps) · QA 27 s.
 
 The first live run found two bugs the fixture script never hit, both fixed:
+
 - **Too long (64 s for a 50 s target):** the script budget counted "476" as one word; a voice says four. Scripts are now budgeted in spoken words and Claude is told why when it runs long.
 - **Big numbers one short (977 → 976):** the count-up easing ended at 99.9%. Fixed for every value.
 

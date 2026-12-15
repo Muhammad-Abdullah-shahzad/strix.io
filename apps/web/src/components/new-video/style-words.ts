@@ -1,21 +1,6 @@
-/** How styles, formats and lengths read in plain words (the New Video sentence and the progress stage). */
-import { STYLE_INFO, type Format, type Style } from "@strix/shared";
+/** How styles, formats and lengths read in plain words (Make's settings, the progress stage, the Library and the editor). */
+import type { Format } from "@strix/shared";
 import { worldColor } from "@/lib/worlds";
-
-/** How each style reads inside a sentence ("Make a short ___ video"). */
-const PHRASE: Partial<Record<Style, string>> = {
-  "kinetic-explainer": "animated graphics",
-  "cartoon-story": "cartoon story",
-  "stick-story": "stick figure story",
-  "pixel-story": "pixel art story",
-  "blocky-3d": "blocky 3D world",
-  "lowpoly-3d": "low poly 3D",
-  "toon-3d": "3D cartoon",
-};
-
-export function stylePhrase(style: Style): string {
-  return PHRASE[style] ?? STYLE_INFO[style]?.label ?? style;
-}
 
 export { worldColor };
 
@@ -41,7 +26,21 @@ export function lengthShort(sec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const NUMBER_WORDS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+];
 
 /** 5 → "Five" (sentence start); larger numbers stay digits. */
 export function numberWord(n: number): string {

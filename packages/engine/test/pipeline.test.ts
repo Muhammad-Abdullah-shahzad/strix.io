@@ -75,11 +75,14 @@ describe("prompts", () => {
   });
 
   it("renders variables, lists and conditional blocks", () => {
-    const out = renderPrompt("Topic: {{topic}}\n{{#if include}}Include:\n{{include}}{{/if}}{{#if avoid}}Avoid: {{avoid}}{{/if}}", {
-      topic: "Rome",
-      include: ["coins", "armies"],
-      avoid: [],
-    });
+    const out = renderPrompt(
+      "Topic: {{topic}}\n{{#if include}}Include:\n{{include}}{{/if}}{{#if avoid}}Avoid: {{avoid}}{{/if}}",
+      {
+        topic: "Rome",
+        include: ["coins", "armies"],
+        avoid: [],
+      },
+    );
     expect(out).toBe("Topic: Rome\nInclude:\n- coins\n- armies");
     expect(() => renderPrompt("{{missing}}", {})).toThrow(/missing/);
   });
@@ -100,7 +103,9 @@ describe("variation", () => {
     for (let seed = 0; seed < 20; seed++) {
       expect(pickTemplate(templates, [], seed, "auto", "blocky-3d").id).toBe("town-rule");
       expect(pickTemplate(templates, ["what-if-you"], seed, "auto", "stick-story").id).toBe("what-if-you");
-      expect(["town-rule", "what-if-you"]).not.toContain(pickTemplate(templates, [], seed, "auto", "cartoon-story").id);
+      expect(["town-rule", "what-if-you"]).not.toContain(
+        pickTemplate(templates, [], seed, "auto", "cartoon-story").id,
+      );
       expect(["town-rule", "what-if-you"]).not.toContain(pickTemplate(templates, [], seed, "auto").id);
     }
   });
@@ -138,11 +143,28 @@ describe("timeline", () => {
     provider: "test",
     voice: "v",
     totalSpeechMs: 2000,
-    scenes: [0, 1].map((i) => ({ index: i, id: `s${i + 1}`, file: "", hash: "", durationMs: 1000, cached: false })),
+    scenes: [0, 1].map((i) => ({
+      index: i,
+      id: `s${i + 1}`,
+      file: "",
+      hash: "",
+      durationMs: 1000,
+      cached: false,
+    })),
   };
   const perScene = [
-    { words: [{ text: "One", startMs: 0, endMs: 400, matched: true }, { text: "two.", startMs: 450, endMs: 950, matched: true }] },
-    { words: [{ text: "Three", startMs: 0, endMs: 400, matched: true }, { text: "four.", startMs: 450, endMs: 950, matched: false }] },
+    {
+      words: [
+        { text: "One", startMs: 0, endMs: 400, matched: true },
+        { text: "two.", startMs: 450, endMs: 950, matched: true },
+      ],
+    },
+    {
+      words: [
+        { text: "Three", startMs: 0, endMs: 400, matched: true },
+        { text: "four.", startMs: 450, endMs: 950, matched: false },
+      ],
+    },
   ];
 
   it("lays scenes end to end and offsets words by scene start plus padding", () => {
@@ -151,7 +173,8 @@ describe("timeline", () => {
     expect(t.durationInFrames).toBe(t.scenes[0]!.durationInFrames + t.scenes[1]!.durationInFrames);
     expect(t.words).toHaveLength(4);
     // Words are monotonic and stay inside their scene.
-    for (let i = 1; i < t.words.length; i++) expect(t.words[i]!.startMs).toBeGreaterThan(t.words[i - 1]!.startMs);
+    for (let i = 1; i < t.words.length; i++)
+      expect(t.words[i]!.startMs).toBeGreaterThan(t.words[i - 1]!.startMs);
     const s2 = t.scenes[1]!;
     expect(t.words[2]!.startMs).toBeGreaterThanOrEqual(s2.startMs);
     expect(t.words[3]!.endMs).toBeLessThanOrEqual(s2.endMs);

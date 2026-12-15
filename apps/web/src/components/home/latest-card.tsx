@@ -84,13 +84,20 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
             {thumb ? (
               <>
                 {/* The same picture, blurred, fills the card behind a portrait video. */}
-                <img src={thumb} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-2xl" />
+                <img
+                  src={thumb}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-2xl"
+                />
                 <img
                   src={thumb}
                   alt=""
                   className={cn(
                     "absolute inset-y-0 h-full",
-                    video.format === "short" ? "right-0 aspect-[9/16] w-auto" : "inset-x-0 w-full object-cover",
+                    video.format === "short"
+                      ? "right-0 aspect-[9/16] w-auto"
+                      : "inset-x-0 w-full object-cover",
                     live && "opacity-60",
                   )}
                 />
@@ -106,7 +113,9 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
                     tabIndex={-1}
                     className={cn(
                       "absolute inset-y-0 h-full",
-                      video.format === "short" ? "right-0 aspect-[9/16] w-auto" : "inset-x-0 w-full object-cover",
+                      video.format === "short"
+                        ? "right-0 aspect-[9/16] w-auto"
+                        : "inset-x-0 w-full object-cover",
                     )}
                   />
                 )}
@@ -114,7 +123,10 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
             ) : (
               <div aria-hidden className="absolute inset-0 bg-[linear-gradient(160deg,#0b1a45,#0b0b0c)]" />
             )}
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(5_12_32/0.88)_0%,rgb(5_12_32/0.55)_48%,rgb(5_12_32/0.05)_82%)]" />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(90deg,rgb(5_12_32/0.88)_0%,rgb(5_12_32/0.55)_48%,rgb(5_12_32/0.05)_82%)]"
+            />
           </motion.div>
         </AnimatePresence>
 
@@ -138,10 +150,14 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
                 <StyleTag style={video.style} dotClassName="ring-1 ring-white/60" />
               </span>
               {video.durationSec !== null && (
-                <span className="rounded-full border border-white/35 px-2.5 py-1 tabular-nums">{formatDuration(video.durationSec)}</span>
+                <span className="rounded-full border border-white/35 px-2.5 py-1 tabular-nums">
+                  {formatDuration(video.durationSec)}
+                </span>
               )}
               {live && running && job?.currentStep && (
-                <span className="rounded-full border border-white/35 px-2.5 py-1">{stepLabel(job.currentStep)}</span>
+                <span className="rounded-full border border-white/35 px-2.5 py-1">
+                  {stepLabel(job.currentStep)}
+                </span>
               )}
             </span>
           </span>
@@ -159,7 +175,13 @@ export function LatestCard({ videos, minutes }: { videos: readonly VideoSummary[
 
         {videos.length > 1 && (
           <div className="absolute right-3 bottom-3 flex gap-1.5">
-            <StepButton dir="prev" label="Newer video" disabled={i === 0} onClick={() => setAt(i - 1)} className="border-white/0 bg-white/90" />
+            <StepButton
+              dir="prev"
+              label="Newer video"
+              disabled={i === 0}
+              onClick={() => setAt(i - 1)}
+              className="border-white/0 bg-white/90"
+            />
             <StepButton
               dir="next"
               label="Older video"

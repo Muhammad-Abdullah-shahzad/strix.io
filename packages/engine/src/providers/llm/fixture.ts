@@ -12,10 +12,16 @@ export class FixtureLLMProvider implements LLMProvider {
   readonly name = "fixture";
   readonly pinnedTemplate?: LLMProvider["pinnedTemplate"];
   constructor(private readonly dir: string) {
-    if (!fs.existsSync(dir)) throw new LLMError(`Fixture folder not found: ${dir}`, "Set LLM_FIXTURE_SET to a folder under examples/fixtures.");
+    if (!fs.existsSync(dir))
+      throw new LLMError(
+        `Fixture folder not found: ${dir}`,
+        "Set LLM_FIXTURE_SET to a folder under examples/fixtures.",
+      );
     const manifest = path.join(dir, "fixture.json");
     if (fs.existsSync(manifest)) {
-      this.pinnedTemplate = (JSON.parse(fs.readFileSync(manifest, "utf8")) as { pinnedTemplate?: LLMProvider["pinnedTemplate"] }).pinnedTemplate;
+      this.pinnedTemplate = (
+        JSON.parse(fs.readFileSync(manifest, "utf8")) as { pinnedTemplate?: LLMProvider["pinnedTemplate"] }
+      ).pinnedTemplate;
     }
   }
 
@@ -41,16 +47,28 @@ export class FixtureLLMProvider implements LLMProvider {
   async generateJSON<T>(opts: GenerateJSONOpts<T>): Promise<T> {
     opts.onUsage?.(this.zeroUsage(opts));
     const parsed = opts.schema.safeParse(this.load(opts.step, "json", opts.fixtureKey));
-    if (!parsed.success) throw new LLMError(`Fixture for "${opts.step}" is invalid:\n  ${formatIssues(parsed.error).join("\n  ")}`);
+    if (!parsed.success)
+      throw new LLMError(
+        `Fixture for "${opts.step}" is invalid:\n  ${formatIssues(parsed.error).join("\n  ")}`,
+      );
     const problems = opts.validate?.(parsed.data) ?? [];
-    if (problems.length) throw new LLMError(`Fixture for "${opts.step}" fails checks:\n  ${problems.join("\n  ")}`);
+    if (problems.length)
+      throw new LLMError(`Fixture for "${opts.step}" fails checks:\n  ${problems.join("\n  ")}`);
     return parsed.data;
   }
 
   private zeroUsage(opts: GenerateTextOpts) {
     return {
-      provider: this.name, model: "fixture", step: opts.step, inputTokens: 0, outputTokens: 0,
-      cacheReadTokens: 0, cacheWriteTokens: 0, costUsd: 0, durationMs: 0, attempt: 1,
+      provider: this.name,
+      model: "fixture",
+      step: opts.step,
+      inputTokens: 0,
+      outputTokens: 0,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      costUsd: 0,
+      durationMs: 0,
+      attempt: 1,
     };
   }
 }

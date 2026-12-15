@@ -33,7 +33,15 @@ export function SwapText({ children, className }: { children: string; className?
 }
 
 /** A line that animates in and out: errors and short confirmations next to a control. */
-export function InlineMessage({ message, tone = "error", className }: { message: string | null; tone?: "error" | "muted"; className?: string }) {
+export function InlineMessage({
+  message,
+  tone = "error",
+  className,
+}: {
+  message: string | null;
+  tone?: "error" | "muted";
+  className?: string;
+}) {
   return (
     <AnimatePresence initial={false}>
       {message && (
@@ -44,7 +52,11 @@ export function InlineMessage({ message, tone = "error", className }: { message:
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.2, ease: EASE }}
-          className={cn("overflow-hidden text-sm text-pretty", tone === "error" ? "text-destructive" : "text-muted-foreground", className)}
+          className={cn(
+            "overflow-hidden text-sm text-pretty",
+            tone === "error" ? "text-destructive" : "text-muted-foreground",
+            className,
+          )}
         >
           <span className="block pt-1.5">{message}</span>
         </motion.p>

@@ -22,7 +22,8 @@ const COLUMN: Record<PageWidth, string> = {
 };
 
 /** The column every screen sits in: centred, with the same side padding at every size. */
-export const pageColumn = (width: PageWidth = "default") => cn("mx-auto w-full px-5 sm:px-8 lg:px-10", COLUMN[width]);
+export const pageColumn = (width: PageWidth = "default") =>
+  cn("mx-auto w-full px-5 sm:px-8 lg:px-10", COLUMN[width]);
 
 export function PageHeader({
   title,
@@ -49,7 +50,11 @@ export function PageHeader({
       <div className="min-w-0">
         <motion.h1
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, filter: "blur(8px)" }}
-          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+          animate={
+            reduce
+              ? { opacity: 1 }
+              : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }
+          }
           transition={{ duration: 0.6, ease: EASE }}
           className="display text-[clamp(30px,3.3vw,42px)] leading-[1.06] text-foreground"
         >

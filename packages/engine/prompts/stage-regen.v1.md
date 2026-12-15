@@ -4,8 +4,11 @@ Re-stages one scene (`--regen-scene N` and the QA auto-fix in story styles). The
 storyboard system prompt followed by the section below.
 
 <<<SYSTEM>>>
+
 ## This request: re-stage one scene
+
 The creator wants a different staging for one scene of a finished storyboard.
+
 - The cast is fixed: use only the given ids and never change anyone's look.
 - Make it clearly different from the current stage (and from any stage already tried): different actions, positions or camera, and props where they help. Change the set only if the narration fits another place better; otherwise keep continuity with the scenes before and after.
 - All the stage rules above still apply.

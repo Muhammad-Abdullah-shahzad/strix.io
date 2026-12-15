@@ -17,9 +17,11 @@ function writer(stream: SSEStreamingApi) {
   let chain: Promise<unknown> = Promise.resolve();
   let closed = false;
   const run = (fn: () => Promise<unknown>) => {
-    chain = chain.then(() => (closed ? undefined : fn())).catch(() => {
-      closed = true;
-    });
+    chain = chain
+      .then(() => (closed ? undefined : fn()))
+      .catch(() => {
+        closed = true;
+      });
     return chain;
   };
   return {
@@ -33,7 +35,13 @@ function writer(stream: SSEStreamingApi) {
 }
 
 /** GET /api/videos/:id/events: a snapshot, the job's progress and state changes (and of jobs queued behind it), then done. The caller checked the video is the user's. */
-export function videoStream(c: Context, id: string, userId: string, queue: JobQueue, videos: VideoService): Response {
+export function videoStream(
+  c: Context,
+  id: string,
+  userId: string,
+  queue: JobQueue,
+  videos: VideoService,
+): Response {
   return streamSSE(c, async (stream) => {
     const w = writer(stream);
     let following: string | null = null;
@@ -76,7 +84,8 @@ export function videoStream(c: Context, id: string, userId: string, queue: JobQu
     try {
       const summary = await videos.summary(id, userId);
       await w.send({ type: "snapshot", job: summary.job, summary } satisfies VideoStreamEvent);
-      for (const event of queue.recentLog(id)) void w.send({ type: "progress", event } satisfies VideoStreamEvent);
+      for (const event of queue.recentLog(id))
+        void w.send({ type: "progress", event } satisfies VideoStreamEvent);
       if (!summary.job || isFinished(summary.job.status)) await end();
       else {
         following = summary.job.id;
@@ -121,7 +130,10 @@ export function globalStream(c: Context, userId: string, queue: JobQueue, videos
         pending.delete(id);
         try {
           if (!(await isMine(id))) continue;
-          await w.send({ type: "video", summary: await videos.summary(id, userId) } satisfies GlobalStreamEvent);
+          await w.send({
+            type: "video",
+            summary: await videos.summary(id, userId),
+          } satisfies GlobalStreamEvent);
         } catch {
           /* the video was deleted meanwhile */
         }

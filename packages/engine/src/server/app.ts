@@ -9,7 +9,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Hono, type Context } from "hono";
-import { eq, secretsMatch, usageSummary, users, videos as videosTable, type DB } from "@strix/db";
+import {
+  and,
+  calendarEntries,
+  eq,
+  inArray,
+  publishes,
+  recordEvent,
+  secretsMatch,
+  usageSummary,
+  users,
+  videos as videosTable,
+  type DB,
+} from "@strix/db";
 import {
   CreateVideoRequestSchema,
   DuplicateRequestSchema,
@@ -42,7 +54,16 @@ import { parseVoices, sampleLine, styleCards, voiceLang, voiceSpeaks, type Harne
 import type { ChannelService } from "./channels";
 import { ensureSceneThumb, fileResponse, resolvePreview, resolveRunFile } from "./files";
 import { createVideoForUser, llmParamsOf, withUserLock } from "./create-video";
-import { errorBody, HttpError, inputError, isSafeId, issuesFromZod, paywallError, readBody, readJsonObject } from "./http";
+import {
+  errorBody,
+  HttpError,
+  inputError,
+  isSafeId,
+  issuesFromZod,
+  paywallError,
+  readBody,
+  readJsonObject,
+} from "./http";
 import type { JobQueue } from "./queue";
 import type { SettingsStore } from "./settings";
 import { globalStream, videoStream } from "./sse";
@@ -97,13 +118,19 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const host = c.req.header("host")?.toLowerCase();
     if (host && !hosts.has(host)) return c.json({ error: `Host "${host}" is not allowed` }, 403);
     const origin = c.req.header("origin");
-    if (origin && !deps.origins.includes(origin)) return c.json({ error: `Origin ${origin} is not allowed` }, 403);
+    if (origin && !deps.origins.includes(origin))
+      return c.json({ error: `Origin ${origin} is not allowed` }, 403);
     if (isPublic(c.req.path)) return next();
     if (!secretsMatch(c.req.header("x-strix-internal"), deps.internalKey)) {
-      return c.json({ error: "The engine answers only the Strix web app: open Strix in the browser and sign in." }, 401);
+      return c.json(
+        { error: "The engine answers only the Strix web app: open Strix in the browser and sign in." },
+        401,
+      );
     }
     const userId = c.req.header("x-strix-user")?.trim() ?? "";
-    const known = userId ? (await db.select({ id: users.id }).from(users).where(eq(users.id, userId)))[0] : undefined;
+    const known = userId
+      ? (await db.select({ id: users.id }).from(users).where(eq(users.id, userId)))[0]
+      : undefined;
     if (!known) return c.json({ error: "Sign in to continue." }, 401);
     c.set("userId", userId);
     await next();
@@ -111,7 +138,8 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json(errorBody(err), err.status);
     if (err instanceof InputValidationError) return c.json(errorBody(inputError(err)), 400);
-    if (err instanceof SceneEditError) return c.json(errorBody(new HttpError(400, err.message, err.issues)), 400);
+    if (err instanceof SceneEditError)
+      return c.json(errorBody(new HttpError(400, err.message, err.issues)), 400);
     console.error(err);
     return c.json({ error: (err as Error).message?.split("\n")[0] || "Internal error" }, 500);
   });
@@ -131,7 +159,10 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
       .ensureRunning((m) => console.log(m))
       .catch((e: Error) => console.warn(`Audio service: ${e.message.split("\n")[0]}`))
       .finally(() => (audioStarting = null));
-    throw new HttpError(503, `The audio service isn't running at ${cfg.env.AUDIO_SERVICE_URL}. Starting it now: try again in a minute (or run \`pnpm audio\`).`);
+    throw new HttpError(
+      503,
+      `The audio service isn't running at ${cfg.env.AUDIO_SERVICE_URL}. Starting it now: try again in a minute (or run \`pnpm audio\`).`,
+    );
   };
 
   let voiceList: Voice[] | null = null;
@@ -165,7 +196,16 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
   };
 
   const harnessStatus = (list: HarnessStatus[], id: HarnessId): HarnessStatus =>
-    list.find((h) => h.id === id) ?? { id, label: id, blurb: "", installed: false, version: null, loggedIn: null, setupHint: null, available: false };
+    list.find((h) => h.id === id) ?? {
+      id,
+      label: id,
+      blurb: "",
+      installed: false,
+      version: null,
+      loggedIn: null,
+      setupHint: null,
+      available: false,
+    };
 
   const sceneIndex = (c: Context<AppEnv>, dir: string): number => {
     const raw = c.req.param("idx") ?? "";
@@ -188,11 +228,19 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
   app.get("/api/health", (c) => c.json({ ok: true }));
 
   app.get("/api/status", async (c) => {
-    const [ffmpeg, health, list, queued] = await Promise.all([ffmpegStatus(), audio.health(2000), harnesses.get(false), queue.queuedIds()]);
+    const [ffmpeg, health, list, queued] = await Promise.all([
+      ffmpegStatus(),
+      audio.health(2000),
+      harnesses.get(false),
+      queue.queuedIds(),
+    ]);
     const s = settings.get();
     // The queue is the computer's, but each user sees only their own videos in it.
     const running = queue.running();
-    const mine = await videos.ownedIds([...new Set([...(running ? [running.videoId] : []), ...queued.map(videoOfJob)])], uid(c));
+    const mine = await videos.ownedIds(
+      [...new Set([...(running ? [running.videoId] : []), ...queued.map(videoOfJob)])],
+      uid(c),
+    );
     const body: SystemStatus = {
       version: deps.version,
       ffmpeg,
@@ -204,7 +252,10 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
           : "Not running. It starts with the first video (or run `pnpm audio`).",
       },
       harness: harnessStatus(list, s.harness),
-      queue: { running: running && mine.has(running.videoId) ? running.videoId : null, queued: queued.filter((j) => mine.has(videoOfJob(j))).length },
+      queue: {
+        running: running && mine.has(running.videoId) ? running.videoId : null,
+        queued: queued.filter((j) => mine.has(videoOfJob(j))).length,
+      },
     };
     return c.json(body);
   });
@@ -216,9 +267,11 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
   const samples = new Map<string, Promise<void>>();
   app.get("/api/voices/:id/sample", async (c) => {
     const id = c.req.param("id");
-    if (!/^[a-z]{2}_[a-z0-9]+$/.test(id)) throw new HttpError(400, `"${id}" is not a voice id (e.g. af_heart)`);
+    if (!/^[a-z]{2}_[a-z0-9]+$/.test(id))
+      throw new HttpError(400, `"${id}" is not a voice id (e.g. af_heart)`);
     const speed = Number(c.req.query("speed") ?? 1);
-    if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) throw new HttpError(400, "speed must be between 0.5 and 2");
+    if (!Number.isFinite(speed) || speed < 0.5 || speed > 2)
+      throw new HttpError(400, "speed must be between 0.5 and 2");
     const sp = Math.round(speed * 100) / 100;
     if (cfg.env.TTS_PROVIDER !== "kokoro") throw new HttpError(501, "Voice samples need TTS_PROVIDER=kokoro");
     const known = voiceList?.find((v) => v.id === id);
@@ -234,7 +287,12 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
         if (!(await audio.health(2000))) audioDown();
         p = (async () => {
           const tmp = `${file}.${process.pid}.tmp.wav`;
-          await tts.synthesize({ text, voice: { provider: "kokoro", voiceId: id, speed: sp }, language: lang, outPath: tmp });
+          await tts.synthesize({
+            text,
+            voice: { provider: "kokoro", voiceId: id, speed: sp },
+            language: lang,
+            outPath: tmp,
+          });
           moveFile(tmp, file);
         })().finally(() => samples.delete(hash));
         samples.set(hash, p);
@@ -245,7 +303,12 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
         throw new HttpError(502, `Could not make the sample: ${(e as Error).message.split("\n")[0]}`);
       }
     }
-    return fileResponse(file, { type: "audio/wav", range: c.req.header("range"), method: c.req.method, cache: "public, max-age=86400" });
+    return fileResponse(file, {
+      type: "audio/wav",
+      range: c.req.header("range"),
+      method: c.req.method,
+      cache: "public, max-age=86400",
+    });
   });
 
   app.get("/api/settings", (c) => c.json(settings.get() satisfies AppSettings));
@@ -255,7 +318,10 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const before = settings.get();
     if (typeof body.harness === "string" && body.harness !== before.harness) {
       const h = (await harnesses.get(false)).find((x) => x.id === body.harness);
-      if (h && !h.available) throw new HttpError(400, "The settings have problems", [{ path: "harness", message: `${h.label} is not available yet` }]);
+      if (h && !h.available)
+        throw new HttpError(400, "The settings have problems", [
+          { path: "harness", message: `${h.label} is not available yet` },
+        ]);
     }
     const next = settings.update(body);
     if (next.harness !== before.harness) deps.onHarnessChange?.(next.harness);
@@ -309,6 +375,51 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     return c.json({ id: made.id, job: made.job }, 201);
   });
 
+  // Delete a video from the Library (owner, 2026-12-15). Its run folder goes, which is what hides a video
+  // everywhere; the row stays with its status, so a deleted video still counts toward the plan (making and
+  // deleting doesn't give a video back). A calendar day waiting on it says so and can be made again. The
+  // copy on YouTube, if any, stays there.
+  app.delete("/api/videos/:id", async (c) => {
+    const userId = uid(c);
+    const id = videoId(c);
+    await videos.require(id, userId);
+    const last = await queue.currentRecord(id);
+    if (last?.status === "running")
+      throw new HttpError(409, "Strix is still making this video. Stop it first, then delete it.");
+    const uploading = await db
+      .select({ id: publishes.id })
+      .from(publishes)
+      .where(and(eq(publishes.videoId, id), inArray(publishes.status, ["queued", "uploading"])));
+    if (uploading.length)
+      throw new HttpError(
+        409,
+        "This video is uploading to YouTube right now. Delete it once the upload is done.",
+      );
+    if (last?.status === "queued") await queue.cancelVideo(id);
+    await db
+      .update(calendarEntries)
+      .set({
+        status: "failed",
+        videoId: null,
+        errorCode: "make-failed",
+        error: "The video was deleted from the Library.",
+        updatedAt: new Date().toISOString(),
+      })
+      .where(
+        and(
+          eq(calendarEntries.userId, userId),
+          eq(calendarEntries.videoId, id),
+          inArray(calendarEntries.status, ["making", "ready"]),
+        ),
+      );
+    fs.rmSync(videos.dir(id), { recursive: true, force: true });
+    await recordEvent(db, userId, "video_deleted", {
+      videoId: id,
+      published: !!(await videos.ownedRow(id, userId))?.youtubeVideoId,
+    });
+    return c.body(null, 204);
+  });
+
   app.post("/api/videos/:id/scenes/:idx/regenerate", async (c) => {
     const id = videoId(c);
     await videos.require(id, uid(c));
@@ -336,18 +447,35 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     await videos.require(id, uid(c));
     const { voice } = await readBody(c, SwapVoiceRequestSchema);
     const dir = videos.dir(id);
-    if (!sceneCount(dir)) throw new HttpError(409, "This video has no scenes yet: wait for its first run to finish");
+    if (!sceneCount(dir))
+      throw new HttpError(409, "This video has no scenes yet: wait for its first run to finish");
     const input = parseVideoInput(readJson(path.join(dir, "input.json")));
     // Compare with the voice the video will have once its queued voice changes are done.
-    const pending = (await queue.activeRecords(id)).filter((j) => j.kind === "swap-voice" && j.params.voice).at(-1)?.params.voice;
+    const pending = (await queue.activeRecords(id))
+      .filter((j) => j.kind === "swap-voice" && j.params.voice)
+      .at(-1)?.params.voice;
     const current = pending ?? input.voice;
-    const same = current.voiceId === voice.voiceId && current.speed === voice.speed && current.provider === voice.provider;
-    if (same) throw new HttpError(400, pending ? "This voice change is already queued" : "That is already this video's voice");
+    const same =
+      current.voiceId === voice.voiceId &&
+      current.speed === voice.speed &&
+      current.provider === voice.provider;
+    if (same)
+      throw new HttpError(
+        400,
+        pending ? "This voice change is already queued" : "That is already this video's voice",
+      );
     if (!voiceSpeaks(voice.voiceId, input.language)) {
-      throw new HttpError(400, "The voice doesn't fit this video", [{ path: "voice.voiceId", message: `${voice.voiceId} doesn't speak this video's language (${input.language})` }]);
+      throw new HttpError(400, "The voice doesn't fit this video", [
+        {
+          path: "voice.voiceId",
+          message: `${voice.voiceId} doesn't speak this video's language (${input.language})`,
+        },
+      ]);
     }
     if (voiceList && !voiceList.some((v) => v.id === voice.voiceId)) {
-      throw new HttpError(400, "The voice doesn't fit this video", [{ path: "voice.voiceId", message: `Unknown voice "${voice.voiceId}"` }]);
+      throw new HttpError(400, "The voice doesn't fit this video", [
+        { path: "voice.voiceId", message: `Unknown voice "${voice.voiceId}"` },
+      ]);
     }
     return c.json({ job: await queue.enqueue(id, "swap-voice", { voice, ...llmParams() }) }, 202);
   });
@@ -356,7 +484,8 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const id = videoId(c);
     await videos.require(id, uid(c));
     const { cancelled, stopping } = await queue.cancelVideo(id);
-    if (!cancelled.length && !stopping) throw new HttpError(409, "Nothing to cancel: this video has no queued or running job");
+    if (!cancelled.length && !stopping)
+      throw new HttpError(409, "Nothing to cancel: this video has no queued or running job");
     // A video whose first run never started stays "cancelled" (retry resumes it).
     if (!stopping && !fs.existsSync(path.join(videos.dir(id), "final.mp4"))) {
       await db.update(videosTable).set({ status: "cancelled" }).where(eq(videosTable.id, id));
@@ -369,13 +498,18 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     const id = videoId(c);
     await videos.require(id, uid(c));
     const last = await queue.currentRecord(id);
-    if (last && ACTIVE.has(last.status)) throw new HttpError(409, "This video already has a job queued or running");
-    if (!last || last.status === "succeeded") throw new HttpError(409, "Nothing to retry: the last job finished");
+    if (last && ACTIVE.has(last.status))
+      throw new HttpError(409, "This video already has a job queued or running");
+    if (!last || last.status === "succeeded")
+      throw new HttpError(409, "Nothing to retry: the last job finished");
     // The same kind and params, resumed from the first unfinished step (like `pnpm gen --job`): an edit is
     // applied only if it isn't already, a regenerated scene keeps the variant it already made. The AI
     // harness is the one in Settings now (the failure may have been a missing login).
     const { retryOf: _previous, harness: _harness, model: _model, ...params } = last.params;
-    return c.json({ job: await queue.enqueue(id, last.kind, { ...params, retryOf: last.id, ...llmParams() }) }, 202);
+    return c.json(
+      { job: await queue.enqueue(id, last.kind, { ...params, retryOf: last.id, ...llmParams() }) },
+      202,
+    );
   });
 
   /* ---------- Channels ---------- */
@@ -388,11 +522,14 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     channels.validate(body);
     return withUserLock(userId, async () => {
       const usage = await usageSummary(db, userId);
-      if (usage.channelsLimit !== null && usage.channelsUsed >= usage.channelsLimit) throw paywallError("channel-limit", usage.plan);
+      if (usage.channelsLimit !== null && usage.channelsUsed >= usage.channelsLimit)
+        throw paywallError("channel-limit", usage.plan);
       return c.json(await channels.create(body, userId), 201);
     });
   });
-  app.put("/api/channels/:id", async (c) => c.json(await channels.update(c.req.param("id"), await readJsonObject(c), uid(c))));
+  app.put("/api/channels/:id", async (c) =>
+    c.json(await channels.update(c.req.param("id"), await readJsonObject(c), uid(c))),
+  );
   app.delete("/api/channels/:id", async (c) => {
     await channels.remove(c.req.param("id"), uid(c));
     return c.body(null, 204);
@@ -415,7 +552,11 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
       readProduct: async (userId, url) => {
         const res = await app.request(`http://127.0.0.1:${deps.port}/api/product/preview`, {
           method: "POST",
-          headers: { "x-strix-internal": deps.internalKey, "x-strix-user": userId, "content-type": "application/json" },
+          headers: {
+            "x-strix-internal": deps.internalKey,
+            "x-strix-user": userId,
+            "content-type": "application/json",
+          },
           body: JSON.stringify({ url }),
           signal: AbortSignal.timeout(60_000),
         });
@@ -437,10 +578,16 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
     if (!(await videos.ownedRow(id, uid(c)))) throw new HttpError(404, "File not found");
     const f = resolveRunFile(cfg.runsDir, id, name);
     if (!f) throw new HttpError(404, "File not found");
-    if (f.kind === "thumb" && !(await ensureSceneThumb(path.join(cfg.runsDir, id), f.index, f.path))) throw new HttpError(404, "File not found");
+    if (f.kind === "thumb" && !(await ensureSceneThumb(path.join(cfg.runsDir, id), f.index, f.path)))
+      throw new HttpError(404, "File not found");
     if (!fs.existsSync(f.path)) throw new HttpError(404, "File not found");
     const download = c.req.query("download") ? `${id}-${path.basename(f.path)}` : null;
-    return fileResponse(f.path, { type: f.type, range: c.req.header("range"), method: c.req.method, download });
+    return fileResponse(f.path, {
+      type: f.type,
+      range: c.req.header("range"),
+      method: c.req.method,
+      download,
+    });
   };
   app.get("/files/:id/thumbs/:name", (c) => serveRunFile(c, `thumbs/${c.req.param("name")}`));
   app.get("/files/:id/:name", (c) => serveRunFile(c, c.req.param("name")));
@@ -448,7 +595,12 @@ export function createApp(deps: ServerDeps): Hono<AppEnv> {
   app.get("/previews/:file", (c) => {
     const file = resolvePreview(deps.previewsDir, c.req.param("file"));
     if (!file) throw new HttpError(404, "Preview not found");
-    return fileResponse(file.path, { type: file.type, range: c.req.header("range"), method: c.req.method, cache: "public, max-age=3600" });
+    return fileResponse(file.path, {
+      type: file.type,
+      range: c.req.header("range"),
+      method: c.req.method,
+      cache: "public, max-age=3600",
+    });
   });
 
   return app;

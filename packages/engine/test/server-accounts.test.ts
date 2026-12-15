@@ -7,7 +7,17 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { and, eq, events, openDb, subscriptions, usageSummary, users, videos as videoRows, type DB } from "@strix/db";
+import {
+  and,
+  eq,
+  events,
+  openDb,
+  subscriptions,
+  usageSummary,
+  users,
+  videos as videoRows,
+  type DB,
+} from "@strix/db";
 import { getConfig, setConfigForTests } from "../src/config";
 import { createApp } from "../src/server/app";
 import { HarnessCache } from "../src/server/catalog";
@@ -21,7 +31,9 @@ const KEY = "test-internal-key-0123456789abcdefghijklmnop";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "strix-accounts-"));
 const runsDir = path.join(tmp, "runs");
 fs.mkdirSync(path.join(runsDir, ".cache"), { recursive: true });
-const input = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "..", "examples", "short-cartoon.json"), "utf8")) as Record<string, unknown>;
+const input = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "..", "..", "..", "examples", "short-cartoon.json"), "utf8"),
+) as Record<string, unknown>;
 const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
 
 let db: DB;
@@ -29,17 +41,28 @@ let queue: JobQueue;
 let app: ReturnType<typeof createApp>;
 
 /** A request as the web app's forwarder sends it. */
-function call(user: string | null, p: string, init: { method?: string; body?: unknown; key?: string | null; headers?: Record<string, string> } = {}) {
+function call(
+  user: string | null,
+  p: string,
+  init: { method?: string; body?: unknown; key?: string | null; headers?: Record<string, string> } = {},
+) {
   const headers: Record<string, string> = { ...init.headers };
   const key = init.key === undefined ? KEY : init.key;
   if (key !== null) headers["x-strix-internal"] = key;
   if (user) headers["x-strix-user"] = user;
   if (init.body !== undefined) headers["content-type"] = "application/json";
-  return app.request(p, { method: init.method ?? (init.body !== undefined ? "POST" : "GET"), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+  return app.request(p, {
+    method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
+    headers,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
 }
 const make = (user: string, extra: Record<string, unknown> = {}, watermark?: boolean) =>
-  call(user, "/api/videos", { body: { input: { ...input, ...extra }, ...(watermark === undefined ? {} : { watermark }) } });
-const paywall = async (res: Response) => ((await res.json()) as { paywall?: { reason: string; style?: string } }).paywall;
+  call(user, "/api/videos", {
+    body: { input: { ...input, ...extra }, ...(watermark === undefined ? {} : { watermark }) },
+  });
+const paywall = async (res: Response) =>
+  ((await res.json()) as { paywall?: { reason: string; style?: string } }).paywall;
 
 beforeAll(async () => {
   setConfigForTests({ runsDir, cacheDir: path.join(runsDir, ".cache") });
@@ -61,7 +84,11 @@ beforeAll(async () => {
   await db.update(users).set({ plan: "premium" }).where(eq(users.id, "u_p"));
 
   let videos: VideoService | null = null;
-  queue = new JobQueue(db, async () => undefined, (id) => videos!.styleOf(id));
+  queue = new JobQueue(
+    db,
+    async () => undefined,
+    (id) => videos!.styleOf(id),
+  );
   videos = new VideoService(cfg, db, queue);
   app = createApp({
     cfg,
@@ -102,7 +129,9 @@ describe("internal key and user", () => {
 
   it("keeps the style previews public and refuses other sites", async () => {
     expect((await call(null, "/previews/toon-3d.jpg", { key: null })).status).toBe(404);
-    expect((await call("u_a", "/api/videos", { headers: { origin: "https://evil.example" } })).status).toBe(403);
+    expect((await call("u_a", "/api/videos", { headers: { origin: "https://evil.example" } })).status).toBe(
+      403,
+    );
     expect((await call("u_a", "/api/videos", { headers: { host: "evil.example" } })).status).toBe(403);
   });
 });
@@ -131,10 +160,16 @@ describe("plan rules", () => {
     expect((await paywall(over))?.reason).toBe("video-limit");
 
     // Free videos always carry the watermark, and each one is recorded.
-    const made = await db.select().from(events).where(and(eq(events.userId, "u_a"), eq(events.name, "video_generated")));
+    const made = await db
+      .select()
+      .from(events)
+      .where(and(eq(events.userId, "u_a"), eq(events.name, "video_generated")));
     expect(made).toHaveLength(3);
     expect(made.every((e) => (e.propsJson as { watermark?: boolean }).watermark === true)).toBe(true);
-    const rows = await db.select({ watermark: videoRows.watermark }).from(videoRows).where(eq(videoRows.id, ids[0]!));
+    const rows = await db
+      .select({ watermark: videoRows.watermark })
+      .from(videoRows)
+      .where(eq(videoRows.id, ids[0]!));
     expect(rows[0]?.watermark).toBe(true);
 
     // A failed or cancelled video doesn't count.
@@ -151,7 +186,9 @@ describe("plan rules", () => {
     const over = await call("u_c", `/api/videos/${first.id}/duplicate`, { body: {} });
     expect(over.status).toBe(402);
     expect((await paywall(over))?.reason).toBe("video-limit");
-    const locked = await call("u_b", `/api/videos/${first.id}/duplicate`, { body: { patch: { style: "toon-3d" } } });
+    const locked = await call("u_b", `/api/videos/${first.id}/duplicate`, {
+      body: { patch: { style: "toon-3d" } },
+    });
     expect(locked.status).toBe(404); // someone else's video, before any plan rule
   });
 
@@ -166,15 +203,27 @@ describe("plan rules", () => {
   it("premium: every style, no watermark when asked, more channels", async () => {
     const res = await make("u_p", { style: "toon-3d" }, false);
     expect(res.status).toBe(201);
-    const ev = await db.select().from(events).where(and(eq(events.userId, "u_p"), eq(events.name, "video_generated")));
+    const ev = await db
+      .select()
+      .from(events)
+      .where(and(eq(events.userId, "u_p"), eq(events.name, "video_generated")));
     expect((ev[0]?.propsJson as { watermark?: boolean }).watermark).toBe(false);
     // Premium without a word about the watermark: none.
     const plain = (await (await make("u_p")).json()) as { id: string };
-    expect((await db.select({ w: videoRows.watermark }).from(videoRows).where(eq(videoRows.id, plain.id)))[0]?.w).toBe(false);
+    expect(
+      (await db.select({ w: videoRows.watermark }).from(videoRows).where(eq(videoRows.id, plain.id)))[0]?.w,
+    ).toBe(false);
     expect((await call("u_p", "/api/channels", { body: { name: "One" } })).status).toBe(201);
     expect((await call("u_p", "/api/channels", { body: { name: "Two" } })).status).toBe(201);
     const usage = await usageSummary(db, "u_p");
-    expect(usage).toMatchObject({ plan: "premium", period: "month", videosUsed: 2, videosLimit: 60, channelsUsed: 2, channelsLimit: null });
+    expect(usage).toMatchObject({
+      plan: "premium",
+      period: "month",
+      videosUsed: 2,
+      videosLimit: 60,
+      channelsUsed: 2,
+      channelsLimit: null,
+    });
   });
 });
 
@@ -188,7 +237,9 @@ describe("scoping", () => {
     fs.writeFileSync(path.join(runsDir, id, "final.mp4"), Buffer.alloc(300, 1));
 
     expect((await call("u_a", `/api/videos/${id}`)).status).toBe(200);
-    expect((await call("u_a", `/files/${id}/final.mp4`, { headers: { range: "bytes=0-9" } })).status).toBe(206);
+    expect((await call("u_a", `/files/${id}/final.mp4`, { headers: { range: "bytes=0-9" } })).status).toBe(
+      206,
+    );
     for (const [method, p, body] of [
       ["GET", `/api/videos/${id}`],
       ["GET", `/api/videos/${id}/events`],
@@ -205,7 +256,9 @@ describe("scoping", () => {
     const channel = (await (await call("u_p", "/api/channels")).json()) as { id: string }[];
     const chId = channel[0]!.id;
     expect((await call("u_b", `/api/channels/${chId}`)).status).toBe(404);
-    expect((await call("u_b", `/api/channels/${chId}`, { method: "PUT", body: { name: "Mine now" } })).status).toBe(404);
+    expect(
+      (await call("u_b", `/api/channels/${chId}`, { method: "PUT", body: { name: "Mine now" } })).status,
+    ).toBe(404);
     expect((await call("u_b", `/api/channels/${chId}`, { method: "DELETE" })).status).toBe(404);
     const bList = (await (await call("u_b", "/api/channels")).json()) as { id: string }[];
     expect(bList.map((c) => c.id)).not.toContain(chId);

@@ -1,0 +1,366 @@
+/* Section 2: the app window on its own gradient stage, and its tab bar (app-window.tsx). */
+.aw-screen {
+  align-items: center;
+  background: var(--lp-bg);
+}
+
+/* Holds the scroll progress (--aw-p, 0 → 1) for the stage and the window. Not positioned, so the stage
+   below covers the whole section. */
+.aw-scroll {
+  --aw-p: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* ---------- The stage: three gradient moods that crossfade, fading into the black page at both ends ---------- */
+.aw-stage {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc(0.25 + 0.75 * var(--aw-p));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.aw-mood {
+  position: absolute;
+  inset: 0;
+}
+/* Large soft blobs (radial gradients, no filter) that drift slowly; transform only. */
+.aw-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: aw-drift-a 22s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.aw-mood[data-on] .aw-blob {
+  animation-play-state: running;
+}
+.aw-blob-a {
+  left: -15%;
+  top: -10%;
+  width: 75vw;
+  height: 75vw;
+}
+.aw-blob-b {
+  right: -20%;
+  top: 5%;
+  width: 70vw;
+  height: 70vw;
+  animation-name: aw-drift-b;
+  animation-duration: 26s;
+}
+.aw-blob-c {
+  left: 15%;
+  bottom: -35%;
+  width: 80vw;
+  height: 65vw;
+  animation-name: aw-drift-c;
+  animation-duration: 30s;
+}
+.aw-blob-d {
+  left: 30%;
+  top: -30%;
+  width: 45vw;
+  height: 40vw;
+  animation-name: aw-drift-b;
+  animation-duration: 18s;
+  animation-direction: alternate-reverse;
+}
+@keyframes aw-drift-a {
+  to {
+    transform: translate3d(12vw, 8vh, 0) scale(1.12);
+  }
+}
+@keyframes aw-drift-b {
+  to {
+    transform: translate3d(-10vw, 10vh, 0) scale(0.9);
+  }
+}
+@keyframes aw-drift-c {
+  to {
+    transform: translate3d(-6vw, -10vh, 0) scale(1.15);
+  }
+}
+
+/* New video: Strix blue → violet. */
+.aw-mood-new {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(143 176 255 / 30%), transparent 70%),
+    linear-gradient(160deg, #0b1a6b 0%, #0a1150 55%, #120a4a 100%);
+}
+.aw-mood-new .aw-blob-a {
+  background: radial-gradient(closest-side, rgb(35 80 255 / 85%), transparent);
+}
+.aw-mood-new .aw-blob-b {
+  background: radial-gradient(closest-side, rgb(107 92 255 / 80%), transparent);
+}
+.aw-mood-new .aw-blob-c {
+  background: radial-gradient(closest-side, rgb(60 40 200 / 70%), transparent);
+}
+.aw-mood-new .aw-blob-d {
+  background: radial-gradient(closest-side, rgb(143 176 255 / 45%), transparent);
+}
+
+/* Calendar: amber → rose. */
+.aw-mood-calendar {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(255 214 150 / 22%), transparent 70%),
+    linear-gradient(160deg, #3a2306 0%, #2a1606 55%, #2e0b1e 100%);
+}
+.aw-mood-calendar .aw-blob-a {
+  background: radial-gradient(closest-side, rgb(255 156 40 / 75%), transparent);
+}
+.aw-mood-calendar .aw-blob-b {
+  background: radial-gradient(closest-side, rgb(214 64 110 / 70%), transparent);
+}
+.aw-mood-calendar .aw-blob-c {
+  background: radial-gradient(closest-side, rgb(255 196 90 / 50%), transparent);
+}
+.aw-mood-calendar .aw-blob-d {
+  background: radial-gradient(closest-side, rgb(255 170 120 / 40%), transparent);
+}
+
+/* YouTube: warm red / coral → magenta. */
+.aw-mood-youtube {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(255 170 140 / 22%), transparent 70%),
+    linear-gradient(160deg, #3a0a12 0%, #2a0710 55%, #2a0624 100%);
+}
+.aw-mood-youtube .aw-blob-a {
+  background: radial-gradient(closest-side, rgb(255 61 46 / 75%), transparent);
+}
+.aw-mood-youtube .aw-blob-b {
+  background: radial-gradient(closest-side, rgb(176 36 107 / 85%), transparent);
+}
+.aw-mood-youtube .aw-blob-c {
+  background: radial-gradient(closest-side, rgb(255 106 82 / 55%), transparent);
+}
+.aw-mood-youtube .aw-blob-d {
+  background: radial-gradient(closest-side, rgb(255 140 110 / 45%), transparent);
+}
+
+/* Library: teal / mint → cyan. */
+.aw-mood-library {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(160 255 220 / 20%), transparent 70%),
+    linear-gradient(160deg, #06302c 0%, #04201f 55%, #032229 100%);
+}
+.aw-mood-library .aw-blob-a {
+  background: radial-gradient(closest-side, rgb(15 107 98 / 95%), transparent);
+}
+.aw-mood-library .aw-blob-b {
+  background: radial-gradient(closest-side, rgb(31 180 201 / 70%), transparent);
+}
+.aw-mood-library .aw-blob-c {
+  background: radial-gradient(closest-side, rgb(44 232 144 / 45%), transparent);
+}
+.aw-mood-library .aw-blob-d {
+  background: radial-gradient(closest-side, rgb(120 240 200 / 35%), transparent);
+}
+
+/* Film grain over the gradient so it never reads flat. */
+.aw-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ---------- The content ---------- */
+.aw-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.aw-kicker {
+  margin: 0;
+  color: rgb(255 255 255 / 72%);
+}
+
+/* Rises and settles to full size as the section scrolls in. */
+.aw-lift {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform: translate3d(0, calc((1 - var(--aw-p)) * 56px), 0) scale(calc(0.94 + 0.06 * var(--aw-p)));
+  transform-origin: 50% 100%;
+}
+
+/* 16:10, as wide as the screen allows while the label, tab bar and caption still fit under the navbar. */
+.aw-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%, calc((100svh - 318px) * 1.6));
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f7f8fb;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 22%),
+    0 2px 6px rgb(0 0 0 / 12%),
+    0 30px 60px -20px rgb(0 0 0 / 45%),
+    0 60px 140px -40px rgb(0 0 0 / 55%);
+}
+
+.aw-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-bottom: 1px solid rgb(10 20 40 / 8%);
+  background: #eef0f5;
+}
+.aw-dots {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+.aw-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(10 20 40 / 14%);
+}
+.aw-url {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgb(10 20 40 / 50%);
+}
+.aw-url > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.aw-view {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #f4f6fb;
+}
+.aw-panel {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform, filter;
+}
+
+/* ---------- The tab bar: a glassy pill, mono uppercase; the active tab is a solid white pill ---------- */
+.aw-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.aw-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 40%);
+}
+.aw-tab {
+  position: relative;
+  height: 34px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 72%);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.aw-tab:hover {
+  color: #fff;
+}
+.aw-tab[data-active] {
+  color: #0a0a12;
+}
+.aw-tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+}
+.aw-tab-label {
+  position: relative;
+}
+
+.aw-caption {
+  display: grid;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 78%);
+  text-align: center;
+}
+.aw-caption > span {
+  grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-blob {
+    animation: none;
+  }
+  .aw-stage {
+    opacity: 1;
+  }
+  .aw-lift {
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .aw-stage {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+  }
+  .aw-blob-a,
+  .aw-blob-b,
+  .aw-blob-c {
+    width: 140vw;
+    height: 140vw;
+  }
+  .aw-window {
+    width: 100%;
+    border-radius: 10px;
+  }
+  .aw-bar {
+    height: 24px;
+  }
+  .aw-dots i {
+    width: 7px;
+    height: 7px;
+  }
+  .aw-tab {
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+  .aw-caption {
+    font-size: 13px;
+    max-width: 30ch;
+  }
+}

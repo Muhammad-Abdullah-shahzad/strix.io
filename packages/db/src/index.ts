@@ -28,7 +28,11 @@ export const LOCAL_PROJECT_ID = "local-default";
  * Open the database and apply pending migrations.
  * `url` is a libsql URL; `file:./dev.db` style paths resolve against `baseDir`.
  */
-export async function openDb(url: string, baseDir: string = process.cwd(), migrationsDir: string = MIGRATIONS_DIR): Promise<DB> {
+export async function openDb(
+  url: string,
+  baseDir: string = process.cwd(),
+  migrationsDir: string = MIGRATIONS_DIR,
+): Promise<DB> {
   const resolved = resolveFileUrl(url, baseDir);
   const client = createClient({ url: resolved });
   const db = drizzle(client, { schema }) as DB;
@@ -50,7 +54,10 @@ function resolveFileUrl(url: string, baseDir: string): string {
 }
 
 async function ensureLocalUser(db: DB): Promise<void> {
-  await db.insert(schema.users).values({ ...LOCAL_USER, plan: "dev" }).onConflictDoNothing();
+  await db
+    .insert(schema.users)
+    .values({ ...LOCAL_USER, plan: "dev" })
+    .onConflictDoNothing();
   await db
     .insert(schema.projects)
     .values({ id: LOCAL_PROJECT_ID, userId: LOCAL_USER.id, title: "Local videos" })

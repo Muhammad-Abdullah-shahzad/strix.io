@@ -27,11 +27,16 @@ export interface StylePickerProps {
   /** Styles the plan doesn't include: shown with a small "Premium" label; choosing one calls onLocked instead. */
   locked?: (style: Style) => boolean;
   onLocked?: (style: Style) => void;
-  /** lg: bigger cards (onboarding). */
-  size?: "md" | "lg";
+  /** sm: small cards in rows (the settings column); lg: bigger cards (onboarding). */
+  size?: "sm" | "md" | "lg";
 }
 
-const COLS = { md: "auto-cols-[minmax(80px,104px)]", lg: "auto-cols-[minmax(104px,148px)]" } as const;
+/** sm: three to a row (the settings column); md and lg: one scrolling strip. */
+const LAYOUT = {
+  sm: "grid grid-cols-3 gap-2 pt-2 pb-1",
+  md: "-mx-3 grid grid-flow-col auto-cols-[minmax(80px,104px)] gap-3 overflow-x-auto px-3 pt-3 pb-4",
+  lg: "-mx-3 grid grid-flow-col auto-cols-[minmax(104px,148px)] gap-3 overflow-x-auto px-3 pt-3 pb-4",
+} as const;
 
 export function StylePicker({
   styles,
@@ -55,7 +60,7 @@ export function StylePicker({
 
   if (loading) {
     return (
-      <div className={cn("grid grid-flow-col gap-3 pt-3 pb-4", COLS[size])} aria-label="Loading styles">
+      <div className={LAYOUT[size]} aria-label="Loading styles">
         {Array.from({ length: 7 }, (_, i) => (
           <div key={i}>
             <Skeleton className="aspect-[9/16] w-full rounded-[16px]" />
@@ -100,7 +105,7 @@ export function StylePicker({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         onKeyDown={onKey}
-        className={cn("-mx-3 grid grid-flow-col gap-3 overflow-x-auto px-3 pt-3 pb-4", COLS[size])}
+        className={LAYOUT[size]}
       >
         {built.map((card, i) => (
           <motion.div
@@ -112,6 +117,7 @@ export function StylePicker({
             <StyleOption
               card={card}
               format={format}
+              small={size === "sm"}
               checked={card.id === value && !locked(card.id)}
               tabbable={card.id === tabStop}
               locked={locked(card.id)}
@@ -125,7 +131,7 @@ export function StylePicker({
         ))}
       </div>
       {coming > 0 && (
-        <p className="mt-2 text-[14px] text-muted-foreground">
+        <p className={cn("mt-2 text-muted-foreground", size === "sm" ? "text-[12.5px]" : "text-[14px]")}>
           {numberWord(coming)} more {coming === 1 ? "style is" : "styles are"} on the way.
         </p>
       )}
@@ -136,6 +142,7 @@ export function StylePicker({
 function StyleOption({
   card,
   format,
+  small,
   checked,
   tabbable,
   locked,
@@ -144,6 +151,7 @@ function StyleOption({
 }: {
   card: StyleCard;
   format: Format;
+  small: boolean;
   checked: boolean;
   tabbable: boolean;
   locked: boolean;
@@ -180,9 +188,7 @@ function StyleOption({
           animate={{ opacity: checked || hot ? 1 : locked ? 0.42 : 0.6, y: hot && !checked ? -3 : 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
-          {still && (
-            <img src={still} alt="" className="absolute inset-0 size-full object-cover" />
-          )}
+          {still && <img src={still} alt="" className="absolute inset-0 size-full object-cover" />}
           {playing && (
             <video
               src={clip ?? undefined}
@@ -208,11 +214,20 @@ function StyleOption({
           />
         )}
       </span>
-      <span className="mt-2.5 flex items-center gap-2 text-[13px] leading-tight">
-        <span className="size-[7px] shrink-0 rounded-full" style={{ background: worldColor(card.id) }} aria-hidden />
+      <span
+        className={cn(
+          "flex items-center gap-2 leading-tight",
+          small ? "mt-1.5 text-[11.5px]" : "mt-2.5 text-[13px]",
+        )}
+      >
+        <span
+          className="size-[7px] shrink-0 rounded-full"
+          style={{ background: worldColor(card.id) }}
+          aria-hidden
+        />
         <span
           className={cn(
-            "transition-colors duration-200",
+            "min-w-0 truncate transition-colors duration-200",
             checked ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
           )}
         >

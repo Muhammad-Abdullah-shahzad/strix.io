@@ -27,7 +27,9 @@ export class SettingsStore {
     try {
       return AppSettingsSchema.parse({ ...this.defaults, ...readJson<Record<string, unknown>>(this.file) });
     } catch (e) {
-      console.warn(`Ignoring ${path.basename(this.file)} (${(e as Error).message.split("\n")[0]}); using the defaults.`);
+      console.warn(
+        `Ignoring ${path.basename(this.file)} (${(e as Error).message.split("\n")[0]}); using the defaults.`,
+      );
       return { ...this.defaults };
     }
   }

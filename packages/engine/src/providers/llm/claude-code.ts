@@ -4,10 +4,15 @@ import path from "node:path";
 import { run } from "../../util/proc";
 import { resolveCli, warnLocalUseOnce } from "./cli-common";
 import { generateJSONWithRetries } from "./json";
-import { LLMError, type GenerateJSONOpts, type GenerateTextOpts, type LLMProvider, type LLMUsage } from "./types";
+import {
+  LLMError,
+  type GenerateJSONOpts,
+  type GenerateTextOpts,
+  type LLMProvider,
+  type LLMUsage,
+} from "./types";
 
-export const CLAUDE_CODE_WARNING =
-  "Claude Code provider is for local development by the account owner only.";
+export const CLAUDE_CODE_WARNING = "Claude Code provider is for local development by the account owner only.";
 
 interface CliResult {
   type?: string;
@@ -52,18 +57,27 @@ export class ClaudeCodeCLIProvider implements LLMProvider {
     return generateJSONWithRetries(opts, (prompt, attempt) => this.call(opts.system, prompt, opts, attempt));
   }
 
-  private async call(system: string, prompt: string, opts: GenerateTextOpts, attempt: number): Promise<string> {
+  private async call(
+    system: string,
+    prompt: string,
+    opts: GenerateTextOpts,
+    attempt: number,
+  ): Promise<string> {
     const model = opts.model ?? this.opts.model;
     const sysFile = path.join(this.workDir, `system-${process.pid}-${Date.now()}-${attempt}.md`);
     fs.writeFileSync(sysFile, system);
     const args = [
       "-p",
-      "--output-format", "json",
-      "--model", model,
-      "--tools", "",
+      "--output-format",
+      "json",
+      "--model",
+      model,
+      "--tools",
+      "",
       "--strict-mcp-config",
       "--no-session-persistence",
-      "--system-prompt-file", sysFile,
+      "--system-prompt-file",
+      sysFile,
     ];
     if (this.opts.effort) args.push("--effort", this.opts.effort);
     const started = Date.now();
@@ -73,7 +87,9 @@ export class ClaudeCodeCLIProvider implements LLMProvider {
       const res = await run(this.cli, args, { input: prompt, cwd: this.workDir, timeoutMs, check: false });
       stdout = res.stdout;
       if (!stdout.trim()) {
-        throw new LLMError(`claude CLI returned no output (exit ${res.code}): ${res.stderr.trim().slice(0, 500)}`);
+        throw new LLMError(
+          `claude CLI returned no output (exit ${res.code}): ${res.stderr.trim().slice(0, 500)}`,
+        );
       }
     } catch (err) {
       if (err instanceof LLMError) throw err;
@@ -86,7 +102,11 @@ export class ClaudeCodeCLIProvider implements LLMProvider {
         );
       }
       if (/timed out after \d+ ms/.test(msg)) {
-        throw new LLMError(`claude CLI timed out after ${Math.round(timeoutMs / 1000)} s.`, undefined, "timeout");
+        throw new LLMError(
+          `claude CLI timed out after ${Math.round(timeoutMs / 1000)} s.`,
+          undefined,
+          "timeout",
+        );
       }
       throw err;
     } finally {
@@ -103,7 +123,7 @@ export class ClaudeCodeCLIProvider implements LLMProvider {
       provider: this.name,
       model,
       step: opts.step,
-      inputTokens: (data.usage?.input_tokens ?? 0),
+      inputTokens: data.usage?.input_tokens ?? 0,
       outputTokens: data.usage?.output_tokens ?? 0,
       cacheReadTokens: data.usage?.cache_read_input_tokens ?? 0,
       cacheWriteTokens: data.usage?.cache_creation_input_tokens ?? 0,

@@ -1,6 +1,15 @@
 /** Calendar dates with Intl only (docs/decisions/phase-5.md §9): publishAt across daylight saving. */
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, isRealDate, isValidTimeZone, nextPacificMidnight, publishAtFor, todayIn, weekdayOf } from "../src/calendar/dates";
+import {
+  addDays,
+  daysBetween,
+  isRealDate,
+  isValidTimeZone,
+  nextPacificMidnight,
+  publishAtFor,
+  todayIn,
+  weekdayOf,
+} from "../src/calendar/dates";
 
 describe("publishAt in the user's zone", () => {
   it("Asia/Karachi has no daylight saving: always UTC+5", () => {
@@ -35,7 +44,12 @@ describe("publishAt in the user's zone", () => {
     for (let i = 0; i < 30; i++) {
       const date = addDays("2026-10-20", i);
       const at = new Date(publishAtFor(date, "18:00", zone));
-      const wall = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+      const wall = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).format(at);
       expect(wall).toBe("18:00");
     }
   });
@@ -76,8 +90,12 @@ describe("days", () => {
 
   it("YouTube's quota day starts at midnight Pacific", () => {
     // 10:00 UTC on Dec 14 is 02:00 PST: the next midnight is Dec 15 08:00 UTC.
-    expect(nextPacificMidnight(Date.parse("2026-12-14T10:00:00Z")).toISOString()).toBe("2026-12-15T08:00:00.000Z");
+    expect(nextPacificMidnight(Date.parse("2026-12-14T10:00:00Z")).toISOString()).toBe(
+      "2026-12-15T08:00:00.000Z",
+    );
     // In July (PDT) midnight is 07:00 UTC.
-    expect(nextPacificMidnight(Date.parse("2026-07-01T12:00:00Z")).toISOString()).toBe("2026-07-02T07:00:00.000Z");
+    expect(nextPacificMidnight(Date.parse("2026-07-01T12:00:00Z")).toISOString()).toBe(
+      "2026-07-02T07:00:00.000Z",
+    );
   });
 });

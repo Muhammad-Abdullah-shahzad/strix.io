@@ -62,7 +62,11 @@ export function lookOf(m: CastMember): Look {
   const dark = ids(MAT.dark);
   const denim = ids(MAT.denim);
   const cream = ids(MAT.cream);
-  const accent = ids(m.outfitColor === "red" || m.outfitColor === "pink" || m.outfitColor === "orange" ? CLOTH.gold : CLOTH.red);
+  const accent = ids(
+    m.outfitColor === "red" || m.outfitColor === "pink" || m.outfitColor === "orange"
+      ? CLOTH.gold
+      : CLOTH.red,
+  );
   const trousers = ids({ d: darken(clothR.d, 0.25), b: darken(clothR.b, 0.3), l: darken(clothR.l, 0.3) });
   const plainShoe = ids({ d: "#1A1620", b: "#2E2A36", l: "#4A4554" });
   let body = cloth;
@@ -85,22 +89,42 @@ export function lookOf(m: CastMember): Look {
       body = white;
       upper = white;
       lower = white;
-      low = { pants: ids({ d: "#2E2E3A", b: "#454656", l: "#5E6072" }), shoe: ids(MAT.darkwood), shoeH: 2, skirt: { len: 5, flare: 1, c: white, open: true } };
+      low = {
+        pants: ids({ d: "#2E2E3A", b: "#454656", l: "#5E6072" }),
+        shoe: ids(MAT.darkwood),
+        shoeH: 2,
+        skirt: { len: 5, flare: 1, c: white, open: true },
+      };
       break;
     case "uniform":
       low = { pants: cloth, shoe: plainShoe, shoeH: 3 };
       break;
     case "tunic":
       sleeve = "short";
-      low = { pants: ids(MAT.leather), shoe: ids(MAT.darkwood), shoeH: 3, skirt: { len: 3, flare: 0, c: cloth } };
+      low = {
+        pants: ids(MAT.leather),
+        shoe: ids(MAT.darkwood),
+        shoeH: 3,
+        skirt: { len: 3, flare: 0, c: cloth },
+      };
       break;
     case "peasant": {
-      const p = { d: desat(mix(clothR.d, "#6A5A44", 0.45), 0.35), b: desat(mix(clothR.b, "#8A7A5E", 0.45), 0.35), l: desat(mix(clothR.l, "#AA9A7A", 0.45), 0.35) };
+      const p = {
+        d: desat(mix(clothR.d, "#6A5A44", 0.45), 0.35),
+        b: desat(mix(clothR.b, "#8A7A5E", 0.45), 0.35),
+        l: desat(mix(clothR.l, "#AA9A7A", 0.45), 0.35),
+      };
       body = ids(p);
       upper = body;
       lower = skin;
       sleeve = "short";
-      low = { pants: ids({ d: "#4E4032", b: "#6E5C46", l: "#8A765C" }), shin: skin, shoe: ids(MAT.leather), shoeH: 1, skirt: { len: 4, flare: 0, c: body } };
+      low = {
+        pants: ids({ d: "#4E4032", b: "#6E5C46", l: "#8A765C" }),
+        shin: skin,
+        shoe: ids(MAT.leather),
+        shoeH: 1,
+        skirt: { len: 4, flare: 0, c: body },
+      };
       break;
     }
     case "toga":
@@ -108,14 +132,25 @@ export function lookOf(m: CastMember): Look {
       upper = skin;
       lower = skin;
       sleeve = "none";
-      low = { pants: skin, shoe: ids(MAT.leather), shoeH: 1, skirt: { len: 6, flare: 1, c: cream, trim: cloth.b } };
+      low = {
+        pants: skin,
+        shoe: ids(MAT.leather),
+        shoeH: 1,
+        skirt: { len: 6, flare: 1, c: cream, trim: cloth.b },
+      };
       break;
     case "armor":
       body = steel;
       upper = cloth;
       lower = skin;
       sleeve = "short";
-      low = { pants: skin, shin: steel, shoe: ids(MAT.leather), shoeH: 2, skirt: { len: 3, flare: 1, c: cloth, strips: leather } };
+      low = {
+        pants: skin,
+        shin: steel,
+        shoe: ids(MAT.leather),
+        shoeH: 2,
+        skirt: { len: 3, flare: 1, c: cloth, strips: leather },
+      };
       break;
     case "robe":
       sleeve = "wide";
@@ -123,11 +158,21 @@ export function lookOf(m: CastMember): Look {
       break;
     case "royal":
       sleeve = "wide";
-      low = { pants: trousers, shoe: ids(CLOTH.red), shoeH: 1, skirt: { len: 99, flare: 2, c: cloth, trim: gold.b } };
+      low = {
+        pants: trousers,
+        shoe: ids(CLOTH.red),
+        shoeH: 1,
+        skirt: { len: 99, flare: 2, c: cloth, trim: gold.b },
+      };
       break;
     case "dress":
       sleeve = "short";
-      low = { pants: skin, shoe: ids({ d: darken(clothR.d, 0.4), b: darken(clothR.b, 0.45), l: darken(clothR.b, 0.3) }), shoeH: 1, skirt: { len: 6, flare: 2, c: cloth } };
+      low = {
+        pants: skin,
+        shoe: ids({ d: darken(clothR.d, 0.4), b: darken(clothR.b, 0.45), l: darken(clothR.b, 0.3) }),
+        shoeH: 1,
+        skirt: { len: 6, flare: 2, c: cloth },
+      };
       break;
     case "spacesuit":
       body = white;

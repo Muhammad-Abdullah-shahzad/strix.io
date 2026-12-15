@@ -35,10 +35,19 @@ export function cameraTransform(camera: Camera, depth = 1): string {
  * `multiply` (CSS mix-blend-mode multiply overlay or SVG feColorMatrix) at `strength`, and use `rim`
  * for a subtle edge light. Day is neutral.
  */
-export function setLighting(time: SetProps["time"], set?: SetProps["set"]): { multiply: string; strength: number; rim: string } {
+export function setLighting(
+  time: SetProps["time"],
+  set?: SetProps["set"],
+): { multiply: string; strength: number; rim: string } {
   const inside = set !== undefined && INTERIOR_SETS.has(set);
-  if (time === "night") return inside ? { multiply: "#B8B4D0", strength: 0.3, rim: "#FFE2B0" } : { multiply: "#5A6AA8", strength: 0.45, rim: "#BFD0FF" };
-  if (time === "sunset") return inside ? { multiply: "#FFE0C8", strength: 0.25, rim: "#FFD08A" } : { multiply: "#FFC7A0", strength: 0.35, rim: "#FFD08A" };
+  if (time === "night")
+    return inside
+      ? { multiply: "#B8B4D0", strength: 0.3, rim: "#FFE2B0" }
+      : { multiply: "#5A6AA8", strength: 0.45, rim: "#BFD0FF" };
+  if (time === "sunset")
+    return inside
+      ? { multiply: "#FFE0C8", strength: 0.25, rim: "#FFD08A" }
+      : { multiply: "#FFC7A0", strength: 0.35, rim: "#FFD08A" };
   return { multiply: "#FFFFFF", strength: 0, rim: "#FFFFFF" };
 }
 
@@ -55,7 +64,17 @@ const hash = (s: string) => {
 };
 
 function getEntry(p: SetProps): Entry {
-  const key = [p.set, p.time, p.width, p.height, Math.round(p.groundY), Math.round(p.personPx), p.seed, p.theme.accent, p.theme.accentAlt].join("|");
+  const key = [
+    p.set,
+    p.time,
+    p.width,
+    p.height,
+    Math.round(p.groundY),
+    Math.round(p.personPx),
+    p.seed,
+    p.theme.accent,
+    p.theme.accentAlt,
+  ].join("|");
   const hit = CACHE.get(key);
   if (hit) return hit;
   const g = makeGeo(p.width, p.height, p.groundY, p.personPx);
@@ -82,12 +101,34 @@ function getEntry(p: SetProps): Entry {
 
 /* ---------------------------------------------------------------- layers */
 
-const Layer: React.FC<{ g: Geo; camera: Camera; depth: number; bottom?: number; defs: React.ReactNode; children: React.ReactNode }> = ({ g, camera, depth, bottom, defs, children }) => {
+const Layer: React.FC<{
+  g: Geo;
+  camera: Camera;
+  depth: number;
+  bottom?: number;
+  defs: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ g, camera, depth, bottom, defs, children }) => {
   const w = Math.ceil(g.x1 - g.x0);
   const h = Math.ceil(Math.min(g.y1, bottom ?? g.y1) - g.y0);
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: g.W, height: g.H, transformOrigin: "50% 50%", transform: cameraTransform(camera, depth) }}>
-      <svg width={w} height={h} viewBox={`${g.x0.toFixed(1)} ${g.y0.toFixed(1)} ${w} ${h}`} style={{ position: "absolute", left: g.x0, top: g.y0, overflow: "hidden" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: g.W,
+        height: g.H,
+        transformOrigin: "50% 50%",
+        transform: cameraTransform(camera, depth),
+      }}
+    >
+      <svg
+        width={w}
+        height={h}
+        viewBox={`${g.x0.toFixed(1)} ${g.y0.toFixed(1)} ${w} ${h}`}
+        style={{ position: "absolute", left: g.x0, top: g.y0, overflow: "hidden" }}
+      >
         {defs}
         {children}
       </svg>
@@ -95,7 +136,16 @@ const Layer: React.FC<{ g: Geo; camera: Camera; depth: number; bottom?: number; 
   );
 };
 
-const renderLayer = (e: Entry, d: Drawn | undefined, depth: number, camera: Camera, f: number, fps: number, name: string, bottom?: number) => {
+const renderLayer = (
+  e: Entry,
+  d: Drawn | undefined,
+  depth: number,
+  camera: Camera,
+  f: number,
+  fps: number,
+  name: string,
+  bottom?: number,
+) => {
   if (d === undefined) return null;
   return (
     <Layer key={name} g={e.c.g} camera={camera} depth={depth} bottom={bottom} defs={commonDefs(e.c)}>

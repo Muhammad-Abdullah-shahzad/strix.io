@@ -10,7 +10,8 @@ const BodySchema = z.object({ name: EventNameSchema, props: z.record(z.string(),
 export function POST(req: Request) {
   return withUser(req, async (user, db) => {
     const { name, props } = await readBody(req, BodySchema);
-    if (JSON.stringify(props).length > 4000) throw new RouteError(400, "The event's props are too large (4 KB at most)");
+    if (JSON.stringify(props).length > 4000)
+      throw new RouteError(400, "The event's props are too large (4 KB at most)");
     await recordEvent(db, user.id, name, props);
     return new Response(null, { status: 204 });
   });

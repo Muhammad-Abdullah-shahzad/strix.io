@@ -49,7 +49,12 @@ export function Stage({
   const [areaRef, area] = useSize<HTMLDivElement>();
   const aspect = format === "short" ? 9 / 16 : 16 / 9;
   // Fit the picture inside the stage at its real aspect.
-  const fit = area.w && area.h ? (area.w / area.h > aspect ? { w: area.h * aspect, h: area.h } : { w: area.w, h: area.w / aspect }) : null;
+  const fit =
+    area.w && area.h
+      ? area.w / area.h > aspect
+        ? { w: area.h * aspect, h: area.h }
+        : { w: area.w, h: area.w / aspect }
+      : null;
   const glow = ambient ?? poster;
 
   return (

@@ -111,7 +111,14 @@ export function solveSkeleton(d: Dims, p: Pose, front: boolean): Skeleton {
   };
 
   const shX = shoulderXs(d, front);
-  const arm = (spec: ArmSpec, delta: [number, number], sxShoulder: number, sx: number, isMain: boolean, shape: HandShape): ArmJoints => {
+  const arm = (
+    spec: ArmSpec,
+    delta: [number, number],
+    sxShoulder: number,
+    sx: number,
+    isMain: boolean,
+    shape: HandShape,
+  ): ArmJoints => {
     const shoulder = T(sxShoulder, shoulderY + 9 * s - p.shrug * s);
     const reach = d.foreArm + d.handR * 0.8;
     const resolve = (sp: ArmSpec): [number, number] => {
@@ -145,5 +152,22 @@ export function solveSkeleton(d: Dims, p: Pose, front: boolean): Skeleton {
   const armM = arm(p.armM, p.dM, shX.m, 1, true, p.handM);
   const armO = arm(p.armO, p.dO, shX.o, front ? -1 : 1, false, p.handO);
 
-  return { front, pelvis, lean, squash, T, shoulderY, neckTop, headC, headRot, lookX: p.lookX, lookY: p.lookY, armM, armO, legM, legO, item: p.item };
+  return {
+    front,
+    pelvis,
+    lean,
+    squash,
+    T,
+    shoulderY,
+    neckTop,
+    headC,
+    headRot,
+    lookX: p.lookX,
+    lookY: p.lookY,
+    armM,
+    armO,
+    legM,
+    legO,
+    item: p.item,
+  };
 }

@@ -10,8 +10,18 @@ import { BoxFrame, glassStyle } from "../../ui/surfaces";
 import { FittedText } from "../../ui/text";
 
 /** Filled quote mark as SVG (deterministic on every OS, unlike a font glyph). */
-const QuoteMark: React.FC<{ size: number; color: string; id: string; glow: string }> = ({ size, color, id, glow }) => (
-  <svg width={size} height={size} viewBox="4 6 16 12" style={{ display: "block", overflow: "visible", filter: `drop-shadow(0 0 ${size * 0.18}px ${glow})` }}>
+const QuoteMark: React.FC<{ size: number; color: string; id: string; glow: string }> = ({
+  size,
+  color,
+  id,
+  glow,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="4 6 16 12"
+    style={{ display: "block", overflow: "visible", filter: `drop-shadow(0 0 ${size * 0.18}px ${glow})` }}
+  >
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor={mix(color, "#ffffff", 0.25)} />
@@ -51,13 +61,34 @@ export const QuoteCard: React.FC<KineticSceneProps<"QuoteCard">> = ({
   const textMaxH = box.height - pad * 2 - mark * 0.75 - authorH - 40 * u;
 
   const qType = bodyType(theme, 600, { lineHeight: 1.3, letterSpacingEm: -0.02 });
-  const fit = fitText({ text: `${quote}`, type: qType, maxWidth: innerW, maxHeight: textMaxH, maxFontSize: 68 * u, maxLines: 8 });
+  const fit = fitText({
+    text: `${quote}`,
+    type: qType,
+    maxWidth: innerW,
+    maxHeight: textMaxH,
+    maxFontSize: 68 * u,
+    maxLines: 8,
+  });
   const nWords = fit.words.length;
   const nameType = bodyType(theme, 700, { lineHeight: 1.15, letterSpacingEm: -0.01 });
   const roleType = bodyType(theme, 500, { lineHeight: 1.15 });
-  const nameFit = fitText({ text: author, type: nameType, maxWidth: innerW - 80 * u, maxHeight: 48 * u, maxFontSize: 38 * u, maxLines: 1 });
+  const nameFit = fitText({
+    text: author,
+    type: nameType,
+    maxWidth: innerW - 80 * u,
+    maxHeight: 48 * u,
+    maxFontSize: 38 * u,
+    maxLines: 1,
+  });
   const roleFit = role
-    ? fitText({ text: role, type: roleType, maxWidth: innerW - 80 * u, maxHeight: 36 * u, maxFontSize: 28 * u, maxLines: 1 })
+    ? fitText({
+        text: role,
+        type: roleType,
+        maxWidth: innerW - 80 * u,
+        maxHeight: 36 * u,
+        maxFontSize: 28 * u,
+        maxLines: 1,
+      })
     : null;
 
   const revealStart = 4;
@@ -115,7 +146,12 @@ export const QuoteCard: React.FC<KineticSceneProps<"QuoteCard">> = ({
               opacity: fadeIn(frame, 0, 4),
             }}
           >
-            <QuoteMark size={mark} color={theme.accent} id={`q-${sceneIndex}`} glow={alpha(theme.accent, 0.5)} />
+            <QuoteMark
+              size={mark}
+              color={theme.accent}
+              id={`q-${sceneIndex}`}
+              glow={alpha(theme.accent, 0.5)}
+            />
           </div>
           <div style={{ marginTop: 18 * u }}>
             <FittedText
@@ -154,10 +190,27 @@ export const QuoteCard: React.FC<KineticSceneProps<"QuoteCard">> = ({
                 boxShadow: `0 0 ${14 * u}px ${theme.accent}`,
               }}
             />
-            <div style={{ display: "flex", flexDirection: "column", alignItems: centered ? "center" : "flex-start" }}>
-              <FittedText fit={nameFit} type={nameType} color={theme.text} align={centered ? "center" : "left"} />
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: centered ? "center" : "flex-start",
+              }}
+            >
+              <FittedText
+                fit={nameFit}
+                type={nameType}
+                color={theme.text}
+                align={centered ? "center" : "left"}
+              />
               {roleFit ? (
-                <FittedText fit={roleFit} type={roleType} color={theme.textMuted} align={centered ? "center" : "left"} style={{ marginTop: 6 * u }} />
+                <FittedText
+                  fit={roleFit}
+                  type={roleType}
+                  color={theme.textMuted}
+                  align={centered ? "center" : "left"}
+                  style={{ marginTop: 6 * u }}
+                />
               ) : null}
             </div>
           </div>

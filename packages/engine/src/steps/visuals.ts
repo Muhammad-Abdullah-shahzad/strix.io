@@ -49,9 +49,16 @@ export function loadOverrides(ctx: JobContext): Overrides {
 export async function visualsStep(ctx: JobContext, plan: ScenePlan): Promise<VisualsOutput> {
   const overrides = loadOverrides(ctx);
   // Product videos: ImageFrame may name the run's own pictures by id (src/product).
-  const productImages = ctx.input.scriptMode === "ai-product" ? (loadRunProduct(ctx.dir)?.images.map((i) => i.id) ?? []) : [];
+  const productImages =
+    ctx.input.scriptMode === "ai-product" ? (loadRunProduct(ctx.dir)?.images.map((i) => i.id) ?? []) : [];
   return runStep(ctx, "visuals", {
-    inputs: { plan: plan.scenes, overrides, image: ctx.cfg.env.IMAGE_PROVIDER, style: ctx.input.style, ...(productImages.length ? { productImages } : {}) },
+    inputs: {
+      plan: plan.scenes,
+      overrides,
+      image: ctx.cfg.env.IMAGE_PROVIDER,
+      style: ctx.input.style,
+      ...(productImages.length ? { productImages } : {}),
+    },
     version: "1",
     summary: (v) => {
       const regen = v.scenes.filter((s) => s.regenCount > 0).length;
@@ -63,9 +70,20 @@ export async function visualsStep(ctx: JobContext, plan: ScenePlan): Promise<Vis
       for (const [i, scene] of plan.scenes.entries()) {
         const o = overrides[scene.id];
         const effective = o
-          ? { ...scene, visual: o.visual, visualType: o.visual.component, visualPrompt: o.visualPrompt, onScreenText: o.onScreenText, transition: o.transition, sfx: o.sfx }
+          ? {
+              ...scene,
+              visual: o.visual,
+              visualType: o.visual.component,
+              visualPrompt: o.visualPrompt,
+              onScreenText: o.onScreenText,
+              transition: o.transition,
+              sfx: o.sfx,
+            }
           : scene;
-        const { visual, warnings } = await ctx.visuals.prepare(effective, { imageProvider: ctx.cfg.env.IMAGE_PROVIDER, productImages });
+        const { visual, warnings } = await ctx.visuals.prepare(effective, {
+          imageProvider: ctx.cfg.env.IMAGE_PROVIDER,
+          productImages,
+        });
         warnings.forEach((w) => rec.log(w, "warn"));
         out.push({
           index: i,
@@ -96,13 +114,15 @@ export async function regenerateSceneVisual(
   reason: string,
 ): Promise<void> {
   const scene = plan.scenes[index];
-  if (!scene) throw new Error(`Scene ${index + 1} does not exist (this video has ${plan.scenes.length} scenes)`);
+  if (!scene)
+    throw new Error(`Scene ${index + 1} does not exist (this video has ${plan.scenes.length} scenes)`);
   const overrides = loadOverrides(ctx);
   const prev = overrides[scene.id];
   const current: KineticVisual = prev?.visual ?? scene.visual;
   const history = [...(prev?.history ?? []), current.component];
   const isLast = index === plan.scenes.length - 1;
-  const neighbour = (j: number) => (plan.scenes[j] ? (overrides[plan.scenes[j]!.id]?.visual ?? plan.scenes[j]!.visual).component : "none");
+  const neighbour = (j: number) =>
+    plan.scenes[j] ? (overrides[plan.scenes[j]!.id]?.visual ?? plan.scenes[j]!.visual).component : "none";
   const prompt = loadPrompt("visual-regen");
   const rec = new StepRecorder(ctx, "visuals");
   rec.log(`Regenerating the visual for scene ${index + 1} (${reason})`);
@@ -128,7 +148,8 @@ export async function regenerateSceneVisual(
       const problems: string[] = [];
       if (isLast && r.visual.component !== "Outro") problems.push("This is the last scene: use Outro");
       if (!isLast && r.visual.component === "Outro") problems.push("Only the last scene may use Outro");
-      if (JSON.stringify(r.visual) === JSON.stringify(current)) problems.push("The new visual is identical to the current one");
+      if (JSON.stringify(r.visual) === JSON.stringify(current))
+        problems.push("The new visual is identical to the current one");
       return problems;
     },
   });
@@ -136,16 +157,28 @@ export async function regenerateSceneVisual(
   overrides[scene.id] = { ...regen, count: (prev?.count ?? 0) + 1, history };
   writeJson(overridesPath(ctx), overrides);
   const tokens = rec.usage.reduce((s, u) => s + u.inputTokens + u.outputTokens, 0);
-  rec.log(`Scene ${index + 1}: ${current.component} → ${regen.visual.component} (${Date.now() - started} ms, ${tokens} tokens)`);
+  rec.log(
+    `Scene ${index + 1}: ${current.component} → ${regen.visual.component} (${Date.now() - started} ms, ${tokens} tokens)`,
+  );
   ctx.stepLog.push({
-    step: "visuals", status: "succeeded", inputHash: `regen:${scene.id}:${overrides[scene.id]!.count}`,
-    durationMs: Date.now() - started, tokensIn: rec.usage.reduce((s, u) => s + u.inputTokens, 0),
-    tokensOut: rec.usage.reduce((s, u) => s + u.outputTokens, 0), cacheReadTokens: 0,
-    costUsd: rec.usage.reduce((s, u) => s + u.costUsd, 0), attempts: rec.usage.length, llmCalls: rec.usage.length,
+    step: "visuals",
+    status: "succeeded",
+    inputHash: `regen:${scene.id}:${overrides[scene.id]!.count}`,
+    durationMs: Date.now() - started,
+    tokensIn: rec.usage.reduce((s, u) => s + u.inputTokens, 0),
+    tokensOut: rec.usage.reduce((s, u) => s + u.outputTokens, 0),
+    cacheReadTokens: 0,
+    costUsd: rec.usage.reduce((s, u) => s + u.costUsd, 0),
+    attempts: rec.usage.length,
+    llmCalls: rec.usage.length,
     note: `regen scene ${index + 1}: ${reason}`,
   });
   await ctx.db
     .update(scenesTable)
-    .set({ regeneratedCount: sql`${scenesTable.regeneratedCount} + 1`, visualType: regen.visual.component, visualPropsJson: regen.visual.props })
+    .set({
+      regeneratedCount: sql`${scenesTable.regeneratedCount} + 1`,
+      visualType: regen.visual.component,
+      visualPropsJson: regen.visual.props,
+    })
     .where(and(eq(scenesTable.videoId, ctx.runId), eq(scenesTable.idx, index)));
 }

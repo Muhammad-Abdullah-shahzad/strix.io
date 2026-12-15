@@ -39,12 +39,20 @@ export function statusInfo(status: VideoStatus, job?: JobState | null): { label:
   const updating = isJobActive(job) && (isUpdate(job) || (status !== "queued" && status !== "generating"));
   if (updating) {
     return job.status === "queued"
-      ? { label: job.queuePosition ? `Update queued, ${formatOrdinal(job.queuePosition)} in line` : "Update queued", tone: "neutral" }
+      ? {
+          label: job.queuePosition
+            ? `Update queued, ${formatOrdinal(job.queuePosition)} in line`
+            : "Update queued",
+          tone: "neutral",
+        }
       : { label: `Updating ${Math.round(job.progress)}%`, tone: "live" };
   }
   switch (status) {
     case "queued":
-      return { label: job?.queuePosition ? `Queued, ${formatOrdinal(job.queuePosition)} in line` : "Queued", tone: "neutral" };
+      return {
+        label: job?.queuePosition ? `Queued, ${formatOrdinal(job.queuePosition)} in line` : "Queued",
+        tone: "neutral",
+      };
     case "generating":
       return { label: `Generating ${Math.round(job?.progress ?? 0)}%`, tone: "live" };
     case "ready":
@@ -59,7 +67,8 @@ export function statusInfo(status: VideoStatus, job?: JobState | null): { label:
 }
 
 /** Plain sentence for aria-labels. */
-export const describeStatus = (status: VideoStatus, job?: JobState | null): string => statusInfo(status, job).label;
+export const describeStatus = (status: VideoStatus, job?: JobState | null): string =>
+  statusInfo(status, job).label;
 
 /** The small colour mark beside the words. */
 export const TONE_COLOR: Record<Tone, string> = {
@@ -91,7 +100,10 @@ export function ToneMark({ tone, className }: { tone: Tone; className?: string }
       initial={false}
       animate={{
         backgroundColor: TONE_COLOR[tone],
-        boxShadow: tone === "live" ? ["0 0 0 0 rgba(237,114,7,.5)", "0 0 0 6px rgba(237,114,7,0)"] : "0 0 0 0 rgba(237,114,7,0)",
+        boxShadow:
+          tone === "live"
+            ? ["0 0 0 0 rgba(237,114,7,.5)", "0 0 0 6px rgba(237,114,7,0)"]
+            : "0 0 0 0 rgba(237,114,7,0)",
       }}
       transition={{ duration: tone === "live" ? 1.3 : 0.25, repeat: tone === "live" ? Infinity : 0 }}
     />
@@ -104,7 +116,13 @@ export type { Tone as StatusTone };
  * A video's state in plain words with a small colour mark (no pill, no icon).
  * `surface` puts it on a small white pill with a soft shadow, for use over a picture.
  */
-export function VideoStatusBadge({ status, job, showReady = true, surface = false, className }: VideoStatusBadgeProps & { surface?: boolean }) {
+export function VideoStatusBadge({
+  status,
+  job,
+  showReady = true,
+  surface = false,
+  className,
+}: VideoStatusBadgeProps & { surface?: boolean }) {
   const { label, tone } = statusInfo(status, job);
   if (status === "ready" && !showReady && !isJobActive(job)) return null;
   // Tone and words (not the number) key the animation, so a ticking percentage doesn't re-animate.

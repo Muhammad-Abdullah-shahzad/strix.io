@@ -1,14 +1,24 @@
 /** Styles, voices and harness status for the web app's pickers. */
 import fs from "node:fs";
 import path from "node:path";
-import { IMPLEMENTED_STYLES, STYLE_INFO, StyleSchema, VoiceSchema, type HarnessStatus, type Style, type StyleCard, type Voice } from "@strix/shared";
+import {
+  IMPLEMENTED_STYLES,
+  STYLE_INFO,
+  StyleSchema,
+  VoiceSchema,
+  type HarnessStatus,
+  type Style,
+  type StyleCard,
+  type Voice,
+} from "@strix/shared";
 import type { EngineConfig } from "../config";
 import { detectHarnesses } from "../providers/llm/harnesses";
 import { versioned } from "./files";
 
 /** One plain line per style for the style cards. */
 export const STYLE_DESCRIPTIONS: Record<Style, string> = {
-  "kinetic-explainer": "Bold motion graphics: big numbers, charts, maps and timelines that move with the narration.",
+  "kinetic-explainer":
+    "Bold motion graphics: big numbers, charts, maps and timelines that move with the narration.",
   "cartoon-story": "Flat 2D cartoon characters act out the story in colourful drawn sets.",
   "stick-story": "Ink stick figures and simple props on a clean page, ideal for what-if stories.",
   "pixel-story": "Retro pixel-art characters and scenes with a chunky 8-bit feel.",
@@ -53,7 +63,17 @@ export function parseVoices(body: unknown): Voice[] {
 
 /** The Kokoro language a voice speaks, from its id's first letter (af_heart → en-us). */
 export function voiceLang(voiceId: string): string | null {
-  const map: Record<string, string> = { a: "en-us", b: "en-gb", e: "es", f: "fr-fr", h: "hi", i: "it", j: "ja", p: "pt-br", z: "cmn" };
+  const map: Record<string, string> = {
+    a: "en-us",
+    b: "en-gb",
+    e: "es",
+    f: "fr-fr",
+    h: "hi",
+    i: "it",
+    j: "ja",
+    p: "pt-br",
+    z: "cmn",
+  };
   return map[voiceId[0] ?? ""] ?? null;
 }
 

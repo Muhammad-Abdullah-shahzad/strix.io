@@ -39,7 +39,8 @@ export const PRODUCT_STEP_LABELS: StepLabels = { research: "Reading the product 
 export const stepLabelsFor = (input: { scriptMode?: string } | null | undefined): StepLabels | undefined =>
   input?.scriptMode === "ai-product" ? PRODUCT_STEP_LABELS : undefined;
 
-export const stepLabel = (step: string, labels?: StepLabels): string => labels?.[step] ?? STEP_LABELS[step as StepId] ?? step;
+export const stepLabel = (step: string, labels?: StepLabels): string =>
+  labels?.[step] ?? STEP_LABELS[step as StepId] ?? step;
 
 /** What a step does to one scene, for "scene 2/11" progress labels. */
 const SCENE_VERBS: Partial<Record<string, string>> = {

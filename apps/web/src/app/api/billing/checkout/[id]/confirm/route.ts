@@ -15,7 +15,11 @@ export function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const provider = paymentProvider();
     const confirmed = await provider.confirmCheckout({ userId: user.id, checkoutId: id });
     if (await startSubscription(db, user.id, provider.id, confirmed)) {
-      await recordEvent(db, user.id, "subscription_started", { plan: "premium", interval: confirmed.interval, provider: provider.id });
+      await recordEvent(db, user.id, "subscription_started", {
+        plan: "premium",
+        interval: confirmed.interval,
+        provider: provider.id,
+      });
     }
     return json(await buildMe(db, user.id));
   });

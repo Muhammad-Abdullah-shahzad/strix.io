@@ -4,7 +4,15 @@
  * the one retry, never posting twice (also across a restart), plan limits and the paused reasons.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { and, calendarEntries, eq, events, publishes, videos as videoRows, youtubeConnections } from "@strix/db";
+import {
+  and,
+  calendarEntries,
+  eq,
+  events,
+  publishes,
+  videos as videoRows,
+  youtubeConnections,
+} from "@strix/db";
 import { automationState } from "../src/calendar/planner";
 import { nextPacificMidnight } from "../src/calendar/dates";
 import { YouTubeError } from "../src/publish/provider";
@@ -26,8 +34,14 @@ async function settle() {
 }
 
 const eventsOf = async (userId: string, name: string) =>
-  (await b.db.select().from(events).where(and(eq(events.userId, userId), eq(events.name, name)))).map((e) => e.propsJson as Record<string, unknown>);
-const postsOf = async (videoId: string) => b.db.select().from(publishes).where(eq(publishes.videoId, videoId));
+  (
+    await b.db
+      .select()
+      .from(events)
+      .where(and(eq(events.userId, userId), eq(events.name, name)))
+  ).map((e) => e.propsJson as Record<string, unknown>);
+const postsOf = async (videoId: string) =>
+  b.db.select().from(publishes).where(eq(publishes.videoId, videoId));
 
 describe("making ahead", () => {
   it("makes a day's video makeAheadDays before its time, and not earlier", async () => {
@@ -60,7 +74,12 @@ describe("making ahead", () => {
     await b.planner.tick();
     const row = await b.day(id);
     const video = (await b.db.select().from(videoRows).where(eq(videoRows.id, row.videoId!)))[0]!;
-    expect(video.inputJson).toMatchObject({ topic: "Why octopuses taste with their arms", style: "cartoon-story", format: "long", scriptMode: "ai-full" });
+    expect(video.inputJson).toMatchObject({
+      topic: "Why octopuses taste with their arms",
+      style: "cartoon-story",
+      format: "long",
+      scriptMode: "ai-full",
+    });
     await settle();
   });
 });
@@ -82,7 +101,12 @@ describe("posting", () => {
     expect(pub.status).toBe("scheduled");
     // Private until its time: the upload carries publishAt and YouTube makes it public then.
     const upload = b.provider.uploads.at(-1)!;
-    expect(upload).toMatchObject({ privacy: "public", publishAt: new Date(at).toISOString(), madeForKids: false, title: "Why Venice floats on trees" });
+    expect(upload).toMatchObject({
+      privacy: "public",
+      publishAt: new Date(at).toISOString(),
+      madeForKids: false,
+      title: "Why Venice floats on trees",
+    });
     await b.planner.tick();
     expect((await b.day(id)).status).toBe("scheduled");
     expect(await eventsOf(u, "calendar_video_scheduled")).toHaveLength(1);
@@ -173,7 +197,14 @@ describe("failures", () => {
     await b.setSettings(u, { autoMake: true });
     const project = `default-${u}`;
     await b.db.insert(videoRows).values(
-      Array.from({ length: 60 }, (_, i) => ({ id: `full-${i}`, projectId: project, inputJson: {}, status: "ready", format: "short", style: "kinetic-explainer" })),
+      Array.from({ length: 60 }, (_, i) => ({
+        id: `full-${i}`,
+        projectId: project,
+        inputJson: {},
+        status: "ready",
+        format: "short",
+        style: "kinetic-explainer",
+      })),
     );
     const id = await b.addDay(u, b.clock.t + HOUR);
     await b.planner.tick();
@@ -190,7 +221,10 @@ describe("failures", () => {
     const conn = await b.connect(u);
     await b.setSettings(u, { autoMake: true, autoPost: true, connectionId: conn, makeAheadDays: 4 });
     const id = await b.addDay(u, b.clock.t + 3 * DAY);
-    b.provider.failNext = new YouTubeError("quota", "Strix's daily YouTube upload limit is used up. Try again tomorrow.");
+    b.provider.failNext = new YouTubeError(
+      "quota",
+      "Strix's daily YouTube upload limit is used up. Try again tomorrow.",
+    );
     await b.planner.tick();
     await settle();
     const first = await b.day(id);
@@ -209,14 +243,20 @@ describe("failures", () => {
     expect(second.publishId).toBeTruthy();
     await b.postDone(second.publishId!);
     await b.planner.tick();
-    expect(await b.day(id)).toMatchObject({ status: "ready", errorCode: "youtube-reconnect", publishId: null });
+    expect(await b.day(id)).toMatchObject({
+      status: "ready",
+      errorCode: "youtube-reconnect",
+      publishId: null,
+    });
 
     await b.planner.tick();
     const third = await b.day(id);
     await b.postDone(third.publishId!);
     await b.planner.tick();
     expect(await b.day(id)).toMatchObject({ status: "scheduled", errorCode: null });
-    expect((await b.db.select().from(publishes).where(eq(publishes.userId, u))).map((p) => p.status).sort()).toEqual(["failed", "failed", "scheduled"]);
+    expect(
+      (await b.db.select().from(publishes).where(eq(publishes.userId, u))).map((p) => p.status).sort(),
+    ).toEqual(["failed", "failed", "scheduled"]);
     b.clock.t = Date.now();
   });
 });
@@ -271,9 +311,18 @@ describe("never twice", () => {
     const row = await b.day(id);
     expect(row.status).toBe("making");
     const settings = (await import("../src/calendar/store")).settingsOf;
-    await expect(b.planner.make(row, (await settings(b.db, u))!, b.clock.t, "now")).rejects.toThrow(/already on its way/);
+    await expect(b.planner.make(row, (await settings(b.db, u))!, b.clock.t, "now")).rejects.toThrow(
+      /already on its way/,
+    );
     await settle();
-    expect((await b.db.select().from(videoRows).where(eq(videoRows.projectId, `default-${u}`))).length).toBe(1);
+    expect(
+      (
+        await b.db
+          .select()
+          .from(videoRows)
+          .where(eq(videoRows.projectId, `default-${u}`))
+      ).length,
+    ).toBe(1);
   });
 });
 
@@ -282,17 +331,39 @@ describe("pauses", () => {
     const free = await b.addUser("f_pause");
     const prem = await b.addUser("p_pause", "premium");
     const row = (values: Record<string, unknown>) =>
-      ({ userId: "x", timezone: "UTC", postTime: "18:00", channelProfileId: null, style: "kinetic-explainer", format: "short", connectionId: null, madeForKids: false, autoMake: false, autoPost: false, makeAheadDays: 2, updatedAt: "", ...values }) as Parameters<typeof automationState>[2];
+      ({
+        userId: "x",
+        timezone: "UTC",
+        postTime: "18:00",
+        channelProfileId: null,
+        style: "kinetic-explainer",
+        format: "short",
+        connectionId: null,
+        madeForKids: false,
+        autoMake: false,
+        autoPost: false,
+        makeAheadDays: 2,
+        updatedAt: "",
+        ...values,
+      }) as Parameters<typeof automationState>[2];
 
     expect((await automationState(b.db, prem, null, "fake")).paused).toBe(null);
     expect((await automationState(b.db, prem, row({ autoMake: true }), "fake")).paused).toBe(null);
-    expect(await automationState(b.db, free, row({ autoMake: true }), "fake")).toMatchObject({ paused: "plan", canAutomate: false, make: false });
+    expect(await automationState(b.db, free, row({ autoMake: true }), "fake")).toMatchObject({
+      paused: "plan",
+      canAutomate: false,
+      make: false,
+    });
     expect((await automationState(b.db, prem, row({ autoPost: true }), "off")).paused).toBe("youtube-off");
     expect((await automationState(b.db, prem, row({ autoPost: true }), "fake")).paused).toBe("no-connection");
     const conn = await b.connect(prem, "expired");
-    expect(await automationState(b.db, prem, row({ autoMake: true, autoPost: true, connectionId: conn }), "fake")).toMatchObject({ paused: "youtube-reconnect", make: true, post: false });
+    expect(
+      await automationState(b.db, prem, row({ autoMake: true, autoPost: true, connectionId: conn }), "fake"),
+    ).toMatchObject({ paused: "youtube-reconnect", make: true, post: false });
     await b.db.update(youtubeConnections).set({ status: "active" }).where(eq(youtubeConnections.id, conn));
-    expect(await automationState(b.db, prem, row({ autoPost: true, connectionId: conn }), "fake")).toMatchObject({ paused: null, post: true });
+    expect(
+      await automationState(b.db, prem, row({ autoPost: true, connectionId: conn }), "fake"),
+    ).toMatchObject({ paused: null, post: true });
   });
 
   it("holds posts while the YouTube grant has expired, and posts once it's reconnected", async () => {

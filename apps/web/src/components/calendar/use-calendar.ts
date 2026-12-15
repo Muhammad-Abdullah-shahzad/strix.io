@@ -4,10 +4,11 @@
  * The calendar's data: the view (kept fresh while a video is being made or posted: the planner moves days
  * on by itself), and the changes. A 402 from any of them opens the upgrade popup (the global mutation hook).
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   CalendarEntry,
   CalendarSettingsInput,
+  ClearCalendarRequest,
   CalendarView,
   EntryInput,
   EntryPatch,
@@ -57,6 +58,7 @@ export function useCalendarChanges() {
   });
 
   const plan = useMutation({
+    mutationKey: PLAN_KEY,
     mutationFn: (req: PlanRequest) => api.planCalendar(req),
     onSettled: () => void refresh(),
   });
@@ -93,6 +95,23 @@ export function useCalendarChanges() {
     onSettled: () => void refresh(),
   });
 
+  // Delete the calendar (or one product's days): what goes leaves the view at once.
+  const clear = useMutation({
+    mutationFn: (req: ClearCalendarRequest) => api.clearCalendar(req),
+    onSuccess: (_r, req) =>
+      qc.setQueryData<CalendarView>(qk.calendar, (v) =>
+        v
+          ? {
+              ...v,
+              entries: v.entries.filter(
+                (e) => !(clearable(e) && (!req.productUrl || e.productUrl === req.productUrl)),
+              ),
+            }
+          : v,
+      ),
+    onSettled: () => void refresh(),
+  });
+
   const makeNow = useMutation({
     mutationFn: (id: string) => api.makeCalendarDayNow(id),
     onSuccess: (day) => {
@@ -102,7 +121,47 @@ export function useCalendarChanges() {
     onSettled: () => void refresh(),
   });
 
-  return { saveSettings, plan, add, update, remove, makeNow };
+  return { saveSettings, plan, add, update, remove, clear, makeNow };
+}
+
+/**
+ * A day that deleting the calendar takes away (the engine's rule, packages/engine/src/calendar/routes.ts):
+ * anything not on its way to YouTube. A made video waiting for its day is let go; the video stays.
+ */
+export function clearable(e: CalendarEntry): boolean {
+  return (
+    e.status === "planned" ||
+    e.status === "failed" ||
+    e.status === "skipped" ||
+    e.status === "missed" ||
+    (e.status === "ready" && !e.publishId)
+  );
+}
+
+export const PLAN_KEY = ["calendar", "plan"] as const;
+
+export type PlanRun = {
+  status: "idle" | "pending" | "success" | "error";
+  request: PlanRequest | undefined;
+  made: CalendarEntry[] | undefined;
+  error: unknown;
+};
+
+/**
+ * The latest plan request, wherever it was started: the planner tab starts it and moves to the month tab,
+ * which shows the days being written while it runs and says so in place if it fails.
+ */
+export function useLatestPlan(): PlanRun | null {
+  const runs = useMutationState({
+    filters: { mutationKey: PLAN_KEY },
+    select: (m): PlanRun => ({
+      status: m.state.status,
+      request: m.state.variables as PlanRequest | undefined,
+      made: m.state.data as CalendarEntry[] | undefined,
+      error: m.state.error,
+    }),
+  });
+  return runs[runs.length - 1] ?? null;
 }
 
 /** The first field problem of a failed request, or its message. */

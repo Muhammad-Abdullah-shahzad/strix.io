@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-export type ShellStyle = "tufts" | "spiky" | "volume" | "swoop" | "flat" | "bob" | "ponytail" | "bun" | "long" | "curly" | "braids";
+export type ShellStyle =
+  "tufts" | "spiky" | "volume" | "swoop" | "flat" | "bob" | "ponytail" | "bun" | "long" | "curly" | "braids";
 
 type HairSpec = {
   lobes: number;
@@ -34,7 +35,15 @@ const PEAKS_FRONT: Array<[number, number, number]> = [
 
 const SPEC: Record<ShellStyle, HairSpec> = {
   tufts: { lobes: 5, tipY: 0.27, drop: 0.06, sideY: 0.02, backY: -0.22, crown: 0.0, peaks: PEAKS_FRONT },
-  spiky: { lobes: 5, tipY: 0.28, drop: 0.06, sideY: 0.05, backY: -0.15, crown: 0.02, peaks: PEAKS_FRONT.map(([x, z, h]) => [x, z, h * 2.1] as [number, number, number]) },
+  spiky: {
+    lobes: 5,
+    tipY: 0.28,
+    drop: 0.06,
+    sideY: 0.05,
+    backY: -0.15,
+    crown: 0.02,
+    peaks: PEAKS_FRONT.map(([x, z, h]) => [x, z, h * 2.1] as [number, number, number]),
+  },
   volume: { lobes: 5, tipY: 0.27, drop: 0.07, sideY: 0.0, backY: -0.25, crown: 0.13, peaks: [] },
   swoop: { lobes: 3, tipY: 0.22, drop: 0.16, sideY: 0.02, backY: -0.22, crown: 0.06, peaks: [], skew: 1.2 },
   flat: { lobes: 5, tipY: 0.3, drop: 0.04, sideY: 0.05, backY: -0.18, crown: -0.02, peaks: [] },
@@ -92,7 +101,9 @@ function shellGeo(S: HairSpec, seed: number, detail: number): THREE.BufferGeomet
     v.fromBufferAttribute(P, i).normalize();
     const d = v.clone();
     const s = Math.pow(
-      Math.pow(Math.abs(d.x / HX), PW) + Math.pow(Math.abs(d.y / (HY + Math.max(0, d.y) * S.crown)), PW) + Math.pow(Math.abs(d.z / HZ), PW),
+      Math.pow(Math.abs(d.x / HX), PW) +
+        Math.pow(Math.abs(d.y / (HY + Math.max(0, d.y) * S.crown)), PW) +
+        Math.pow(Math.abs(d.z / HZ), PW),
       -1 / PW,
     );
     v.multiplyScalar(s);
@@ -120,7 +131,10 @@ function shellGeo(S: HairSpec, seed: number, detail: number): THREE.BufferGeomet
     v.y += peak;
     v.z += peak * 0.25;
     const yb = edge(v.x, v.z);
-    let shade = (0.86 + 0.22 * sstep(0.3, 0.72, v.y)) * (1 - 0.58 * groove * frontness) + 0.1 * Math.min(1, peak * 8) + curlShade;
+    let shade =
+      (0.86 + 0.22 * sstep(0.3, 0.72, v.y)) * (1 - 0.58 * groove * frontness) +
+      0.1 * Math.min(1, peak * 8) +
+      curlShade;
     if (v.y < yb) {
       const below = yb - v.y;
       v.y = yb - 0.06 * Math.min(1, below / 0.25);
@@ -133,7 +147,10 @@ function shellGeo(S: HairSpec, seed: number, detail: number): THREE.BufferGeomet
       const qx = Math.abs(v.x) - 0.45;
       const qy = Math.abs(v.y) - 0.425;
       const qz = Math.abs(v.z) - 0.425;
-      const out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - 0.2;
+      const out =
+        Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) +
+        Math.min(Math.max(qx, qy, qz), 0) -
+        0.2;
       if (out > 0.022) break;
       v.multiplyScalar(1.015);
     }
@@ -148,12 +165,31 @@ function shellGeo(S: HairSpec, seed: number, detail: number): THREE.BufferGeomet
 const withColor = (geo: THREE.BufferGeometry, shade = 1) => {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();
   if (g.attributes.uv) g.deleteAttribute("uv");
-  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position!.count * 3).fill(shade), 3));
+  g.setAttribute(
+    "color",
+    new THREE.BufferAttribute(new Float32Array(g.attributes.position!.count * 3).fill(shade), 3),
+  );
   return g;
 };
-const placed = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, rx = 0, rz = 0) => {
+const placed = (
+  geo: THREE.BufferGeometry,
+  x: number,
+  y: number,
+  z: number,
+  sx: number,
+  sy: number,
+  sz: number,
+  rx = 0,
+  rz = 0,
+) => {
   const g = geo.clone();
-  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz)));
+  g.applyMatrix4(
+    new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)),
+      new THREE.Vector3(sx, sy, sz),
+    ),
+  );
   return g;
 };
 
@@ -163,7 +199,12 @@ const cache = new Map<string, THREE.BufferGeometry>();
  * The hair geometry for a style (head units). `smooth` builds a finer shell for the toon look.
  * Ponytail, bun, long and braids add their pieces to the same geometry.
  */
-export function hairGeo(style: ShellStyle, seed: number, smooth = false, extrasOnly = false): THREE.BufferGeometry | null {
+export function hairGeo(
+  style: ShellStyle,
+  seed: number,
+  smooth = false,
+  extrasOnly = false,
+): THREE.BufferGeometry | null {
   const key = `${style}|${seed}|${smooth}|${extrasOnly}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -186,15 +227,22 @@ export function hairGeo(style: ShellStyle, seed: number, smooth = false, extrasO
   }
   if (style === "braids") {
     for (const sx of [-1, 1]) {
-      for (let i = 0; i < 4; i++) parts.push(withColor(placed(ball, sx * 0.6, -0.5 - i * 0.2, 0.22, 0.15, 0.13, 0.15), i % 2 ? 0.86 : 1));
+      for (let i = 0; i < 4; i++)
+        parts.push(
+          withColor(placed(ball, sx * 0.6, -0.5 - i * 0.2, 0.22, 0.15, 0.13, 0.15), i % 2 ? 0.86 : 1),
+        );
     }
   }
   if (parts.length === 0) return null;
-  const out = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)).map((p) => {
-    if (p.attributes.uv) p.deleteAttribute("uv");
-    if (!p.attributes.normal) p.computeVertexNormals();
-    return p;
-  }))!;
+  const out = mergeGeometries(
+    parts
+      .map((p) => (p.index ? p.toNonIndexed() : p))
+      .map((p) => {
+        if (p.attributes.uv) p.deleteAttribute("uv");
+        if (!p.attributes.normal) p.computeVertexNormals();
+        return p;
+      }),
+  )!;
   out.computeBoundingSphere();
   cache.set(key, out);
   return out;

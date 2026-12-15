@@ -10,7 +10,12 @@ import { Glyph } from "../ui/Glyph";
  * the first slot (above/below the caption band, top) that touches neither captions nor the content box.
  * Static: identical on every frame. `avoid` adds rects to keep out of (cartoon: faces, the overlay card).
  */
-export const Watermark: React.FC<{ text: string; theme: Theme; layout: Layout; avoid?: readonly Rect[] }> = ({ text, theme, layout, avoid }) => {
+export const Watermark: React.FC<{ text: string; theme: Theme; layout: Layout; avoid?: readonly Rect[] }> = ({
+  text,
+  theme,
+  layout,
+  avoid,
+}) => {
   const u = layout.scale;
   const type = bodyType(theme, 700);
   const fontSize = 22 * u;
@@ -20,7 +25,14 @@ export const Watermark: React.FC<{ text: string; theme: Theme; layout: Layout; a
   const right = safe.x + safe.width - 8 * u;
   const fits = (y: number) => {
     const r = { x: right - width, y, width, height: h };
-    return y >= 0 && y + h <= layout.height && !intersects(r, caption) && !intersects(r, content) && !(layout.host && intersects(r, layout.host)) && !(avoid ?? []).some((a) => intersects(r, a));
+    return (
+      y >= 0 &&
+      y + h <= layout.height &&
+      !intersects(r, caption) &&
+      !intersects(r, content) &&
+      !(layout.host && intersects(r, layout.host)) &&
+      !(avoid ?? []).some((a) => intersects(r, a))
+    );
   };
   const candidates = [
     safe.y + safe.height - h - 8 * u, // bottom-right of the safe zone

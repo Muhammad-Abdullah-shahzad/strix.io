@@ -60,14 +60,26 @@ export function VideoScreen({ id }: { id: string }) {
     body = <NotFound />;
   } else {
     view = "error";
-    body = <LoadError message={errorText(detail.error)} retrying={detail.isFetching} onRetry={() => void detail.refetch()} />;
+    body = (
+      <LoadError
+        message={errorText(detail.error)}
+        retrying={detail.isFetching}
+        onRetry={() => void detail.refetch()}
+      />
+    );
   }
 
   // The progress view hands over to the editor (and loading to content) with a cross-fade.
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
+        <motion.div
+          key={view}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: EASE }}
+        >
           {body}
         </motion.div>
       </AnimatePresence>
@@ -101,8 +113,12 @@ function Centered({ children }: { children: React.ReactNode }) {
 function NotFound() {
   return (
     <Centered>
-      <h1 className="display pb-1 text-[clamp(30px,3.3vw,42px)] leading-[1.06]">This video isn&apos;t here.</h1>
-      <p className="mt-3 text-[17px] text-pretty text-muted-foreground">It may have been deleted, or the link is wrong. Everything you&apos;ve made is in the library.</p>
+      <h1 className="display pb-1 text-[clamp(30px,3.3vw,42px)] leading-[1.06]">
+        This video isn&apos;t here.
+      </h1>
+      <p className="mt-3 text-[17px] text-pretty text-muted-foreground">
+        It may have been deleted, or the link is wrong. Everything you&apos;ve made is in the library.
+      </p>
       <div className="mt-8">
         <Button asChild className="h-12 rounded-[14px] px-6 text-[16px]">
           <Link href="/library">Go to the library</Link>
@@ -112,13 +128,28 @@ function NotFound() {
   );
 }
 
-function LoadError({ message, onRetry, retrying }: { message: string; onRetry: () => void; retrying: boolean }) {
+function LoadError({
+  message,
+  onRetry,
+  retrying,
+}: {
+  message: string;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   return (
     <Centered>
       <div role="alert">
-        <h1 className="display text-[clamp(30px,3.3vw,42px)] leading-[1.06]">Couldn&apos;t load this video.</h1>
+        <h1 className="display text-[clamp(30px,3.3vw,42px)] leading-[1.06]">
+          Couldn&apos;t load this video.
+        </h1>
         <p className="mt-3 text-[16px] text-pretty text-muted-foreground">{message}</p>
-        <Button variant="outline" className="mt-7 h-11 rounded-[14px] px-5" onClick={onRetry} disabled={retrying}>
+        <Button
+          variant="outline"
+          className="mt-7 h-11 rounded-[14px] px-5"
+          onClick={onRetry}
+          disabled={retrying}
+        >
           {retrying ? "Trying again" : "Try again"}
         </Button>
       </div>

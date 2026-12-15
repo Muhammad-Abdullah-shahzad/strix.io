@@ -3,20 +3,53 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { MetaLLMSchema, ProductBriefSchema, ScenePlanSchema, ScriptSchema, VisualRegenSchema, parseVideoInput, type ProductBrief, type ScenePlanItem } from "@strix/shared";
+import {
+  MetaLLMSchema,
+  ProductBriefSchema,
+  ScenePlanSchema,
+  ScriptSchema,
+  VisualRegenSchema,
+  parseVideoInput,
+  type ProductBrief,
+  type ScenePlanItem,
+} from "@strix/shared";
 import { getConfig } from "../src/config";
 import { Cache } from "../src/cache";
 import { FixtureLLMProvider, fixtureSetFor } from "../src/providers/llm";
 import { KineticVisualProvider } from "../src/providers/visuals";
 import { sceneCountRange } from "../src/steps/scenes";
 import { validateScript, wordBudget } from "../src/steps/script";
-import { finishBrief, productBrief, ProductDraftSchema, researchFromBrief, validateDraft } from "../src/product/brief";
+import {
+  finishBrief,
+  productBrief,
+  ProductDraftSchema,
+  researchFromBrief,
+  validateDraft,
+} from "../src/product/brief";
 import { extractPage, looksEmpty } from "../src/product/extract";
 import { sniffImage } from "../src/product/images";
-import { allowLoopbackForTests, isBlockedAddress, ProductReadFailure, safeFetch, type Resolver } from "../src/product/net";
-import { isProductFile, isProductKey, normalizeProductUrl, ProductReader, productKey, type PageRead } from "../src/product/reader";
+import {
+  allowLoopbackForTests,
+  isBlockedAddress,
+  ProductReadFailure,
+  safeFetch,
+  type Resolver,
+} from "../src/product/net";
+import {
+  isProductFile,
+  isProductKey,
+  normalizeProductUrl,
+  ProductReader,
+  productKey,
+  type PageRead,
+} from "../src/product/reader";
 import { parseRobots, robotsAllows, RobotsCache } from "../src/product/robots";
-import { productScenePlanProblems, productScriptProblems, usableAccent, withPictureIds } from "../src/product/steps";
+import {
+  productScenePlanProblems,
+  productScriptProblems,
+  usableAccent,
+  withPictureIds,
+} from "../src/product/steps";
 import { scenesNamingProduct } from "../src/product/render";
 import { brightloopHtml, jpegHeader, redirect, send, serve, solidPng } from "./product-helpers";
 
@@ -42,13 +75,45 @@ describe("SSRF guard", () => {
 
   it("refuses private, local and special addresses, v4 and v6", () => {
     const blocked = [
-      "127.0.0.1", "127.8.9.10", "10.0.0.1", "10.255.255.255", "172.16.0.1", "172.31.255.254", "192.168.1.1",
-      "169.254.169.254", "169.254.0.1", "100.64.0.1", "100.127.255.254", "0.0.0.0", "224.0.0.1", "255.255.255.255",
-      "::1", "::", "fc00::1", "fd12:3456::1", "fe80::1", "fe80::1%en0", "::ffff:127.0.0.1", "::ffff:10.0.0.1",
-      "::ffff:169.254.169.254", "64:ff9b::a00:1", "2002:a00:1::", "2001:db8::1", "ff02::1", "not-an-ip",
+      "127.0.0.1",
+      "127.8.9.10",
+      "10.0.0.1",
+      "10.255.255.255",
+      "172.16.0.1",
+      "172.31.255.254",
+      "192.168.1.1",
+      "169.254.169.254",
+      "169.254.0.1",
+      "100.64.0.1",
+      "100.127.255.254",
+      "0.0.0.0",
+      "224.0.0.1",
+      "255.255.255.255",
+      "::1",
+      "::",
+      "fc00::1",
+      "fd12:3456::1",
+      "fe80::1",
+      "fe80::1%en0",
+      "::ffff:127.0.0.1",
+      "::ffff:10.0.0.1",
+      "::ffff:169.254.169.254",
+      "64:ff9b::a00:1",
+      "2002:a00:1::",
+      "2001:db8::1",
+      "ff02::1",
+      "not-an-ip",
     ];
     for (const ip of blocked) expect(isBlockedAddress(ip), ip).toBe(true);
-    for (const ip of ["93.184.215.14", "8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700::6810:84e5", "::ffff:8.8.8.8", "64:ff9b::808:808"]) {
+    for (const ip of [
+      "93.184.215.14",
+      "8.8.8.8",
+      "172.32.0.1",
+      "100.128.0.1",
+      "2606:4700::6810:84e5",
+      "::ffff:8.8.8.8",
+      "64:ff9b::808:808",
+    ]) {
       expect(isBlockedAddress(ip), ip).toBe(false);
     }
   });
@@ -76,7 +141,10 @@ describe("SSRF guard", () => {
   it("refuses names that resolve to a private address, even among public ones", async () => {
     const answers: Record<string, Array<{ address: string; family: number }>> = {
       "inside.example.com": [{ address: "10.1.2.3", family: 4 }],
-      "mixed.example.com": [{ address: "93.184.215.14", family: 4 }, { address: "192.168.0.10", family: 4 }],
+      "mixed.example.com": [
+        { address: "93.184.215.14", family: 4 },
+        { address: "192.168.0.10", family: 4 },
+      ],
       "v6.example.com": [{ address: "fd00::5", family: 6 }],
       "meta.example.com": [{ address: "169.254.169.254", family: 4 }],
     };
@@ -86,9 +154,13 @@ describe("SSRF guard", () => {
       return a;
     };
     for (const host of Object.keys(answers)) {
-      expect(await reasonOf(safeFetch(`https://${host}/`, { maxBytes: 1000, resolve })), host).toBe("blocked");
+      expect(await reasonOf(safeFetch(`https://${host}/`, { maxBytes: 1000, resolve })), host).toBe(
+        "blocked",
+      );
     }
-    expect(await reasonOf(safeFetch("https://nowhere.example.com/", { maxBytes: 1000, resolve }))).toBe("unreachable");
+    expect(await reasonOf(safeFetch("https://nowhere.example.com/", { maxBytes: 1000, resolve }))).toBe(
+      "unreachable",
+    );
   });
 
   describe("against a local server", () => {
@@ -123,19 +195,26 @@ describe("SSRF guard", () => {
 
     it("checks every redirect hop: private addresses, metadata, names, mapped v6, ports", async () => {
       allowLoopbackForTests(true);
-      const resolve: Resolver = async (h) => (h === "inside.example.com" ? [{ address: "192.168.4.4", family: 4 }] : publicDns(h));
+      const resolve: Resolver = async (h) =>
+        h === "inside.example.com" ? [{ address: "192.168.4.4", family: 4 }] : publicDns(h);
       expect(await reasonOf(safeFetch(`${site.origin}/ok`, { maxBytes: 1000, resolve }))).toBe("ok");
       for (const p of ["/to-private", "/to-metadata", "/to-name", "/to-v6", "/to-port"]) {
-        expect(await reasonOf(safeFetch(`${site.origin}${p}`, { maxBytes: 1000, resolve })), p).toBe("blocked");
+        expect(await reasonOf(safeFetch(`${site.origin}${p}`, { maxBytes: 1000, resolve })), p).toBe(
+          "blocked",
+        );
       }
-      expect(await reasonOf(safeFetch(`${site.origin}/loop`, { maxBytes: 1000, resolve }))).toBe("unreachable");
+      expect(await reasonOf(safeFetch(`${site.origin}/loop`, { maxBytes: 1000, resolve }))).toBe(
+        "unreachable",
+      );
     });
 
     it("caps the size (after decompression) and the time", async () => {
       allowLoopbackForTests(true);
       expect(await reasonOf(safeFetch(`${site.origin}/big`, { maxBytes: 100_000 }))).toBe("too-large");
       expect(await reasonOf(safeFetch(`${site.origin}/bomb`, { maxBytes: 1_000_000 }))).toBe("too-large");
-      expect(await reasonOf(safeFetch(`${site.origin}/slow`, { maxBytes: 1000, timeoutMs: 300 }))).toBe("timeout");
+      expect(await reasonOf(safeFetch(`${site.origin}/slow`, { maxBytes: 1000, timeoutMs: 300 }))).toBe(
+        "timeout",
+      );
       // Research reads keep the first part of a long page instead of failing.
       const cut = await safeFetch(`${site.origin}/big`, { maxBytes: 100_000, truncate: true });
       expect(cut.body.length).toBe(100_000);
@@ -173,7 +252,9 @@ describe("robots.txt", () => {
     expect(robotsAllows(parseRobots("User-agent: *\nDisallow:\n"), "/anything")).toBe(true);
     expect(robotsAllows(parseRobots("User-agent: Googlebot\nDisallow: /\n"), "/anything")).toBe(true);
     // A byte-order mark and CRLF lines; "café" and "caf%C3%A9" are the same path.
-    expect(robotsAllows(parseRobots("\uFEFFUser-agent: *\r\nDisallow: /café\r\n"), "/caf%C3%A9/menu")).toBe(false);
+    expect(robotsAllows(parseRobots("\uFEFFUser-agent: *\r\nDisallow: /café\r\n"), "/caf%C3%A9/menu")).toBe(
+      false,
+    );
   });
 
   it("is fetched once per site: missing allows all, server errors stop the read", async () => {
@@ -262,45 +343,79 @@ describe("page extraction", () => {
     expect(srcs).toContain("https://brightloop.example/img/hero.jpg");
     expect(srcs).toContain("https://brightloop.example/a-1600.jpg");
     expect(srcs.some((s) => /svg|sprite/.test(s))).toBe(false);
-    expect(facts.links).toEqual(expect.arrayContaining(["https://brightloop.example/pricing", "https://brightloop.example/features"]));
+    expect(facts.links).toEqual(
+      expect.arrayContaining(["https://brightloop.example/pricing", "https://brightloop.example/features"]),
+    );
     expect(facts.links.some((l) => l.includes("elsewhere.example"))).toBe(false);
   });
 
   it("calls a page that needs JavaScript empty (so the reader says no-product without asking the model)", () => {
-    const shell = extractPage(`<html><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>`, url);
+    const shell = extractPage(
+      `<html><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>`,
+      url,
+    );
     expect(looksEmpty(shell)).toBe(true);
     expect(looksEmpty(facts)).toBe(false);
   });
 
   it("normalises links for the one-hour cache key", () => {
-    expect(normalizeProductUrl("HTTPS://Shop.Example.com:443/p?utm_source=x&b=2&a=1#top")).toBe("https://shop.example.com/p?a=1&b=2");
-    expect(productKey("https://shop.example.com/p?a=1&b=2")).toBe(productKey("https://SHOP.example.com/p?b=2&a=1&fbclid=z"));
+    expect(normalizeProductUrl("HTTPS://Shop.Example.com:443/p?utm_source=x&b=2&a=1#top")).toBe(
+      "https://shop.example.com/p?a=1&b=2",
+    );
+    expect(productKey("https://shop.example.com/p?a=1&b=2")).toBe(
+      productKey("https://SHOP.example.com/p?b=2&a=1&fbclid=z"),
+    );
     expect(isProductKey(productKey("https://x.example/"))).toBe(true);
-    for (const bad of ["p9.png", "p1.gif", "../p1.png", "p1.png/..", "P1.png"]) expect(isProductFile(bad), bad).toBe(false);
+    for (const bad of ["p9.png", "p1.gif", "../p1.png", "p1.png/..", "P1.png"])
+      expect(isProductFile(bad), bad).toBe(false);
   });
 });
 
 /* ---------- Brief ---------- */
 
 describe("product brief", () => {
-  const draft = ProductDraftSchema.parse(JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/product.json"), "utf8")));
+  const draft = ProductDraftSchema.parse(
+    JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/product.json"), "utf8")),
+  );
   const page = (text: string): PageRead => ({
     key: "a".repeat(24),
     url: "https://brightloop.example/",
     finalUrl: "https://brightloop.example/",
     readAt: new Date().toISOString(),
     contentHash: "x",
-    facts: { lang: "en", title: "Brightloop", description: null, siteName: "Brightloop", meta: {}, themeColor: "#2f6fe4", jsonLd: [], buttons: ["Start free trial"] },
+    facts: {
+      lang: "en",
+      title: "Brightloop",
+      description: null,
+      siteName: "Brightloop",
+      meta: {},
+      themeColor: "#2f6fe4",
+      jsonLd: [],
+      buttons: ["Start free trial"],
+    },
     text,
     extraPages: [],
-    images: [{ id: "p1", file: "p1.png", type: "png", width: 1200, height: 800, alt: null, sourceUrl: "https://brightloop.example/og.png", sha256: "z" }],
+    images: [
+      {
+        id: "p1",
+        file: "p1.png",
+        type: "png",
+        width: 1200,
+        height: 800,
+        alt: null,
+        sourceUrl: "https://brightloop.example/og.png",
+        sha256: "z",
+      },
+    ],
   });
 
   it("keeps the price and call to action only when the page shows them as written", () => {
     const withPrice = finishBrief(draft, page("Plans: $4/month."), (f) => `/files/product/k/${f}`);
     expect(withPrice.price).toBe("$4/month");
     expect(withPrice.cta).toBe("Start free trial");
-    expect(withPrice.images).toEqual([{ id: "p1", src: "/files/product/k/p1.png", width: 1200, height: 800, alt: null }]);
+    expect(withPrice.images).toEqual([
+      { id: "p1", src: "/files/product/k/p1.png", width: 1200, height: 800, alt: null },
+    ]);
     expect(ProductBriefSchema.safeParse(withPrice).success).toBe(true);
     const without = finishBrief(draft, page("Plans for everyone."), (f) => f);
     expect(without.price).toBeNull();
@@ -308,7 +423,11 @@ describe("product brief", () => {
 
   it("sends back ratings, reviews, discounts and health or money claims", () => {
     expect(validateDraft(draft)).toEqual([]);
-    const bad = { ...draft, summary: "Rated 4.9 stars by 1,200 reviews. 50% off this week!", features: [{ title: "Cures anxiety", detail: "Clinically proven." }] };
+    const bad = {
+      ...draft,
+      summary: "Rated 4.9 stars by 1,200 reviews. 50% off this week!",
+      features: [{ title: "Cures anxiety", detail: "Clinically proven." }],
+    };
     const problems = validateDraft(bad).join(" ");
     expect(problems).toMatch(/ratings or reviews/);
     expect(problems).toMatch(/discounts/);
@@ -319,9 +438,20 @@ describe("product brief", () => {
   it("says no-product when the model finds none", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "strix-brief-"));
     fs.mkdirSync(path.join(dir, "set"));
-    fs.writeFileSync(path.join(dir, "set", "product.json"), JSON.stringify({ ...draft, isProduct: false, features: [] }));
+    fs.writeFileSync(
+      path.join(dir, "set", "product.json"),
+      JSON.stringify({ ...draft, isProduct: false, features: [] }),
+    );
     const llm = new FixtureLLMProvider(path.join(dir, "set"));
-    expect(await reasonOf(productBrief(page("A blog post."), { llm, cache: new Cache(path.join(dir, "cache")), imageSrc: (f) => f }))).toBe("no-product");
+    expect(
+      await reasonOf(
+        productBrief(page("A blog post."), {
+          llm,
+          cache: new Cache(path.join(dir, "cache")),
+          imageSrc: (f) => f,
+        }),
+      ),
+    ).toBe("no-product");
   });
 
   it("becomes the run's facts (the page is the only source)", () => {
@@ -354,7 +484,10 @@ describe("pictures by id", () => {
     emphasisWords: [],
     transition: "cut",
     sfx: "none",
-    visual: { component: "ImageFrame", props: { caption: "A caption", ...(src === undefined ? {} : { src }) } },
+    visual: {
+      component: "ImageFrame",
+      props: { caption: "A caption", ...(src === undefined ? {} : { src }) },
+    },
   });
 
   it("keeps a src only when it names one of this run's pictures", async () => {
@@ -367,28 +500,54 @@ describe("pictures by id", () => {
     expect(await srcOf("p2", ["p1", "p2"])).toBe("p2");
     expect(await srcOf("p3", ["p1", "p2"])).toBeNull();
     expect(await srcOf("p1", [])).toBeNull();
-    for (const bad of ["https://evil.example/x.png", "http://169.254.169.254/", "file:///etc/passwd", "../../runs/x/final.mp4", "/files/abc/product/p1.png", "data:image/png;base64,AAAA"]) {
+    for (const bad of [
+      "https://evil.example/x.png",
+      "http://169.254.169.254/",
+      "file:///etc/passwd",
+      "../../runs/x/final.mp4",
+      "/files/abc/product/p1.png",
+      "data:image/png;base64,AAAA",
+    ]) {
       expect(await srcOf(bad, ["p1"]), bad).toBeNull();
     }
-    const { warnings } = await provider.prepare(scene("https://evil.example/x.png"), { imageProvider: "none", productImages: ["p1"] });
+    const { warnings } = await provider.prepare(scene("https://evil.example/x.png"), {
+      imageProvider: "none",
+      productImages: ["p1"],
+    });
     expect(warnings.join(" ")).toMatch(/not a picture of this video/);
   });
 
   it("asks the model again for addresses, and drops well-formed ids the page didn't give", () => {
-    const script = ScriptSchema.parse(JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/script.json"), "utf8")));
-    const plan = ScenePlanSchema.parse(JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/scenes.json"), "utf8")));
-    const input = parseVideoInput({ scriptMode: "ai-product", productUrl: "https://brightloop.example/", format: "short", style: "kinetic-explainer", language: "en" });
+    const script = ScriptSchema.parse(
+      JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/script.json"), "utf8")),
+    );
+    const plan = ScenePlanSchema.parse(
+      JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures/product-demo/scenes.json"), "utf8")),
+    );
+    const input = parseVideoInput({
+      scriptMode: "ai-product",
+      productUrl: "https://brightloop.example/",
+      format: "short",
+      style: "kinetic-explainer",
+      language: "en",
+    });
     const range = sceneCountRange(input);
     expect(productScenePlanProblems(plan, script, input, range, new Set(["p1"]))).toEqual([]);
     const withUrl = structuredClone(plan);
     const frame = withUrl.scenes.find((s) => s.visual.component === "ImageFrame")!;
     if (frame.visual.component === "ImageFrame") frame.visual.props.src = "https://cdn.example/a.png";
-    expect(productScenePlanProblems(withUrl, script, input, range, new Set(["p1"])).join(" ")).toMatch(/must be a picture id/);
+    expect(productScenePlanProblems(withUrl, script, input, range, new Set(["p1"])).join(" ")).toMatch(
+      /must be a picture id/,
+    );
     const stripped = withPictureIds(plan, new Set());
-    expect(stripped.scenes.every((s) => s.visual.component !== "ImageFrame" || s.visual.props.src === undefined)).toBe(true);
+    expect(
+      stripped.scenes.every((s) => s.visual.component !== "ImageFrame" || s.visual.props.src === undefined),
+    ).toBe(true);
     const quote = structuredClone(plan);
     quote.scenes[1]!.visual = { component: "QuoteCard", props: { quote: "Best app ever", author: "A user" } };
-    expect(productScenePlanProblems(quote, script, input, range, new Set(["p1"])).join(" ")).toMatch(/QuoteCard/);
+    expect(productScenePlanProblems(quote, script, input, range, new Set(["p1"])).join(" ")).toMatch(
+      /QuoteCard/,
+    );
   });
 });
 
@@ -418,15 +577,28 @@ describe("fixture set product-demo", () => {
   it("is the set product videos use in fixture mode", () => {
     expect(fixtureSetFor(getConfig(), undefined, "ai-product")).toBe("product-demo");
     expect(fixtureSetFor(getConfig(), "Something else", "ai-full")).toBe(getConfig().env.LLM_FIXTURE_SET);
-    expect(new FixtureLLMProvider(dir).pinnedTemplate).toEqual({ templateId: "product", hookType: "question" });
+    expect(new FixtureLLMProvider(dir).pinnedTemplate).toEqual({
+      templateId: "product",
+      hookType: "question",
+    });
   });
 
   it("script passes the product checks, with or without a price on the page", () => {
     const script = ScriptSchema.parse(read("script.json"));
     const research = researchFromBrief(brief);
-    expect(validateScript(script, { templateId: "product", hookType: "question", budget: wordBudget(45, 1, null), avoid: [], factCount: research.facts.length })).toEqual([]);
+    expect(
+      validateScript(script, {
+        templateId: "product",
+        hookType: "question",
+        budget: wordBudget(45, 1, null),
+        avoid: [],
+        factCount: research.facts.length,
+      }),
+    ).toEqual([]);
     expect(productScriptProblems(script, brief)).toEqual([]);
-    expect(productScriptProblems({ ...script, fullText: `${script.fullText} Only $9 a month.` }, brief).join(" ")).toMatch(/no price/);
+    expect(
+      productScriptProblems({ ...script, fullText: `${script.fullText} Only $9 a month.` }, brief).join(" "),
+    ).toMatch(/no price/);
   });
 
   it("has a regenerated visual for every scene (Outro only on the last)", () => {
@@ -466,14 +638,25 @@ describe("product reader", () => {
       "/robots.txt": send("text/plain", "User-agent: *\nDisallow: /private\n"),
       "/": (req, res) => {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        res.end(brightloopHtml({ image: "/og.png", extra: `<img src="/small.png" alt="tiny"><img src="/fake.jpg" width="1200" height="800"><img src="/og.png">` }));
+        res.end(
+          brightloopHtml({
+            image: "/og.png",
+            extra: `<img src="/small.png" alt="tiny"><img src="/fake.jpg" width="1200" height="800"><img src="/og.png">`,
+          }),
+        );
       },
-      "/pricing": send("text/html", "<main><h1>Pricing</h1><p>Brightloop costs $4/month for unlimited loops.</p></main>"),
+      "/pricing": send(
+        "text/html",
+        "<main><h1>Pricing</h1><p>Brightloop costs $4/month for unlimited loops.</p></main>",
+      ),
       "/og.png": send("image/png", png),
       "/small.png": send("image/png", solidPng(120, 90, [1, 2, 3])),
       "/fake.jpg": send("image/jpeg", "<html>this is not a jpeg</html>"),
       "/private": send("text/html", brightloopHtml()),
-      "/blog": send("text/html", "<html><body><div id='root'></div><script src='/app.js'></script></body></html>"),
+      "/blog": send(
+        "text/html",
+        "<html><body><div id='root'></div><script src='/app.js'></script></body></html>",
+      ),
       "/file.pdf": send("application/pdf", "%PDF-1.4"),
       "/gone": send("text/html", "gone", 410),
     });

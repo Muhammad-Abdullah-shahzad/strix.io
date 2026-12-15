@@ -8,9 +8,7 @@
   "tone": "playful, curious, precise",
   "hookStyle": "question",
   "scriptMode": "ai-full",
-  "sources": [
-    "https://en.wikipedia.org/wiki/Octopus"
-  ],
+  "sources": ["https://en.wikipedia.org/wiki/Octopus"],
   "voice": {
     "provider": "kokoro",
     "voiceId": "af_heart",
@@ -27,16 +25,8 @@
   },
   "pacing": "medium",
   "cta": "Follow for more weird animal facts",
-  "include": [
-    "copper-based blood (hemocyanin)"
-  ],
-  "outputs": [
-    "video",
-    "title",
-    "description",
-    "tags",
-    "thumbnail"
-  ],
+  "include": ["copper-based blood (hemocyanin)"],
+  "outputs": ["video", "title", "description", "tags", "thumbnail"],
   "host": {
     "character": "owl"
   }

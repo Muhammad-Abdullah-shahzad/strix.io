@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "tsx watch --clear-screen=false src/server/main.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --exclude test/product-e2e.test.ts",
+    "test:e2e": "vitest run test/product-e2e.test.ts",
     "bench:render": "tsx scripts/bench-render.ts",
     "stills": "tsx scripts/stills.ts"
   },

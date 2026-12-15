@@ -4,7 +4,8 @@ import { autoHostPoses, type HostPose, type WordTiming } from "@strix/shared";
 /** PCM samples of a WAV file as mono floats in -1..1 (16/24/32-bit PCM or 32-bit float). */
 export function readWavMono(file: string): { sampleRate: number; samples: Float32Array } {
   const buf = fs.readFileSync(file);
-  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE") throw new Error(`${file}: not a WAV file`);
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE")
+    throw new Error(`${file}: not a WAV file`);
   let pos = 12;
   let fmt: { format: number; channels: number; sampleRate: number; bits: number } | null = null;
   let data: Buffer | null = null;
@@ -15,7 +16,12 @@ export function readWavMono(file: string): { sampleRate: number; samples: Float3
     if (id === "fmt ") {
       let format = buf.readUInt16LE(body);
       if (format === 0xfffe && size >= 26) format = buf.readUInt16LE(body + 24); // WAVE_FORMAT_EXTENSIBLE
-      fmt = { format, channels: buf.readUInt16LE(body + 2), sampleRate: buf.readUInt32LE(body + 4), bits: buf.readUInt16LE(body + 14) };
+      fmt = {
+        format,
+        channels: buf.readUInt16LE(body + 2),
+        sampleRate: buf.readUInt32LE(body + 4),
+        bits: buf.readUInt16LE(body + 14),
+      };
     } else if (id === "data") {
       data = buf.subarray(body, Math.min(buf.length, body + size));
     }
@@ -46,7 +52,11 @@ export function readWavMono(file: string): { sampleRate: number; samples: Float3
  * offset; levels are relative to the narration's own loud frames (so quiet and loud voices both open
  * the beak fully on stressed syllables) with a gate so breaths and room tone keep it shut.
  */
-export function voiceEnvelope(clips: Array<{ file: string; offsetMs: number }>, fps: number, durationInFrames: number): number[] {
+export function voiceEnvelope(
+  clips: Array<{ file: string; offsetMs: number }>,
+  fps: number,
+  durationInFrames: number,
+): number[] {
   const rms = new Float64Array(durationInFrames);
   for (const clip of clips) {
     const { sampleRate, samples } = readWavMono(clip.file);

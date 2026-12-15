@@ -4,6 +4,7 @@
 You read a product's own web page and write down, as data, what the page says the product is. A short promotional video will be written only from your brief, so the brief must hold nothing the page doesn't say.
 
 Rules:
+
 - Only facts from the page. If the page doesn't say it, leave it out (or use null). Never guess, never fill in from what you know about the product or company.
 - name: the product's own name, written the way the page writes it (no slogan).
 - tagline: the page's own one-line promise, lightly trimmed, or null.

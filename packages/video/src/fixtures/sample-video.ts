@@ -2,7 +2,14 @@
  * Studio fixtures: a rich ~46 s sample short that uses all 11 components (Rome theme, matching
  * examples/short-history.json), plus one sample scene per component for the preview pages.
  */
-import { CastMemberSchema, StageSchema, type KineticComponent, type StoryLook, type ThumbnailProps, type VideoProps } from "@strix/shared";
+import {
+  CastMemberSchema,
+  StageSchema,
+  type KineticComponent,
+  type StoryLook,
+  type ThumbnailProps,
+  type VideoProps,
+} from "@strix/shared";
 import { buildVideoProps, type CastMemberInput, type SceneSpec } from "./build";
 
 export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
@@ -13,7 +20,12 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     emphasisWords: ["three", "hundred"],
     visual: {
       component: "TitleCard",
-      props: { kicker: "History", title: "Why Rome Really Fell", subtitle: "It wasn't the barbarians. Not at first.", icon: "Landmark" },
+      props: {
+        kicker: "History",
+        title: "Why Rome Really Fell",
+        subtitle: "It wasn't the barbarians. Not at first.",
+        icon: "Landmark",
+      },
     },
   },
   BigNumber: {
@@ -22,7 +34,10 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     transition: "zoom",
     onScreenText: "At its peak",
     emphasisWords: ["seventy", "million"],
-    visual: { component: "BigNumber", props: { value: 70, suffix: "M", label: "people ruled by Rome at its height", icon: "Users" } },
+    visual: {
+      component: "BigNumber",
+      props: { value: 70, suffix: "M", label: "people ruled by Rome at its height", icon: "Users" },
+    },
   },
   MapPin: {
     narration: "From Britain to Egypt, every road really did lead back to Rome.",
@@ -43,7 +58,8 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     },
   },
   Timeline: {
-    narration: "Then came the crisis. Fifty years, twenty six emperors, most of them murdered. The West finally fell in 476.",
+    narration:
+      "Then came the crisis. Fifty years, twenty six emperors, most of them murdered. The West finally fell in 476.",
     seconds: 5,
     transition: "slide-up",
     onScreenText: "The long collapse",
@@ -88,8 +104,16 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     visual: {
       component: "Comparison",
       props: {
-        left: { label: "West", icon: "TrendingDown", points: ["Shrinking tax base", "Endless open borders", "Hired foreign armies"] },
-        right: { label: "East", icon: "Castle", points: ["Rich trade cities", "Stable gold coin", "Walls of Constantinople"] },
+        left: {
+          label: "West",
+          icon: "TrendingDown",
+          points: ["Shrinking tax base", "Endless open borders", "Hired foreign armies"],
+        },
+        right: {
+          label: "East",
+          icon: "Castle",
+          points: ["Rich trade cities", "Stable gold coin", "Walls of Constantinople"],
+        },
         verdict: "Only the East survived",
       },
     },
@@ -103,7 +127,12 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
       component: "BulletReveal",
       props: {
         title: "Death by a thousand cuts",
-        bullets: ["Plagues killed millions", "Coins lost their value", "Endless civil wars", "Borders too long to defend"],
+        bullets: [
+          "Plagues killed millions",
+          "Coins lost their value",
+          "Endless civil wars",
+          "Borders too long to defend",
+        ],
       },
     },
   },
@@ -133,7 +162,8 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     visual: {
       component: "QuoteCard",
       props: {
-        quote: "Instead of inquiring why the Roman empire was destroyed, we should rather be surprised that it had subsisted so long.",
+        quote:
+          "Instead of inquiring why the Roman empire was destroyed, we should rather be surprised that it had subsisted so long.",
         author: "Edward Gibbon",
         role: "The History of the Decline and Fall",
       },
@@ -147,7 +177,12 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     emphasisWords: ["thousand"],
     visual: {
       component: "ImageFrame",
-      props: { icon: "Castle", caption: "Constantinople held on for another thousand years", credit: "Illustration", motion: "zoom-in" },
+      props: {
+        icon: "Castle",
+        caption: "Constantinople held on for another thousand years",
+        credit: "Illustration",
+        motion: "zoom-in",
+      },
     },
   },
   Outro: {
@@ -157,7 +192,11 @@ export const SAMPLE_SCENES: Record<KineticComponent, SceneSpec> = {
     emphasisWords: ["Follow"],
     visual: {
       component: "Outro",
-      props: { cta: "Follow for the part nobody talks about", subtext: "Part 2: the empire that never fell", icon: "Crown" },
+      props: {
+        cta: "Follow for the part nobody talks about",
+        subtext: "Part 2: the empire that never fell",
+        icon: "Crown",
+      },
     },
   },
 };
@@ -201,7 +240,9 @@ export function componentPreviewProps(component: KineticComponent, i: number): V
 }
 
 /** A few scenes with a given caption preset. */
-export function captionPreviewProps(style: "bold-pop" | "minimal" | "karaoke" | "single-word" | "two-word"): VideoProps {
+export function captionPreviewProps(
+  style: "bold-pop" | "minimal" | "karaoke" | "single-word" | "two-word",
+): VideoProps {
   const scenes = (["TitleCard", "BigNumber", "BulletReveal"] as const).map((c) => SAMPLE_SCENES[c]);
   return buildVideoProps({
     scenes,
@@ -310,9 +351,42 @@ export const SAMPLE_CAST: CastMemberInput[] = [
     facialHair: "beard",
     accessory: "cape",
   },
-  { id: "c3", name: "A Roman soldier", kind: "person", build: "average", skin: "tan", hair: "short", hairColor: "black", outfit: "armor", outfitColor: "red", headwear: "helmet" },
-  { id: "c4", name: "A market trader", kind: "person", build: "slim", skin: "brown", hair: "curly", hairColor: "black", outfit: "tunic", outfitColor: "green", accessory: "scarf" },
-  { id: "c5", name: "A Gothic chief", kind: "person", build: "broad", skin: "fair", hair: "long", hairColor: "red", outfit: "peasant", outfitColor: "brown", facialHair: "beard" },
+  {
+    id: "c3",
+    name: "A Roman soldier",
+    kind: "person",
+    build: "average",
+    skin: "tan",
+    hair: "short",
+    hairColor: "black",
+    outfit: "armor",
+    outfitColor: "red",
+    headwear: "helmet",
+  },
+  {
+    id: "c4",
+    name: "A market trader",
+    kind: "person",
+    build: "slim",
+    skin: "brown",
+    hair: "curly",
+    hairColor: "black",
+    outfit: "tunic",
+    outfitColor: "green",
+    accessory: "scarf",
+  },
+  {
+    id: "c5",
+    name: "A Gothic chief",
+    kind: "person",
+    build: "broad",
+    skin: "fair",
+    hair: "long",
+    hairColor: "red",
+    outfit: "peasant",
+    outfitColor: "brown",
+    facialHair: "beard",
+  },
 ];
 
 /** Eight scenes: several sets and times of day, 1–3 actors, bubbles, two overlay cards, walk-in/out, camera moves. */
@@ -329,7 +403,13 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       camera: "zoom-in",
       actors: [
         { cast: "c1", position: "center-left", action: "talk", expression: "happy", speaking: true },
-        { cast: "c4", position: "right", action: "wave", expression: "happy", bubble: { kind: "say", text: "Ave, Rome!" } },
+        {
+          cast: "c4",
+          position: "right",
+          action: "wave",
+          expression: "happy",
+          bubble: { kind: "say", text: "Ave, Rome!" },
+        },
       ],
       props: [
         { kind: "column", position: "left", size: "large", count: 2 },
@@ -351,7 +431,13 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       overlay: true,
       actors: [
         { cast: "c3", position: "left", action: "idle", expression: "neutral", holding: "spear" },
-        { cast: "c2", position: "center", action: "sit", expression: "smug", bubble: { kind: "think", text: "All mine." } },
+        {
+          cast: "c2",
+          position: "center",
+          action: "sit",
+          expression: "smug",
+          bubble: { kind: "think", text: "All mine." },
+        },
       ],
       props: [
         { kind: "throne", position: "center", size: "medium" },
@@ -372,7 +458,14 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       overlay: true,
       actors: [
         { cast: "c3", position: "left", action: "walk-in", expression: "neutral" },
-        { cast: "c4", position: "center-right", action: "count-money", expression: "worried", holding: "coin", bubble: { kind: "think", text: "Worth less?" } },
+        {
+          cast: "c4",
+          position: "center-right",
+          action: "count-money",
+          expression: "worried",
+          holding: "coin",
+          bubble: { kind: "think", text: "Worth less?" },
+        },
       ],
       props: [
         { kind: "money-bag", position: "center", size: "small", motion: "pop" },
@@ -412,7 +505,14 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       camera: "focus",
       actors: [
         { cast: "c3", position: "left", action: "shocked", expression: "surprised", holding: "shield" },
-        { cast: "c5", position: "center-right", action: "run", expression: "angry", holding: "torch", bubble: { kind: "say", text: "Open the gates!" } },
+        {
+          cast: "c5",
+          position: "center-right",
+          action: "run",
+          expression: "angry",
+          holding: "torch",
+          bubble: { kind: "say", text: "Open the gates!" },
+        },
       ],
       props: [{ kind: "tent", position: "right", size: "large" }],
     },
@@ -430,7 +530,14 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       camera: "zoom-out",
       actors: [
         { cast: "c3", position: "center-left", action: "walk-out", expression: "worried" },
-        { cast: "c2", position: "center-right", action: "sad", expression: "sad", holding: "crown", speaking: true },
+        {
+          cast: "c2",
+          position: "center-right",
+          action: "sad",
+          expression: "sad",
+          holding: "crown",
+          speaking: true,
+        },
       ],
       props: [
         { kind: "torch", position: "left", size: "medium", count: 2 },
@@ -448,7 +555,16 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       set: "ancient-city",
       time: "night",
       camera: "zoom-in",
-      actors: [{ cast: "c1", position: "center", action: "explain", expression: "worried", speaking: true, bubble: { kind: "say", text: "The end?" } }],
+      actors: [
+        {
+          cast: "c1",
+          position: "center",
+          action: "explain",
+          expression: "worried",
+          speaking: true,
+          bubble: { kind: "say", text: "The end?" },
+        },
+      ],
       props: [
         { kind: "column", position: "left", size: "large", motion: "shake", count: 2 },
         { kind: "crown", position: "center-right", size: "small", motion: "fall" },
@@ -467,7 +583,14 @@ export const CARTOON_STORY_SCENES: SceneSpec[] = [
       camera: "pan-left",
       actors: [
         { cast: "c4", position: "center-left", action: "cheer", expression: "happy", holding: "flag" },
-        { cast: "c1", position: "right", action: "point", expression: "happy", speaking: true, bubble: { kind: "say", text: "Not over yet!" } },
+        {
+          cast: "c1",
+          position: "right",
+          action: "point",
+          expression: "happy",
+          speaking: true,
+          bubble: { kind: "say", text: "Not over yet!" },
+        },
       ],
       props: [
         { kind: "ship", position: "center", size: "medium", motion: "float" },
@@ -516,7 +639,17 @@ export function cartoonCrowdProps(format: "short" | "long"): VideoProps {
     format,
     cast: [
       ...SAMPLE_CAST,
-      { id: "c6", name: "A child", kind: "person", build: "child", skin: "dark", hair: "braids", hairColor: "black", outfit: "dress", outfitColor: "teal" },
+      {
+        id: "c6",
+        name: "A child",
+        kind: "person",
+        build: "child",
+        skin: "dark",
+        hair: "braids",
+        hairColor: "black",
+        outfit: "dress",
+        outfitColor: "teal",
+      },
       { id: "c7", name: "A dog", kind: "dog", outfitColor: "brown" },
     ],
     scenes: [
@@ -530,9 +663,28 @@ export function cartoonCrowdProps(format: "short" | "long"): VideoProps {
           time: "day",
           camera: "static",
           actors: [
-            { cast: "c4", position: "left", action: "explain", expression: "worried", bubble: { kind: "say", text: "Prices doubled again!" } },
-            { cast: "c6", position: "center", action: "shrug", expression: "surprised", bubble: { kind: "think", text: "Why?" } },
-            { cast: "c2", position: "right", action: "point", expression: "angry", speaking: true, bubble: { kind: "say", text: "Raise the taxes" } },
+            {
+              cast: "c4",
+              position: "left",
+              action: "explain",
+              expression: "worried",
+              bubble: { kind: "say", text: "Prices doubled again!" },
+            },
+            {
+              cast: "c6",
+              position: "center",
+              action: "shrug",
+              expression: "surprised",
+              bubble: { kind: "think", text: "Why?" },
+            },
+            {
+              cast: "c2",
+              position: "right",
+              action: "point",
+              expression: "angry",
+              speaking: true,
+              bubble: { kind: "say", text: "Raise the taxes" },
+            },
           ],
           props: [
             { kind: "treasure-chest", position: "center-right", size: "medium", motion: "pop" },
@@ -550,7 +702,13 @@ export function cartoonCrowdProps(format: "short" | "long"): VideoProps {
           time: "sunset",
           camera: "zoom-in",
           actors: [
-            { cast: "c7", position: "center-left", action: "walk-out", expression: "sad", bubble: { kind: "think", text: "Dinner?" } },
+            {
+              cast: "c7",
+              position: "center-left",
+              action: "walk-out",
+              expression: "sad",
+              bubble: { kind: "think", text: "Dinner?" },
+            },
             { cast: "c6", position: "center-right", action: "sit", expression: "sad", holding: "bread" },
           ],
           props: [

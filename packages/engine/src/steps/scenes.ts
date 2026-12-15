@@ -11,7 +11,12 @@ import { loadPrompt, promptFingerprint, renderPrompt } from "../prompts";
 import { normalizeWord, tokenize, wordErrorRate } from "../util/text";
 import { formatFacts } from "./script";
 
-export function sceneCountRange(input: VideoInput): { min: number; max: number; minSec: number; maxSec: number } {
+export function sceneCountRange(input: VideoInput): {
+  min: number;
+  max: number;
+  minSec: number;
+  maxSec: number;
+} {
   const p = PACING_SCENE_SEC[input.pacing];
   return {
     min: Math.max(3, Math.floor(input.targetDurationSec / p.max)),
@@ -42,7 +47,8 @@ export async function scenesStep(ctx: JobContext, script: Script, research: Rese
   return runStep(ctx, "scenes", {
     inputs,
     version: "1",
-    summary: (p) => `${p.scenes.length} scenes · ${new Set(p.scenes.map((s) => s.visual.component)).size} components`,
+    summary: (p) =>
+      `${p.scenes.length} scenes · ${new Set(p.scenes.map((s) => s.visual.component)).size} components`,
     compute: async (rec) => {
       const user = renderPrompt(prompt.user, {
         formatLabel: input.format === "short" ? "vertical 9:16 short" : "16:9 long-form",
@@ -86,10 +92,12 @@ export function validateScenePlan(
   }
   const lo = Math.max(3, Math.floor(range.min * 0.7));
   const hi = Math.ceil(range.max * 1.4);
-  if (scenes.length < lo || scenes.length > hi) problems.push(`Use ${range.min}–${range.max} scenes (you used ${scenes.length})`);
+  if (scenes.length < lo || scenes.length > hi)
+    problems.push(`Use ${range.min}–${range.max} scenes (you used ${scenes.length})`);
   const distinct = new Set(scenes.map((s) => s.visual.component)).size;
   const needDistinct = Math.min(format === "short" ? 6 : 8, scenes.length - 1);
-  if (distinct < needDistinct) problems.push(`Use at least ${needDistinct} different components (you used ${distinct})`);
+  if (distinct < needDistinct)
+    problems.push(`Use at least ${needDistinct} different components (you used ${distinct})`);
   for (let i = 2; i < scenes.length; i++) {
     const c = scenes[i]!.visual.component;
     if (c === scenes[i - 1]!.visual.component && c === scenes[i - 2]!.visual.component) {
@@ -97,7 +105,8 @@ export function validateScenePlan(
     }
   }
   const last = scenes[scenes.length - 1];
-  if (last && last.visual.component !== "Outro") problems.push("The last scene must use the Outro component with the call to action");
+  if (last && last.visual.component !== "Outro")
+    problems.push("The last scene must use the Outro component with the call to action");
   scenes.slice(0, -1).forEach((s, i) => {
     if (s.visual.component === "Outro") problems.push(`Scene ${i + 1} uses Outro; only the last scene may`);
   });

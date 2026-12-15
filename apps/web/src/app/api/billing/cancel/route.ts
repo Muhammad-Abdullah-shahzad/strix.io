@@ -14,10 +14,15 @@ export function POST(req: Request) {
   return withUser(req, async (user, db) => {
     const { reason } = await readBody(req, CancelRequestSchema);
     const sub = await liveSubscription(db, user.id);
-    if (sub.status === "cancelling") throw new RouteError(409, "This plan is already cancelled. It stays Premium until the period ends.");
+    if (sub.status === "cancelling")
+      throw new RouteError(409, "This plan is already cancelled. It stays Premium until the period ends.");
     await paymentProvider().cancel(sub);
     await setSubscriptionStatus(db, sub.id, user.id, "cancelling", reason?.trim() || null);
-    await recordEvent(db, user.id, "subscription_cancelled", { reason: reason?.trim() || null, interval: sub.interval, periodEnd: sub.periodEnd });
+    await recordEvent(db, user.id, "subscription_cancelled", {
+      reason: reason?.trim() || null,
+      interval: sub.interval,
+      periodEnd: sub.periodEnd,
+    });
     return json(await buildMe(db, user.id));
   });
 }

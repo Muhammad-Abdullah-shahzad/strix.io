@@ -116,7 +116,11 @@ const localDate = (t: number) => {
 };
 
 /** The library's size day by day over the last `days` days (today last). Failed and cancelled videos don't count. */
-export function libraryGrowth(videos: readonly VideoSummary[], days: number, now = Date.now()): GrowthPoint[] {
+export function libraryGrowth(
+  videos: readonly VideoSummary[],
+  days: number,
+  now = Date.now(),
+): GrowthPoint[] {
   const perDay = new Map<string, number>();
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);

@@ -73,7 +73,9 @@ export function CommandBlock({ command, className }: { command: string; classNam
 /** Inline code for a short command inside a sentence. */
 export function Cmd({ children }: { children: React.ReactNode }) {
   return (
-    <code className="rounded-[6px] bg-sand px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">{children}</code>
+    <code className="rounded-[6px] bg-sand px-1.5 py-0.5 font-mono text-[0.9em] text-foreground">
+      {children}
+    </code>
   );
 }
 

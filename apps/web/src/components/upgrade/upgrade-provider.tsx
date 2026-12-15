@@ -155,7 +155,10 @@ function headline(
     case "youtube-channel":
       return { title: "Free posts to one YouTube channel", line: "Premium connects as many as you run." };
     case "schedule":
-      return { title: "Scheduling is a Premium feature", line: "Free posts right away. Premium picks the moment." };
+      return {
+        title: "Scheduling is a Premium feature",
+        line: "Free posts right away. Premium picks the moment.",
+      };
     case "upgrade":
       return { title: PLANS.premium.pitch.replace(/\.$/, ""), line: "Everything Strix can do, every month." };
   }
@@ -425,22 +428,11 @@ function UpgradeDialog({
                                       animate={{ opacity: 1, x: 0 }}
                                       transition={{ delay: 0.2 + i * 0.05, duration: 0.35, ease: EASE }}
                                       className={cn(
-                                        "relative border-t border-border/60 py-3 text-[17px] first:border-t-0",
+                                        "relative py-2.5 text-[17px] transition-colors duration-300",
                                         on ? "text-foreground" : "text-muted-foreground",
                                       )}
                                     >
-                                      <span className="relative inline-block">
-                                        {f}
-                                        {on && (
-                                          <motion.span
-                                            aria-hidden
-                                            className="fire-bar absolute inset-x-0 -bottom-1 h-[2px] origin-left rounded-full"
-                                            initial={{ scaleX: 0 }}
-                                            animate={{ scaleX: 1 }}
-                                            transition={{ delay: 0.5, duration: 0.5, ease: EASE }}
-                                          />
-                                        )}
-                                      </span>
+                                      <span className="relative inline-block">{f}</span>
                                     </motion.li>
                                   );
                                 })}

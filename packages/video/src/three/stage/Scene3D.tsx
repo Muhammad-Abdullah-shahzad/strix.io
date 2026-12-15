@@ -145,7 +145,9 @@ function propMotion3D(p: PropPlan3D, frame: number, fps: number, durationInFrame
       const burst = Math.round(0.6 * fps);
       const c = (frame + Math.round(phase * period)) % period;
       const amp = c < burst ? Math.sin((c / burst) * Math.PI) : 0;
-      return { ...id, rot: amp * 0.09 * Math.sin(frame * 1.9), dx: amp * p.w * 0.03 * Math.sin(frame * 2.7) };
+      // A 3 Hz rattle in seconds (per-frame angles alias into flicker at 30 fps).
+      const w = (frame / fps) * Math.PI * 2 * 3;
+      return { ...id, rot: amp * 0.06 * Math.sin(w), dx: amp * p.w * 0.012 * Math.sin(w + 1.1) };
     }
     case "float": {
       const t = frame / fps;

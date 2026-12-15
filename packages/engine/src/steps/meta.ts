@@ -37,8 +37,11 @@ export async function metaStep(ctx: JobContext, script: Script): Promise<MetaLLM
         onUsage: rec.onUsage,
         validate: (m) => {
           const max = input.format === "short" ? 70 : 80;
-          const problems = m.titles.filter((t) => t.length > max).map((t) => `Title too long (${t.length} > ${max}): "${t}"`);
-          if (new Set(m.titles.map((t) => t.toLowerCase())).size < 3) problems.push("The 3 titles must be different");
+          const problems = m.titles
+            .filter((t) => t.length > max)
+            .map((t) => `Title too long (${t.length} > ${max}): "${t}"`);
+          if (new Set(m.titles.map((t) => t.toLowerCase())).size < 3)
+            problems.push("The 3 titles must be different");
           return problems;
         },
       });

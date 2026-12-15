@@ -18,6 +18,7 @@ import {
   type Style,
   type UsageSummary,
 } from "@strix/shared";
+import { withBase } from "@/lib/base-path";
 
 export const meKey = ["me"] as const;
 
@@ -42,7 +43,7 @@ async function call<T>(
 ): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await fetch(withBase(path), {
       method,
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -158,7 +159,7 @@ export function useResumeSubscription() {
 /** Record a product event (SPEC §10). Fire and forget: tracking never gets in the way. */
 export function track(name: EventName, props: Record<string, unknown> = {}): void {
   if (!EventNameSchema.safeParse(name).success || typeof window === "undefined") return;
-  void fetch("/api/events", {
+  void fetch(withBase("/api/events"), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ name, props }),

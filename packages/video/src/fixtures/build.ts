@@ -137,7 +137,13 @@ export function buildVideoProps(input: BuildVideoPropsInput): VideoProps {
     frame += durationInFrames;
   });
   if (input.host) {
-    const auto = autoHostPoses(input.scenes.map((s) => ({ component: s.visual.component, sfx: s.sfx ?? "none", narration: s.narration })));
+    const auto = autoHostPoses(
+      input.scenes.map((s) => ({
+        component: s.visual.component,
+        sfx: s.sfx ?? "none",
+        narration: s.narration,
+      })),
+    );
     scenes.forEach((scene, i) => {
       scene.hostPose = input.scenes[i]?.hostPose ?? auto[i];
     });

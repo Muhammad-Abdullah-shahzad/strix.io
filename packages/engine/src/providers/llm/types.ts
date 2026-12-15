@@ -38,7 +38,10 @@ export interface GenerateJSONOpts<T> extends GenerateTextOpts {
 export interface LLMProvider {
   readonly name: string;
   /** Fixture providers pin the narrative template their canned script was written for. */
-  readonly pinnedTemplate?: { templateId: string; hookType?: "question" | "shocking-fact" | "story" | "contrarian" };
+  readonly pinnedTemplate?: {
+    templateId: string;
+    hookType?: "question" | "shocking-fact" | "story" | "contrarian";
+  };
   generateJSON<T>(opts: GenerateJSONOpts<T>): Promise<T>;
   generateText(opts: GenerateTextOpts): Promise<string>;
 }
@@ -55,7 +58,11 @@ export type LLMErrorKind =
   | "cli-error";
 
 export class LLMError extends Error {
-  constructor(message: string, public readonly hint?: string, public readonly kind?: LLMErrorKind) {
+  constructor(
+    message: string,
+    public readonly hint?: string,
+    public readonly kind?: LLMErrorKind,
+  ) {
     super(hint ? `${message}\n  → ${hint}` : message);
     this.name = "LLMError";
   }

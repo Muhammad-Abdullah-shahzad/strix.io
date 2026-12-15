@@ -32,12 +32,19 @@ export interface PackageOutput {
 
 const DISCLOSURE =
   "The narration uses a synthetic (text-to-speech) voice. If any part of this video could be mistaken for real people, places or events, " +
-  "tick YouTube's \"Altered or synthetic content\" setting when you upload. Review the video and its sources before publishing.";
+  'tick YouTube\'s "Altered or synthetic content" setting when you upload. Review the video and its sources before publishing.';
 
 /** Step 10: final MP4 + .srt + meta.json (3 titles, description with sources, tags) + thumbnail. */
 export async function packageStep(
   ctx: JobContext,
-  deps: { research: Research; script: Script; meta: MetaLLM; compose: ComposeOutput; render: RenderOutput; qa: QAReport },
+  deps: {
+    research: Research;
+    script: Script;
+    meta: MetaLLM;
+    compose: ComposeOutput;
+    render: RenderOutput;
+    qa: QAReport;
+  },
 ): Promise<PackageOutput> {
   const { input } = ctx;
   return runStep(ctx, "package", {
@@ -52,13 +59,21 @@ export async function packageStep(
 
       fs.writeFileSync(path.join(ctx.dir, "captions.srt"), buildSrt(props.words));
 
-      const sources = [...new Set(research.facts.filter((_, i) => script.factRefs.includes(i) || !script.factRefs.length).map((f) => f.source))];
+      const sources = [
+        ...new Set(
+          research.facts
+            .filter((_, i) => script.factRefs.includes(i) || !script.factRefs.length)
+            .map((f) => f.source),
+        ),
+      ];
       const sensitiveWarning = research.sensitive.isSensitive
         ? `Sensitive topic (${research.sensitive.category}). ${research.sensitive.note} Check every claim against the listed sources before publishing.`
         : null;
       const description = [
         deps.meta.description.trim(),
-        sources.length ? `${input.scriptMode === "ai-product" ? "Product page" : "Sources"}:\n${sources.map((s) => `• ${s}`).join("\n")}` : "",
+        sources.length
+          ? `${input.scriptMode === "ai-product" ? "Product page" : "Sources"}:\n${sources.map((s) => `• ${s}`).join("\n")}`
+          : "",
         deps.meta.hashtags.join(" "),
       ]
         .filter(Boolean)
@@ -79,7 +94,9 @@ export async function packageStep(
         const stageHero = props.cast ? pickStageHero(props.scenes) : null;
         const hero =
           stageHero ??
-          props.scenes.find((s) => ["BigNumber", "MapPin", "Comparison", "TitleCard"].includes(s.visual.component)) ??
+          props.scenes.find((s) =>
+            ["BigNumber", "MapPin", "Comparison", "TitleCard"].includes(s.visual.component),
+          ) ??
           props.scenes[0]!;
         const size = input.format === "short" ? DIMENSIONS.short : { width: 1280, height: 720 };
         const thumbProps: ThumbnailProps = {
@@ -93,7 +110,9 @@ export async function packageStep(
           visual: stageHero && !stageHero.stage?.overlay ? null : hero.visual,
           seed: props.seed,
           host: props.host ?? null,
-          ...(stageHero ? { stage: stageHero.stage ?? null, cast: props.cast, storyLook: props.storyLook } : {}),
+          ...(stageHero
+            ? { stage: stageHero.stage ?? null, cast: props.cast, storyLook: props.storyLook }
+            : {}),
           // Product videos: the product's main picture, name and price.
           ...(props.product?.images.length ? { product: props.product } : {}),
         };
@@ -130,7 +149,8 @@ export async function packageStep(
         video: await ctx.storage.put(path.join(ctx.dir, "final.mp4"), `${ctx.runId}/final.mp4`),
         captions: await ctx.storage.put(path.join(ctx.dir, "captions.srt"), `${ctx.runId}/captions.srt`),
       };
-      if (thumbnail) urls.thumbnail = await ctx.storage.put(path.join(ctx.dir, thumbnail), `${ctx.runId}/${thumbnail}`);
+      if (thumbnail)
+        urls.thumbnail = await ctx.storage.put(path.join(ctx.dir, thumbnail), `${ctx.runId}/${thumbnail}`);
 
       await ctx.db
         .update(videos)
@@ -169,7 +189,18 @@ export async function packageStep(
 }
 
 const STRONG_EXPRESSIONS = new Set(["surprised", "angry", "happy", "worried", "smug", "sad"]);
-const STRONG_ACTIONS = new Set(["shocked", "cheer", "angry", "fight", "point", "count-money", "give", "think", "sad", "explain"]);
+const STRONG_ACTIONS = new Set([
+  "shocked",
+  "cheer",
+  "angry",
+  "fight",
+  "point",
+  "count-money",
+  "give",
+  "think",
+  "sad",
+  "explain",
+]);
 /** Actors that may be off-stage at the still's frame. */
 const MOVING_ACTIONS = new Set(["walk-in", "walk-out", "run"]);
 

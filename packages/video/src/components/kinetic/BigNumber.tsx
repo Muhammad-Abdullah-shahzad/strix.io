@@ -46,7 +46,10 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
   const finalText = `${pre}${formatNumber(value, dec)}${inlineSuffix}`;
   const currentText = `${pre}${formatNumber(shown, dec)}${inlineSuffix}`;
 
-  const numType = displayType(theme, { lineHeight: 1, letterSpacingEm: theme.fontDisplay === "Anton" ? 0 : -0.04 });
+  const numType = displayType(theme, {
+    lineHeight: 1,
+    letterSpacingEm: theme.fontDisplay === "Anton" ? 0 : -0.04,
+  });
   const labelSpec = bodyType(theme, 600, { lineHeight: 1.22 });
   const unitSpec = labelType(theme, { letterSpacingEm: 0.22 });
 
@@ -65,15 +68,29 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
   const numMaxW = ring ? ringD * 0.74 : box.width * 0.96;
   const numMaxH = ring
     ? ringD * 0.42
-    : Math.max(100 * u, box.height - labelFit.height - badge - unitH - 32 * u * 3 - (variant === 1 ? 40 * u : 0));
-  const numFit = fitText({ text: finalText, type: numType, maxWidth: numMaxW, maxHeight: numMaxH, maxFontSize: 340 * u, maxLines: 1 });
+    : Math.max(
+        100 * u,
+        box.height - labelFit.height - badge - unitH - 32 * u * 3 - (variant === 1 ? 40 * u : 0),
+      );
+  const numFit = fitText({
+    text: finalText,
+    type: numType,
+    maxWidth: numMaxW,
+    maxHeight: numMaxH,
+    maxFontSize: 340 * u,
+    maxLines: 1,
+  });
 
   // Odometer: every digit column uses the widest digit so the number never jiggles.
   let fontSize = numFit.fontSize;
   let digitW = 0;
   if (variant === 2) {
     digitW = Math.max(...Array.from({ length: 10 }, (_, d) => measureLine(String(d), numType, 100))) / 100;
-    const odoWidth = [...finalText].reduce((w, ch) => w + (/\d/.test(ch) ? digitW * 100 : measureLine(ch, numType, 100)), 0) / 100;
+    const odoWidth =
+      [...finalText].reduce(
+        (w, ch) => w + (/\d/.test(ch) ? digitW * 100 : measureLine(ch, numType, 100)),
+        0,
+      ) / 100;
     fontSize = Math.min(fontSize, (numMaxW * 0.97) / Math.max(1e-6, odoWidth));
   }
 
@@ -98,15 +115,40 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
 
   const numberEl =
     variant === 2 ? (
-      <Odometer text={finalText} value={shown} dec={dec} pre={pre} suffix={inlineSuffix} fontSize={fontSize} digitW={digitW} style={numberStyle} theme={theme} frame={frame} fps={fps} />
+      <Odometer
+        text={finalText}
+        value={shown}
+        dec={dec}
+        pre={pre}
+        suffix={inlineSuffix}
+        fontSize={fontSize}
+        digitW={digitW}
+        style={numberStyle}
+        theme={theme}
+        frame={frame}
+        fps={fps}
+      />
     ) : (
       <span style={{ ...numberStyle }}>
-        <span style={shinyText(theme, frame, fps, { start: countEnd, periodSec: 3.6, base: mix(theme.accent, theme.text, 0.12) })}>{currentText}</span>
+        <span
+          style={shinyText(theme, frame, fps, {
+            start: countEnd,
+            periodSec: 3.6,
+            base: mix(theme.accent, theme.text, 0.12),
+          })}
+        >
+          {currentText}
+        </span>
       </span>
     );
 
   const labelEl = (
-    <div style={{ opacity: fadeIn(frame, 5, 10), transform: `translateY(${(1 - fadeIn(frame, 5, 12)) * 24 * u}px)` }}>
+    <div
+      style={{
+        opacity: fadeIn(frame, 5, 10),
+        transform: `translateY(${(1 - fadeIn(frame, 5, 12)) * 24 * u}px)`,
+      }}
+    >
       <FittedText
         fit={labelFit}
         type={labelSpec}
@@ -138,8 +180,25 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
     const C = 2 * Math.PI * r;
     return (
       <BoxFrame box={box}>
-        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 * u }}>
-          <div style={{ position: "relative", width: ringD, height: ringD, transform: `scale(${0.85 + enter * 0.15 + drift * 0.03})` }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 36 * u,
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              width: ringD,
+              height: ringD,
+              transform: `scale(${0.85 + enter * 0.15 + drift * 0.03})`,
+            }}
+          >
             <svg width={ringD} height={ringD} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
               <defs>
                 <linearGradient id={`bn-grad-${sceneIndex}`} x1="0" y1="0" x2="1" y2="1">
@@ -153,7 +212,14 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
                 </radialGradient>
               </defs>
               <circle cx={ringD / 2} cy={ringD / 2} r={r} fill={`url(#bn-core-${sceneIndex})`} />
-              <circle cx={ringD / 2} cy={ringD / 2} r={r} fill="none" stroke={alpha(theme.text, 0.08)} strokeWidth={18 * u} />
+              <circle
+                cx={ringD / 2}
+                cy={ringD / 2}
+                r={r}
+                fill="none"
+                stroke={alpha(theme.text, 0.08)}
+                strokeWidth={18 * u}
+              />
               <circle
                 cx={ringD / 2}
                 cy={ringD / 2}
@@ -179,10 +245,32 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
                 opacity={fadeIn(frame, 2, 12)}
               />
             </svg>
-            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 * u }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 10 * u,
+              }}
+            >
               {icon ? (
-                <div style={{ opacity: fadeIn(frame, 2, 8), transform: `translateY(${wave(frame, fps, 3) * 4 * u}px)` }}>
-                  <IconBadge theme={theme} icon={icon} size={86 * u} draw={lerp(frame, [2, 20], [0, 1])} glow={0.6} shape="circle" />
+                <div
+                  style={{
+                    opacity: fadeIn(frame, 2, 8),
+                    transform: `translateY(${wave(frame, fps, 3) * 4 * u}px)`,
+                  }}
+                >
+                  <IconBadge
+                    theme={theme}
+                    icon={icon}
+                    size={86 * u}
+                    draw={lerp(frame, [2, 20], [0, 1])}
+                    glow={0.6}
+                    shape="circle"
+                  />
                 </div>
               ) : null}
               {numberEl}
@@ -210,8 +298,19 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
         }}
       >
         {badge ? (
-          <div style={{ transform: `scale(${0.5 + enter * 0.5}) translateY(${wave(frame, fps, 3.4) * 5 * u}px)`, opacity: fadeIn(frame, 0, 6) }}>
-            <IconBadge theme={theme} icon={icon} size={badge} draw={lerp(frame, [2, 22], [0, 1])} glow={glow} />
+          <div
+            style={{
+              transform: `scale(${0.5 + enter * 0.5}) translateY(${wave(frame, fps, 3.4) * 5 * u}px)`,
+              opacity: fadeIn(frame, 0, 6),
+            }}
+          >
+            <IconBadge
+              theme={theme}
+              icon={icon}
+              size={badge}
+              draw={lerp(frame, [2, 22], [0, 1])}
+              glow={glow}
+            />
           </div>
         ) : null}
         <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -219,7 +318,16 @@ export const BigNumber: React.FC<KineticSceneProps<"BigNumber">> = ({
           {unitEl}
         </div>
         {variant === 1 ? (
-          <div style={{ width: box.width * 0.7, height: 14 * u, borderRadius: 14 * u, background: alpha(theme.text, 0.08), overflow: "hidden", opacity: fadeIn(frame, 2, 8) }}>
+          <div
+            style={{
+              width: box.width * 0.7,
+              height: 14 * u,
+              borderRadius: 14 * u,
+              background: alpha(theme.text, 0.08),
+              overflow: "hidden",
+              opacity: fadeIn(frame, 2, 8),
+            }}
+          >
             <div
               style={{
                 width: `${p * 100}%`,
@@ -263,7 +371,10 @@ const Odometer: React.FC<{
         const k = digitIdx.indexOf(i);
         if (k < 0) {
           return (
-            <span key={i} style={{ color: theme.accent, display: "inline-block", height: h, lineHeight: `${h}px` }}>
+            <span
+              key={i}
+              style={{ color: theme.accent, display: "inline-block", height: h, lineHeight: `${h}px` }}
+            >
               {c}
             </span>
           );
@@ -279,13 +390,26 @@ const Odometer: React.FC<{
               width: digitW * fontSize,
               height: h,
               overflow: "hidden",
-              WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%)",
               maskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%)",
             }}
           >
-            <span style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${-pos * h}px)`, textAlign: "center" }}>
+            <span
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 0,
+                transform: `translateY(${-pos * h}px)`,
+                textAlign: "center",
+              }}
+            >
               {Array.from({ length: 11 }, (_, d) => (
-                <span key={d} style={{ display: "block", height: h, lineHeight: `${h}px`, color: theme.text }}>
+                <span
+                  key={d}
+                  style={{ display: "block", height: h, lineHeight: `${h}px`, color: theme.text }}
+                >
                   {d % 10}
                 </span>
               ))}

@@ -139,7 +139,7 @@ export function LinkListInput({
       <AnimatePresence initial={false}>
         {rows.map((url, i) => (
           <motion.div
-                      key={keys.current[i]}
+            key={keys.current[i]}
             layout
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}

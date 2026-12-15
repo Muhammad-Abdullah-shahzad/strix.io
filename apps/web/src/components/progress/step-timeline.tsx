@@ -47,7 +47,8 @@ function StepItem({ row, index, next }: { row: TimelineRow; index: number; next:
   const last = next === null;
   // The fuse burns towards the next step: fully once that step has been reached (a step that wasn't
   // needed only passes the flame on), by percentage while this one runs.
-  const reachedNext = !!next && next.status !== "waiting" && !(next.status === "skipped" && row.status === "skipped");
+  const reachedNext =
+    !!next && next.status !== "waiting" && !(next.status === "skipped" && row.status === "skipped");
   const fill =
     row.status === "done" || row.status === "cached"
       ? 100
@@ -86,9 +87,15 @@ function StepItem({ row, index, next }: { row: TimelineRow; index: number; next:
       {/* The fuse: from this node to the next one. */}
       <div className="relative flex h-6 items-center">
         {!last && (
-          <span aria-hidden className="absolute top-1/2 right-0 left-3 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-sand">
+          <span
+            aria-hidden
+            className="absolute top-1/2 right-0 left-3 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-sand"
+          >
             <motion.span
-              className={cn("absolute inset-y-0 left-0 rounded-full", row.status === "failed" ? "bg-destructive" : "fire-bar")}
+              className={cn(
+                "absolute inset-y-0 left-0 rounded-full",
+                row.status === "failed" ? "bg-destructive" : "fire-bar",
+              )}
               initial={false}
               animate={{ width: `${row.status === "failed" ? 0 : fill}%` }}
               transition={SPRING}
@@ -173,10 +180,17 @@ function Node({ status }: { status: StepState["status"] }) {
     case "cached":
       return <span aria-hidden className="block size-3 rounded-full border-2 border-ink bg-card" />;
     case "failed":
-      return <span aria-hidden className="block size-3.5 rounded-full bg-destructive ring-4 ring-destructive/15" />;
+      return (
+        <span aria-hidden className="block size-3.5 rounded-full bg-destructive ring-4 ring-destructive/15" />
+      );
     case "skipped":
       return <span aria-hidden className="block h-[3px] w-3 rounded-full bg-muted-foreground/40" />;
     default:
-      return <span aria-hidden className="block size-2.5 rounded-full border-[1.5px] border-foreground/25 bg-background" />;
+      return (
+        <span
+          aria-hidden
+          className="block size-2.5 rounded-full border-[1.5px] border-foreground/25 bg-background"
+        />
+      );
   }
 }

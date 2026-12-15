@@ -68,22 +68,46 @@ async function readError(res: Response): Promise<{ reason: string; message: stri
   } catch {
     /* not JSON */
   }
-  if (typeof body.error === "string") return { reason: body.error, message: body.error_description || body.error };
+  if (typeof body.error === "string")
+    return { reason: body.error, message: body.error_description || body.error };
   const reason = body.error?.errors?.[0]?.reason ?? "";
-  const message = body.error?.message || body.error?.errors?.[0]?.message || `${res.status} ${res.statusText}`.trim();
+  const message =
+    body.error?.message || body.error?.errors?.[0]?.message || `${res.status} ${res.statusText}`.trim();
   return { reason, message };
 }
 
 /** Google's refusal as a YouTubeError with the panel's next step. */
 export function googleError(status: number, reason: string, message: string): YouTubeError {
   if (reason === "quotaExceeded" || reason === "dailyLimitExceeded") {
-    return new YouTubeError("quota", "Strix's daily upload allowance at YouTube is used up. Try again tomorrow.", status);
+    return new YouTubeError(
+      "quota",
+      "Strix's daily upload allowance at YouTube is used up. Try again tomorrow.",
+      status,
+    );
   }
-  if (reason === "uploadLimitExceeded") return new YouTubeError("channel-limit", "This channel reached YouTube's daily upload limit. Try again tomorrow.", status);
-  if (status === 401 || reason === "invalid_grant" || reason === "authError" || reason === "unauthorized_client") {
-    return new YouTubeError("reconnect", "The YouTube connection stopped working. Reconnect YouTube.", status);
+  if (reason === "uploadLimitExceeded")
+    return new YouTubeError(
+      "channel-limit",
+      "This channel reached YouTube's daily upload limit. Try again tomorrow.",
+      status,
+    );
+  if (
+    status === 401 ||
+    reason === "invalid_grant" ||
+    reason === "authError" ||
+    reason === "unauthorized_client"
+  ) {
+    return new YouTubeError(
+      "reconnect",
+      "The YouTube connection stopped working. Reconnect YouTube.",
+      status,
+    );
   }
-  return new YouTubeError("rejected", `YouTube refused it: ${message.replace(/\s+/g, " ").slice(0, 300)}`, status);
+  return new YouTubeError(
+    "rejected",
+    `YouTube refused it: ${message.replace(/\s+/g, " ").slice(0, 300)}`,
+    status,
+  );
 }
 
 const isAbort = (e: unknown) => (e as Error)?.name === "AbortError" || (e as Error)?.name === "TimeoutError";
@@ -102,7 +126,8 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
     this.fetch = opts.fetch ?? ((...a) => fetch(...a));
     this.sleep = opts.sleep ?? defaultSleep;
     this.chunkSize = opts.chunkSize ?? 8 * 1024 * 1024;
-    if (this.chunkSize % CHUNK_UNIT !== 0 || this.chunkSize <= 0) throw new Error("chunkSize must be a multiple of 256 KiB");
+    if (this.chunkSize % CHUNK_UNIT !== 0 || this.chunkSize <= 0)
+      throw new Error("chunkSize must be a multiple of 256 KiB");
     this.maxRetries = opts.maxRetries ?? 10;
     this.maxRestarts = opts.maxRestarts ?? 3;
     this.pollIntervalMs = opts.pollIntervalMs ?? 10_000;
@@ -133,7 +158,11 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
       res = await this.fetch(TOKEN_URL, {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ client_id: this.opts.clientId, client_secret: this.opts.clientSecret, ...form }),
+        body: new URLSearchParams({
+          client_id: this.opts.clientId,
+          client_secret: this.opts.clientSecret,
+          ...form,
+        }),
         signal: AbortSignal.timeout(30_000),
       });
     } catch {
@@ -141,15 +170,22 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
     }
     if (!res.ok) {
       const { reason, message } = await readError(res);
-      if (reason === "invalid_grant") throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.", res.status);
+      if (reason === "invalid_grant")
+        throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.", res.status);
       throw googleError(res.status, reason, message);
     }
     return (await res.json()) as Record<string, unknown>;
   }
 
   async exchangeCode(p: { code: string; codeVerifier: string; redirectUri: string }): Promise<TokenSet> {
-    const t = await this.token({ grant_type: "authorization_code", code: p.code, code_verifier: p.codeVerifier, redirect_uri: p.redirectUri });
-    if (typeof t.access_token !== "string") throw new YouTubeError("rejected", "Google didn't send an access token.");
+    const t = await this.token({
+      grant_type: "authorization_code",
+      code: p.code,
+      code_verifier: p.codeVerifier,
+      redirect_uri: p.redirectUri,
+    });
+    if (typeof t.access_token !== "string")
+      throw new YouTubeError("rejected", "Google didn't send an access token.");
     return {
       accessToken: t.access_token,
       refreshToken: typeof t.refresh_token === "string" ? t.refresh_token : null,
@@ -160,7 +196,8 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
 
   async refresh(refreshToken: string): Promise<AccessToken> {
     const t = await this.token({ grant_type: "refresh_token", refresh_token: refreshToken });
-    if (typeof t.access_token !== "string") throw new YouTubeError("rejected", "Google didn't send an access token.");
+    if (typeof t.access_token !== "string")
+      throw new YouTubeError("rejected", "Google didn't send an access token.");
     return { accessToken: t.access_token, expiresIn: typeof t.expires_in === "number" ? t.expires_in : 3600 };
   }
 
@@ -182,7 +219,11 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
   private async api<T>(url: string, accessToken: string, init: RequestInit = {}): Promise<T> {
     let res: Response;
     try {
-      res = await this.fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), authorization: `Bearer ${accessToken}` }, signal: init.signal ?? AbortSignal.timeout(60_000) });
+      res = await this.fetch(url, {
+        ...init,
+        headers: { ...(init.headers as Record<string, string>), authorization: `Bearer ${accessToken}` },
+        signal: init.signal ?? AbortSignal.timeout(60_000),
+      });
     } catch (e) {
       if (isAbort(e) && init.signal?.aborted) throw e;
       throw new YouTubeError("rejected", "Can't reach YouTube. Check the internet connection and try again.");
@@ -196,24 +237,48 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
 
   async channel(accessToken: string): Promise<ChannelInfo | null> {
     type Thumbs = Partial<Record<"default" | "medium" | "high", { url?: string }>>;
-    const body = await this.api<{ items?: { id: string; snippet?: { title?: string; thumbnails?: Thumbs } }[] }>(`${API}/channels?part=snippet&mine=true`, accessToken);
+    const body = await this.api<{
+      items?: { id: string; snippet?: { title?: string; thumbnails?: Thumbs } }[];
+    }>(`${API}/channels?part=snippet&mine=true`, accessToken);
     const item = body.items?.[0];
     if (!item) return null;
     const t = item.snippet?.thumbnails;
-    return { id: item.id, title: item.snippet?.title || "YouTube channel", thumbnailUrl: t?.medium?.url ?? t?.default?.url ?? t?.high?.url ?? null };
+    return {
+      id: item.id,
+      title: item.snippet?.title || "YouTube channel",
+      thumbnailUrl: t?.medium?.url ?? t?.default?.url ?? t?.high?.url ?? null,
+    };
   }
 
   async processing(accessToken: string, videoId: string): Promise<ProcessingState> {
-    type Item = { processingDetails?: { processingStatus?: string; processingFailureReason?: string }; status?: { uploadStatus?: string; rejectionReason?: string; failureReason?: string } };
-    const body = await this.api<{ items?: Item[] }>(`${API}/videos?part=processingDetails,status&id=${encodeURIComponent(videoId)}`, accessToken);
+    type Item = {
+      processingDetails?: { processingStatus?: string; processingFailureReason?: string };
+      status?: { uploadStatus?: string; rejectionReason?: string; failureReason?: string };
+    };
+    const body = await this.api<{ items?: Item[] }>(
+      `${API}/videos?part=processingDetails,status&id=${encodeURIComponent(videoId)}`,
+      accessToken,
+    );
     const item = body.items?.[0];
     if (!item) return { state: "processing" };
     const upload = item.status?.uploadStatus;
-    if (upload === "rejected") return { state: "failed", reason: `YouTube rejected the video (${item.status?.rejectionReason ?? "no reason given"}).` };
-    if (upload === "failed" || upload === "deleted") return { state: "failed", reason: `YouTube couldn't process the video (${item.status?.failureReason ?? upload}).` };
+    if (upload === "rejected")
+      return {
+        state: "failed",
+        reason: `YouTube rejected the video (${item.status?.rejectionReason ?? "no reason given"}).`,
+      };
+    if (upload === "failed" || upload === "deleted")
+      return {
+        state: "failed",
+        reason: `YouTube couldn't process the video (${item.status?.failureReason ?? upload}).`,
+      };
     const p = item.processingDetails?.processingStatus;
     if (p === "succeeded" || upload === "processed") return { state: "succeeded" };
-    if (p === "failed" || p === "terminated") return { state: "failed", reason: `YouTube couldn't process the video (${item.processingDetails?.processingFailureReason ?? p}).` };
+    if (p === "failed" || p === "terminated")
+      return {
+        state: "failed",
+        reason: `YouTube couldn't process the video (${item.processingDetails?.processingFailureReason ?? p}).`,
+      };
     return { state: "processing" };
   }
 
@@ -224,13 +289,18 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
     } catch {
       throw new YouTubeError("file", "The thumbnail file is missing.");
     }
-    if (bytes.length > MAX_THUMBNAIL_BYTES) throw new YouTubeError("rejected", "The thumbnail is over YouTube's 2 MB limit.");
+    if (bytes.length > MAX_THUMBNAIL_BYTES)
+      throw new YouTubeError("rejected", "The thumbnail is over YouTube's 2 MB limit.");
     const type = path.extname(file).toLowerCase() === ".png" ? "image/png" : "image/jpeg";
-    await this.api(`${UPLOAD_API}/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`, accessToken, {
-      method: "POST",
-      headers: { "content-type": type, "content-length": String(bytes.length) },
-      body: new Uint8Array(bytes),
-    });
+    await this.api(
+      `${UPLOAD_API}/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,
+      accessToken,
+      {
+        method: "POST",
+        headers: { "content-type": type, "content-length": String(bytes.length) },
+        body: new Uint8Array(bytes),
+      },
+    );
   }
 
   /* ---------- Resumable upload ---------- */
@@ -261,7 +331,8 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
         failures = 0;
         authRetried = false;
         if ("expired" in step) {
-          if (++restarts > this.maxRestarts) throw new YouTubeError("rejected", "YouTube kept dropping the upload. Try again later.");
+          if (++restarts > this.maxRestarts)
+            throw new YouTubeError("rejected", "YouTube kept dropping the upload. Try again later.");
           session = null;
           await job.onSession(null);
           job.onProgress(0, true);
@@ -283,7 +354,11 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
           continue;
         }
         if (!(e instanceof Retryable)) throw e;
-        if (++failures > this.maxRetries) throw new YouTubeError("rejected", "The connection to YouTube kept dropping. Try again when it's steady.");
+        if (++failures > this.maxRetries)
+          throw new YouTubeError(
+            "rejected",
+            "The connection to YouTube kept dropping. Try again when it's steady.",
+          );
         const wait = Math.min(60_000, 1000 * 2 ** (failures - 1)) * (0.75 + Math.random() * 0.5);
         await this.sleep(wait, job.signal);
         needQuery = session !== null;
@@ -339,7 +414,13 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
     }
     let res: Response;
     try {
-      res = await this.fetch(session, { method: "PUT", headers, body, signal: job.signal, ...(body ? { duplex: "half" } : {}) } as RequestInit);
+      res = await this.fetch(session, {
+        method: "PUT",
+        headers,
+        body,
+        signal: job.signal,
+        ...(body ? { duplex: "half" } : {}),
+      } as RequestInit);
     } catch (e) {
       if (job.signal.aborted) throw e;
       if (e instanceof YouTubeError) throw e;
@@ -369,10 +450,13 @@ export class GoogleYouTubeProvider implements YouTubeProvider {
 
   /** Bytes offset..end (inclusive) of the file as a stream, reporting progress as they go out. */
   private chunk(job: UploadJob, offset: number, end: number): ReadableStream<Uint8Array> {
-    if (!fs.existsSync(job.file)) throw new YouTubeError("file", "The video file is missing. Make the video again, then post it.");
+    if (!fs.existsSync(job.file))
+      throw new YouTubeError("file", "The video file is missing. Make the video again, then post it.");
     let sent = offset;
     let last = 0;
-    const source = Readable.toWeb(fs.createReadStream(job.file, { start: offset, end })) as ReadableStream<Uint8Array>;
+    const source = Readable.toWeb(
+      fs.createReadStream(job.file, { start: offset, end }),
+    ) as ReadableStream<Uint8Array>;
     return source.pipeThrough(
       new TransformStream<Uint8Array, Uint8Array>({
         transform(c, ctl) {

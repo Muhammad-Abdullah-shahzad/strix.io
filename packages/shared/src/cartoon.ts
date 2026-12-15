@@ -27,8 +27,33 @@ export const OutfitSchema = z.enum([
   "dress",
   "spacesuit",
 ]);
-export const CartoonColorSchema = z.enum(["red", "blue", "green", "purple", "gold", "white", "brown", "gray", "black", "orange", "teal", "pink"]);
-export const HeadwearSchema = z.enum(["none", "crown", "laurel", "helmet", "hat", "cap", "hood", "turban", "headscarf", "hard-hat", "space-helmet"]);
+export const CartoonColorSchema = z.enum([
+  "red",
+  "blue",
+  "green",
+  "purple",
+  "gold",
+  "white",
+  "brown",
+  "gray",
+  "black",
+  "orange",
+  "teal",
+  "pink",
+]);
+export const HeadwearSchema = z.enum([
+  "none",
+  "crown",
+  "laurel",
+  "helmet",
+  "hat",
+  "cap",
+  "hood",
+  "turban",
+  "headscarf",
+  "hard-hat",
+  "space-helmet",
+]);
 export const FacialHairSchema = z.enum(["none", "beard", "mustache", "stubble"]);
 export const AccessorySchema = z.enum(["none", "glasses", "cape", "sash", "necklace", "scarf", "headphones"]);
 
@@ -168,10 +193,42 @@ export type Expression = z.infer<typeof ExpressionSchema>;
  */
 
 /** Small things a character can hold: the classic ones every look draws. */
-export const BASE_HANDHELD = ["coin", "money-bag", "scroll", "book", "sword", "shield", "spear", "torch", "flag", "crown", "phone", "test-tube", "lightbulb", "bread"] as const;
+export const BASE_HANDHELD = [
+  "coin",
+  "money-bag",
+  "scroll",
+  "book",
+  "sword",
+  "shield",
+  "spear",
+  "torch",
+  "flag",
+  "crown",
+  "phone",
+  "test-tube",
+  "lightbulb",
+  "bread",
+] as const;
 export type BaseHandheld = (typeof BASE_HANDHELD)[number];
 /** Everyday things to hold (3D; the 2D packs draw the fallback, or an empty hand for null). */
-export const EVERYDAY_HANDHELD = ["laptop", "tablet", "cup", "package", "shopping-bag", "microphone", "camera", "card", "notebook", "pen", "dumbbell", "pan", "wrench", "key", "bottle", "product"] as const;
+export const EVERYDAY_HANDHELD = [
+  "laptop",
+  "tablet",
+  "cup",
+  "package",
+  "shopping-bag",
+  "microphone",
+  "camera",
+  "card",
+  "notebook",
+  "pen",
+  "dumbbell",
+  "pan",
+  "wrench",
+  "key",
+  "bottle",
+  "product",
+] as const;
 export type EverydayHandheld = (typeof EVERYDAY_HANDHELD)[number];
 export const HANDHELD_FALLBACK: Record<EverydayHandheld, BaseHandheld | null> = {
   laptop: "book",
@@ -298,7 +355,17 @@ export const SeatSchema = z.enum(SEATS);
 export type Seat = z.infer<typeof SeatSchema>;
 
 /** Signs floating over an actor's head (3D looks): music notes, sparkles, sleep, sweat, hearts, a question, an idea, anger, money. */
-export const EMOTES = ["music", "sparkle", "zzz", "sweat", "heart", "question", "idea", "anger", "money"] as const;
+export const EMOTES = [
+  "music",
+  "sparkle",
+  "zzz",
+  "sweat",
+  "heart",
+  "question",
+  "idea",
+  "anger",
+  "money",
+] as const;
 export const EmoteSchema = z.enum(EMOTES);
 export type Emote = z.infer<typeof EmoteSchema>;
 
@@ -314,9 +381,7 @@ export const StageActorSchema = z.object({
   /** Moves its mouth with the narration (a quote, or the narrator speaking). */
   speaking: z.boolean().default(false),
   /** Speech or thought bubble, 1–5 words. */
-  bubble: z
-    .object({ kind: z.enum(["say", "think"]), text: z.string().min(1).max(28) })
-    .optional(),
+  bubble: z.object({ kind: z.enum(["say", "think"]), text: z.string().min(1).max(28) }).optional(),
   /** Sits on this while doing the action (3D): in bed, on a sofa, at a desk with a laptop, on a chair. */
   seat: SeatSchema.optional(),
   /** A small sign over the head that shows the feeling or what is going on (3D). */
@@ -343,7 +408,10 @@ export const StageScreenSchema = z.object({
   /** Rows that appear one by one (what it does, steps, items): 0–4, a few words each. */
   lines: z.array(z.string().min(1).max(44)).max(4).default([]),
   /** A product picture by id ("p1"…), shown on the screen. */
-  picture: z.string().regex(/^p[1-8]$/).optional(),
+  picture: z
+    .string()
+    .regex(/^p[1-8]$/)
+    .optional(),
   /** A small tag: the price as the page gives it, or a short count. */
   badge: z.string().min(1).max(24).optional(),
   /** A button at the bottom: the call to action. */
@@ -404,11 +472,18 @@ const BASE_HELD_SET: ReadonlySet<string> = new Set(BASE_HANDHELD);
 const BASE_PROP_SET: ReadonlySet<string> = new Set(BASE_SCENE_PROPS);
 
 export const isEverydayAction = (a: CartoonAction): a is EverydayAction => !BASE_ACTION_SET.has(a);
-export const baseAction = (a: CartoonAction): BaseAction => (isEverydayAction(a) ? ACTION_FALLBACK[a] : (a as BaseAction));
-export const baseSet = (s: CartoonSet): BaseSet => (BASE_SET_SET.has(s) ? (s as BaseSet) : SET_FALLBACK[s as EverydaySet]);
+export const baseAction = (a: CartoonAction): BaseAction =>
+  isEverydayAction(a) ? ACTION_FALLBACK[a] : (a as BaseAction);
+export const baseSet = (s: CartoonSet): BaseSet =>
+  BASE_SET_SET.has(s) ? (s as BaseSet) : SET_FALLBACK[s as EverydaySet];
 export const baseHandheld = (h: HandheldProp | undefined): BaseHandheld | undefined =>
-  h === undefined ? undefined : BASE_HELD_SET.has(h) ? (h as BaseHandheld) : (HANDHELD_FALLBACK[h as EverydayHandheld] ?? undefined);
-export const baseSceneProp = (p: SceneProp): BaseSceneProp => (BASE_PROP_SET.has(p) ? (p as BaseSceneProp) : SCENE_PROP_FALLBACK[p as EverydaySceneProp]);
+  h === undefined
+    ? undefined
+    : BASE_HELD_SET.has(h)
+      ? (h as BaseHandheld)
+      : (HANDHELD_FALLBACK[h as EverydayHandheld] ?? undefined);
+export const baseSceneProp = (p: SceneProp): BaseSceneProp =>
+  BASE_PROP_SET.has(p) ? (p as BaseSceneProp) : SCENE_PROP_FALLBACK[p as EverydaySceneProp];
 
 /** What an everyday action has in hand when the stage names nothing. */
 export const ACTION_ITEM: Partial<Record<CartoonAction, HandheldProp>> = {
@@ -424,12 +499,36 @@ export const ACTION_ITEM: Partial<Record<CartoonAction, HandheldProp>> = {
 
 /** Actions an actor can do sitting down (StageActor.seat); the others stand up and ignore the seat. */
 export const SEATED_ACTIONS: ReadonlySet<CartoonAction> = new Set<CartoonAction>([
-  "idle", "talk", "explain", "point", "wave", "cheer", "shocked", "sad", "angry", "think", "shrug", "nod", "sit", "count-money",
-  "use-phone", "type", "listen", "drink", "eat", "stressed", "search", "photo", "relax", "write", "sleep",
+  "idle",
+  "talk",
+  "explain",
+  "point",
+  "wave",
+  "cheer",
+  "shocked",
+  "sad",
+  "angry",
+  "think",
+  "shrug",
+  "nod",
+  "sit",
+  "count-money",
+  "use-phone",
+  "type",
+  "listen",
+  "drink",
+  "eat",
+  "stressed",
+  "search",
+  "photo",
+  "relax",
+  "write",
+  "sleep",
 ]);
 
 /** The item an actor ends up holding: the stage's own, else the action's. */
-export const heldFor = (a: Pick<StageActor, "action" | "holding">): HandheldProp | undefined => a.holding ?? ACTION_ITEM[a.action];
+export const heldFor = (a: Pick<StageActor, "action" | "holding">): HandheldProp | undefined =>
+  a.holding ?? ACTION_ITEM[a.action];
 
 /**
  * The same stage in the classic vocabulary, for the 2D packs: everyday places, actions and things become

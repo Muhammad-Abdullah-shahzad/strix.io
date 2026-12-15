@@ -8,7 +8,13 @@ import { CLOTH, INK, MAT, WHITE, darken, lighten } from "./palette";
 import { type Grid, cid } from "./raster";
 
 export type PropDir = "up" | "fwd" | "diag" | "down" | "back";
-const DIRV: Record<PropDir, readonly [number, number]> = { up: [0, -1], fwd: [1, 0], diag: [1, -1], down: [1, 1], back: [-1, -1] };
+const DIRV: Record<PropDir, readonly [number, number]> = {
+  up: [0, -1],
+  fwd: [1, 0],
+  diag: [1, -1],
+  down: [1, 1],
+  back: [-1, -1],
+};
 
 const C = {
   gold: cid(MAT.gold.b),
@@ -83,7 +89,18 @@ const ART: Partial<Record<HandheldProp, { art: readonly string[]; map: Record<st
   },
   bread: { art: [".BBBBB.", "BLBLBLb", "BBBBBBb", ".bbbbb."], map: { B: C.bread, L: C.breadL, b: C.breadD } },
   shield: {
-    art: ["..MMMM..", ".MCCCCM.", "MCCDCCCM", "MCCYYCCM", "MCCYYCCM", "MCCCCCCM", "MCCCCCcM", ".MCCCcM.", "..MCcM..", "...MM..."],
+    art: [
+      "..MMMM..",
+      ".MCCCCM.",
+      "MCCDCCCM",
+      "MCCYYCCM",
+      "MCCYYCCM",
+      "MCCCCCCM",
+      "MCCCCCcM",
+      ".MCCCcM.",
+      "..MCcM..",
+      "...MM...",
+    ],
     map: { M: C.steel, C: C.red, c: C.redD, D: cid(CLOTH.red.l), Y: C.gold },
   },
 };
@@ -119,7 +136,15 @@ export function drawFlame(g: Grid, x: number, y: number, t: number, big = false)
  * Draw a held prop with its grip at (x, y) (the pixel the hand covers). Long items follow `dir`;
  * compact ones sit upright on the hand. `accent` colours flags.
  */
-export function drawHeld(g: Grid, kind: HandheldProp, x: number, y: number, dir: PropDir, t: number, accent: string): void {
+export function drawHeld(
+  g: Grid,
+  kind: HandheldProp,
+  x: number,
+  y: number,
+  dir: PropDir,
+  t: number,
+  accent: string,
+): void {
   const [dx, dy] = DIRV[dir];
   const along = (n: number): [number, number] => [x + dx * n, y + dy * n];
   const perp: [number, number] = [-dy, dx];
@@ -131,7 +156,8 @@ export function drawHeld(g: Grid, kind: HandheldProp, x: number, y: number, dir:
       g.set(hx, hy, C.leather);
       g.set(x, y, C.leather);
       const [gx, gy] = along(1);
-      for (let k = -2; k <= 2; k++) g.set(gx + perp[0] * k, gy + perp[1] * k, Math.abs(k) === 2 ? C.goldD : C.gold);
+      for (let k = -2; k <= 2; k++)
+        g.set(gx + perp[0] * k, gy + perp[1] * k, Math.abs(k) === 2 ? C.goldD : C.gold);
       const second: [number, number] = dir === "up" ? [1, 0] : dir === "fwd" ? [0, 1] : [1, 0];
       for (let n = 2; n <= 12; n++) {
         const [bx, by] = along(n);

@@ -13,7 +13,20 @@ import type { Camera, SetProps } from "../../types";
 import { Grads, mix, rnd } from "./draw";
 import { type Builder, type Built, makeGeo, MOODS, type SC, wallTone, WALLS } from "./setkit";
 import { classroom, factory, home, lab, office, palace } from "./sets_in";
-import { ancientCity, battlefield, countryside, desert, forest, harbor, market, modernCity, mountains, ocean, space, village } from "./sets_out";
+import {
+  ancientCity,
+  battlefield,
+  countryside,
+  desert,
+  forest,
+  harbor,
+  market,
+  modernCity,
+  mountains,
+  ocean,
+  space,
+  village,
+} from "./sets_out";
 
 const BUILDERS: Record<CartoonSet, Builder> = withEverydaySets({
   "ancient-city": ancientCity,
@@ -55,7 +68,17 @@ const hashStr = (s: string) => {
 };
 
 function entryOf(p: SetProps): Entry {
-  const key = [p.set, p.time, p.width, p.height, Math.round(p.groundY), Math.round(p.personPx), p.seed, p.theme.accent, p.theme.accentAlt].join("|");
+  const key = [
+    p.set,
+    p.time,
+    p.width,
+    p.height,
+    Math.round(p.groundY),
+    Math.round(p.personPx),
+    p.seed,
+    p.theme.accent,
+    p.theme.accentAlt,
+  ].join("|");
   const hit = CACHE.get(key);
   if (hit) return hit;
   const inside = INSIDE.has(p.set);
@@ -85,13 +108,33 @@ function entryOf(p: SetProps): Entry {
   return e;
 }
 
-const Layer: React.FC<{ e: Entry; camera: Camera; depth: number; children: React.ReactNode }> = ({ e, camera, depth, children }) => {
+const Layer: React.FC<{ e: Entry; camera: Camera; depth: number; children: React.ReactNode }> = ({
+  e,
+  camera,
+  depth,
+  children,
+}) => {
   const { geo } = e.c;
   const w = Math.ceil(geo.x1 - geo.x0);
   const h = Math.ceil(geo.y1 - geo.y0);
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: geo.W, height: geo.H, transformOrigin: "50% 50%", transform: cameraTransform(camera, depth) }}>
-      <svg width={w} height={h} viewBox={`${geo.x0.toFixed(1)} ${geo.y0.toFixed(1)} ${w} ${h}`} style={{ position: "absolute", left: geo.x0, top: geo.y0, overflow: "hidden" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: geo.W,
+        height: geo.H,
+        transformOrigin: "50% 50%",
+        transform: cameraTransform(camera, depth),
+      }}
+    >
+      <svg
+        width={w}
+        height={h}
+        viewBox={`${geo.x0.toFixed(1)} ${geo.y0.toFixed(1)} ${w} ${h}`}
+        style={{ position: "absolute", left: geo.x0, top: geo.y0, overflow: "hidden" }}
+      >
         {e.defs}
         {children}
       </svg>

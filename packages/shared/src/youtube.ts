@@ -76,7 +76,10 @@ export const PublishRequestSchema = z
       .string()
       .max(5000)
       .refine(noAngles, "YouTube doesn't allow < or > in descriptions.")
-      .refine((v) => new TextEncoder().encode(v).length <= 5000, "The description is over YouTube's 5000-byte limit."),
+      .refine(
+        (v) => new TextEncoder().encode(v).length <= 5000,
+        "The description is over YouTube's 5000-byte limit.",
+      ),
     tags: z
       .array(z.string().trim().min(1).max(100))
       .max(60)

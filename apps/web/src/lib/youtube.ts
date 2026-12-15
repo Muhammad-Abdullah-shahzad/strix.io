@@ -17,8 +17,9 @@ import {
   type PublishStatus,
   type YouTubeStatus,
 } from "@strix/shared";
-import { API_BASE, ApiRequestError } from "./api";
+import { API_BASE, ApiRequestError, qk } from "./api";
 import { usePageVisible } from "./events";
+import { appPath, withBase } from "@/lib/base-path";
 
 export const ytKeys = {
   status: ["youtube"] as const,
@@ -28,15 +29,18 @@ export const ytKeys = {
 /** Still on its way to YouTube: the panel follows it live and can cancel it (queued or uploading). */
 export const ACTIVE_PUBLISH: readonly PublishStatus[] = ["queued", "uploading", "processing"];
 export const isPublishActive = (p: Pick<Publish, "status">) => ACTIVE_PUBLISH.includes(p.status);
-export const canCancelPublish = (p: Pick<Publish, "status">) => p.status === "queued" || p.status === "uploading";
+export const canCancelPublish = (p: Pick<Publish, "status">) =>
+  p.status === "queued" || p.status === "uploading";
 
 const TIMEOUT_MS = 20_000;
 const OFFLINE = "Can't reach the Strix engine. Is it running? Start everything with `pnpm dev`.";
 const enc = encodeURIComponent;
 
 function toLogin(): void {
-  if (typeof window === "undefined" || window.location.pathname.startsWith("/login")) return;
-  window.location.assign(`/login?next=${enc(window.location.pathname + window.location.search)}`);
+  if (typeof window === "undefined" || appPath(window.location.pathname).startsWith("/login")) return;
+  window.location.assign(
+    withBase(`/login?next=${enc(appPath(window.location.pathname) + window.location.search)}`),
+  );
 }
 
 async function call<T>(schema: z.ZodType<T>, method: string, path: string, body?: unknown): Promise<T> {
@@ -67,7 +71,11 @@ async function call<T>(schema: z.ZodType<T>, method: string, path: string, body?
   if (!res.ok) {
     if (res.headers.get("x-strix-offline")) throw new ApiRequestError(OFFLINE, 0);
     if (res.status === 401) toLogin();
-    const err = (data ?? {}) as { error?: unknown; issues?: ApiRequestError["issues"]; paywall?: ApiRequestError["paywall"] };
+    const err = (data ?? {}) as {
+      error?: unknown;
+      issues?: ApiRequestError["issues"];
+      paywall?: ApiRequestError["paywall"];
+    };
     throw new ApiRequestError(
       typeof err.error === "string" ? err.error : `Request failed (${res.status})`,
       res.status,
@@ -84,9 +92,11 @@ const Nothing = z.unknown().transform(() => undefined);
 export const youtube = {
   status: () => call(YouTubeStatusSchema, "GET", "/api/youtube"),
   publishes: (videoId: string) => call(Publishes, "GET", `/api/videos/${enc(videoId)}/publishes`),
-  publish: (videoId: string, req: PublishRequest) => call(PublishSchema, "POST", `/api/videos/${enc(videoId)}/publish`, req),
+  publish: (videoId: string, req: PublishRequest) =>
+    call(PublishSchema, "POST", `/api/videos/${enc(videoId)}/publish`, req),
   cancel: (publishId: string) => call(PublishSchema, "POST", `/api/publishes/${enc(publishId)}/cancel`, {}),
-  disconnect: (connectionId: string) => call(Nothing, "DELETE", `/api/youtube/connections/${enc(connectionId)}`),
+  disconnect: (connectionId: string) =>
+    call(Nothing, "DELETE", `/api/youtube/connections/${enc(connectionId)}`),
 };
 
 /** Where "Connect YouTube" goes: the engine sends the browser on to Google (or the fake), then back to `returnPath`. */
@@ -172,6 +182,9 @@ function usePublishEvents(videoId: string, ids: string[]) {
           es.close();
           // A finished post can change what the account shows (a connection that expired, say).
           if (next.errorCode === "reconnect") void qc.invalidateQueries({ queryKey: ytKeys.status });
+          // Live or scheduled: the Library's reel shows it's on YouTube.
+          if (next.status === "published" || next.status === "scheduled")
+            void qc.invalidateQueries({ queryKey: qk.videos });
         }
       };
       es.onmessage = onEvent;
@@ -195,7 +208,8 @@ export function useCancelPublish() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (publishId: string) => youtube.cancel(publishId),
-    onSuccess: (p) => qc.setQueryData<Publish[]>(ytKeys.publishes(p.videoId), (list) => mergePublish(list, p)),
+    onSuccess: (p) =>
+      qc.setQueryData<Publish[]>(ytKeys.publishes(p.videoId), (list) => mergePublish(list, p)),
     // A 409 means it moved on (uploaded) meanwhile: show what it is now.
     onError: () => void qc.invalidateQueries({ queryKey: ["publishes"] }),
   });

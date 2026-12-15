@@ -7,5 +7,13 @@ export const metadata: Metadata = { title: "Create your account" };
 
 export default async function SignupPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  return <AuthForm mode="signup" topic={param(sp.topic, 200)} plan={param(sp.plan, 20)} google={Boolean(googleConfig())} oauthError={Boolean(param(sp.error))} />;
+  return (
+    <AuthForm
+      mode="signup"
+      topic={param(sp.topic, 200)}
+      plan={param(sp.plan, 20)}
+      google={Boolean(googleConfig())}
+      oauthError={Boolean(param(sp.error))}
+    />
+  );
 }

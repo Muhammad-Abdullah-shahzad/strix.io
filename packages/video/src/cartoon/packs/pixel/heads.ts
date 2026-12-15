@@ -251,38 +251,14 @@ export const HEADWEAR_ART: Record<Exclude<CastMember["headwear"], "none">, Wear>
   crown: {
     hides: "none",
     ears: true,
-    front: [
-      "...Y..YY..Y...",
-      "...GY.GG.YG...",
-      "...GGGGGGGG...",
-      "...GRGUUGRG...",
-      "...gggggggg...",
-    ],
-    side: [
-      "....Y..Y..Y...",
-      "....GY.GY.GY..",
-      "....GGGGGGGG..",
-      "....GgRGGUGG..",
-      "....gggggggg..",
-    ],
+    front: ["...Y..YY..Y...", "...GY.GG.YG...", "...GGGGGGGG...", "...GRGUUGRG...", "...gggggggg..."],
+    side: ["....Y..Y..Y...", "....GY.GY.GY..", "....GGGGGGGG..", "....GgRGGUGG..", "....gggggggg.."],
   },
   laurel: {
     hides: "none",
     ears: true,
-    front: [
-      "..............",
-      "..............",
-      "..F........F..",
-      ".FfF......FfF.",
-      "..fFfFfFfFfF..",
-    ],
-    side: [
-      "..............",
-      "..............",
-      ".F........F...",
-      "FfF.......fF..",
-      ".FfFfFfFfFfFF.",
-    ],
+    front: ["..............", "..............", "..F........F..", ".FfF......FfF.", "..fFfFfFfFfF.."],
+    side: ["..............", "..............", ".F........F...", "FfF.......fF..", ".FfFfFfFfFfFF."],
   },
   helmet: {
     hides: "all",
@@ -335,20 +311,8 @@ export const HEADWEAR_ART: Record<Exclude<CastMember["headwear"], "none">, Wear>
   cap: {
     hides: "top",
     ears: true,
-    front: [
-      "..............",
-      "....CCCCCC....",
-      "...CDDCCCCc...",
-      "..CCCCCCCCCc..",
-      "..cZZZZZZZZc..",
-    ],
-    side: [
-      "..............",
-      "....CCCCCC....",
-      "...CDDCCCCCc..",
-      "..CCCCCCCCCCc.",
-      "..cccccZZZZZZZ",
-    ],
+    front: ["..............", "....CCCCCC....", "...CDDCCCCc...", "..CCCCCCCCCc..", "..cZZZZZZZZc.."],
+    side: ["..............", "....CCCCCC....", "...CDDCCCCCc..", "..CCCCCCCCCCc.", "..cccccZZZZZZZ"],
   },
   hood: {
     hides: "all",

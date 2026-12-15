@@ -58,7 +58,9 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
         premium ? (
           <PillLink href="/account">Account</PillLink>
         ) : (
-          <PillButton onClick={() => upgrade.open(left === 0 ? "video-limit" : "upgrade", { from: "home" })}>See Premium</PillButton>
+          <PillButton onClick={() => upgrade.open(left === 0 ? "video-limit" : "upgrade", { from: "home" })}>
+            See Premium
+          </PillButton>
         )
       }
       className="h-full"
@@ -79,7 +81,13 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
               <stop offset="1" stopColor="#2350ff" />
             </linearGradient>
           </defs>
-          <path d={`M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY}`} fill="none" stroke="var(--sand)" strokeWidth={18} strokeLinecap="round" />
+          <path
+            d={`M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY}`}
+            fill="none"
+            stroke="var(--sand)"
+            strokeWidth={18}
+            strokeLinecap="round"
+          />
           <motion.path
             d={`M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY}`}
             fill="none"
@@ -89,7 +97,9 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
             strokeDasharray={ARC}
             initial={{ strokeDashoffset: ARC }}
             animate={{ strokeDashoffset: ARC * (1 - share) }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 18, delay: 0.25 }}
+            transition={
+              reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 18, delay: 0.25 }
+            }
             style={{ opacity: share > 0 ? 1 : 0 }}
           />
           <motion.circle
@@ -99,7 +109,9 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
             strokeWidth={3}
             initial={{ cx: CX - R, cy: CY }}
             animate={{ cx: knob.x, cy: knob.y }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 18, delay: 0.25 }}
+            transition={
+              reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 18, delay: 0.25 }
+            }
           />
         </svg>
         <p className="absolute inset-x-0 bottom-0 text-center leading-none">
@@ -107,7 +119,9 @@ export function PlanGauge({ me }: { me: MeResponse | undefined }) {
             <Count value={u.videosUsed} />
           </span>
           {limit !== null && <span className="display text-[18px] text-foreground/40"> /{limit}</span>}
-          <span className="mt-1 block text-[12px] text-muted-foreground">{u.period === "month" ? "videos this month" : "videos made"}</span>
+          <span className="mt-1 block text-[12px] text-muted-foreground">
+            {u.period === "month" ? "videos this month" : "videos made"}
+          </span>
         </p>
       </div>
       <p className="mt-3 text-center text-[13px] leading-snug text-pretty text-muted-foreground">{note}</p>

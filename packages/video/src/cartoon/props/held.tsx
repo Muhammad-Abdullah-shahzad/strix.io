@@ -8,7 +8,27 @@ import type { HandheldProp } from "@strix/shared";
 import type { HeldPropProps } from "../types";
 import { BulbShape } from "./scene-things";
 import { CoinFace, CrownShape, MoneyBagShape, ShieldShape, SwordShape } from "./scene-small";
-import { Clip, Cloth, Flame, Gloss, Glow, INK, Ink, Line, PAL, Rod, Shaded, Twinkle, circ, deep, ell, f, hi, rr, shade } from "./paint";
+import {
+  Clip,
+  Cloth,
+  Flame,
+  Gloss,
+  Glow,
+  INK,
+  Ink,
+  Line,
+  PAL,
+  Rod,
+  Shaded,
+  Twinkle,
+  circ,
+  deep,
+  ell,
+  f,
+  hi,
+  rr,
+  shade,
+} from "./paint";
 
 type HeldCtx = HeldPropProps & { t: number };
 type HeldArt = React.FC<HeldCtx>;
@@ -32,7 +52,13 @@ const Scroll: HeldArt = ({ theme }) => {
     <g>
       <Shaded d={rr(-12, -76, 24, 100, 11)} fill={p} dx={5} dy={0}>
         <rect x={-13} y={-48} width={26} height={9} fill={theme.accent} />
-        <path d="M -12,-60 Q 0,-56 12,-60 M -12,-28 Q 0,-24 12,-28" fill="none" stroke={deep(p)} strokeWidth={2} opacity={0.6} />
+        <path
+          d="M -12,-60 Q 0,-56 12,-60 M -12,-28 Q 0,-24 12,-28"
+          fill="none"
+          stroke={deep(p)}
+          strokeWidth={2}
+          opacity={0.6}
+        />
       </Shaded>
       <Ink d={ell(0, -70, 11, 5.5)} fill={hi(p, 0.3)} sw={2.5} />
       <path d="M 0,-70 m -5,0 a 5,2.8 0 1 1 5,2.8" fill="none" stroke={deep(p)} strokeWidth={2} />
@@ -73,7 +99,12 @@ const Spear: HeldArt = () => (
   <g>
     <Rod d="M 0,92 V -178" color={PAL.wood} w={7} />
     <Line d="M -1.5,80 V -170" color={hi(PAL.wood, 0.4)} w={2} />
-    <Shaded d="M 0,-236 C 10,-218 14,-198 8,-182 L -8,-182 C -14,-198 -10,-218 0,-236 Z" fill={PAL.steel} dx={0} dy={0}>
+    <Shaded
+      d="M 0,-236 C 10,-218 14,-198 8,-182 L -8,-182 C -14,-198 -10,-218 0,-236 Z"
+      fill={PAL.steel}
+      dx={0}
+      dy={0}
+    >
       <rect x={0} y={-240} width={20} height={60} fill={shade(PAL.steel)} />
     </Shaded>
     <Ink d={rr(-7, -184, 14, 14, 4)} fill={PAL.iron} sw={3} />
@@ -95,7 +126,17 @@ const Torch: HeldArt = ({ t, seed }) => (
 const Flag: HeldArt = ({ t, theme }) => (
   <g>
     <Rod d="M 0,40 V -186" color={PAL.woodDark} w={6} />
-    <Cloth x0={3} yTop={-180} yBot={-116} len={92} t={t} color={theme.accent} band={theme.accentAlt} amp={8} speed={3.2} />
+    <Cloth
+      x0={3}
+      yTop={-180}
+      yBot={-116}
+      len={92}
+      t={t}
+      color={theme.accent}
+      band={theme.accentAlt}
+      amp={8}
+      speed={3.2}
+    />
     <Ink d={circ(0, -192, 7)} fill={PAL.gold} sw={3} />
   </g>
 );
@@ -118,7 +159,15 @@ const Phone: HeldArt = ({ theme, frame, seed }) => {
         <rect x={-11} y={-61} width={22} height={48} fill={PAL.screen} />
         <rect x={-11} y={-61} width={22} height={10} fill={theme.accent} />
         {[0, 1, 2].map((i) => (
-          <rect key={i} x={-8} y={-46 + i * 9} width={i === on ? 16 : 11} height={5} rx={2} fill={i === on ? hi(theme.accent, 0.4) : hi(PAL.screen, 0.45)} />
+          <rect
+            key={i}
+            x={-8}
+            y={-46 + i * 9}
+            width={i === on ? 16 : 11}
+            height={5}
+            rx={2}
+            fill={i === on ? hi(theme.accent, 0.4) : hi(PAL.screen, 0.45)}
+          />
         ))}
         <path d="M -11,-30 L 6,-61 L 11,-61 L -6,-13 L -11,-13 Z" fill="#FFFFFF" opacity={0.12} />
       </Clip>
@@ -138,8 +187,16 @@ const TestTube: HeldArt = ({ t, seed }) => {
         <rect x={2} y={-50} width={8} height={60} fill={shade(liquid)} />
         <ellipse cx={0} cy={-50} rx={8} ry={2.5} fill={hi(liquid, 0.35)} />
         {[0, 1].map((i) => {
-          const age = ((t * 0.8 + i / 2 + seed * 0.1) % 1 + 1) % 1;
-          return <circle key={i} cx={Math.sin(age * 6 + i) * 3} cy={f(-4 - age * 44)} r={2.4} fill={hi(liquid, 0.6)} />;
+          const age = (((t * 0.8 + i / 2 + seed * 0.1) % 1) + 1) % 1;
+          return (
+            <circle
+              key={i}
+              cx={Math.sin(age * 6 + i) * 3}
+              cy={f(-4 - age * 44)}
+              r={2.4}
+              fill={hi(liquid, 0.6)}
+            />
+          );
         })}
       </Clip>
       <path d={d} fill="none" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
@@ -160,12 +217,20 @@ const Lightbulb: HeldArt = ({ t }) => (
 
 const Bread: HeldArt = () => {
   const crust = "#D39046";
-  const d = "M -32,-28 C -32,-46 -15,-54 0,-54 C 15,-54 32,-46 32,-28 C 32,-14 17,-10 0,-10 C -17,-10 -32,-14 -32,-28 Z";
+  const d =
+    "M -32,-28 C -32,-46 -15,-54 0,-54 C 15,-54 32,-46 32,-28 C 32,-14 17,-10 0,-10 C -17,-10 -32,-14 -32,-28 Z";
   return (
     <g>
       <Shaded d={d} fill={crust} dx={6} dy={5}>
         {[-12, 2, 16].map((x) => (
-          <path key={x} d={`M ${x - 7},-34 Q ${x},-44 ${x + 7},-46`} fill="none" stroke={hi(crust, 0.55)} strokeWidth={4} strokeLinecap="round" />
+          <path
+            key={x}
+            d={`M ${x - 7},-34 Q ${x},-44 ${x + 7},-46`}
+            fill="none"
+            stroke={hi(crust, 0.55)}
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
         ))}
       </Shaded>
       <Gloss d="M -24,-36 Q -20,-46 -10,-48" color={hi(crust, 0.6)} w={3.5} opacity={1} />

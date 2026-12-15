@@ -43,14 +43,27 @@ export const SceneCaptions: React.FC<{
     [words, config.style, sceneEndMs],
   );
   const emphasisSet = useMemo(() => new Set(scene.emphasisWords.map(normalizeWord)), [scene.emphasisWords]);
-  const sentenceStarts = useMemo(() => new Set(words.filter((w, i) => i === 0 || /[.!?…]["'”’)\]]*$/.test(words[i - 1]!.text))), [words]);
+  const sentenceStarts = useMemo(
+    () => new Set(words.filter((w, i) => i === 0 || /[.!?…]["'”’)\]]*$/.test(words[i - 1]!.text))),
+    [words],
+  );
   const tMs = ((scene.startFrame + frame) / fps) * 1000;
   const page = pageAt(pages, tMs);
   if (!page) return null;
   const pageFrame = ((tMs - page.startMs) / 1000) * fps;
   const isEmphasis = (w: WordTiming) => w.emphasis ?? emphasisSet.has(normalizeWord(w.text));
   const startsSentence = (w: WordTiming) => sentenceStarts.has(w);
-  const props: PresetProps = { page, tMs, pageFrame, fps, theme, layout, highlight: config.highlightWords, isEmphasis, startsSentence };
+  const props: PresetProps = {
+    page,
+    tMs,
+    pageFrame,
+    fps,
+    theme,
+    layout,
+    highlight: config.highlightWords,
+    isEmphasis,
+    startsSentence,
+  };
   const band = layout.caption;
   return (
     <div
@@ -85,9 +98,22 @@ const pageText = (page: CaptionPage) => page.words.map((w) => w.text).join(" ");
 const wordFrame = (w: WordTiming, tMs: number, fps: number) => ((tMs - w.startMs) / 1000) * fps;
 
 /** Big uppercase display type, heavy outline, active word in accent with a spring pop, emphasis pills. */
-const BoldPop: React.FC<PresetProps> = ({ page, tMs, pageFrame, fps, theme, layout, highlight, isEmphasis }) => {
+const BoldPop: React.FC<PresetProps> = ({
+  page,
+  tMs,
+  pageFrame,
+  fps,
+  theme,
+  layout,
+  highlight,
+  isEmphasis,
+}) => {
   const u = layout.scale;
-  const type: TypeSpec = displayType(theme, { uppercase: true, lineHeight: 1.14, letterSpacingEm: theme.fontDisplay === "Anton" ? 0.01 : -0.01 });
+  const type: TypeSpec = displayType(theme, {
+    uppercase: true,
+    lineHeight: 1.14,
+    letterSpacingEm: theme.fontDisplay === "Anton" ? 0.01 : -0.01,
+  });
   const pill = 0.4;
   const breathing = 0.1;
   const fit = fitText({
@@ -156,7 +182,14 @@ const Minimal: React.FC<PresetProps> = ({ page, tMs, pageFrame, fps, theme, layo
   const u = layout.scale;
   const type = bodyType(theme, 600, { lineHeight: 1.28, letterSpacingEm: -0.01 });
   const fs = (layout.orientation === "landscape" ? 46 : 54) * u;
-  const fit = fitText({ text: pageText(page), type, maxWidth: layout.caption.width * 0.9, maxHeight: layout.caption.height * 0.8, maxFontSize: fs, maxLines: 2 });
+  const fit = fitText({
+    text: pageText(page),
+    type,
+    maxWidth: layout.caption.width * 0.9,
+    maxHeight: layout.caption.height * 0.8,
+    maxFontSize: fs,
+    maxLines: 2,
+  });
   const active = highlight ? activeWordIndex(page, tMs) : -1;
   const k = fadeIn(pageFrame, 0, 4);
   return (
@@ -197,7 +230,14 @@ const Karaoke: React.FC<PresetProps> = ({ page, tMs, pageFrame, theme, layout, h
   const u = layout.scale;
   const type = bodyType(theme, 800, { lineHeight: 1.18, letterSpacingEm: -0.02 });
   const fs = (layout.orientation === "landscape" ? 62 : 74) * u;
-  const fit = fitText({ text: pageText(page), type, maxWidth: layout.caption.width * 0.94, maxHeight: layout.caption.height * 0.85, maxFontSize: fs, maxLines: 2 });
+  const fit = fitText({
+    text: pageText(page),
+    type,
+    maxWidth: layout.caption.width * 0.94,
+    maxHeight: layout.caption.height * 0.85,
+    maxFontSize: fs,
+    maxLines: 2,
+  });
   const k = fadeIn(pageFrame, 0, 3);
   const sung = theme.accent;
   const unsung = alpha(theme.text, 0.92);
@@ -227,7 +267,17 @@ const Karaoke: React.FC<PresetProps> = ({ page, tMs, pageFrame, theme, layout, h
           return (
             <>
               {word}
-              <span style={{ position: "absolute", left: 0, top: 0, color: sung, clipPath: `inset(-0.3em ${(1 - p) * 100}% -0.3em -0.2em)` }}>{word}</span>
+              <span
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  color: sung,
+                  clipPath: `inset(-0.3em ${(1 - p) * 100}% -0.3em -0.2em)`,
+                }}
+              >
+                {word}
+              </span>
             </>
           );
         }}
@@ -283,7 +333,12 @@ const SingleWord: React.FC<PresetProps> = ({ page, pageFrame, fps, layout, isEmp
   const pop = springAt(pageFrame, fps, 0, "pop");
   const fs = fit.fontSize;
   return (
-    <div style={{ transform: `scale(${0.72 + 0.28 * pop}) rotate(${emph ? -3 * (1 - pop) : 0}deg)`, opacity: fadeIn(pageFrame, 0, 1.5) }}>
+    <div
+      style={{
+        transform: `scale(${0.72 + 0.28 * pop}) rotate(${emph ? -3 * (1 - pop) : 0}deg)`,
+        opacity: fadeIn(pageFrame, 0, 1.5),
+      }}
+    >
       <FittedText
         fit={fit}
         type={type}
@@ -316,7 +371,12 @@ const TwoWord: React.FC<PresetProps> = ({ page, pageFrame, fps, layout, isEmphas
   const k = springAt(pageFrame, fps, 0, "snappy");
   const fs = fit.fontSize;
   return (
-    <div style={{ transform: `translateY(${(1 - k) * 0.18 * fs}px) scale(${0.94 + 0.06 * k})`, opacity: fadeIn(pageFrame, 0, 2) }}>
+    <div
+      style={{
+        transform: `translateY(${(1 - k) * 0.18 * fs}px) scale(${0.94 + 0.06 * k})`,
+        opacity: fadeIn(pageFrame, 0, 2),
+      }}
+    >
       <FittedText
         fit={fit}
         type={type}

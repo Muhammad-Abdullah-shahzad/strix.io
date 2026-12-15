@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * /home, the signed-in start, as one screen (owner 2026-12-13: everything important without scrolling,
+ * /analytics (was /home, the signed-in start, until the owner made /new the start and renamed it
+ * Analytics on 2026-12-15), as one screen (owner 2026-12-13: everything important without scrolling,
  * placed like the references in docs/references):
  *   - the greeting and one line of context;
  *   - "Your channel": the week against its goal and the library's counts, beside the library's growth on
@@ -38,7 +39,10 @@ const rise = (delay: number) => ({
 });
 
 /** The screen: fills the page panel from 1024px (never shorter than its content needs), stacks below. */
-const BOARD = cn(boardColumn, "flex flex-col gap-3.5 pt-5 pb-5 lg:h-[calc(100dvh-var(--chrome-h))] lg:min-h-[760px]");
+const BOARD = cn(
+  boardColumn,
+  "flex flex-col gap-3.5 pt-5 pb-5 lg:h-[calc(100dvh-var(--chrome-h))] lg:min-h-[760px]",
+);
 
 /** Make's own estimate for its default video (a 45-second short): about 3.5 minutes of work a minute. */
 const FIRST_VIDEO_MINUTES = Math.max(2, Math.round((DEFAULT_DURATION_SEC.short / 60) * 3.5));
@@ -54,7 +58,9 @@ export function HomeView() {
   );
   const made = useMemo(() => (videos.data ?? []).flatMap((v) => [v.topic, v.title]), [videos.data]);
   const recent = useMemo(() => {
-    const list = (videos.data ?? []).slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    const list = (videos.data ?? [])
+      .slice()
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     const lead = stats.continueWith;
     // The one being made (or the newest) first, then the newest that have a picture worth showing.
     const rest = list.filter((v) => v.id !== lead?.id && v.status !== "failed" && v.status !== "cancelled");
@@ -77,7 +83,10 @@ export function HomeView() {
   return (
     <div className={BOARD}>
       <header className="flex shrink-0 flex-wrap items-end justify-between gap-x-8 gap-y-1 px-1">
-        <motion.h1 {...rise(0)} className="display text-[clamp(24px,2.3vw,32px)] leading-[1.08] text-foreground">
+        <motion.h1
+          {...rise(0)}
+          className="display text-[clamp(24px,2.3vw,32px)] leading-[1.08] text-foreground"
+        >
           {stats.winBack ? `Welcome back${name ? `, ${name}` : ""}.` : greeting(name)}
         </motion.h1>
         <motion.p {...rise(0.06)} className="max-w-[62ch] text-[14px] text-pretty text-muted-foreground">
@@ -124,12 +133,17 @@ export function HomeView() {
 function HomeSkeleton() {
   const card = "rounded-[22px] border border-border bg-white p-5";
   return (
-    <div aria-busy="true" aria-label="Loading your home" className={BOARD}>
+    <div aria-busy="true" aria-label="Loading your analytics" className={BOARD}>
       <div className="flex shrink-0 items-end justify-between gap-8 px-1">
         <Skeleton className="h-8 w-[min(340px,60%)] rounded-[10px]" />
         <Skeleton className="hidden h-4 w-[38%] rounded-full sm:block" />
       </div>
-      <div className={cn(card, "grid min-h-[300px] gap-4 lg:flex-[1.25] lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)]")}>
+      <div
+        className={cn(
+          card,
+          "grid min-h-[300px] gap-4 lg:flex-[1.25] lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)]",
+        )}
+      >
         <div className="flex flex-col justify-between gap-4">
           <div>
             <Skeleton className="h-4 w-28 rounded-full" />

@@ -21,16 +21,37 @@ function ceilingPanel(k: ShapeKit, c: SetCtx, x: number, y: number, z: number, w
 }
 
 /** A window in the back wall with the sky (or the night) behind it. */
-function windowAt(k: ShapeKit, c: SetCtx, x: number, y: number, z: number, w: number, h: number, frame: string): void {
+function windowAt(
+  k: ShapeKit,
+  c: SetCtx,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  frame: string,
+): void {
   const sky = c.time === "day" ? "#BFE3F7" : c.time === "sunset" ? "#F4A57A" : "#1B2752";
   k.quad(x, y + h / 2, z + 0.02, w, h, sky, { glow: true });
   if (c.time === "night") {
-    k.cyl(x + w * 0.22, y + h * 0.68, z + 0.03, 0.14, 0.01, "#FFF6D8", { rx: Math.PI / 2, glow: true, noAo: true });
-    c.out.halos.push({ x: x + w * 0.22, y: y + h * 0.68, z: z + 0.08, size: 1.0, color: "#FFF2C8", strength: 0.5 });
+    k.cyl(x + w * 0.22, y + h * 0.68, z + 0.03, 0.14, 0.01, "#FFF6D8", {
+      rx: Math.PI / 2,
+      glow: true,
+      noAo: true,
+    });
+    c.out.halos.push({
+      x: x + w * 0.22,
+      y: y + h * 0.68,
+      z: z + 0.08,
+      size: 1.0,
+      color: "#FFF2C8",
+      strength: 0.5,
+    });
   }
   k.boxC(x, y + h / 2, z + 0.05, 0.07, h, 0.06, frame, { noAo: true, shell: true });
   k.boxC(x, y + h * 0.55, z + 0.05, w, 0.07, 0.06, frame, { noAo: true, shell: true });
-  for (const s of [-1, 1]) k.boxC(x + (s * w) / 2, y + h / 2, z + 0.05, 0.13, h + 0.13, 0.08, frame, { noAo: true, shell: true });
+  for (const s of [-1, 1])
+    k.boxC(x + (s * w) / 2, y + h / 2, z + 0.05, 0.13, h + 0.13, 0.08, frame, { noAo: true, shell: true });
   k.boxC(x, y, z + 0.08, w + 0.3, 0.1, 0.2, frame, { noAo: true, shell: true });
   k.boxC(x, y + h, z + 0.05, w + 0.13, 0.13, 0.08, frame, { noAo: true, shell: true });
 }
@@ -55,7 +76,8 @@ export const bedroom: SetRecipe = (k, c) => {
   walls(k, wallZ, H, wall, "#F4F1F6", "#F6F3F8");
   // Window with curtains in the centre of the wall.
   windowAt(k, c, 0.5, 1.15, wallZ, 1.7, 1.6, "#F6F3F8");
-  for (const s of [-1, 1]) k.box(0.5 + s * 1.12, 0.55, wallZ + 0.15, 0.42, 2.4, 0.08, c.theme.accentAlt, { shell: true });
+  for (const s of [-1, 1])
+    k.box(0.5 + s * 1.12, 0.55, wallZ + 0.15, 0.42, 2.4, 0.08, c.theme.accentAlt, { shell: true });
   k.rod([-0.9, 3.0, wallZ + 0.18], [1.9, 3.0, wallZ + 0.18], 0.025, "#6E5A78");
   // String lights along the wall.
   const bulbs = 15;
@@ -63,8 +85,12 @@ export const bedroom: SetRecipe = (k, c) => {
     const u = i / (bulbs - 1);
     const x = -5.2 + u * 10.4;
     const y = 2.92 - Math.abs(Math.sin(u * Math.PI * 5)) * 0.18;
-    k.blob(x, y, wallZ + 0.1, 0.08, 0.08, 0.08, i % 2 ? "#FFE2A0" : mixc(c.theme.accent, "#FFFFFF", 0.4), { glow: true, noAo: true });
-    if (c.lit && i % 3 === 0) c.out.halos.push({ x, y, z: wallZ + 0.16, size: 0.7, color: "#FFDFA0", strength: 0.45 });
+    k.blob(x, y, wallZ + 0.1, 0.08, 0.08, 0.08, i % 2 ? "#FFE2A0" : mixc(c.theme.accent, "#FFFFFF", 0.4), {
+      glow: true,
+      noAo: true,
+    });
+    if (c.lit && i % 3 === 0)
+      c.out.halos.push({ x, y, z: wallZ + 0.16, size: 0.7, color: "#FFDFA0", strength: 0.45 });
   }
   // Posters and a shelf to the left of the window.
   for (const [x, y, w, h, col] of [
@@ -73,7 +99,10 @@ export const bedroom: SetRecipe = (k, c) => {
   ] as const) {
     k.box(x, y, wallZ + 0.04, w, h, 0.03, col, { shell: true, noAo: true });
     k.box(x, y + h * 0.55, wallZ + 0.06, w * 0.6, h * 0.14, 0.01, "#FFFFFF", { shell: true, noAo: true });
-    k.box(x, y + h * 0.2, wallZ + 0.06, w * 0.5, h * 0.22, 0.01, shade(col, 0.7), { shell: true, noAo: true });
+    k.box(x, y + h * 0.2, wallZ + 0.06, w * 0.5, h * 0.22, 0.01, shade(col, 0.7), {
+      shell: true,
+      noAo: true,
+    });
   }
   k.box(-3.9, 1.75, wallZ + 0.16, 1.2, 0.05, 0.26, "#F6F3F8", { noAo: true });
   k.box(-4.2, 1.8, wallZ + 0.16, 0.3, 0.24, 0.2, "#C8402E", { noAo: true });
@@ -98,7 +127,8 @@ export const bedroom: SetRecipe = (k, c) => {
   // A wardrobe and a study desk out at the sides.
   k.box(-sw - 2.4, 0, wallZ + 0.55, 1.7, 2.4, 0.7, "#EDE7F2");
   k.box(-sw - 2.4, 0.1, wallZ + 0.91, 0.03, 2.2, 0.02, "#B8AEC4", { noAo: true });
-  for (const s of [-1, 1]) k.box(-sw - 2.4 + s * 0.12, 1.1, wallZ + 0.93, 0.04, 0.3, 0.04, "#8A7A96", { noAo: true });
+  for (const s of [-1, 1])
+    k.box(-sw - 2.4 + s * 0.12, 1.1, wallZ + 0.93, 0.04, 0.3, 0.04, "#8A7A96", { noAo: true });
   table(k, sw + 2.3, wallZ + 0.7, 1.5, 0.7, 0.74, "#F6F3F8", "#B8AEC4");
   screen(k, sw + 2.3, 0.78, wallZ + 0.5, 0.7, 0.42, c.lit ? "#9AD0FF" : "#5A8ACA");
   chair(k, sw + 2.3, wallZ + 1.5, c.theme.accent, Math.PI);
@@ -108,7 +138,8 @@ export const bedroom: SetRecipe = (k, c) => {
     ground: {
       tile: [0.22, 1.8],
       mode: "cell",
-      color: (_x, _z, ix, iz) => shade("#C9A27C", 0.92 + ((((ix * 5 + Math.floor(iz + ix * 0.37)) % 4) + 4) % 4) * 0.035),
+      color: (_x, _z, ix, iz) =>
+        shade("#C9A27C", 0.92 + ((((ix * 5 + Math.floor(iz + ix * 0.37)) % 4) + 4) % 4) * 0.035),
     },
   };
 };
@@ -124,7 +155,10 @@ export const kitchen: SetRecipe = (k, c) => {
   for (let i = 0; i < 44; i++) {
     const x = -8.6 + i * 0.4;
     for (let j = 0; j < 3; j++)
-      k.box(x, 0.94 + j * 0.3, wallZ + 0.02, 0.38, 0.28, 0.03, (i + j) % 2 ? "#DDEDEA" : "#CFE4E0", { shell: true, noAo: true });
+      k.box(x, 0.94 + j * 0.3, wallZ + 0.02, 0.38, 0.28, 0.03, (i + j) % 2 ? "#DDEDEA" : "#CFE4E0", {
+        shell: true,
+        noAo: true,
+      });
   }
   // Counters with drawers along the back wall, worktop on top.
   const base = "#5E8A84";
@@ -173,9 +207,21 @@ export const kitchen: SetRecipe = (k, c) => {
   k.box(2.0, 0.92, wallZ + 0.36, 0.36, 0.22, 0.2, "#D8DCE0");
   k.cyl(2.75, 0.92, wallZ + 0.36, 0.11, 0.26, c.theme.accentAlt, { top: 0.8 });
   k.cyl(3.6, 0.92, wallZ + 0.4, 0.2, 0.08, "#F7F4EC", { top: 1.3 });
-  for (const [dx, col] of [[-0.07, "#E8743B"], [0.06, "#E2C23A"], [0, "#C8402E"]] as const)
+  for (const [dx, col] of [
+    [-0.07, "#E8743B"],
+    [0.06, "#E2C23A"],
+    [0, "#C8402E"],
+  ] as const)
     k.blob(3.6 + dx, 0.98 + (dx === 0 ? 0.07 : 0), wallZ + 0.4, 0.13, 0.13, 0.13, col, { noAo: true });
-  for (let i = 0; i < 3; i++) k.cyl(-3.0 - i * 0.24, 0.92, wallZ + 0.3, 0.08, 0.2 + i * 0.05, ["#E8D8B0", "#C98A4B", "#8AA878"][i] as string);
+  for (let i = 0; i < 3; i++)
+    k.cyl(
+      -3.0 - i * 0.24,
+      0.92,
+      wallZ + 0.3,
+      0.08,
+      0.2 + i * 0.05,
+      ["#E8D8B0", "#C98A4B", "#8AA878"][i] as string,
+    );
   // A dining table with chairs out at the sides.
   for (const s of [-1, 1]) {
     table(k, s * (sw + 2.6), -2.2, 1.5, 0.9, 0.76, "#C9A27C", "#8A6A48");
@@ -207,16 +253,26 @@ export const cafe: SetRecipe = (k, c) => {
   k.box(0, 1.82, wallZ + 0.1, 2.84, 1.2, 0.03, "#2B2F33", { shell: true, noAo: true });
   for (let col = 0; col < 3; col++) {
     const x0 = -1.2 + col * 0.92;
-    k.box(x0 + 0.3, 2.8, wallZ + 0.13, 0.6, 0.06, 0.01, col === 1 ? c.theme.accent : "#F2EEE0", { shell: true, noAo: true });
+    k.box(x0 + 0.3, 2.8, wallZ + 0.13, 0.6, 0.06, 0.01, col === 1 ? c.theme.accent : "#F2EEE0", {
+      shell: true,
+      noAo: true,
+    });
     for (let r = 0; r < 4; r++) {
-      k.box(x0 + 0.22, 2.58 - r * 0.17, wallZ + 0.13, 0.44, 0.03, 0.01, "#DAD6C8", { shell: true, noAo: true });
-      k.box(x0 + 0.66, 2.58 - r * 0.17, wallZ + 0.13, 0.12, 0.03, 0.01, "#DAD6C8", { shell: true, noAo: true });
+      k.box(x0 + 0.22, 2.58 - r * 0.17, wallZ + 0.13, 0.44, 0.03, 0.01, "#DAD6C8", {
+        shell: true,
+        noAo: true,
+      });
+      k.box(x0 + 0.66, 2.58 - r * 0.17, wallZ + 0.13, 0.12, 0.03, 0.01, "#DAD6C8", {
+        shell: true,
+        noAo: true,
+      });
     }
   }
   // Serving counter under the board: espresso machine, pastry case, till, cups.
   k.box(0, 0, wallZ + 1.25, 5.4, 1.0, 0.8, "#7A4E32");
   k.box(0, 1.0, wallZ + 1.25, 5.6, 0.07, 0.95, "#EFE6D6", { noAo: true });
-  for (let x = -2.4; x <= 2.4; x += 0.6) k.box(x, 0.1, wallZ + 1.66, 0.52, 0.8, 0.02, "#8E5C3C", { noAo: true });
+  for (let x = -2.4; x <= 2.4; x += 0.6)
+    k.box(x, 0.1, wallZ + 1.66, 0.52, 0.8, 0.02, "#8E5C3C", { noAo: true });
   k.box(-1.5, 1.07, wallZ + 1.2, 0.8, 0.5, 0.5, "#C6CCD2");
   k.box(-1.5, 1.57, wallZ + 1.2, 0.84, 0.06, 0.54, c.theme.accent, { noAo: true });
   for (const dx of [-0.18, 0.18]) k.cyl(-1.5 + dx, 1.2, wallZ + 1.48, 0.035, 0.14, "#3A3E44", { noAo: true });
@@ -224,16 +280,22 @@ export const cafe: SetRecipe = (k, c) => {
   k.box(0.6, 1.07, wallZ + 1.2, 1.3, 0.5, 0.55, "#DDEFF5", { noAo: true });
   k.box(0.6, 1.07, wallZ + 1.2, 1.34, 0.04, 0.59, "#6E4A2B", { noAo: true });
   k.box(0.6, 1.57, wallZ + 1.2, 1.34, 0.04, 0.59, "#6E4A2B", { noAo: true });
-  for (let i = 0; i < 4; i++) k.blob(0.15 + i * 0.3, 1.13, wallZ + 1.3, 0.2, 0.12, 0.18, i % 2 ? "#D9A05A" : "#B8703A", { noAo: true });
+  for (let i = 0; i < 4; i++)
+    k.blob(0.15 + i * 0.3, 1.13, wallZ + 1.3, 0.2, 0.12, 0.18, i % 2 ? "#D9A05A" : "#B8703A", { noAo: true });
   k.box(2.1, 1.07, wallZ + 1.25, 0.42, 0.3, 0.36, "#3A3E44");
-  k.box(2.1, 1.37, wallZ + 1.2, 0.36, 0.22, 0.03, c.lit ? "#9AD0FF" : "#6A9ACA", { glow: true, noAo: true, rx: -0.3 });
+  k.box(2.1, 1.37, wallZ + 1.2, 0.36, 0.22, 0.03, c.lit ? "#9AD0FF" : "#6A9ACA", {
+    glow: true,
+    noAo: true,
+    rx: -0.3,
+  });
   // Shelves with cups and bags either side of the board.
   for (const s of [-1, 1]) {
     for (const y of [1.7, 2.3]) {
       k.box(s * 2.75, y, wallZ + 0.18, 1.6, 0.05, 0.3, "#8E5C3C", { noAo: true });
       for (let i = 0; i < 5; i++) {
         const x = s * 2.75 - 0.6 + i * 0.3;
-        if ((i + (y > 2 ? 1 : 0)) % 3 === 0) k.box(x, y + 0.05, wallZ + 0.18, 0.18, 0.28, 0.12, c.theme.accentAlt, { noAo: true });
+        if ((i + (y > 2 ? 1 : 0)) % 3 === 0)
+          k.box(x, y + 0.05, wallZ + 0.18, 0.18, 0.28, 0.12, c.theme.accentAlt, { noAo: true });
         else k.cyl(x, y + 0.05, wallZ + 0.18, 0.065, 0.13, "#F7F4EC", { top: 1.15 });
       }
     }
@@ -253,14 +315,16 @@ export const cafe: SetRecipe = (k, c) => {
       chair(k, x + 0.7, tz, "#8E5C3C", -Math.PI / 2);
     }
   }
-  for (const x of [-1.6, 0, 1.6]) pendant(k, c, x, wallZ + 1.4, H, 2.55, x === 0 ? c.theme.accent : "#3A3E44");
+  for (const x of [-1.6, 0, 1.6])
+    pendant(k, c, x, wallZ + 1.4, H, 2.55, x === 0 ? c.theme.accent : "#3A3E44");
   for (const x of [-4.5, 4.5]) pendant(k, c, x, -1.6, H, 2.7, "#3A3E44");
   if (c.lit) c.out.lamps.push({ x: 0, y: 2.4, z: wallZ + 2.2, color: "#FFC98A", intensity: 9, distance: 10 });
   return {
     ground: {
       tile: [0.24, 1.6],
       mode: "cell",
-      color: (_x, _z, ix, iz) => shade("#9A6E48", 0.9 + ((((ix * 3 + Math.floor(iz + ix * 0.41)) % 4) + 4) % 4) * 0.04),
+      color: (_x, _z, ix, iz) =>
+        shade("#9A6E48", 0.9 + ((((ix * 3 + Math.floor(iz + ix * 0.41)) % 4) + 4) % 4) * 0.04),
     },
   };
 };
@@ -276,7 +340,11 @@ export const gym: SetRecipe = (k, c) => {
   k.box(0, 2.9, wallZ + 0.03, 33, 0.22, 0.04, c.theme.accent, { shell: true, noAo: true });
   for (let i = -3; i <= 3; i++) {
     k.box(i * 2.2, 0.35, wallZ + 0.04, 2.1, 2.3, 0.03, "#A9C4D6", { shell: true, noAo: true });
-    k.box(i * 2.2 - 0.5, 1.2, wallZ + 0.06, 0.16, 1.3, 0.01, "#C4DAE8", { shell: true, noAo: true, rz: -0.3 });
+    k.box(i * 2.2 - 0.5, 1.2, wallZ + 0.06, 0.16, 1.3, 0.01, "#C4DAE8", {
+      shell: true,
+      noAo: true,
+      rz: -0.3,
+    });
   }
   // Dumbbell rack in the centre, under the mirror.
   k.box(0, 0, wallZ + 0.55, 3.2, 0.1, 0.5, "#1F242C");
@@ -285,8 +353,14 @@ export const gym: SetRecipe = (k, c) => {
     for (let i = 0; i < 6; i++) {
       const x = -1.3 + i * 0.52;
       const r = 0.08 + (y > 0.5 ? 0 : 0.02) + (i % 3) * 0.012;
-      k.cyl(x - 0.13, y + 0.06, wallZ + 0.6, r, 0.1, i % 2 ? c.theme.accent : "#111418", { rz: Math.PI / 2, noAo: true });
-      k.cyl(x + 0.13, y + 0.06, wallZ + 0.6, r, 0.1, i % 2 ? c.theme.accent : "#111418", { rz: Math.PI / 2, noAo: true });
+      k.cyl(x - 0.13, y + 0.06, wallZ + 0.6, r, 0.1, i % 2 ? c.theme.accent : "#111418", {
+        rz: Math.PI / 2,
+        noAo: true,
+      });
+      k.cyl(x + 0.13, y + 0.06, wallZ + 0.6, r, 0.1, i % 2 ? c.theme.accent : "#111418", {
+        rz: Math.PI / 2,
+        noAo: true,
+      });
       k.cyl(x, y + 0.06, wallZ + 0.6, 0.025, 0.24, "#B8BEC6", { rz: Math.PI / 2, noAo: true });
     }
   }
@@ -304,7 +378,8 @@ export const gym: SetRecipe = (k, c) => {
       // Barbell on a stand behind the bench.
       for (const dx of [-0.7, 0.7]) k.box(bx + dx, 0, wallZ + 0.9, 0.06, 1.15, 0.06, "#8A8E94");
       k.cyl(bx, 1.12, wallZ + 0.9, 0.022, 2.0, "#C6CCD2", { rz: Math.PI / 2, noAo: true });
-      for (const dx of [-0.88, 0.88]) k.cyl(bx + dx, 1.12, wallZ + 0.9, 0.24, 0.07, "#111418", { rz: Math.PI / 2, noAo: true });
+      for (const dx of [-0.88, 0.88])
+        k.cyl(bx + dx, 1.12, wallZ + 0.9, 0.24, 0.07, "#111418", { rz: Math.PI / 2, noAo: true });
     }
     // Treadmills out at the sides, facing the mirror.
     for (const tx of [sw + 1.7, sw + 3.5]) {
@@ -313,7 +388,11 @@ export const gym: SetRecipe = (k, c) => {
       k.box(x, 0.18, -2.6, 0.62, 0.02, 1.6, "#3A3E44", { noAo: true });
       for (const dx of [-0.36, 0.36]) k.box(x + dx, 0.18, -3.35, 0.05, 1.05, 0.05, "#8A8E94", { rx: -0.15 });
       k.box(x, 1.18, -3.45, 0.82, 0.3, 0.06, "#111418", { noAo: true, rx: -0.4 });
-      k.box(x, 1.2, -3.42, 0.5, 0.2, 0.02, c.lit ? "#9AD0FF" : "#5A8ACA", { glow: true, noAo: true, rx: -0.4 });
+      k.box(x, 1.2, -3.42, 0.5, 0.2, 0.02, c.lit ? "#9AD0FF" : "#5A8ACA", {
+        glow: true,
+        noAo: true,
+        rx: -0.4,
+      });
     }
     // Exercise balls and a kettlebell.
     k.blob(s * 4.4, 0, wallZ + 0.7, 0.65, 0.65, 0.65, s < 0 ? c.theme.accent : c.theme.accentAlt);
@@ -325,7 +404,8 @@ export const gym: SetRecipe = (k, c) => {
     ground: {
       tile: [1, 1],
       mode: "cell",
-      color: (_x, z, ix, iz) => (z < -3.9 && z > -4.6 ? c.theme.accent : shade((ix + iz) % 2 ? "#4A5260" : "#444C5A", 1)),
+      color: (_x, z, ix, iz) =>
+        z < -3.9 && z > -4.6 ? c.theme.accent : shade((ix + iz) % 2 ? "#4A5260" : "#444C5A", 1),
     },
   };
 };
@@ -340,7 +420,16 @@ export const shop: SetRecipe = (k, c) => {
   k.box(0, 2.85, wallZ + 0.03, 33, 0.5, 0.05, c.theme.accent, { shell: true, noAo: true });
   k.box(0, 3.02, wallZ + 0.06, 2.4, 0.16, 0.02, "#FFFFFF", { shell: true, noAo: true });
   // Shelving along the whole back wall, full of products.
-  const colors = [c.theme.accent, c.theme.accentAlt, "#E2C23A", "#4E8A4A", "#C8402E", "#3A6EA5", "#F4F0E8", "#7A4A8A"];
+  const colors = [
+    c.theme.accent,
+    c.theme.accentAlt,
+    "#E2C23A",
+    "#4E8A4A",
+    "#C8402E",
+    "#3A6EA5",
+    "#F4F0E8",
+    "#7A4A8A",
+  ];
   for (let bay = -4; bay <= 4; bay++) {
     const bx = bay * 1.9;
     k.box(bx, 0, wallZ + 0.24, 1.84, 2.6, 0.44, "#E4DED2");
@@ -358,7 +447,9 @@ export const shop: SetRecipe = (k, c) => {
         x += w + 0.035;
         i++;
       }
-      k.box(bx, y - 0.075, wallZ + 0.5, 1.78, 0.045, 0.01, s === 1 ? c.theme.accent : "#D8D2C6", { noAo: true });
+      k.box(bx, y - 0.075, wallZ + 0.5, 1.78, 0.045, 0.01, s === 1 ? c.theme.accent : "#D8D2C6", {
+        noAo: true,
+      });
     }
   }
   for (const s of [-1, 1]) {
@@ -369,19 +460,42 @@ export const shop: SetRecipe = (k, c) => {
       k.box(x, 0.1, -1.84, 1.6, 0.75, 0.02, c.theme.accent, { noAo: true });
       k.box(x, 0.95, -2.2, 1.8, 0.05, 0.8, "#3A3E44", { noAo: true });
       k.box(x - 0.35, 1.0, -2.25, 0.4, 0.18, 0.36, "#3A3E44");
-      k.box(x - 0.35, 1.18, -2.3, 0.36, 0.26, 0.03, c.lit ? "#9AD0FF" : "#6A9ACA", { glow: true, noAo: true, rx: -0.3 });
+      k.box(x - 0.35, 1.18, -2.3, 0.36, 0.26, 0.03, c.lit ? "#9AD0FF" : "#6A9ACA", {
+        glow: true,
+        noAo: true,
+        rx: -0.3,
+      });
       k.box(x + 0.45, 1.0, -2.1, 0.3, 0.3, 0.14, c.theme.accentAlt, { noAo: true });
     } else {
       const x = -sw - 2.2;
       table(k, x, -2.2, 1.6, 0.9, 0.8, "#F8F6F0", "#B8B2A6");
       for (let i = 0; i < 4; i++)
-        k.box(x - 0.5 + i * 0.34, 0.8, -2.2 + (i % 2 ? 0.14 : -0.12), 0.24, 0.24 + (i % 3) * 0.08, 0.22, colors[(i * 3) % colors.length] as string, { noAo: true });
+        k.box(
+          x - 0.5 + i * 0.34,
+          0.8,
+          -2.2 + (i % 2 ? 0.14 : -0.12),
+          0.24,
+          0.24 + (i % 3) * 0.08,
+          0.22,
+          colors[(i * 3) % colors.length] as string,
+          { noAo: true },
+        );
     }
     // Clothes rails further out.
     const rx = s * (sw + 4.6);
     for (const dz of [-0.45, 0.45]) k.box(rx, 0, -3.2 + dz, 0.05, 1.5, 0.05, "#8A8E94");
     k.rod([rx, 1.5, -3.7], [rx, 1.5, -2.7], 0.02, "#8A8E94");
-    for (let i = 0; i < 6; i++) k.box(rx, 0.75, -3.6 + i * 0.16, 0.5, 0.72, 0.05, colors[(i + (s > 0 ? 2 : 5)) % colors.length] as string, { noAo: true });
+    for (let i = 0; i < 6; i++)
+      k.box(
+        rx,
+        0.75,
+        -3.6 + i * 0.16,
+        0.5,
+        0.72,
+        0.05,
+        colors[(i + (s > 0 ? 2 : 5)) % colors.length] as string,
+        { noAo: true },
+      );
     pottedPlant(k, s * (sw + 0.9), wallZ + 1.0, 1.3, "#F8F6F0");
   }
   for (const x of [-4.8, -1.6, 1.6, 4.8]) for (const z of [-1, -3.4]) ceilingPanel(k, c, x, H, z, 1.2, 0.5);
@@ -389,7 +503,8 @@ export const shop: SetRecipe = (k, c) => {
     ground: {
       tile: [0.8, 0.8],
       mode: "cell",
-      color: (_x, _z, ix, iz) => shade((ix + iz) % 2 ? "#E6E0D4" : "#DCD6CA", 1 + ((ix * 13 + iz * 7) % 5) * 0.008),
+      color: (_x, _z, ix, iz) =>
+        shade((ix + iz) % 2 ? "#E6E0D4" : "#DCD6CA", 1 + ((ix * 13 + iz * 7) % 5) * 0.008),
     },
   };
 };

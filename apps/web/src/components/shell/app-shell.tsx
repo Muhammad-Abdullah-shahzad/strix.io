@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The app frame (docs/decisions/phase-5.md §10, "App layout v4"): a white sidebar on the left (it folds
- * to a 72px icon rail), and the page in a white panel inset from the near-white window, rounded, with its
+ * The app frame (docs/decisions/phase-5.md §10, "App layout v4"): the sidebar on the left (it folds to a
+ * 72px icon rail) on the landing's black dot-grid night with drifting stars, and the page in a white panel
+ * inset from it, rounded, with its
  * own scroll and the orange light behind its top. Under 1024px the sidebar becomes a drawer behind a slim
  * top bar and the panel goes full-bleed.
  *
@@ -21,11 +22,14 @@ import { api, qk } from "@/lib/api";
 import { AccountError, meKey, useMe } from "@/lib/account";
 import { useGlobalEvents } from "@/lib/events";
 import { UpgradeProvider } from "@/components/upgrade/upgrade-provider";
+import { SplitFrame } from "@/components/auth/split-frame";
 import { Drawer, TopBar } from "./mobile-nav";
 import { pageTitle } from "./nav";
 import { PageGlow } from "./page-glow";
+import { Sky } from "@/components/landing/sky";
 import { DesktopSidebar } from "./sidebar";
 import { useHydrated } from "./use-sidebar";
+import { appPath, withBase } from "@/lib/base-path";
 
 /** Pages a person can open before finishing onboarding. */
 const BEFORE_ONBOARDING = ["/onboarding", "/account"];
@@ -54,18 +58,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.replace(topic ? `/onboarding?topic=${encodeURIComponent(topic)}` : "/onboarding");
   }, [unfinished, exempt, router]);
   useEffect(() => {
-    if (signedOut) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    if (signedOut)
+      window.location.assign(
+        withBase(
+          `/login?next=${encodeURIComponent(appPath(window.location.pathname) + window.location.search)}`,
+        ),
+      );
   }, [signedOut]);
 
   return (
     <MotionConfig reducedMotion="user">
       <UpgradeProvider>
         {onboarding ? (
-          // Onboarding keeps its own full-screen frame: white, the orange light at the top, no sidebar.
-          <div className="relative min-h-dvh overflow-x-clip bg-white">
-            <PageGlow busy={false} />
-            <div className="relative">{hold ? null : children}</div>
-          </div>
+          // Onboarding keeps its own full-screen frame, no sidebar: the split screen of log-in and sign-up.
+          <SplitFrame>{hold ? null : children}</SplitFrame>
         ) : (
           <Frame busy={busy} pathname={pathname}>
             {hold ? null : children}
@@ -112,7 +118,11 @@ function Frame({ busy, pathname, children }: { busy: boolean; pathname: string; 
   return (
     // --chrome-h: the height the frame takes from the viewport around the panel (top bar, or the insets
     // and borders), so a page can fill the panel exactly: min-h-[calc(100dvh-var(--chrome-h))].
-    <div className="app-frame flex h-dvh overflow-hidden [--chrome-h:57px] lg:[--chrome-h:22px]">
+    <div className="app-frame relative flex h-dvh overflow-hidden [--chrome-h:57px] lg:[--chrome-h:22px]">
+      {/* Behind the sidebar on wide screens: the landing's drifting stars and pixel mesh (globals.css). */}
+      <div aria-hidden className="app-sky">
+        <Sky />
+      </div>
       <a
         href="#main"
         className="ink fixed top-3 left-3 z-[60] -translate-y-20 rounded-full px-4 py-2 text-[14px] transition-transform focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
@@ -173,7 +183,9 @@ function useUsageFollowsVideos() {
         const list = e.query.state.data as VideoSummary[] | undefined;
         signature = (list ?? []).map((v) => `${v.id}:${v.status}`).join(",");
       } else if (key === qk.status[0]) {
-        const queue = (e.query.state.data as { queue?: { running: string | null; queued: number } } | undefined)?.queue;
+        const queue = (
+          e.query.state.data as { queue?: { running: string | null; queued: number } } | undefined
+        )?.queue;
         signature = `${queue?.running ?? ""}:${queue?.queued ?? 0}`;
       } else return;
       const previous = last.current[key as string];

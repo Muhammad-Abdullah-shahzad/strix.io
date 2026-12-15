@@ -15,26 +15,63 @@ fs.writeFileSync(path.join(runsDir, ".cache", "final.mp4"), "x");
 
 describe("run file whitelist", () => {
   it("serves only the listed names and scene thumbnails", () => {
-    expect(resolveRunFile(runsDir, id, "final.mp4")).toMatchObject({ kind: "file", type: "video/mp4", path: path.join(runsDir, id, "final.mp4") });
+    expect(resolveRunFile(runsDir, id, "final.mp4")).toMatchObject({
+      kind: "file",
+      type: "video/mp4",
+      path: path.join(runsDir, id, "final.mp4"),
+    });
     expect(resolveRunFile(runsDir, id, "thumbnail.png")?.type).toBe("image/png");
     expect(resolveRunFile(runsDir, id, "captions.srt")?.kind).toBe("file");
-    expect(resolveRunFile(runsDir, id, "thumbs/scene-03.jpg")).toMatchObject({ kind: "thumb", index: 2, path: path.join(runsDir, id, "thumbs", "scene-03.jpg") });
-    for (const name of ["input.json", "final.prev.mp4", "steps-log.json", "thumbs/scene-3.jpg", "thumbs/../input.json", "constructor", "toString", "__proto__"]) {
+    expect(resolveRunFile(runsDir, id, "thumbs/scene-03.jpg")).toMatchObject({
+      kind: "thumb",
+      index: 2,
+      path: path.join(runsDir, id, "thumbs", "scene-03.jpg"),
+    });
+    for (const name of [
+      "input.json",
+      "final.prev.mp4",
+      "steps-log.json",
+      "thumbs/scene-3.jpg",
+      "thumbs/../input.json",
+      "constructor",
+      "toString",
+      "__proto__",
+    ]) {
       expect(resolveRunFile(runsDir, id, name), name).toBeNull();
     }
   });
 
   it("rejects path tricks and ids that aren't a run folder", () => {
-    for (const bad of ["..", ".", "../" + id, `${id}/..`, "..\\x", "/etc", ".cache", "a/b", "", "no-such-run", "%2e%2e"]) {
+    for (const bad of [
+      "..",
+      ".",
+      "../" + id,
+      `${id}/..`,
+      "..\\x",
+      "/etc",
+      ".cache",
+      "a/b",
+      "",
+      "no-such-run",
+      "%2e%2e",
+    ]) {
       expect(resolveRunFile(runsDir, bad, "final.mp4"), bad).toBeNull();
     }
     expect(resolvePreview(runsDir, "../package.json")).toBeNull();
     expect(resolvePreview(runsDir, "x.mp4")).toBeNull();
     const previews = fs.mkdtempSync(path.join(os.tmpdir(), "strix-previews-"));
-    for (const f of ["toon-3d.mp4", "toon-3d.jpg", "notes.txt"]) fs.writeFileSync(path.join(previews, f), "x");
-    expect(resolvePreview(previews, "toon-3d.mp4")).toEqual({ path: path.join(previews, "toon-3d.mp4"), type: "video/mp4" });
-    expect(resolvePreview(previews, "toon-3d.jpg")).toEqual({ path: path.join(previews, "toon-3d.jpg"), type: "image/jpeg" });
-    for (const bad of ["notes.txt", "Toon-3d.jpg", "toon-3d.jpeg", "..%2Ftoon-3d.jpg", "-toon.jpg"]) expect(resolvePreview(previews, bad), bad).toBeNull();
+    for (const f of ["toon-3d.mp4", "toon-3d.jpg", "notes.txt"])
+      fs.writeFileSync(path.join(previews, f), "x");
+    expect(resolvePreview(previews, "toon-3d.mp4")).toEqual({
+      path: path.join(previews, "toon-3d.mp4"),
+      type: "video/mp4",
+    });
+    expect(resolvePreview(previews, "toon-3d.jpg")).toEqual({
+      path: path.join(previews, "toon-3d.jpg"),
+      type: "image/jpeg",
+    });
+    for (const bad of ["notes.txt", "Toon-3d.jpg", "toon-3d.jpeg", "..%2Ftoon-3d.jpg", "-toon.jpg"])
+      expect(resolvePreview(previews, bad), bad).toBeNull();
   });
 });
 
@@ -75,6 +112,8 @@ describe("HTTP Range", () => {
     expect(head.status).toBe(206);
     expect(head.body).toBeNull();
 
-    expect(fileResponse(file, { download: 'a"b.mp4' }).headers.get("content-disposition")).toBe('attachment; filename="ab.mp4"');
+    expect(fileResponse(file, { download: 'a"b.mp4' }).headers.get("content-disposition")).toBe(
+      'attachment; filename="ab.mp4"',
+    );
   });
 });

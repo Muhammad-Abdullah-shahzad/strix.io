@@ -155,7 +155,18 @@ const SCENE_ART: Record<SceneProp, Art> = withEverydayProps({
 /** A scene prop in stage units, base centre at (0,0), y up is negative. Ambient motion comes from `frame`. */
 export const PropArt: React.FC<PropArtProps> = ({ kind, frame, fps, seed, theme, time }) => {
   const Comp = SCENE_ART[kind];
-  return <Comp frame={frame} fps={fps} seed={seed} theme={theme} time={time} t={frame / Math.max(1, fps)} night={time === "night"} glow={glowFor(time)} />;
+  return (
+    <Comp
+      frame={frame}
+      fps={fps}
+      seed={seed}
+      theme={theme}
+      time={time}
+      t={frame / Math.max(1, fps)}
+      night={time === "night"}
+      glow={glowFor(time)}
+    />
+  );
 };
 
 /**

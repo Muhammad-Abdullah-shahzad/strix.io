@@ -15,12 +15,22 @@ const BodySchema = z.object({ step: OnboardingStepSchema, answers: OnboardingAns
 export function PATCH(req: Request) {
   return withUser(req, async (user, db) => {
     const body = await readBody(req, BodySchema);
-    const [row] = await db.select({ step: users.onboardingStep, answers: users.onboardingJson }).from(users).where(eq(users.id, user.id));
+    const [row] = await db
+      .select({ step: users.onboardingStep, answers: users.onboardingJson })
+      .from(users)
+      .where(eq(users.id, user.id));
     const before = onboardingStepOf(row?.step);
     const answers = { ...onboardingAnswersOf(row?.answers), ...(body.answers ?? {}) };
-    await db.update(users).set({ onboardingStep: body.step, onboardingJson: answers, updatedAt: isoNow() }).where(eq(users.id, user.id));
+    await db
+      .update(users)
+      .set({ onboardingStep: body.step, onboardingJson: answers, updatedAt: isoNow() })
+      .where(eq(users.id, user.id));
     if (ONBOARDING_STEPS.indexOf(body.step) > ONBOARDING_STEPS.indexOf(before)) {
-      await recordEvent(db, user.id, "onboarding_step_completed", { step: before, next: body.step, ...(body.answers ? { answers: Object.keys(body.answers) } : {}) });
+      await recordEvent(db, user.id, "onboarding_step_completed", {
+        step: before,
+        next: body.step,
+        ...(body.answers ? { answers: Object.keys(body.answers) } : {}),
+      });
     }
     return json(await buildMe(db, user.id));
   });

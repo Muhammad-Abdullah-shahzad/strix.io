@@ -26,8 +26,10 @@ export function attachConsolePrinter(bus: ProgressBus, verbose = false): () => v
   return bus.onEvent((e) => {
     switch (e.type) {
       case "job":
-        if (e.status === "started") console.log(pc.bold(`\n▶ Job ${e.jobId}`) + (e.message ? pc.dim(`  ${e.message}`) : ""));
-        else if (e.status === "succeeded") console.log(pc.green(pc.bold(`\n✔ Done`)) + (e.message ? `  ${e.message}` : ""));
+        if (e.status === "started")
+          console.log(pc.bold(`\n▶ Job ${e.jobId}`) + (e.message ? pc.dim(`  ${e.message}`) : ""));
+        else if (e.status === "succeeded")
+          console.log(pc.green(pc.bold(`\n✔ Done`)) + (e.message ? `  ${e.message}` : ""));
         else console.log(pc.red(pc.bold(`\n✖ Failed`)) + (e.message ? `  ${e.message}` : ""));
         break;
       case "step": {
@@ -35,9 +37,13 @@ export function attachConsolePrinter(bus: ProgressBus, verbose = false): () => v
         if (e.status === "started") {
           lastPct = -1;
           if (verbose) console.log(pc.cyan(`  … ${name}`));
-        } else if (e.status === "cached") console.log(pc.dim(`  ◦ ${name} cached`) + (e.message ? pc.dim(`  ${e.message}`) : ""));
+        } else if (e.status === "cached")
+          console.log(pc.dim(`  ◦ ${name} cached`) + (e.message ? pc.dim(`  ${e.message}`) : ""));
         else if (e.status === "succeeded")
-          console.log(`  ${pc.green("✓")} ${name} ${pc.dim(fmtMs(e.durationMs ?? 0))}` + (e.message ? pc.dim(`  ${e.message}`) : ""));
+          console.log(
+            `  ${pc.green("✓")} ${name} ${pc.dim(fmtMs(e.durationMs ?? 0))}` +
+              (e.message ? pc.dim(`  ${e.message}`) : ""),
+          );
         else console.log(`  ${pc.red("✗")} ${name} ${e.message ?? ""}`);
         break;
       }

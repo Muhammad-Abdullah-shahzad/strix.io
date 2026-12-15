@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { EngineErrorState } from "@/components/channels/engine-error";
 import { inputClass } from "@/components/channels/field-styles";
 import { SetupHint } from "./command-block";
+import { HarnessLogo } from "./harness-logo";
 import { EASE, InlineMessage, SPRING, SwapText, WorkingBar, useCollapse, useFlash } from "./feedback";
 import { SettingsRow, SettingsSection } from "./section";
 import { useSaveSettings } from "./use-save-settings";
@@ -107,7 +108,7 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
     <SettingsSection
       id="ai"
       index={0}
-      title="AI harness"
+      title="AI"
       description="The AI that researches and writes your videos. Strix runs it on this computer, on your own login."
       actions={
         <Button
@@ -115,21 +116,12 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
           onClick={checkLogin}
           disabled={checking || !harnesses}
           aria-describedby="check-login-note"
-          className="h-10 min-w-32 rounded-[10px] text-[14px]"
+          className="h-10 min-w-32 rounded-full px-4 text-[14px] font-semibold"
         >
           <SwapText>{checking ? "Checking" : checkedFlash ? "Checked" : "Check login"}</SwapText>
         </Button>
       }
     >
-      <p className="relative mb-6 max-w-[60ch] pl-5 text-[15px] text-pretty text-foreground/80">
-        <span
-          aria-hidden
-          className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-orange"
-        />
-        Strix uses the AI you&apos;re logged in to on this computer. It never sees, copies or stores your
-        password or tokens. Each person uses their own plan.
-      </p>
-
       <AnimatePresence initial={false}>
         {checking && (
           <motion.div key="checking" {...collapse} className="overflow-clip">
@@ -148,20 +140,26 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
       </p>
 
       {list.isPending ? (
-        <div className="grid gap-2" role="status" aria-label="Loading AI harnesses">
-          {[0, 1, 2].map((i) => (
+        <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Loading the AIs">
+          {[0, 1, 2, 3].map((i) => (
             <RowPlaceholder key={i} />
           ))}
         </div>
       ) : list.isError && !harnesses ? (
         <EngineErrorState
           error={list.error}
-          what="the AI harnesses"
+          what="the AIs"
           onRetry={() => void list.refetch()}
           retrying={list.isFetching}
         />
       ) : harnesses ? (
-        <RadioGroup.Root value={active} onValueChange={choose} aria-label="AI harness" className="-mx-5 grid gap-1">
+        <RadioGroup.Root
+          value={active}
+          onValueChange={choose}
+          aria-label="The AI that writes your videos"
+          // A card showing its setup steps takes the whole row; the next card moves up beside the one before.
+          className="grid grid-flow-row-dense gap-3 sm:grid-cols-2"
+        >
           {sortHarnesses(harnesses).map((h, i) => (
             <HarnessRow
               key={h.id}
@@ -177,6 +175,11 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
         </RadioGroup.Root>
       ) : null}
 
+      <p className="mt-5 rounded-[16px] bg-[#f3f7ff] px-4 py-3 text-[13.5px] text-pretty text-foreground/75">
+        Strix uses the AI you&apos;re logged in to on this computer. It never sees, copies or stores your
+        password or tokens. Each person uses their own plan.
+      </p>
+
       <ModelField settings={settings} />
     </SettingsSection>
   );
@@ -184,17 +187,20 @@ export function HarnessSection({ settings }: { settings: AppSettings }) {
 
 function RowPlaceholder() {
   return (
-    <div className="flex items-start gap-4 py-5" aria-hidden>
-      <span className="mt-1 size-5 shrink-0 rounded-full bg-sand" />
-      <span className="grid flex-1 gap-2.5">
-        <span className="h-5 w-40 skeleton rounded-md bg-sand" />
-        <span className="h-4 w-72 skeleton rounded-md bg-sand/70" />
+    <div className="rounded-[20px] p-4 ring-1 ring-border" aria-hidden>
+      <span className="flex items-center gap-3.5">
+        <span className="size-11 shrink-0 skeleton rounded-[14px] bg-sand" />
+        <span className="grid flex-1 gap-2">
+          <span className="h-4 w-28 skeleton rounded-md bg-sand" />
+          <span className="h-3.5 w-44 skeleton rounded-md bg-sand/70" />
+        </span>
       </span>
-      <span className="h-4 w-28 skeleton rounded-md bg-sand/70" />
+      <span className="mt-4 block h-3.5 w-36 skeleton rounded-md bg-sand/60" />
     </div>
   );
 }
 
+/** One AI as a card: its logo, name and line, and how it stands on this computer. The one in use is ringed. */
 function HarnessRow({
   harness: h,
   index,
@@ -227,14 +233,24 @@ function HarnessRow({
     (!h.installed || h.loggedIn === false || (h.loggedIn === null && wasChecked && !checking));
 
   return (
-    <div className={cn("relative rounded-[20px]", !h.available && "opacity-50")}>
+    <motion.div
+      layout="position"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 + index * 0.05, duration: 0.45, ease: EASE, layout: SPRING }}
+      className={cn(
+        "relative rounded-[20px] bg-card ring-1 ring-border transition-[background-color] duration-300 sm:last:odd:col-span-2 sm:has-[[data-steps=open]]:col-span-2",
+        live && "bg-[#f3f7ff]",
+        !h.available && "opacity-55",
+      )}
+    >
       {live && (
-        // One white card that slides from row to row, so a switch reads as a move.
+        // One ring that slides from card to card, so a switch reads as a move.
         <motion.div
           layoutId="harness-halo"
           transition={SPRING}
           aria-hidden
-          className="ember-halo absolute inset-0 rounded-[20px] bg-card"
+          className="pointer-events-none absolute -inset-px rounded-[21px] ring-2 ring-orange"
         />
       )}
       <RadioGroup.Item
@@ -243,70 +259,81 @@ function HarnessRow({
         aria-labelledby={titleId}
         aria-describedby={`${descId} ${stateId}`}
         className={cn(
-          "relative flex w-full items-start gap-4 rounded-[20px] px-5 py-5 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange/70",
+          "relative flex w-full flex-col rounded-[20px] p-4 text-left outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange/70",
           h.available ? "cursor-pointer" : "cursor-not-allowed",
-          !live && h.available && "hover:bg-sand/50",
+          !live && h.available && "hover:bg-sand/40",
         )}
       >
-        <span
-          aria-hidden
-          className={cn(
-            "mt-[5px] grid size-5 shrink-0 place-items-center rounded-full ring-1 transition-[box-shadow] duration-200",
-            live ? "ring-orange-deep" : "ring-foreground/25",
-          )}
-        >
-          <AnimatePresence initial={false}>
-            {live && (
-              <motion.span
-                key="dot"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0 }}
-                transition={SPRING}
-                className="size-2.5 rounded-full bg-orange"
-              />
-            )}
-          </AnimatePresence>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span id={titleId} className="display text-[19px] leading-tight">
-              {h.label}
+        <span className="flex w-full items-start gap-3.5">
+          <HarnessLogo id={h.id} />
+          <span className="min-w-0 flex-1 pt-0.5">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span id={titleId} className="text-[16px] leading-tight font-semibold text-foreground">
+                {h.label}
+              </span>
+              <AnimatePresence initial={false}>
+                {live && (
+                  <motion.span
+                    key="in-use"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    className="rounded-full bg-orange px-2 py-0.5 text-[11.5px] font-semibold text-white"
+                  >
+                    <SwapText>{saving ? "Switching" : "In use"}</SwapText>
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </span>
+            <span
+              id={descId}
+              className="mt-1 block text-[13.5px] leading-snug text-pretty text-muted-foreground"
+            >
+              {h.blurb}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className={cn(
+              "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white ring-1 transition-[box-shadow] duration-200",
+              live ? "ring-orange" : "ring-foreground/25",
+            )}
+          >
             <AnimatePresence initial={false}>
               {live && (
                 <motion.span
-                  key="in-use"
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -6 }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                  className="text-[14px] text-orange-ink"
-                >
-                  <SwapText>{saving ? "Switching" : "In use"}</SwapText>
-                </motion.span>
+                  key="dot"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={SPRING}
+                  className="size-2.5 rounded-full bg-orange"
+                />
               )}
             </AnimatePresence>
           </span>
-          <span id={descId} className="mt-1 block text-[15px] text-pretty text-muted-foreground">
-            {h.blurb}
-          </span>
         </span>
-        <span id={stateId} className="block shrink-0 pt-1 text-right text-[14px] leading-6">
+        <span id={stateId} className="mt-4 block w-full pl-[58px] text-[13px] leading-5">
           <HarnessState harness={h} index={index} checking={checking} wasChecked={wasChecked} />
         </span>
       </RadioGroup.Item>
-      <div className="relative px-5 pl-14">
-        <InlineMessage className="pt-0 pb-4">{error}</InlineMessage>
+      <div className="relative px-4 pl-[74px]">
+        <InlineMessage className="pt-0 pb-3">{error}</InlineMessage>
       </div>
       <AnimatePresence initial={false}>
         {needsSetup && h.setupHint && (
           <motion.div key="setup" {...collapse} className="relative overflow-clip">
-            <SetupArea hint={h.setupHint} installed={h.installed} defaultOpen={selected || h.installed} selected={selected} />
+            <SetupArea
+              hint={h.setupHint}
+              installed={h.installed}
+              defaultOpen={selected || h.installed}
+              selected={selected}
+            />
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }
 
@@ -335,20 +362,20 @@ function HarnessState({
   if (!h.available) return <span className="block text-muted-foreground">{unavailableReason(h)}</span>;
   if (h.id === "fixture") {
     return (
-      <>
-        <span className="block text-foreground/85">Built in</span>
-        <span className="block text-muted-foreground">No login needed</span>
-      </>
+      <span className="flex flex-wrap gap-x-3 gap-y-0.5">
+        <span className="text-foreground/85">Built in</span>
+        <span className="text-muted-foreground">No login needed</span>
+      </span>
     );
   }
   const login = loginWords(h, checking, wasChecked);
   return (
-    <>
-      <span className={cn("block", h.installed ? "text-foreground/85" : "text-orange-ink")}>
-        {h.installed ? (h.version ? `Installed, version ${shortVersion(h.version)}` : "Installed") : "Not installed"}
+    <span className="flex flex-wrap gap-x-3 gap-y-0.5">
+      <span className={h.installed ? "text-foreground/85" : "font-medium text-orange-ink"}>
+        {h.installed ? (h.version ? `Version ${shortVersion(h.version)}` : "Installed") : "Not installed"}
       </span>
       {h.installed && <LandingLine text={login.text} tone={login.tone} delay={index * 0.09} />}
-    </>
+    </span>
   );
 }
 
@@ -363,7 +390,7 @@ const DOT: Record<Tone, string | null> = {
 function LandingLine({ text, tone, delay }: { text: string; tone: Tone; delay: number }) {
   const dot = DOT[tone];
   return (
-    <span className="relative flex justify-end overflow-hidden">
+    <span className="relative flex overflow-hidden">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text}
@@ -373,7 +400,11 @@ function LandingLine({ text, tone, delay }: { text: string; tone: Tone; delay: n
           transition={{ ...SPRING, delay: tone === "busy" ? 0 : delay }}
           className={cn(
             "flex items-center gap-2 whitespace-nowrap",
-            tone === "warn" ? "text-orange-ink" : tone === "muted" ? "text-muted-foreground" : "text-foreground/85",
+            tone === "warn"
+              ? "text-orange-ink"
+              : tone === "muted"
+                ? "text-muted-foreground"
+                : "text-foreground/85",
           )}
         >
           {dot && (
@@ -414,7 +445,7 @@ function SetupArea({
   }
 
   return (
-    <div className="px-5 pb-5 pl-14">
+    <div data-steps={open ? "open" : "closed"} className="px-4 pb-4 pl-[74px]">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -465,11 +496,10 @@ function ModelField({ settings }: { settings: AppSettings }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8">
+    <form onSubmit={onSubmit} className="mt-7">
       <SettingsRow
-        className="border-t pt-6 first:border-t first:pt-6"
         label={
-          <Label htmlFor="settings-model" className="text-[16px] font-normal">
+          <Label htmlFor="settings-model" className="text-[15px] font-medium">
             Model
           </Label>
         }
@@ -483,7 +513,7 @@ function ModelField({ settings }: { settings: AppSettings }) {
               setValue(e.target.value);
               setError(null);
             }}
-            placeholder="The harness's default"
+            placeholder="The AI's default"
             autoComplete="off"
             spellCheck={false}
             aria-invalid={error ? true : undefined}
@@ -494,7 +524,7 @@ function ModelField({ settings }: { settings: AppSettings }) {
             type="submit"
             variant={dirty ? "default" : "outline"}
             disabled={(!dirty && !saved) || save.isPending}
-            className="h-11 min-w-24 rounded-[10px]"
+            className="h-11 min-w-24 rounded-full px-5 font-semibold"
           >
             <SwapText>{save.isPending ? "Saving" : saved && !dirty ? "Saved" : "Save"}</SwapText>
           </Button>
@@ -507,7 +537,12 @@ function ModelField({ settings }: { settings: AppSettings }) {
                 exit={{ opacity: 0, x: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <Button type="button" variant="ghost" className="h-11" onClick={() => setValue(settings.model)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-11"
+                  onClick={() => setValue(settings.model)}
+                >
                   Undo
                 </Button>
               </motion.div>
@@ -515,7 +550,7 @@ function ModelField({ settings }: { settings: AppSettings }) {
           </AnimatePresence>
         </div>
         <p id="settings-model-hint" className="mt-2 text-[14px] text-muted-foreground">
-          Leave it blank to use the harness&apos;s own default model.
+          Leave it blank to use the AI&apos;s own default model.
         </p>
         <InlineMessage id="settings-model-error" className="pt-1">
           {error}

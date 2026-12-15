@@ -59,7 +59,16 @@ export type CalendarSettings = z.infer<typeof CalendarSettingsSchema>;
  * (autoPost off, or waiting to be uploaded); scheduled: on YouTube, goes live at publishAt;
  * published: live; failed: see errorCode; skipped: the user skipped the day; missed: the day passed.
  */
-export const CalendarEntryStatusSchema = z.enum(["planned", "making", "ready", "scheduled", "published", "failed", "skipped", "missed"]);
+export const CalendarEntryStatusSchema = z.enum([
+  "planned",
+  "making",
+  "ready",
+  "scheduled",
+  "published",
+  "failed",
+  "skipped",
+  "missed",
+]);
 export type CalendarEntryStatus = z.infer<typeof CalendarEntryStatusSchema>;
 
 export const CalendarErrorCodeSchema = z.enum([
@@ -135,12 +144,33 @@ export type PlanRequest = z.input<typeof PlanRequestSchema>;
 export const EntryInputSchema = z.object({
   date: DateSchema,
   topic: z.string().trim().min(3).max(200),
-  productUrl: z.url({ protocol: /^https?$/ }).nullable().default(null),
+  productUrl: z
+    .url({ protocol: /^https?$/ })
+    .nullable()
+    .default(null),
   postTime: TimeSchema.nullable().default(null),
   style: StyleSchema.nullable().default(null),
   format: FormatSchema.nullable().default(null),
 });
 export type EntryInput = z.input<typeof EntryInputSchema>;
+
+/**
+ * Deleting the calendar (owner, 2026-12-15): every day whose video isn't on its way to YouTube goes, or only
+ * one product's days. Days being made, uploading, scheduled or posted stay; videos already made stay in
+ * the Library. Settings stay.
+ */
+export const ClearCalendarRequestSchema = z.object({
+  /** Only the days about this product page (as the days store it); omitted clears every day. */
+  productUrl: z.url({ protocol: /^https?$/ }).optional(),
+});
+export type ClearCalendarRequest = z.input<typeof ClearCalendarRequestSchema>;
+
+export const ClearCalendarResultSchema = z.object({
+  removed: z.number().int().min(0),
+  /** Days left in that scope (on their way to YouTube, or already there). */
+  kept: z.number().int().min(0),
+});
+export type ClearCalendarResult = z.infer<typeof ClearCalendarResultSchema>;
 
 export const EntryPatchSchema = z
   .object({

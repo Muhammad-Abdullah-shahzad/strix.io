@@ -62,7 +62,8 @@ export function usePlayer(scenes: SceneDetail[]): Player {
     };
     const loaded = () => {
       const prev = position.current;
-      if (prev && prev.src !== video.currentSrc && prev.t > 0) video.currentTime = Math.min(prev.t, Math.max(0, video.duration - 0.1));
+      if (prev && prev.src !== video.currentSrc && prev.t > 0)
+        video.currentTime = Math.min(prev.t, Math.max(0, video.duration - 0.1));
       tick();
     };
     video.addEventListener("play", start);
@@ -99,5 +100,8 @@ export function usePlayer(scenes: SceneDetail[]): Player {
     return () => void listeners.current.delete(fn);
   }, []);
 
-  return useMemo(() => ({ attach: setVideo, active, time, seek, pause, subscribe }), [active, time, seek, pause, subscribe]);
+  return useMemo(
+    () => ({ attach: setVideo, active, time, seek, pause, subscribe }),
+    [active, time, seek, pause, subscribe],
+  );
 }

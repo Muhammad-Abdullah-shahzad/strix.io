@@ -85,11 +85,27 @@ export const TEAR = "#8ED8FF";
 
 const toRgb = (hex: string): [number, number, number] => {
   const h = hex.replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h.slice(0, 6),
+    16,
+  );
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 const toHex = (r: number, g: number, b: number): string =>
-  "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+  "#" +
+  [r, g, b]
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase();
 
 export function mix(a: string, b: string, t: number): string {
   const [r1, g1, b1] = toRgb(a);
@@ -127,7 +143,11 @@ export function tod(c: string, time: TimeOfDay): string {
 }
 
 /** Same as tod but for a ramp. */
-export const todRamp = (r: Ramp, time: TimeOfDay): Ramp => ({ d: tod(r.d, time), b: tod(r.b, time), l: tod(r.l, time) });
+export const todRamp = (r: Ramp, time: TimeOfDay): Ramp => ({
+  d: tod(r.d, time),
+  b: tod(r.b, time),
+  l: tod(r.l, time),
+});
 
 /** Sky bands, top to horizon. */
 export const SKY: Record<TimeOfDay, readonly string[]> = {

@@ -146,7 +146,15 @@ export const UsageSummarySchema = z.object({
 export type UsageSummary = z.infer<typeof UsageSummarySchema>;
 
 /** Onboarding answers (SPEC §10 "fast first win"). Steps run in this order; "done" ends it. */
-export const ONBOARDING_STEPS = ["welcome", "niche", "goal", "style", "voice", "first-video", "done"] as const;
+export const ONBOARDING_STEPS = [
+  "welcome",
+  "niche",
+  "goal",
+  "style",
+  "voice",
+  "first-video",
+  "done",
+] as const;
 export const OnboardingStepSchema = z.enum(ONBOARDING_STEPS);
 export type OnboardingStep = z.infer<typeof OnboardingStepSchema>;
 
@@ -190,7 +198,10 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
 /* ---------- Billing (test checkout until a provider is chosen) ---------- */
 
 /** POST /api/billing/checkout */
-export const CheckoutRequestSchema = z.object({ plan: z.literal("premium"), interval: BillingIntervalSchema });
+export const CheckoutRequestSchema = z.object({
+  plan: z.literal("premium"),
+  interval: BillingIntervalSchema,
+});
 export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 export const CheckoutResponseSchema = z.object({
   checkoutId: z.string(),
@@ -225,6 +236,8 @@ export const EVENT_NAMES = [
   "calendar_planned",
   "calendar_video_made",
   "calendar_video_scheduled",
+  "calendar_cleared",
+  "video_deleted",
 ] as const;
 export const EventNameSchema = z.enum(EVENT_NAMES);
 export type EventName = z.infer<typeof EventNameSchema>;

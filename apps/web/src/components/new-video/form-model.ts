@@ -209,10 +209,43 @@ export function isReadableProductUrl(raw: string): boolean {
   if (!t || t.length > 2000) return false;
   try {
     const u = new URL(t);
-    return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".") && !u.hostname.endsWith(".");
+    return (
+      (u.protocol === "https:" || u.protocol === "http:") &&
+      u.hostname.includes(".") &&
+      !u.hostname.endsWith(".")
+    );
   } catch {
     return false;
   }
+}
+
+/**
+ * What Make's one bar holds: a product link (one address and nothing else, "kaleidly.com" included) or a
+ * prompt (anything else, even a sentence with a link in it).
+ */
+export type ComposerText =
+  { kind: "link"; url: string } | { kind: "prompt"; text: string } | { kind: "empty" };
+
+export function readComposer(raw: string): ComposerText {
+  const t = raw.trim();
+  if (!t) return { kind: "empty" };
+  if (!/\s/.test(t) && isReadableProductUrl(t)) return { kind: "link", url: normalizeProductUrl(t) };
+  return { kind: "prompt", text: t };
+}
+
+/**
+ * The bar's text as the One video form's fields: a link makes a video about that product, a prompt is the
+ * topic, and in script mode the text is the script.
+ */
+export function composerFields(
+  raw: string,
+  script: boolean,
+): Pick<FormState, "source" | "topic" | "script" | "productUrl"> {
+  if (script) return { source: "script", topic: "", script: raw, productUrl: "" };
+  const read = readComposer(raw);
+  return read.kind === "link"
+    ? { source: "product", topic: "", script: "", productUrl: raw.trim() }
+    : { source: "topic", topic: raw, script: "", productUrl: "" };
 }
 
 /** English with a British voice is sent as en-GB, so the voice reads with its own accent. */
@@ -392,7 +425,12 @@ export function validateForm(s: FormState, voices: Voice[] | undefined): FieldEr
       errors[key] = friendly(key, issue.code, index, issue.message);
     }
   }
-  if (s.source === "product" && !errors.productUrl && s.productUrl.trim() && !isReadableProductUrl(s.productUrl)) {
+  if (
+    s.source === "product" &&
+    !errors.productUrl &&
+    s.productUrl.trim() &&
+    !isReadableProductUrl(s.productUrl)
+  ) {
     errors.productUrl = friendly("productUrl", "invalid_format", null, "");
   }
   if (!errors.style && !IMPLEMENTED_STYLES.includes(s.style)) {

@@ -12,6 +12,7 @@ import React from "react";
 import * as THREE from "three";
 import type { ProductForm, Theme } from "@strix/shared";
 import { pictureAt, useProduct } from "../../product/context";
+import { productScreenTexture } from "../../product/screenFace";
 import { coverTexture, readPicture, type LoadedPicture } from "../../product/texture";
 import { Box, Cyl, Halo, Ring, mat, useLook, type V3 } from "../characters/parts";
 
@@ -32,7 +33,10 @@ function labelGeo(arc: number): THREE.CylinderGeometry {
   return g;
 }
 
-/** A flat picture facing +z, w × h metres; a screen glows (unlit). Plain colour when there is no picture. */
+/**
+ * A flat picture facing +z, w × h metres; a screen glows (unlit). With no picture a screen shows the
+ * product's own page (its name, tagline and features), anything else is plain colour.
+ */
 export const PictureFace: React.FC<{
   pic: LoadedPicture | null;
   w: number;
@@ -40,16 +44,26 @@ export const PictureFace: React.FC<{
   p?: V3;
   screen?: boolean;
   fallback: string;
-}> = ({ pic, w, h, p, screen, fallback }) => {
+  theme?: Theme;
+}> = ({ pic, w, h, p, screen, fallback, theme }) => {
   const look = useLook();
+  const product = useProduct();
+  const page = !pic && screen && product && theme ? productScreenTexture(product, w / h, theme) : null;
   const material = pic
     ? mat(look, "#FFFFFF", { map: coverTexture(pic, w / h), raw: true, basic: screen })
-    : mat(look, fallback, { basic: screen, glow: screen ? undefined : 0.1 });
+    : page
+      ? mat(look, "#FFFFFF", { map: page, raw: true, basic: true })
+      : mat(look, fallback, { basic: screen, glow: screen ? undefined : 0.1 });
   return <mesh geometry={PLANE} material={material} position={p} scale={[w, h, 1]} />;
 };
 
 /** A phone h tall, base at the origin, screen toward +z. */
-const Phone: React.FC<{ pic: LoadedPicture | null; h: number; accent: string }> = ({ pic, h, accent }) => {
+const Phone: React.FC<{ pic: LoadedPicture | null; h: number; accent: string; theme?: Theme }> = ({
+  pic,
+  h,
+  accent,
+  theme,
+}) => {
   const w = h * 0.49;
   const d = h * 0.07;
   return (
@@ -62,6 +76,7 @@ const Phone: React.FC<{ pic: LoadedPicture | null; h: number; accent: string }> 
         p={[0, -h * 0.005, d / 2 + 0.002]}
         screen
         fallback={accent}
+        theme={theme}
       />
       <Box s={[w * 0.28, h * 0.018, d * 0.2]} p={[0, h * 0.468, d / 2 + 0.001]} c="#0E0D12" round={0} />
     </group>
@@ -69,7 +84,12 @@ const Phone: React.FC<{ pic: LoadedPicture | null; h: number; accent: string }> 
 };
 
 /** A monitor whose screen is w wide (a wide picture on the stand), base at the origin. */
-const Monitor: React.FC<{ pic: LoadedPicture | null; w: number; accent: string }> = ({ pic, w, accent }) => {
+const Monitor: React.FC<{ pic: LoadedPicture | null; w: number; accent: string; theme?: Theme }> = ({
+  pic,
+  w,
+  accent,
+  theme,
+}) => {
   const h = w / 1.6;
   const neck = w * 0.22;
   return (
@@ -88,14 +108,27 @@ const Monitor: React.FC<{ pic: LoadedPicture | null; w: number; accent: string }
       />
       <group position={[0, neck + h / 2, 0]}>
         <Box s={[w * 1.04, h * 1.06, w * 0.035]} c={BODY_DARK} round={w * 0.015} />
-        <PictureFace pic={pic} w={w} h={h} p={[0, 0, w * 0.018 + 0.002]} screen fallback={accent} />
+        <PictureFace
+          pic={pic}
+          w={w}
+          h={h}
+          p={[0, 0, w * 0.018 + 0.002]}
+          screen
+          fallback={accent}
+          theme={theme}
+        />
       </group>
     </group>
   );
 };
 
 /** An open laptop w wide, base centred at the origin, screen at the back facing +z and tilted back a little. */
-const Laptop: React.FC<{ pic: LoadedPicture | null; w: number; accent: string }> = ({ pic, w, accent }) => {
+const Laptop: React.FC<{ pic: LoadedPicture | null; w: number; accent: string; theme?: Theme }> = ({
+  pic,
+  w,
+  accent,
+  theme,
+}) => {
   const d = w * 0.66;
   const sh = w * 0.64;
   const base = w * 0.05;
@@ -118,6 +151,7 @@ const Laptop: React.FC<{ pic: LoadedPicture | null; w: number; accent: string }>
           p={[0, sh / 2, w * 0.015 + 0.002]}
           screen
           fallback={accent}
+          theme={theme}
         />
       </group>
     </group>
@@ -180,9 +214,10 @@ export const ProductBody: React.FC<{
   pic: LoadedPicture | null;
   h: number;
   accent: string;
-}> = ({ form, pic, h, accent }) => {
-  if (form === "software") return <Monitor pic={pic} w={h * 1.45} accent={accent} />;
-  if (form === "app") return <Phone pic={pic} h={h} accent={accent} />;
+  theme?: Theme;
+}> = ({ form, pic, h, accent, theme }) => {
+  if (form === "software") return <Monitor pic={pic} w={h * 1.45} accent={accent} theme={theme} />;
+  if (form === "app") return <Phone pic={pic} h={h} accent={accent} theme={theme} />;
   if (form === "bottle") return <Bottle pic={pic} h={h} accent={accent} />;
   return <Pack pic={pic} h={h} accent={accent} />;
 };
@@ -196,14 +231,14 @@ export const HeldProduct: React.FC<{ theme: Theme }> = ({ theme }) => {
     case "app":
       return (
         <group position={[0, -0.015, 0.018]}>
-          <Phone pic={pic} h={0.17} accent={theme.accent} />
+          <Phone pic={pic} h={0.17} accent={theme.accent} theme={theme} />
         </group>
       );
     case "software":
       // Held out open on the palm, the screen toward the viewer.
       return (
         <group position={[0, -0.02, 0.09]}>
-          <Laptop pic={pic} w={0.3} accent={theme.accent} />
+          <Laptop pic={pic} w={0.3} accent={theme.accent} theme={theme} />
         </group>
       );
     case "bottle":
@@ -259,7 +294,7 @@ export const ProductStand: React.FC<{ frame: number; fps: number; seed: number; 
         strength={0.55 + 0.1 * Math.sin(t * 2 + phase)}
       />
       <group position={[0, top + 0.05 + bob, 0]} rotation={[0, turn, 0]}>
-        <ProductBody form={form} pic={pic} h={h} accent={theme.accent} />
+        <ProductBody form={form} pic={pic} h={h} accent={theme.accent} theme={theme} />
       </group>
     </group>
   );

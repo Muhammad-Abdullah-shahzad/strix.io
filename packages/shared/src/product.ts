@@ -26,7 +26,15 @@ export type ProductPreviewRequest = z.infer<typeof ProductPreviewRequestSchema>;
  * not-found: 404/410; not-html: not a web page; too-large: over the size limit;
  * timeout / unreachable: the site didn't answer; no-product: no product facts on the page.
  */
-export const ProductReadErrorSchema = z.enum(["blocked", "not-found", "not-html", "too-large", "timeout", "unreachable", "no-product"]);
+export const ProductReadErrorSchema = z.enum([
+  "blocked",
+  "not-found",
+  "not-html",
+  "too-large",
+  "timeout",
+  "unreachable",
+  "no-product",
+]);
 export type ProductReadError = z.infer<typeof ProductReadErrorSchema>;
 
 export const ProductImageSchema = z.object({
@@ -74,7 +82,10 @@ export const ProductBriefSchema = z.object({
   /** The page's own call to action ("Start free trial"), when there is one. */
   cta: z.string().max(60).nullable(),
   /** The site's theme colour (meta theme-color or the logo's main colour), as #rrggbb, or null. */
-  brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable(),
+  brandColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable(),
   /** How the product is drawn in story videos; null on briefs read before this existed (guessed from the words). */
   form: ProductFormSchema.nullable().default(null),
   images: z.array(ProductImageSchema).max(8),

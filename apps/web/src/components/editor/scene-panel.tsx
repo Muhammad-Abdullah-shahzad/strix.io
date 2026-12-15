@@ -55,7 +55,9 @@ export function ScenePanel({
   if (!scene) {
     return (
       <PanelLayout>
-        <p className="pt-10 text-center text-[15px] text-muted-foreground">This video has no scene list yet.</p>
+        <p className="pt-10 text-center text-[15px] text-muted-foreground">
+          This video has no scene list yet.
+        </p>
       </PanelLayout>
     );
   }
@@ -71,7 +73,13 @@ export function ScenePanel({
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.22, ease: EASE }}
         >
-          <SceneEditForm videoId={videoId} scene={scene} busy={busy} onCancel={onCancelEdit} onJob={(job) => onJob("edit", scene.index, job)} />
+          <SceneEditForm
+            videoId={videoId}
+            scene={scene}
+            busy={busy}
+            onCancel={onCancelEdit}
+            onJob={(job) => onJob("edit", scene.index, job)}
+          />
         </motion.div>
       ) : (
         <motion.div
@@ -143,7 +151,8 @@ function SceneView({
               >
                 <span className="flex items-start gap-2.5 pb-3 text-[14px] text-foreground">
                   <ToneMark tone="live" className="mt-[7px]" />
-                  {redoing === "edit" ? "Re-rendering this scene." : "Staging this scene again."} The player loads the new version by itself.
+                  {redoing === "edit" ? "Re-rendering this scene." : "Staging this scene again."} The player
+                  loads the new version by itself.
                 </span>
               </motion.p>
             ) : confirm ? (
@@ -158,7 +167,8 @@ function SceneView({
                 <div className="pb-4">
                   <p className="text-[15px] text-foreground">Stage scene {n} again?</p>
                   <p className="mt-1 text-[14px] text-pretty text-muted-foreground">
-                    Strix draws a new visual for this scene and re-renders it. The words and the voice stay the same.
+                    Strix draws a new visual for this scene and re-renders it. The words and the voice stay
+                    the same.
                   </p>
                   <InlineMessage message={restage.isError ? errorText(restage.error) : null} />
                 </div>
@@ -168,7 +178,11 @@ function SceneView({
 
           {confirm ? (
             <div className="flex items-center gap-2">
-              <Button onClick={() => restage.mutate()} disabled={restage.isPending || busy} className="h-10 rounded-[12px] px-5">
+              <Button
+                onClick={() => restage.mutate()}
+                disabled={restage.isPending || busy}
+                className="h-10 rounded-[12px] px-5"
+              >
                 <SwapText>{restage.isPending ? "Starting…" : `Re-stage scene ${n}`}</SwapText>
               </Button>
               <Button variant="ghost" onClick={() => setConfirming(null)} className="h-10 rounded-[12px]">
@@ -177,7 +191,13 @@ function SceneView({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={onEdit} disabled={busy} className="h-10 rounded-[12px] px-5" aria-label={`Edit scene ${n}`}>
+              <Button
+                variant="outline"
+                onClick={onEdit}
+                disabled={busy}
+                className="h-10 rounded-[12px] px-5"
+                aria-label={`Edit scene ${n}`}
+              >
                 Edit
               </Button>
               <Button
@@ -192,7 +212,11 @@ function SceneView({
               >
                 Re-stage
               </Button>
-              {busy && !redoing && <span className="ml-auto text-right text-[13px] text-muted-foreground">Paused while a change runs</span>}
+              {busy && !redoing && (
+                <span className="ml-auto text-right text-[13px] text-muted-foreground">
+                  Paused while a change runs
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -223,7 +247,8 @@ function SceneDetails({ scene, count }: { scene: SceneDetail; count: number }) {
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="display text-[30px] leading-none">
-          Scene {n} <span className="text-[17px] font-normal tracking-normal text-muted-foreground">of {count}</span>
+          Scene {n}{" "}
+          <span className="text-[17px] font-normal tracking-normal text-muted-foreground">of {count}</span>
         </h2>
         <span className="text-[14px] text-muted-foreground tabular-nums">
           {formatDuration(scene.startSec)} to {formatDuration(scene.endSec)}
@@ -231,7 +256,8 @@ function SceneDetails({ scene, count }: { scene: SceneDetail; count: number }) {
       </div>
       <p className="mt-2 text-[13px] text-muted-foreground">
         {scene.visualType === "Stage" ? "Acted out on stage" : visualLabel(scene.visualType)}
-        {scene.regeneratedCount > 0 && `, redone ${scene.regeneratedCount === 1 ? "once" : `${scene.regeneratedCount} times`}`}
+        {scene.regeneratedCount > 0 &&
+          `, redone ${scene.regeneratedCount === 1 ? "once" : `${scene.regeneratedCount} times`}`}
       </p>
 
       <Block label="Narration" className="mt-6">
@@ -270,7 +296,9 @@ function SceneDetails({ scene, count }: { scene: SceneDetail; count: number }) {
 
       {scene.visualPrompt && (
         <Block label="The picture">
-          <p className="text-[14px] leading-relaxed text-pretty text-muted-foreground">{scene.visualPrompt}</p>
+          <p className="text-[14px] leading-relaxed text-pretty text-muted-foreground">
+            {scene.visualPrompt}
+          </p>
         </Block>
       )}
     </div>

@@ -5,6 +5,7 @@
  * tab aborts the engine's stream), video files keep HTTP Range (206, Content-Range) so seeking works, and
  * redirects (the YouTube connect flow) reach the browser as they are, Location included.
  */
+import { withBase } from "@/lib/base-path";
 import type { NextRequest } from "next/server";
 import { sessionUser } from "@/lib/server/auth";
 import { engineBase, internalKey } from "@/lib/server/engine";
@@ -15,9 +16,27 @@ export const dynamic = "force-dynamic";
 const PREFIX = "/api/engine";
 
 /** What the browser may tell the engine. Everything else (cookies, any x-strix-* header) stays here. */
-const REQUEST_HEADERS = ["accept", "content-type", "range", "if-range", "if-none-match", "if-modified-since", "last-event-id"];
+const REQUEST_HEADERS = [
+  "accept",
+  "content-type",
+  "range",
+  "if-range",
+  "if-none-match",
+  "if-modified-since",
+  "last-event-id",
+];
 /** What the engine may tell the browser. Location: redirects (YouTube connect) pass through unchanged. */
-const RESPONSE_HEADERS = ["content-type", "content-length", "content-range", "accept-ranges", "content-disposition", "cache-control", "last-modified", "etag", "location"];
+const RESPONSE_HEADERS = [
+  "content-type",
+  "content-length",
+  "content-range",
+  "accept-ranges",
+  "content-disposition",
+  "cache-control",
+  "last-modified",
+  "etag",
+  "location",
+];
 
 async function forward(req: NextRequest): Promise<Response> {
   // The raw path (still percent-encoded) after the prefix, so ids pass through exactly as the browser sent them.
@@ -26,7 +45,7 @@ async function forward(req: NextRequest): Promise<Response> {
   if (!user) {
     // Signed out on the way to or back from Google's consent page: log in, then carry on (the state lasts 10 minutes).
     if (req.method === "GET" && /^\/api\/youtube\/(connect|callback)$/.test(rest)) {
-      const login = new URL("/login", req.nextUrl.origin);
+      const login = new URL(withBase("/login"), req.nextUrl.origin);
       login.searchParams.set("next", `${req.nextUrl.pathname}${req.nextUrl.search}`);
       return Response.redirect(login, 302);
     }
@@ -62,7 +81,10 @@ async function forward(req: NextRequest): Promise<Response> {
   } catch {
     req.signal.removeEventListener("abort", stop);
     if (req.signal.aborted) return new Response(null, { status: 499 });
-    const res = errorResponse(503, "Can't reach the Strix engine. Is it running? Start everything with `pnpm dev`.");
+    const res = errorResponse(
+      503,
+      "Can't reach the Strix engine. Is it running? Start everything with `pnpm dev`.",
+    );
     res.headers.set("x-strix-offline", "1");
     return res;
   }
@@ -78,15 +100,22 @@ async function forward(req: NextRequest): Promise<Response> {
     out.set("x-accel-buffering", "no");
     out.delete("content-length");
   }
-  return new Response(passThrough(upstream.body, stop, () => req.signal.removeEventListener("abort", stop)), {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: out,
-  });
+  return new Response(
+    passThrough(upstream.body, stop, () => req.signal.removeEventListener("abort", stop)),
+    {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: out,
+    },
+  );
 }
 
 /** The engine's body, chunk by chunk as it arrives; cancelling it (the browser left) aborts the upstream request. */
-function passThrough(body: ReadableStream<Uint8Array> | null, abort: () => void, done: () => void): ReadableStream<Uint8Array> | null {
+function passThrough(
+  body: ReadableStream<Uint8Array> | null,
+  abort: () => void,
+  done: () => void,
+): ReadableStream<Uint8Array> | null {
   if (!body) {
     done();
     return null;
@@ -113,4 +142,11 @@ function passThrough(body: ReadableStream<Uint8Array> | null, abort: () => void,
   });
 }
 
-export { forward as GET, forward as HEAD, forward as POST, forward as PUT, forward as PATCH, forward as DELETE };
+export {
+  forward as GET,
+  forward as HEAD,
+  forward as POST,
+  forward as PUT,
+  forward as PATCH,
+  forward as DELETE,
+};

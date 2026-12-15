@@ -1,0 +1,188 @@
+/* The hero's prompt box (hero-prompt.tsx): a dark glass box on the globe, rising in after the title. */
+.hp {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(640px, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(40px, 9svh, 84px);
+  animation: hx-rise 1s 0.45s var(--lp-ease) both;
+}
+.hp-box {
+  position: relative;
+  width: 100%;
+  padding: 18px 14px 12px 20px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgb(28 28 30 / 88%), rgb(14 14 16 / 92%));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 9%),
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 30px 80px -30px rgb(35 80 255 / 45%),
+    0 20px 50px -20px rgb(0 0 0 / 80%);
+  backdrop-filter: blur(14px);
+  transition: box-shadow 0.35s var(--lp-ease);
+}
+.hp-box:focus-within {
+  box-shadow:
+    0 0 0 1px rgb(143 176 255 / 55%),
+    0 0 0 4px rgb(35 80 255 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 30px 90px -28px rgb(35 80 255 / 65%),
+    0 20px 50px -20px rgb(0 0 0 / 80%);
+}
+.hp-field {
+  position: relative;
+}
+.hp-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  resize: none;
+  background: transparent;
+  color: #f4f4f2;
+  font-size: 17px;
+  line-height: 28px;
+  outline: none;
+}
+/* The typed example sits where the text would be; it never takes clicks. */
+.hp-ph {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  color: rgb(255 255 255 / 42%);
+  font-size: 17px;
+  line-height: 28px;
+  pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 18px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  background: var(--lp-accent-ink);
+  animation: hp-blink 1s steps(1) infinite;
+}
+@keyframes hp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.hp-note {
+  font-family: var(--font-lp-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 34%);
+}
+.hp-send {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--lp-accent);
+  color: #fff;
+  box-shadow: 0 8px 24px -8px rgb(35 80 255 / 80%);
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--lp-ease);
+}
+.hp-send:hover {
+  background: #3a63ff;
+  transform: translateY(-1px);
+}
+.hp-send:active {
+  transform: scale(0.94);
+}
+.hp-send:focus-visible {
+  outline: 2px solid var(--lp-accent-ink);
+  outline-offset: 3px;
+}
+.hp-send svg {
+  width: 16px;
+  height: 16px;
+}
+.hp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.hp-chips li {
+  animation: hx-rise 0.8s calc(0.8s + var(--i) * 0.08s) var(--lp-ease) both;
+}
+.hp-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+  color: rgb(255 255 255 / 70%);
+  font-size: 13px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--lp-ease);
+}
+.hp-chip:hover {
+  background: rgb(255 255 255 / 11%);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.hp-chip:focus-visible {
+  outline: 2px solid var(--lp-accent-ink);
+  outline-offset: 2px;
+}
+.hp-shake {
+  animation: hp-shake 0.42s var(--lp-ease);
+}
+@keyframes hp-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@media (max-width: 767px) {
+  .hp-box {
+    padding: 14px 10px 10px 16px;
+  }
+  .hp-input,
+  .hp-ph {
+    font-size: 16px;
+  }
+  .hp-note {
+    display: none;
+  }
+  .hp-row {
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp,
+  .hp-chips li,
+  .hp-caret {
+    animation: none;
+  }
+}

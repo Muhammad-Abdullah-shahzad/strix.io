@@ -9,7 +9,13 @@ export function solidPng(w: number, h: number, rgb: [number, number, number]): B
 }
 
 /** A checkerboard of two colours in `block`-pixel squares (has edges, like a real picture). */
-export function checkerPng(w: number, h: number, a: [number, number, number], b: [number, number, number], block: number): Buffer {
+export function checkerPng(
+  w: number,
+  h: number,
+  a: [number, number, number],
+  b: [number, number, number],
+  block: number,
+): Buffer {
   const chunk = (type: string, data: Buffer) => {
     const len = Buffer.alloc(4);
     len.writeUInt32BE(data.length);
@@ -25,7 +31,8 @@ export function checkerPng(w: number, h: number, a: [number, number, number], b:
   ihdr[9] = 2; // RGB
   const rows = Array.from({ length: h }, (_, y) => {
     const row = Buffer.alloc(1 + w * 3);
-    for (let x = 0; x < w; x++) row.set((Math.floor(x / block) + Math.floor(y / block)) % 2 ? b : a, 1 + x * 3);
+    for (let x = 0; x < w; x++)
+      row.set((Math.floor(x / block) + Math.floor(y / block)) % 2 ? b : a, 1 + x * 3);
     return row;
   });
   const raw = Buffer.concat(rows);
@@ -39,15 +46,40 @@ export function checkerPng(w: number, h: number, a: [number, number, number], b:
 
 /** The start of a baseline JPEG: SOI, an APP0, then SOF0 with the size (enough for the sniffer). */
 export function jpegHeader(w: number, h: number): Buffer {
-  const app0 = Buffer.from([0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00]);
-  const sof = Buffer.from([0xff, 0xc0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255, 0x03, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]);
+  const app0 = Buffer.from([
+    0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
+    0x00,
+  ]);
+  const sof = Buffer.from([
+    0xff,
+    0xc0,
+    0x00,
+    0x11,
+    0x08,
+    h >> 8,
+    h & 255,
+    w >> 8,
+    w & 255,
+    0x03,
+    1,
+    0x22,
+    0,
+    2,
+    0x11,
+    1,
+    3,
+    0x11,
+    1,
+  ]);
   return Buffer.concat([Buffer.from([0xff, 0xd8]), app0, sof, Buffer.alloc(64)]);
 }
 
 export type Route = (req: http.IncomingMessage, res: http.ServerResponse) => void;
 
 /** A server on 127.0.0.1 (random port) answering from a path → handler table; 404 otherwise. */
-export async function serve(routes: Record<string, Route>): Promise<{ origin: string; hits: string[]; close: () => Promise<void> }> {
+export async function serve(
+  routes: Record<string, Route>,
+): Promise<{ origin: string; hits: string[]; close: () => Promise<void> }> {
   const hits: string[] = [];
   const server = http.createServer((req, res) => {
     const p = (req.url ?? "/").split("?")[0]!;

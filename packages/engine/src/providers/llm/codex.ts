@@ -14,7 +14,13 @@ import {
   type FailureContext,
 } from "./cli-common";
 import { generateJSONWithRetries } from "./json";
-import { LLMError, type GenerateJSONOpts, type GenerateTextOpts, type LLMProvider, type LLMUsage } from "./types";
+import {
+  LLMError,
+  type GenerateJSONOpts,
+  type GenerateTextOpts,
+  type LLMProvider,
+  type LLMUsage,
+} from "./types";
 
 /*
  * OpenAI Codex CLI harness. Checked against the docs on 2026-12-13:
@@ -67,7 +73,12 @@ export interface CodexOptions {
 }
 
 /** Arguments for one `codex exec` call. The prompt goes over stdin (the final `-`), never on the command line. */
-export function codexArgs(o: { workDir: string; systemFile: string; model?: string; effort?: string }): string[] {
+export function codexArgs(o: {
+  workDir: string;
+  systemFile: string;
+  model?: string;
+  effort?: string;
+}): string[] {
   const config = [
     "approval_policy=never",
     "web_search=disabled",
@@ -89,9 +100,12 @@ export function codexArgs(o: { workDir: string; systemFile: string; model?: stri
     "--json",
     "--ephemeral",
     "--skip-git-repo-check",
-    "--color", "never",
-    "--sandbox", "read-only",
-    "--cd", o.workDir,
+    "--color",
+    "never",
+    "--sandbox",
+    "read-only",
+    "--cd",
+    o.workDir,
     ...config.flatMap((c) => ["-c", c]),
   ];
   if (o.model) args.push("--model", o.model);
@@ -194,10 +208,19 @@ export class CodexCLIProvider implements LLMProvider {
   }
 
   private call(system: string, prompt: string, opts: GenerateTextOpts, attempt: number): Promise<string> {
-    return withTransientRetry(() => this.once(system, prompt, opts, attempt), this.opts.transientRetries ?? 1, this.opts.retryDelayMs);
+    return withTransientRetry(
+      () => this.once(system, prompt, opts, attempt),
+      this.opts.transientRetries ?? 1,
+      this.opts.retryDelayMs,
+    );
   }
 
-  private async once(system: string, prompt: string, opts: GenerateTextOpts, attempt: number): Promise<string> {
+  private async once(
+    system: string,
+    prompt: string,
+    opts: GenerateTextOpts,
+    attempt: number,
+  ): Promise<string> {
     const model = modelForCli(opts.model) ?? modelForCli(this.opts.model);
     const timeoutMs = this.opts.timeoutMs ?? 8 * 60_000;
     const ctx: FailureContext = { info: this.info, cli: this.cli, model, timeoutMs };
@@ -208,7 +231,13 @@ export class CodexCLIProvider implements LLMProvider {
       const started = Date.now();
       let res;
       try {
-        res = await this.runner(this.cli, args, { input: prompt, cwd: work, env: cliEnv(), timeoutMs, check: false });
+        res = await this.runner(this.cli, args, {
+          input: prompt,
+          cwd: work,
+          env: cliEnv(),
+          timeoutMs,
+          check: false,
+        });
       } catch (err) {
         throw cliFailure(ctx, (err as Error).message);
       }
@@ -230,7 +259,8 @@ export class CodexCLIProvider implements LLMProvider {
         };
         opts.onUsage?.(usage);
       }
-      if (!turn.failed && turn.text !== null && (res.code === 0 || turn.errors.length === 0)) return turn.text;
+      if (!turn.failed && turn.text !== null && (res.code === 0 || turn.errors.length === 0))
+        return turn.text;
       // The structured error events first: stderr can also hold unrelated log lines.
       const detail = turn.errors.join("\n").trim() || res.stderr.trim();
       if (!detail && turn.text === null && res.code === 0) {
@@ -240,4 +270,3 @@ export class CodexCLIProvider implements LLMProvider {
     });
   }
 }
-

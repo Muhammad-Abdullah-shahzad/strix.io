@@ -62,10 +62,48 @@ const pose = (r: Partial<Rig>): Rig => ({ ...IDLE, ...r });
 export const POSES: Record<HostPose, Rig> = {
   idle: IDLE,
   explain: pose({ wingR: -58, waveR: 10, waveHz: 0.8, wingL: -10, headTilt: 5, browRaise: 4, bounce: 2 }),
-  point: pose({ wingR: -122, waveR: 5, waveHz: 1.4, wingL: -12, headTilt: -7, lookX: 0.55, lookY: -0.8, browRaise: 6, lean: -3 }),
-  think: pose({ wingL: 112, wingR: -8, headTilt: 9, lookX: -0.55, lookY: -0.7, browAsym: 11, browTilt: -3, upperLid: 0.8 }),
-  surprised: pose({ wingR: -100, wingL: -100, waveR: 4, waveL: 4, waveHz: 3, eyeScale: 1.14, pupilScale: 0.7, browRaise: 16, mouthBias: 0.5 }),
-  cheer: pose({ wingR: -148, wingL: -148, waveR: 14, waveL: 14, waveHz: 1.6, lowerLid: 0.42, browRaise: 8, bounce: 7 }),
+  point: pose({
+    wingR: -122,
+    waveR: 5,
+    waveHz: 1.4,
+    wingL: -12,
+    headTilt: -7,
+    lookX: 0.55,
+    lookY: -0.8,
+    browRaise: 6,
+    lean: -3,
+  }),
+  think: pose({
+    wingL: 112,
+    wingR: -8,
+    headTilt: 9,
+    lookX: -0.55,
+    lookY: -0.7,
+    browAsym: 11,
+    browTilt: -3,
+    upperLid: 0.8,
+  }),
+  surprised: pose({
+    wingR: -100,
+    wingL: -100,
+    waveR: 4,
+    waveL: 4,
+    waveHz: 3,
+    eyeScale: 1.14,
+    pupilScale: 0.7,
+    browRaise: 16,
+    mouthBias: 0.5,
+  }),
+  cheer: pose({
+    wingR: -148,
+    wingL: -148,
+    waveR: 14,
+    waveL: 14,
+    waveHz: 1.6,
+    lowerLid: 0.42,
+    browRaise: 8,
+    bounce: 7,
+  }),
   wave: pose({ wingR: -146, waveR: 24, waveHz: 1.7, wingL: -10, lowerLid: 0.38, headTilt: 7, browRaise: 6 }),
 };
 
@@ -89,7 +127,17 @@ export const mirrorRig = (r: Rig): Rig => ({
  */
 export function poseRig(name: HostPose, contentSide: "up" | "left", mirror: boolean): Rig {
   if (name === "point" && contentSide === "left") {
-    return pose({ wingL: -100, waveL: 5, waveHz: 1.4, wingR: -10, headTilt: 6, lookX: -0.85, lookY: -0.25, browRaise: 6, lean: 3 });
+    return pose({
+      wingL: -100,
+      waveL: 5,
+      waveHz: 1.4,
+      wingR: -10,
+      headTilt: 6,
+      lookX: -0.85,
+      lookY: -0.25,
+      browRaise: 6,
+      lean: 3,
+    });
   }
   const r = POSES[name];
   const oneSided = name === "explain" || name === "wave";

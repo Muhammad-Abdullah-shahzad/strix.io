@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The engine's live state in plain words, for the sidebar's foot: which AI is in use and whether it's
- * ready, what it's making, or that the engine is offline.
+ * The engine's live state in plain words, for the sidebar's foot: which AI is in use and that it's
+ * connected (a green dot, owner 2026-12-15: "Claude Code connected"), what it's making (the dot
+ * pulses), that the AI needs setting up (amber), or that the engine is offline (red).
  */
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -12,7 +13,7 @@ import ShinyText from "@/components/reactbits/ShinyText";
 
 const SPRING = { type: "spring", stiffness: 460, damping: 36 } as const;
 
-export type EngineTone = "idle" | "busy" | "down";
+export type EngineTone = "connecting" | "connected" | "busy" | "setup" | "down";
 
 export interface EngineState {
   tone: EngineTone;
@@ -32,35 +33,49 @@ export function useEngineState(): EngineState {
       title: offline ? "Start everything with pnpm dev, then reload." : status.error.message,
     };
   }
-  if (!status.data) return { tone: "idle", text: "Connecting", title: "" };
+  if (!status.data) return { tone: "connecting", text: "Connecting", title: "" };
   const { harness, queue } = status.data;
   if (queue.running) {
-    return { tone: "busy", text: queue.queued ? `Making a video, ${queue.queued} waiting` : "Making a video", title: harness.label };
+    return {
+      tone: "busy",
+      text: queue.queued ? `Making a video, ${queue.queued} waiting` : "Making a video",
+      title: harness.label,
+    };
   }
-  return {
-    tone: "idle",
-    text: harness.installed && harness.loggedIn !== false ? `Ready on ${harness.label}` : `${harness.label} needs setup`,
-    title: harness.label,
-  };
+  const ready = harness.installed && harness.loggedIn !== false;
+  const ai = aiName(harness.label);
+  return ready
+    ? { tone: "connected", text: `${ai} connected`, title: `Strix makes your videos with ${harness.label}.` }
+    : { tone: "setup", text: `${ai} not connected`, title: `Set up ${harness.label} in Settings.` };
 }
 
-/** The state's dot: orange, pulsing while busy; red when the engine is down. */
+/** The AI's own name for the sidebar (owner, 2026-12-15: "Claude connected", not "Claude Code"): "Claude Code" → "Claude", "Codex CLI" → "Codex". */
+export function aiName(label: string): string {
+  return label.replace(/\s+(Code|CLI)$/i, "").trim() || label;
+}
+
+const TONE_COLOR: Record<EngineTone, { dot: string; glow: string }> = {
+  connecting: { dot: "rgb(148 163 184)", glow: "rgba(148,163,184,0)" },
+  connected: { dot: "#22c55e", glow: "rgba(34,197,94,.28)" },
+  busy: { dot: "#22c55e", glow: "rgba(34,197,94,.55)" },
+  setup: { dot: "#f5a524", glow: "rgba(245,165,36,.28)" },
+  down: { dot: "#D42A1E", glow: "rgba(212,42,30,.25)" },
+};
+
+/** The state's dot: green while connected (pulsing while it makes a video), amber to set up, red when down. */
 export function EngineDot({ tone, className }: { tone: EngineTone; className?: string }) {
   // Reduced motion: a still ring instead of the pulse.
   const reduce = useReducedMotion();
   const pulse = tone === "busy" && !reduce;
+  const { dot, glow } = TONE_COLOR[tone];
   return (
     <motion.span
       aria-hidden
       className={cn("size-2 shrink-0 rounded-full", className)}
       initial={false}
       animate={{
-        backgroundColor: tone === "down" ? "#D42A1E" : "#2350ff",
-        boxShadow: pulse
-          ? ["0 0 0 0 rgba(237,114,7,.5)", "0 0 0 7px rgba(237,114,7,0)"]
-          : tone === "busy"
-            ? "0 0 0 2.5px rgba(237,114,7,.25)"
-            : "0 0 0 0 rgba(237,114,7,0)",
+        backgroundColor: dot,
+        boxShadow: pulse ? [`0 0 0 0 ${glow}`, "0 0 0 7px rgba(34,197,94,0)"] : `0 0 0 3px ${glow}`,
       }}
       transition={{ duration: 1.2, repeat: pulse ? Infinity : 0 }}
     />

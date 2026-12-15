@@ -46,7 +46,9 @@ const readJson = (p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "
 const FIXTURE_SETS = ["short-history", "short-cartoon"] as const;
 const planOf = (set: string) => ScenePlanSchema.parse(readJson(`examples/fixtures/${set}/scenes.json`));
 const storyboardOf = (set: string, key: "default" | "owl") =>
-  StoryboardSchema.parse((readJson(`examples/fixtures/${set}/storyboard.json`) as Record<string, unknown>)[key]);
+  StoryboardSchema.parse(
+    (readJson(`examples/fixtures/${set}/storyboard.json`) as Record<string, unknown>)[key],
+  );
 
 describe("fixture storyboards", () => {
   for (const set of FIXTURE_SETS) {
@@ -146,15 +148,39 @@ describe("storyboard validation", () => {
     expect(problems).toMatch(/s14: 4 actors; use at most 3/);
   });
 
+  it("never leaves an empty room on screen", () => {
+    const ids = new Set(GOOD.cast.map((m) => m.id));
+    const stage = structuredClone(GOOD.scenes[1]!.stage);
+    stage.actors = [];
+    const opts = { castIds: ids, narration: "", label: "s5" };
+    // A product story acts every scene out (or shows the screen), props or not.
+    expect(stageProblems(stage, { ...opts, product: true }).join()).toMatch(/s5: nobody is on stage/);
+    expect(
+      stageProblems(
+        { ...stage, screen: { device: "laptop", title: "Kaleidly", lines: [] } },
+        { ...opts, product: true },
+      ),
+    ).toEqual([]);
+    // Elsewhere props alone may carry a scene; nothing at all may not.
+    expect(stageProblems({ ...stage, props: [], overlay: false }, opts).join()).toMatch(
+      /s5: the stage is empty/,
+    );
+    expect(stageProblems({ ...stage, props: [], overlay: true }, opts)).toEqual([]);
+  });
+
   it("checks bubbles: length, word count and repeating the narration", () => {
     expect(bubbleRepeatsNarration("its money", "It fell because of its money.")).toBe(true);
     expect(bubbleRepeatsNarration("Money!", "It fell because of its money.")).toBe(false);
     const stage = structuredClone(GOOD.scenes[1]!.stage);
     stage.actors[0]!.bubble = { kind: "say", text: "because of its money" };
     const ids = new Set(GOOD.cast.map((m) => m.id));
-    expect(stageProblems(stage, { castIds: ids, narration: PLAN.scenes[1]!.narration, label: "s2" })[0]).toMatch(/repeats the narration/);
+    expect(
+      stageProblems(stage, { castIds: ids, narration: PLAN.scenes[1]!.narration, label: "s2" })[0],
+    ).toMatch(/repeats the narration/);
     stage.actors[0]!.bubble = { kind: "say", text: "one two three four five six" };
-    expect(stageProblems(stage, { castIds: ids, narration: "", label: "s2" })[0]).toMatch(/too long \(27 characters, 6 words\)/);
+    expect(stageProblems(stage, { castIds: ids, narration: "", label: "s2" })[0]).toMatch(
+      /too long \(27 characters, 6 words\)/,
+    );
   });
 
   it("wants one stage per scene, in order, and the owl when it hosts", () => {
@@ -167,7 +193,8 @@ describe("storyboard validation", () => {
 
   it("wants action variety", () => {
     const sb = clone(GOOD);
-    for (const s of sb.scenes) s.stage.actors = s.stage.actors.slice(0, 1).map((a) => ({ ...a, cast: "c1", action: "talk" }));
+    for (const s of sb.scenes)
+      s.stage.actors = s.stage.actors.slice(0, 1).map((a) => ({ ...a, cast: "c1", action: "talk" }));
     sb.scenes[0]!.stage.actors[0]!.action = "point";
     const problems = validateStoryboard(sb, PLAN, { host: "none" }).join("\n");
     expect(problems).toMatch(/at least 6 different actions/);
@@ -192,11 +219,40 @@ describe("storyboard normalisation", () => {
       cast,
     );
     expect(s.actors.map((a) => a.facing)).toEqual(["right", "front", "right"]);
-    const alone = normalizeStage({ ...base, actors: [{ cast: "c1", position: "center-right", action: "talk", expression: "neutral", speaking: false }] }, cast);
+    const alone = normalizeStage(
+      {
+        ...base,
+        actors: [
+          { cast: "c1", position: "center-right", action: "talk", expression: "neutral", speaking: false },
+        ],
+      },
+      cast,
+    );
     expect(alone.actors[0]!.facing).toBe("left");
-    const middle = normalizeStage({ ...base, actors: [{ cast: "c1", position: "center", action: "talk", expression: "neutral", speaking: false }] }, cast);
+    const middle = normalizeStage(
+      {
+        ...base,
+        actors: [{ cast: "c1", position: "center", action: "talk", expression: "neutral", speaking: false }],
+      },
+      cast,
+    );
     expect(middle.actors[0]!.facing).toBe("front");
-    const kept = normalizeStage({ ...base, actors: [{ cast: "c1", position: "left", facing: "left", action: "talk", expression: "neutral", speaking: false }] }, cast);
+    const kept = normalizeStage(
+      {
+        ...base,
+        actors: [
+          {
+            cast: "c1",
+            position: "left",
+            facing: "left",
+            action: "talk",
+            expression: "neutral",
+            speaking: false,
+          },
+        ],
+      },
+      cast,
+    );
     expect(kept.actors[0]!.facing).toBe("left");
   });
 
@@ -209,8 +265,22 @@ describe("storyboard normalisation", () => {
           { cast: "c2", position: "left", action: "nod", expression: "neutral", speaking: true },
           { cast: "c1", position: "right", action: "nod", expression: "neutral", speaking: true },
           { cast: "c9", position: "center", action: "nod", expression: "neutral", speaking: false },
-          { cast: "c3", position: "right", action: "nod", expression: "neutral", speaking: true, bubble: { kind: "say", text: "  Hello   there " } },
-          { cast: "c4", position: "center-left", action: "nod", expression: "neutral", speaking: false, bubble: { kind: "say", text: "it fell because" } },
+          {
+            cast: "c3",
+            position: "right",
+            action: "nod",
+            expression: "neutral",
+            speaking: true,
+            bubble: { kind: "say", text: "  Hello   there " },
+          },
+          {
+            cast: "c4",
+            position: "center-left",
+            action: "nod",
+            expression: "neutral",
+            speaking: false,
+            bubble: { kind: "say", text: "it fell because" },
+          },
         ],
         props: [
           { kind: "coin-pile", position: "center", size: "small", motion: "fall", count: 3 },
@@ -221,18 +291,43 @@ describe("storyboard normalisation", () => {
       cast,
       "It fell because of its money.",
     );
-    expect(s.actors.map((a) => `${a.cast}@${a.position}:${a.speaking}`)).toEqual(["c1@left:true", "c3@right:false", "c4@center-left:false"]);
+    expect(s.actors.map((a) => `${a.cast}@${a.position}:${a.speaking}`)).toEqual([
+      "c1@left:true",
+      "c3@right:false",
+      "c4@center-left:false",
+    ]);
     expect(s.actors[1]!.bubble?.text).toBe("Hello there");
     expect(s.actors[2]!.bubble).toBeUndefined();
     expect(s.props.map((p) => p.kind)).toEqual(["coin-pile", "wheat"]);
     expect(s.camera).toBe("focus");
-    const silent = normalizeStage({ ...base, actors: [{ cast: "c1", position: "left", action: "talk", expression: "neutral", speaking: false }] }, cast);
+    const silent = normalizeStage(
+      {
+        ...base,
+        actors: [{ cast: "c1", position: "left", action: "talk", expression: "neutral", speaking: false }],
+      },
+      cast,
+    );
     expect(silent.camera).toBe("zoom-in");
   });
 
   it("animals hold nothing", () => {
     const dog = [...cast, { ...cast[0]!, id: "d1", kind: "dog" as const }];
-    const s = normalizeStage({ ...base, actors: [{ cast: "d1", position: "left", action: "run", expression: "happy", holding: "bread", speaking: false }] }, dog);
+    const s = normalizeStage(
+      {
+        ...base,
+        actors: [
+          {
+            cast: "d1",
+            position: "left",
+            action: "run",
+            expression: "happy",
+            holding: "bread",
+            speaking: false,
+          },
+        ],
+      },
+      dog,
+    );
     expect(s.actors[0]!.holding).toBeUndefined();
   });
 
@@ -247,7 +342,10 @@ describe("storyboard normalisation", () => {
     sb.scenes[0]!.stage.actors = [];
     sb.scenes[4]!.stage.actors[0]!.cast = "c9";
     sb.scenes.pop();
-    const { storyboard, patched } = patchStoryboard(sb, PLAN, { host: "none", topic: "Why the Roman Empire really fell" });
+    const { storyboard, patched } = patchStoryboard(sb, PLAN, {
+      host: "none",
+      topic: "Why the Roman Empire really fell",
+    });
     expect(patched).toEqual(["s1", "s5", "s14"]);
     expect(StoryboardSchema.safeParse(storyboard).success).toBe(true);
     expect(validateStoryboard(storyboard, PLAN, { host: "none" })).toEqual([]);
@@ -271,7 +369,9 @@ describe("rule-based storyboard", () => {
         if (host === "owl") expect(sb.cast[0]!.kind).toBe("owl");
         // Overlay exactly where the kinetic visual is a number, chart, timeline, comparison or map.
         plan.scenes.forEach((s, i) => {
-          expect(sb.scenes[i]!.stage.overlay, s.id).toBe(["BigNumber", "BarChart", "Timeline", "Comparison", "MapPin"].includes(s.visual.component));
+          expect(sb.scenes[i]!.stage.overlay, s.id).toBe(
+            ["BigNumber", "BarChart", "Timeline", "Comparison", "MapPin"].includes(s.visual.component),
+          );
         });
       });
     }
@@ -287,7 +387,11 @@ describe("rule-based storyboard", () => {
 
   it("stages a short synthetic plan too", () => {
     const plan: ScenePlan = {
-      scenes: ["How do rockets reach orbit?", "They burn fuel at an incredible rate.", "Follow for more."].map((narration, i) => ({
+      scenes: [
+        "How do rockets reach orbit?",
+        "They burn fuel at an incredible rate.",
+        "Follow for more.",
+      ].map((narration, i) => ({
         id: `s${i + 1}`,
         narration,
         durationHint: 3,
@@ -297,7 +401,10 @@ describe("rule-based storyboard", () => {
         emphasisWords: [],
         transition: "cut",
         sfx: "none",
-        visual: i === 2 ? { component: "Outro", props: { cta: "Follow for more" } } : { component: "TitleCard", props: { title: narration.slice(0, 60) } },
+        visual:
+          i === 2
+            ? { component: "Outro", props: { cta: "Follow for more" } }
+            : { component: "TitleCard", props: { title: narration.slice(0, 60) } },
       })),
     };
     const sb = fallbackStoryboard(plan, { host: "none", topic: "How rockets reach orbit" });
@@ -317,19 +424,36 @@ describe("re-staging a scene", () => {
       const ids = new Set(sb.cast.map((m) => m.id));
       sb.scenes.forEach((s, i) => {
         for (const attempt of [1, 2, 3]) {
-          const v = normalizeStage(stageVariant(s.stage, sb.cast, attempt), sb.cast, plan.scenes[i]!.narration);
+          const v = normalizeStage(
+            stageVariant(s.stage, sb.cast, attempt),
+            sb.cast,
+            plan.scenes[i]!.narration,
+          );
           expect(StoryboardSchema.shape.scenes.element.shape.stage.safeParse(v).success).toBe(true);
-          expect(stageProblems(v, { castIds: ids, narration: plan.scenes[i]!.narration, label: s.id, first: i === 0 })).toEqual([]);
+          expect(
+            stageProblems(v, {
+              castIds: ids,
+              narration: plan.scenes[i]!.narration,
+              label: s.id,
+              first: i === 0,
+            }),
+          ).toEqual([]);
           expect(sameStaging(v, s.stage), `${s.id} #${attempt}`).toBe(false);
           expect(v.set).toBe(s.stage.set);
-          expect(normalizeStage(stageVariant(s.stage, sb.cast, attempt), sb.cast)).toEqual(normalizeStage(stageVariant(s.stage, sb.cast, attempt), sb.cast));
+          expect(normalizeStage(stageVariant(s.stage, sb.cast, attempt), sb.cast)).toEqual(
+            normalizeStage(stageVariant(s.stage, sb.cast, attempt), sb.cast),
+          );
         }
       });
     });
   }
 
   it("overrides swap in the new stage and keep the fallback list honest", () => {
-    const sb: StoryboardOutput = { ...normalizeStoryboard(GOOD, PLAN), fallback: ["s2", "s3"], source: "llm" };
+    const sb: StoryboardOutput = {
+      ...normalizeStoryboard(GOOD, PLAN),
+      fallback: ["s2", "s3"],
+      source: "llm",
+    };
     const stage = stageVariant(sb.scenes[1]!.stage, sb.cast, 1);
     const out = applyStageOverrides(sb, {
       s2: { stage, count: 1, history: [], source: "llm" },
@@ -344,16 +468,52 @@ describe("re-staging a scene", () => {
 /* ---------- Compose, render cache keys, QA, thumbnail ---------- */
 
 const SCENES = [
-  { narration: "Rome went broke.", seconds: 2, visual: { component: "TitleCard" as const, props: { title: "Rome went broke" } } },
-  { narration: "Coins lost their silver.", seconds: 2, visual: { component: "BigNumber" as const, props: { value: 5, suffix: "%", label: "silver" } } },
-  { narration: "Then it split.", seconds: 2, visual: { component: "TitleCard" as const, props: { title: "Then it split" } } },
+  {
+    narration: "Rome went broke.",
+    seconds: 2,
+    visual: { component: "TitleCard" as const, props: { title: "Rome went broke" } },
+  },
+  {
+    narration: "Coins lost their silver.",
+    seconds: 2,
+    visual: { component: "BigNumber" as const, props: { value: 5, suffix: "%", label: "silver" } },
+  },
+  {
+    narration: "Then it split.",
+    seconds: 2,
+    visual: { component: "TitleCard" as const, props: { title: "Then it split" } },
+  },
 ];
 const STAGES: Stage[] = [
-  { set: "market", time: "day", camera: "zoom-in", actors: [{ cast: "c1", position: "center", action: "point", expression: "smug", speaking: true }], props: [], overlay: false },
-  { set: "market", time: "day", camera: "static", actors: [{ cast: "c2", position: "left", action: "shocked", expression: "surprised", speaking: false }], props: [], overlay: true },
-  { set: "palace", time: "sunset", camera: "static", actors: [{ cast: "c1", position: "right", action: "sad", expression: "sad", speaking: false }], props: [], overlay: false },
+  {
+    set: "market",
+    time: "day",
+    camera: "zoom-in",
+    actors: [{ cast: "c1", position: "center", action: "point", expression: "smug", speaking: true }],
+    props: [],
+    overlay: false,
+  },
+  {
+    set: "market",
+    time: "day",
+    camera: "static",
+    actors: [{ cast: "c2", position: "left", action: "shocked", expression: "surprised", speaking: false }],
+    props: [],
+    overlay: true,
+  },
+  {
+    set: "palace",
+    time: "sunset",
+    camera: "static",
+    actors: [{ cast: "c1", position: "right", action: "sad", expression: "sad", speaking: false }],
+    props: [],
+    overlay: false,
+  },
 ];
-const MINI: Pick<Storyboard, "cast" | "scenes"> = { cast: GOOD.cast.slice(0, 2), scenes: STAGES.map((stage, i) => ({ id: `s${i + 1}`, stage })) };
+const MINI: Pick<Storyboard, "cast" | "scenes"> = {
+  cast: GOOD.cast.slice(0, 2),
+  scenes: STAGES.map((stage, i) => ({ id: `s${i + 1}`, stage })),
+};
 
 /** segmentHash exactly as it was before story styles (Phase 1 + host). */
 function legacySegmentHash(props: VideoProps, index: number, bundleHash: string): string {
@@ -370,7 +530,11 @@ function legacySegmentHash(props: VideoProps, index: number, bundleHash: string)
     ...(props.host
       ? {
           host: props.host,
-          voice: props.voiceLevels?.slice(Math.max(0, scene.startFrame - 1), scene.startFrame + scene.durationInFrames + 1) ?? null,
+          voice:
+            props.voiceLevels?.slice(
+              Math.max(0, scene.startFrame - 1),
+              scene.startFrame + scene.durationInFrames + 1,
+            ) ?? null,
           last: index === props.scenes.length - 1,
         }
       : {}),
@@ -387,43 +551,93 @@ describe("story styles in compose and the render cache", () => {
     expect(props.host).toBeNull();
     expect(props.scenes.map((s) => s.visual)).toEqual(plain.scenes.map((s) => s.visual));
     // Unknown ids leave a scene unstaged.
-    expect(withStoryboard(plain, { ...MINI, scenes: [{ id: "x", stage: STAGES[0]! }] }, "cartoon-story").scenes.every((s) => !s.stage)).toBe(true);
+    expect(
+      withStoryboard(
+        plain,
+        { ...MINI, scenes: [{ id: "x", stage: STAGES[0]! }] },
+        "cartoon-story",
+      ).scenes.every((s) => !s.stage),
+    ).toBe(true);
   });
 
   it("kinetic and host segments keep byte-identical cache keys", () => {
     const plain = buildVideoProps({ scenes: SCENES });
-    const owl = { ...buildVideoProps({ scenes: SCENES, host: true }), voiceLevels: Array.from({ length: 180 }, (_, i) => i % 100) };
+    const owl = {
+      ...buildVideoProps({ scenes: SCENES, host: true }),
+      voiceLevels: Array.from({ length: 180 }, (_, i) => i % 100),
+    };
     for (const props of [plain, owl]) {
       for (let i = 0; i < SCENES.length; i++) {
         expect(segmentHash(props, i, "b")).toBe(legacySegmentHash(props, i, "b"));
         // Story fields on a video whose scenes have no stage don't touch the key either.
-        expect(segmentHash({ ...props, cast: MINI.cast, storyLook: "pixel" }, i, "b")).toBe(segmentHash(props, i, "b"));
+        expect(segmentHash({ ...props, cast: MINI.cast, storyLook: "pixel" }, i, "b")).toBe(
+          segmentHash(props, i, "b"),
+        );
       }
     }
   });
 
   it("a stage, the cast, the look, the lip-sync levels and the previous place change the key", () => {
-    const base = withStoryboard({ ...buildVideoProps({ scenes: SCENES }), voiceLevels: new Array(180).fill(0) }, MINI, "cartoon-story");
+    const base = withStoryboard(
+      { ...buildVideoProps({ scenes: SCENES }), voiceLevels: new Array(180).fill(0) },
+      MINI,
+      "cartoon-story",
+    );
     const h = (p: VideoProps) => p.scenes.map((_, i) => segmentHash(p, i, "b"));
     const ref = h(base);
     expect(ref[0]).not.toBe(segmentHash(buildVideoProps({ scenes: SCENES }), 0, "b"));
 
-    const moved = withStoryboard(base, { ...MINI, scenes: MINI.scenes.map((s, i) => (i === 2 ? { ...s, stage: { ...s.stage, camera: "zoom-out" as const } } : s)) }, "cartoon-story");
+    const moved = withStoryboard(
+      base,
+      {
+        ...MINI,
+        scenes: MINI.scenes.map((s, i) =>
+          i === 2 ? { ...s, stage: { ...s.stage, camera: "zoom-out" as const } } : s,
+        ),
+      },
+      "cartoon-story",
+    );
     expect(h(moved)).toEqual([ref[0], ref[1], expect.not.stringMatching(ref[2]!)]);
 
-    const newSet = withStoryboard(base, { ...MINI, scenes: MINI.scenes.map((s, i) => (i === 1 ? { ...s, stage: { ...s.stage, set: "palace" as const } } : s)) }, "cartoon-story");
+    const newSet = withStoryboard(
+      base,
+      {
+        ...MINI,
+        scenes: MINI.scenes.map((s, i) =>
+          i === 1 ? { ...s, stage: { ...s.stage, set: "palace" as const } } : s,
+        ),
+      },
+      "cartoon-story",
+    );
     const hs = h(newSet);
     expect(hs[0]).toBe(ref[0]);
     expect(hs[1]).not.toBe(ref[1]);
     expect(hs[2]).not.toBe(ref[2]); // its previous set changed
 
-    const dusk = withStoryboard(base, { ...MINI, scenes: MINI.scenes.map((s, i) => (i === 0 ? { ...s, stage: { ...s.stage, time: "sunset" as const } } : s)) }, "cartoon-story");
+    const dusk = withStoryboard(
+      base,
+      {
+        ...MINI,
+        scenes: MINI.scenes.map((s, i) =>
+          i === 0 ? { ...s, stage: { ...s.stage, time: "sunset" as const } } : s,
+        ),
+      },
+      "cartoon-story",
+    );
     expect(h(dusk)).toEqual([expect.not.stringMatching(ref[0]!), expect.not.stringMatching(ref[1]!), ref[2]]);
 
-    expect(h({ ...base, cast: [{ ...base.cast![0]!, outfitColor: "gold" }, base.cast![1]!] }).every((x, i) => x !== ref[i])).toBe(true);
+    expect(
+      h({ ...base, cast: [{ ...base.cast![0]!, outfitColor: "gold" }, base.cast![1]!] }).every(
+        (x, i) => x !== ref[i],
+      ),
+    ).toBe(true);
     expect(h({ ...base, storyLook: "stick" }).every((x, i) => x !== ref[i])).toBe(true);
     const louder = { ...base, voiceLevels: base.voiceLevels!.map((v, f) => (f < 60 ? 50 : v)) };
-    expect(h(louder)).toEqual([expect.not.stringMatching(ref[0]!), expect.not.stringMatching(ref[1]!), ref[2]]);
+    expect(h(louder)).toEqual([
+      expect.not.stringMatching(ref[0]!),
+      expect.not.stringMatching(ref[1]!),
+      ref[2],
+    ]);
   });
 });
 
@@ -439,11 +653,24 @@ describe("storyboard QA check", () => {
 
   it("fails at 20% fallback or more, missing stages, unknown actors and shared positions", () => {
     expect(storyboardCheck(props, ["s2"]).passed).toBe(false); // 1/3
-    const big = withStoryboard(buildVideoProps({ scenes: [...SCENES, ...SCENES, ...SCENES] }), MINI, "cartoon-story");
-    expect(storyboardCheck({ ...big, scenes: big.scenes.map((s) => ({ ...s, stage: STAGES[0]! })) }, ["s1"]).passed).toBe(true); // 1/9
+    const big = withStoryboard(
+      buildVideoProps({ scenes: [...SCENES, ...SCENES, ...SCENES] }),
+      MINI,
+      "cartoon-story",
+    );
+    expect(
+      storyboardCheck({ ...big, scenes: big.scenes.map((s) => ({ ...s, stage: STAGES[0]! })) }, ["s1"])
+        .passed,
+    ).toBe(true); // 1/9
     const broken = structuredClone(props);
     delete broken.scenes[0]!.stage;
-    broken.scenes[1]!.stage!.actors.push({ cast: "c7", position: "left", action: "nod", expression: "neutral", speaking: false });
+    broken.scenes[1]!.stage!.actors.push({
+      cast: "c7",
+      position: "left",
+      action: "nod",
+      expression: "neutral",
+      speaking: false,
+    });
     const c = storyboardCheck(broken, []);
     expect(c.passed).toBe(false);
     expect(c.scenes).toEqual([0, 1]);
@@ -466,7 +693,9 @@ describe("story thumbnail", () => {
       const plan = planOf(set);
       const sb = normalizeStoryboard(storyboardOf(set, "default"), plan);
       const props = withStoryboard(
-        buildVideoProps({ scenes: plan.scenes.map((s) => ({ narration: s.narration, seconds: 2, visual: s.visual })) }),
+        buildVideoProps({
+          scenes: plan.scenes.map((s) => ({ narration: s.narration, seconds: 2, visual: s.visual })),
+        }),
         sb,
         "cartoon-story",
       );
@@ -482,10 +711,26 @@ describe("storyboard prompts", () => {
   it("inject every library value and render for every story look", () => {
     const sb = loadPrompt("storyboard");
     const system = renderPrompt(sb.system, libraryVars(14));
-    for (const word of ["ancient-city", "count-money", "space-helmet", "test-tubes", "lab-coat", "pan-right", "center-left", "BigNumber"]) {
+    for (const word of [
+      "ancient-city",
+      "count-money",
+      "space-helmet",
+      "test-tubes",
+      "lab-coat",
+      "pan-right",
+      "center-left",
+      "BigNumber",
+    ]) {
       expect(system).toContain(word);
     }
-    for (const style of ["cartoon-story", "stick-story", "pixel-story", "blocky-3d", "lowpoly-3d", "toon-3d"] as const) {
+    for (const style of [
+      "cartoon-story",
+      "stick-story",
+      "pixel-story",
+      "blocky-3d",
+      "lowpoly-3d",
+      "toon-3d",
+    ] as const) {
       const user = renderPrompt(sb.user, {
         ...lookVars(style),
         formatLabel: "short",

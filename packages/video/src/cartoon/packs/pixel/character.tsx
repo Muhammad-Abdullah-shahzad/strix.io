@@ -70,12 +70,52 @@ export const PixelCharacter: React.FC<CharacterProps> = (p) => {
       animated ? t % 24 : 0,
       p.theme.accent,
     ].join("|");
-    parts = CACHE.get(key) ?? CACHE.set(key, gridPaths(drawPerson({ member, view, pose, expression, mouth, blink, holding, t, accent: p.theme.accent })));
+    parts =
+      CACHE.get(key) ??
+      CACHE.set(
+        key,
+        gridPaths(
+          drawPerson({ member, view, pose, expression, mouth, blink, holding, t, accent: p.theme.accent }),
+        ),
+      );
   } else {
-    const key = [member.kind, member.outfitColor, member.hairColor, member.accessory, member.headwear, view, action, gait ?? "", gait ? gaitTick % 4 : t % 48, phase, p.expression, mouth, blink ? 1 : 0].join("|");
-    parts = CACHE.get(key) ?? CACHE.set(key, gridPaths(drawAnimal({ member, view, action, t: t + phase, gait, gaitTick, expression: effectiveExpression(action, p.expression), mouth, blink })));
+    const key = [
+      member.kind,
+      member.outfitColor,
+      member.hairColor,
+      member.accessory,
+      member.headwear,
+      view,
+      action,
+      gait ?? "",
+      gait ? gaitTick % 4 : t % 48,
+      phase,
+      p.expression,
+      mouth,
+      blink ? 1 : 0,
+    ].join("|");
+    parts =
+      CACHE.get(key) ??
+      CACHE.set(
+        key,
+        gridPaths(
+          drawAnimal({
+            member,
+            view,
+            action,
+            t: t + phase,
+            gait,
+            gaitTick,
+            expression: effectiveExpression(action, p.expression),
+            mouth,
+            blink,
+          }),
+        ),
+      );
   }
-  const sw = (SHADOW_W[member.kind] ?? 14) + (member.kind === "person" ? (BUILD_W[member.build] ?? 0) + (action === "sit" ? 4 : 0) : 0);
+  const sw =
+    (SHADOW_W[member.kind] ?? 14) +
+    (member.kind === "person" ? (BUILD_W[member.build] ?? 0) + (action === "sit" ? 4 : 0) : 0);
   return (
     <g transform={`scale(${flip * PX} ${PX})`} shapeRendering="crispEdges">
       <g opacity={0.3}>

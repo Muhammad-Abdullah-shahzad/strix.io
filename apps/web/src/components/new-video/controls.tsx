@@ -1,72 +1,10 @@
 "use client";
 
-/** Small controls of the New Video stage: sentence tokens, segmented choices, animated numbers, text lines. */
+/** Small controls of Make's settings: segmented choices, animated numbers, text lines. */
 import { useEffect, useId, useRef } from "react";
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
-import { SwapText } from "@/components/motion/swap-text";
-import { EASE, SPRING } from "./motion";
-
-/** An underlined word in the settings sentence; it opens its picker in place. */
-export function Token({
-  id,
-  open,
-  invalid,
-  shake = 0,
-  onToggle,
-  label,
-  controls,
-  describedBy,
-  children,
-}: {
-  id?: string;
-  open: boolean;
-  describedBy?: string;
-  invalid?: boolean;
-  /** Bumped to shake the token when its setting needs fixing. */
-  shake?: number;
-  onToggle: () => void;
-  /** What the token sets, for screen readers ("Style"). */
-  label: string;
-  controls: string;
-  children: string;
-}) {
-  return (
-    <motion.button
-      id={id}
-      type="button"
-      layout
-      transition={SPRING}
-      aria-expanded={open}
-      aria-controls={controls}
-      aria-label={`${label}: ${children}`}
-      aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
-      onClick={onToggle}
-      className="relative mx-[3px] inline-flex rounded-[10px] px-[7px] font-medium text-foreground outline-none transition-colors duration-200 hover:bg-sand focus-visible:ring-2 focus-visible:ring-orange"
-    >
-      <motion.span
-        key={shake}
-        className="inline-grid"
-        animate={shake ? { x: [0, -8, 7, -5, 3, 0] } : undefined}
-        transition={{ duration: 0.4 }}
-      >
-        <SwapText value={children} />
-      </motion.span>
-      <motion.span
-        aria-hidden
-        className="absolute inset-x-[7px] bottom-[5px] h-[2px] origin-left rounded-full"
-        initial={false}
-        animate={{
-          backgroundColor: invalid ? "#D42A1E" : open ? "#2350ff" : "rgba(237,114,7,.45)",
-          scaleX: open || invalid ? 1 : 0.86,
-          height: open || invalid ? 3 : 2,
-        }}
-        transition={{ duration: 0.25, ease: EASE }}
-      />
-    </motion.button>
-  );
-}
+import { SPRING } from "./motion";
 
 export interface SegmentOption<T extends string> {
   value: T;

@@ -1,0 +1,154 @@
+/* The FAQ (faq.tsx, faq-accordion.tsx): the title on the left, one column of numbered question cards on
+   the right, on the same 1280px column as "How it works" so the edges line up down the page. */
+.lp-faq-grid {
+  display: grid;
+  grid-template-columns: 35fr 60fr;
+  gap: 5%;
+  align-items: start;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.lp-faq-list {
+  display: grid;
+  gap: 10px;
+}
+.lp-faq-item {
+  border: 1px solid var(--lp-hair-soft);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 2.5%);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.lp-faq-item:hover {
+  border-color: var(--lp-hair);
+  background: rgb(255 255 255 / 4%);
+}
+.lp-faq-item[data-open] {
+  border-color: var(--lp-hair-hover);
+  background: var(--lp-wash);
+}
+.lp-faq-q {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(14px, 2.2svh, 20px) 18px clamp(14px, 2.2svh, 20px) 22px;
+  border-radius: 14px;
+  text-align: left;
+}
+.lp-faq-num {
+  font-family: var(--font-lp-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--lp-ink-40);
+  transition: color 0.3s;
+}
+.lp-faq-item[data-open] .lp-faq-num {
+  color: #8fb0ff;
+}
+.lp-faq-text {
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.35;
+  color: var(--lp-ink-72);
+  transition: color 0.25s;
+}
+.lp-faq-item:hover .lp-faq-text,
+.lp-faq-item[data-open] .lp-faq-text {
+  color: var(--lp-paper);
+}
+/* A round button with a thin plus; it turns 45deg into an × and fills when open. */
+.lp-faq-plus {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--lp-hair);
+  border-radius: 999px;
+  color: var(--lp-ink-55);
+  transition:
+    transform 0.4s var(--lp-ease),
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+.lp-faq-plus::before,
+.lp-faq-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.25px;
+  margin: -0.625px 0 0 -6px;
+  background: currentColor;
+}
+.lp-faq-plus::after {
+  transform: rotate(90deg);
+}
+.lp-faq-item:hover .lp-faq-plus {
+  border-color: var(--lp-hair-hover);
+  color: var(--lp-paper);
+}
+.lp-faq-item[data-open] .lp-faq-plus {
+  transform: rotate(45deg);
+  border-color: transparent;
+  background: var(--lp-paper);
+  color: #0a0a0a;
+}
+.lp-faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--lp-ease);
+}
+.lp-faq-item[data-open] .lp-faq-a {
+  grid-template-rows: 1fr;
+}
+.lp-faq-a > div {
+  overflow: hidden;
+}
+.lp-faq-a p {
+  max-width: 62ch;
+  /* Lines up under the question text, past the number. */
+  padding: 0 64px clamp(16px, 2.4svh, 22px) 70px;
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  line-height: 1.6;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--lp-ease);
+}
+.lp-faq-item[data-open] .lp-faq-a p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
+}
+
+@media (max-width: 1023px) {
+  .lp-faq-grid {
+    grid-template-columns: 1fr;
+    gap: clamp(24px, 4svh, 40px);
+  }
+}
+@media (max-width: 767px) {
+  .lp-faq-q {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding-left: 16px;
+    padding-right: 14px;
+  }
+  .lp-faq-a p {
+    padding: 0 16px 16px 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-faq-a,
+  .lp-faq-a p,
+  .lp-faq-plus {
+    transition: none;
+  }
+}

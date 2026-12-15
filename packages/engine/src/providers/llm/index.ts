@@ -10,7 +10,13 @@ import type { HarnessId } from "@strix/shared";
 import type { LLMProvider } from "./types";
 
 export * from "./types";
-export { ClaudeCodeCLIProvider, CodexCLIProvider, GeminiCLIProvider, AnthropicAPIProvider, FixtureLLMProvider };
+export {
+  ClaudeCodeCLIProvider,
+  CodexCLIProvider,
+  GeminiCLIProvider,
+  AnthropicAPIProvider,
+  FixtureLLMProvider,
+};
 export { detectHarnesses } from "./harnesses";
 
 /**
@@ -25,8 +31,12 @@ export function fixtureSetFor(cfg: EngineConfig, topic?: string, scriptMode?: st
     for (const entry of fs.readdirSync(cfg.fixturesDir, { withFileTypes: true })) {
       const manifest = path.join(cfg.fixturesDir, entry.name, "fixture.json");
       if (!entry.isDirectory() || !fs.existsSync(manifest)) continue;
-      const declared = JSON.parse(fs.readFileSync(manifest, "utf8")) as { topic?: string; scriptMode?: string };
-      if (mode ? declared.scriptMode === mode : declared.topic?.trim().toLowerCase() === want) return entry.name;
+      const declared = JSON.parse(fs.readFileSync(manifest, "utf8")) as {
+        topic?: string;
+        scriptMode?: string;
+      };
+      if (mode ? declared.scriptMode === mode : declared.topic?.trim().toLowerCase() === want)
+        return entry.name;
     }
   }
   return cfg.env.LLM_FIXTURE_SET;
@@ -47,19 +57,33 @@ export function harnessFromEnv(cfg: EngineConfig): HarnessId {
   return cfg.env.LLM_PROVIDER === "anthropic" ? "anthropic-api" : cfg.env.LLM_PROVIDER;
 }
 
-export function createLLMProvider(cfg: EngineConfig, input?: { topic?: string; scriptMode?: string }, override?: ProviderOverride): LLMProvider {
+export function createLLMProvider(
+  cfg: EngineConfig,
+  input?: { topic?: string; scriptMode?: string },
+  override?: ProviderOverride,
+): LLMProvider {
   const { env } = cfg;
   const harness = override?.harness ?? harnessFromEnv(cfg);
   const model = override?.model || env.LLM_MODEL;
   switch (harness) {
     case "claude-code":
-      return new ClaudeCodeCLIProvider({ cliPath: env.CLAUDE_CLI_PATH, model, effort: process.env.LLM_EFFORT || undefined });
+      return new ClaudeCodeCLIProvider({
+        cliPath: env.CLAUDE_CLI_PATH,
+        model,
+        effort: process.env.LLM_EFFORT || undefined,
+      });
     case "anthropic-api":
       return new AnthropicAPIProvider({ apiKey: env.ANTHROPIC_API_KEY, model });
     case "fixture":
-      return new FixtureLLMProvider(path.join(cfg.fixturesDir, fixtureSetFor(cfg, input?.topic, input?.scriptMode)));
+      return new FixtureLLMProvider(
+        path.join(cfg.fixturesDir, fixtureSetFor(cfg, input?.topic, input?.scriptMode)),
+      );
     case "codex":
-      return new CodexCLIProvider({ cliPath: env.CODEX_CLI_PATH, model, effort: process.env.LLM_EFFORT || undefined });
+      return new CodexCLIProvider({
+        cliPath: env.CODEX_CLI_PATH,
+        model,
+        effort: process.env.LLM_EFFORT || undefined,
+      });
     case "gemini":
       return new GeminiCLIProvider({ cliPath: env.GEMINI_CLI_PATH, model });
   }

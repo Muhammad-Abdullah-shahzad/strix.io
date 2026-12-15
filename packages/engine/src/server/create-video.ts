@@ -7,7 +7,16 @@
  * run is prepared, its job queued and `video_generated` recorded.
  */
 import { ensureUserProject, recordEvent, usageSummary, type DB } from "@strix/db";
-import { InputValidationError, PLANS, parseVideoInput, planAllowsStyle, type Format, type JobKind, type JobState, type Style } from "@strix/shared";
+import {
+  InputValidationError,
+  PLANS,
+  parseVideoInput,
+  planAllowsStyle,
+  type Format,
+  type JobKind,
+  type JobState,
+  type Style,
+} from "@strix/shared";
 import type { EngineConfig } from "../config";
 import { inputProblems, prepareRun } from "../orchestrator";
 import { inputError, paywallError } from "./http";
@@ -85,10 +94,16 @@ export function styleOfInput(cfg: EngineConfig, input: unknown, prefix = ""): St
  * popup names them: the video count, the style, then the watermark. Returns whether to burn the
  * watermark in: always on Free (asking for none is a 402), off on Premium unless asked for.
  */
-export async function checkNewVideo(db: DB, userId: string, style: Style, askedWatermark: boolean | null): Promise<boolean> {
+export async function checkNewVideo(
+  db: DB,
+  userId: string,
+  style: Style,
+  askedWatermark: boolean | null,
+): Promise<boolean> {
   const usage = await usageSummary(db, userId);
   const limits = PLANS[usage.plan].limits;
-  if (limits.videos !== null && usage.videosUsed >= limits.videos) throw paywallError("video-limit", usage.plan, { resetsAt: usage.periodEnd });
+  if (limits.videos !== null && usage.videosUsed >= limits.videos)
+    throw paywallError("video-limit", usage.plan, { resetsAt: usage.periodEnd });
   if (!planAllowsStyle(usage.plan, style)) throw paywallError("locked-style", usage.plan, { style });
   if (limits.watermark && askedWatermark === false) throw paywallError("watermark", usage.plan);
   return limits.watermark || askedWatermark === true;
@@ -98,12 +113,18 @@ export async function checkNewVideo(db: DB, userId: string, style: Style, askedW
  * Make a new video for `userId` from a raw VideoInput. The Settings voice is used when the input names
  * none. Throws HttpError 400 (bad input) or PaywallHttpError 402 (video-limit, locked-style, watermark).
  */
-export async function createVideoForUser(deps: CreateVideoDeps, userId: string, input: unknown, opts: CreateVideoOptions = {}): Promise<CreatedVideo> {
+export async function createVideoForUser(
+  deps: CreateVideoDeps,
+  userId: string,
+  input: unknown,
+  opts: CreateVideoOptions = {},
+): Promise<CreatedVideo> {
   const { cfg, db, queue, settings } = deps;
   const prefix = opts.issuePrefix ?? "";
   let raw = input;
   // The Settings voice when the input names none.
-  if (raw && typeof raw === "object" && !Array.isArray(raw) && !("voice" in raw)) raw = { ...raw, voice: settings.get().defaultVoice };
+  if (raw && typeof raw === "object" && !Array.isArray(raw) && !("voice" in raw))
+    raw = { ...raw, voice: settings.get().defaultVoice };
   const style = styleOfInput(cfg, raw, prefix);
   return withUserLock(userId, async () => {
     const watermark = await checkNewVideo(db, userId, style, opts.watermark ?? null);
@@ -118,8 +139,17 @@ export async function createVideoForUser(deps: CreateVideoDeps, userId: string, 
       throw e;
     }
     await opts.onCreated?.(runId);
-    const job = await queue.enqueue(runId, opts.kind ?? "generate", { ...(opts.params ?? {}), ...llmParamsOf(settings) });
-    await recordEvent(db, userId, "video_generated", { videoId: runId, style, format, watermark, ...(opts.event ?? {}) });
+    const job = await queue.enqueue(runId, opts.kind ?? "generate", {
+      ...(opts.params ?? {}),
+      ...llmParamsOf(settings),
+    });
+    await recordEvent(db, userId, "video_generated", {
+      videoId: runId,
+      style,
+      format,
+      watermark,
+      ...(opts.event ?? {}),
+    });
     return { id: runId, job, style, format, watermark };
   });
 }

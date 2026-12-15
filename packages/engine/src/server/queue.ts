@@ -5,7 +5,16 @@
  */
 import { EventEmitter } from "node:events";
 import { and, eq, jobs, jobSteps, sql, type DB } from "@strix/db";
-import { overallProgress, type HarnessId, type JobKind, type JobState, type ProgressEvent, type StepState, type Style, type VoiceConfig } from "@strix/shared";
+import {
+  overallProgress,
+  type HarnessId,
+  type JobKind,
+  type JobState,
+  type ProgressEvent,
+  type StepState,
+  type Style,
+  type VoiceConfig,
+} from "@strix/shared";
 import { ProgressBus } from "../util/log";
 import {
   STEP_IDS,
@@ -99,7 +108,8 @@ const isFinished = (s: JobState["status"]) => s === "succeeded" || s === "failed
  */
 export function jobError(err: unknown, jobId: string): string {
   const e = err instanceof Error ? err : new Error(String(err));
-  const sqlish = (x: unknown) => x instanceof Error && (x.name === "LibsqlError" || /^Failed query:|SQLITE_/.test(x.message));
+  const sqlish = (x: unknown) =>
+    x instanceof Error && (x.name === "LibsqlError" || /^Failed query:|SQLITE_/.test(x.message));
   if (sqlish(e) || sqlish(e.cause)) {
     console.error(`Job ${jobId} failed on a database error:`, e);
     return "The engine couldn't save this job's progress (a database error). Retry it; the details are in the engine server's log.";
@@ -121,7 +131,9 @@ function sceneIndexOf(rec: JobRecord): number | null {
 
 /** From a video's jobs in creation order: the running one, else the first queued, else the last. */
 function pickCurrent(list: readonly JobRecord[]): JobRecord | null {
-  return list.find((j) => j.status === "running") ?? list.find((j) => j.status === "queued") ?? list.at(-1) ?? null;
+  return (
+    list.find((j) => j.status === "running") ?? list.find((j) => j.status === "queued") ?? list.at(-1) ?? null
+  );
 }
 
 export class JobQueue extends EventEmitter<QueueEvents> {
@@ -145,7 +157,11 @@ export class JobQueue extends EventEmitter<QueueEvents> {
 
   /** Re-queue jobs a previous server left running, then start working. Returns how many were re-queued. */
   async start(): Promise<number> {
-    const stale = await this.db.update(jobs).set({ status: "queued", startedAt: null }).where(eq(jobs.status, "running")).returning({ id: jobs.id });
+    const stale = await this.db
+      .update(jobs)
+      .set({ status: "queued", startedAt: null })
+      .where(eq(jobs.status, "running"))
+      .returning({ id: jobs.id });
     this.pump();
     return stale.length;
   }
@@ -153,7 +169,9 @@ export class JobQueue extends EventEmitter<QueueEvents> {
   /** Queue a job for a video. Job ids follow the engine's `<videoId>#<n>`. */
   async enqueue(videoId: string, kind: JobKind, params: JobParams): Promise<JobState> {
     const id = await this.serial(async () => {
-      const existing = new Set((await this.db.select({ id: jobs.id }).from(jobs).where(eq(jobs.videoId, videoId))).map((r) => r.id));
+      const existing = new Set(
+        (await this.db.select({ id: jobs.id }).from(jobs).where(eq(jobs.videoId, videoId))).map((r) => r.id),
+      );
       let n = existing.size + 1;
       while (existing.has(`${videoId}#${n}`)) n++;
       const jobId = `${videoId}#${n}`;
@@ -208,7 +226,11 @@ export class JobQueue extends EventEmitter<QueueEvents> {
 
   /** Queued job ids, in the order they will run. */
   async queuedIds(): Promise<string[]> {
-    const rows = await this.db.select({ id: jobs.id }).from(jobs).where(eq(jobs.status, "queued")).orderBy(jobs.createdAt, sql`rowid`);
+    const rows = await this.db
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(eq(jobs.status, "queued"))
+      .orderBy(jobs.createdAt, sql`rowid`);
     return rows.map((r) => r.id);
   }
 
@@ -221,13 +243,20 @@ export class JobQueue extends EventEmitter<QueueEvents> {
   /** The job a video's summary shows: its running job, else its next queued one, else its latest. */
   async currentRecord(videoId: string): Promise<JobRecord | null> {
     if (this.live?.record.videoId === videoId) return this.live.record;
-    const rows = await this.db.select().from(jobs).where(eq(jobs.videoId, videoId)).orderBy(jobs.createdAt, sql`rowid`);
+    const rows = await this.db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.videoId, videoId))
+      .orderBy(jobs.createdAt, sql`rowid`);
     return pickCurrent(rows.map(toRecord));
   }
 
   /** currentRecord for every video, in one query. */
   async currentRecords(): Promise<Map<string, JobRecord>> {
-    const rows = await this.db.select().from(jobs).orderBy(jobs.createdAt, sql`rowid`);
+    const rows = await this.db
+      .select()
+      .from(jobs)
+      .orderBy(jobs.createdAt, sql`rowid`);
     const byVideo = new Map<string, JobRecord[]>();
     for (const r of rows) {
       const list = byVideo.get(r.videoId) ?? [];
@@ -312,10 +341,16 @@ export class JobQueue extends EventEmitter<QueueEvents> {
     return next;
   }
 
+  /**
+   * Work through the queue, one job at a time. A database error while claiming or finishing a job is
+   * logged and the loop tries again after a short pause, instead of rejecting a promise nobody awaits
+   * (which would stop the whole engine).
+   */
   private pump(): void {
     this.wake = true;
     if (this.loop || this.stopping) return;
     this.loop = (async () => {
+      let failed = false;
       try {
         while (!this.stopping) {
           this.wake = false;
@@ -323,15 +358,26 @@ export class JobQueue extends EventEmitter<QueueEvents> {
           if (next) await this.run(next);
           else if (!this.wake) break;
         }
+      } catch (e) {
+        failed = true;
+        console.error("Job queue hit an error; trying again in 2 s:", e);
       } finally {
         this.loop = null;
       }
+      if (failed && !this.stopping) setTimeout(() => this.pump(), 2000).unref();
     })();
   }
 
   private async claimNext(): Promise<JobRecord | null> {
     for (;;) {
-      const row = (await this.db.select().from(jobs).where(eq(jobs.status, "queued")).orderBy(jobs.createdAt, sql`rowid`).limit(1))[0];
+      const row = (
+        await this.db
+          .select()
+          .from(jobs)
+          .where(eq(jobs.status, "queued"))
+          .orderBy(jobs.createdAt, sql`rowid`)
+          .limit(1)
+      )[0];
       if (!row) return null;
       const startedAt = new Date().toISOString();
       const claimed = await this.db
@@ -339,13 +385,22 @@ export class JobQueue extends EventEmitter<QueueEvents> {
         .set({ status: "running", startedAt, error: null, finishedAt: null })
         .where(and(eq(jobs.id, row.id), eq(jobs.status, "queued")))
         .returning({ id: jobs.id });
-      if (claimed.length) return { ...toRecord(row), status: "running", startedAt, error: null, finishedAt: null };
+      if (claimed.length)
+        return { ...toRecord(row), status: "running", startedAt, error: null, finishedAt: null };
     }
   }
 
   private async run(job: JobRecord): Promise<void> {
     const style = await this.styleOf(job.videoId).catch((): Style => "kinetic-explainer");
-    const live: LiveJob = { record: job, steps: initialSteps(style), order: [], progress: 0, abort: new AbortController(), reason: null, log: [] };
+    const live: LiveJob = {
+      record: job,
+      steps: initialSteps(style),
+      order: [],
+      progress: 0,
+      abort: new AbortController(),
+      reason: null,
+      log: [],
+    };
     this.live = live;
     const bus = new ProgressBus();
     bus.onEvent((e) => this.onEngineEvent(live, e));
@@ -413,7 +468,12 @@ export class JobQueue extends EventEmitter<QueueEvents> {
       this.emit("job", live.record.videoId, state);
       // Persist where the job is (best effort, in order).
       this.writes = this.writes
-        .then(() => this.db.update(jobs).set({ currentStep: state.currentStep, progress: state.progress / 100 }).where(eq(jobs.id, live.record.id)))
+        .then(() =>
+          this.db
+            .update(jobs)
+            .set({ currentStep: state.currentStep, progress: state.progress / 100 })
+            .where(eq(jobs.id, live.record.id)),
+        )
         .catch(() => undefined);
     }
   }

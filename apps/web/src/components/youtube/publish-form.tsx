@@ -7,14 +7,27 @@
  */
 import { useId } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { YOUTUBE_CATEGORIES, type Format, type Meta, type YouTubeConnection, type YouTubeStatus } from "@strix/shared";
+import {
+  YOUTUBE_CATEGORIES,
+  type Format,
+  type Meta,
+  type YouTubeConnection,
+  type YouTubeStatus,
+} from "@strix/shared";
 import { cn } from "@/lib/utils";
 import { atConnectionLimit, connectYouTube, localWhen } from "@/lib/youtube";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUpgrade } from "@/components/upgrade/upgrade-provider";
 import { EASE, InlineMessage } from "@/components/editor/feedback";
 import { ChannelPicture } from "./channel-picture";
-import { SCHEDULE_LEAD_MS, tagList, toLocalInput, type PublishDraft, type Problems, type Visibility } from "./publish-draft";
+import {
+  SCHEDULE_LEAD_MS,
+  tagList,
+  toLocalInput,
+  type PublishDraft,
+  type Problems,
+  type Visibility,
+} from "./publish-draft";
 
 const SPRING = { type: "spring", stiffness: 520, damping: 42 } as const;
 
@@ -27,7 +40,11 @@ const VISIBILITY: Array<{ id: Visibility; label: string; line: string }> = [
   { id: "private", label: "Private", line: "Only you can watch it." },
   { id: "unlisted", label: "Unlisted", line: "Anyone with the link can watch it." },
   { id: "public", label: "Public", line: "Everyone can find and watch it." },
-  { id: "schedule", label: "Schedule", line: "It uploads now as private and goes public at the time you pick." },
+  {
+    id: "schedule",
+    label: "Schedule",
+    line: "It uploads now as private and goes public at the time you pick.",
+  },
 ];
 
 export function PublishForm({
@@ -79,7 +96,10 @@ export function PublishForm({
         problem={problems.connection ?? null}
         onConnectAnother={() =>
           atConnectionLimit(status)
-            ? upgrade.open("youtube-channel", { from: "publish", onUpgraded: () => connectYouTube(returnPath) })
+            ? upgrade.open("youtube-channel", {
+                from: "publish",
+                onUpgraded: () => connectYouTube(returnPath),
+              })
             : connectYouTube(returnPath)
         }
         onReconnect={() => connectYouTube(returnPath)}
@@ -92,7 +112,13 @@ export function PublishForm({
         </p>
       )}
 
-      <Field label="Title" htmlFor={ids.title} count={`${d.title.trim().length}/100`} over={d.title.trim().length > 100} problem={problems.title}>
+      <Field
+        label="Title"
+        htmlFor={ids.title}
+        count={`${d.title.trim().length}/100`}
+        over={d.title.trim().length > 100}
+        problem={problems.title}
+      >
         <input
           id={ids.title}
           value={d.title}
@@ -122,7 +148,11 @@ export function PublishForm({
       <Field
         label="Description"
         htmlFor={ids.desc}
-        count={new TextEncoder().encode(d.description).length > 4500 ? `${new TextEncoder().encode(d.description).length}/5000` : undefined}
+        count={
+          new TextEncoder().encode(d.description).length > 4500
+            ? `${new TextEncoder().encode(d.description).length}/5000`
+            : undefined
+        }
         over={new TextEncoder().encode(d.description).length > 5000}
         problem={problems.description}
       >
@@ -136,7 +166,14 @@ export function PublishForm({
         />
       </Field>
 
-      <Field label="Tags" htmlFor={ids.tags} hint="Separated by commas" count={`${tagChars}/500`} over={tagChars > 500} problem={problems.tags}>
+      <Field
+        label="Tags"
+        htmlFor={ids.tags}
+        hint="Separated by commas"
+        count={`${tagChars}/500`}
+        over={tagChars > 500}
+        problem={problems.tags}
+      >
         <textarea
           id={ids.tags}
           value={d.tags}
@@ -176,7 +213,11 @@ export function PublishForm({
           label={`${ids.when}-vis`}
           name="visibility"
           value={d.visibility}
-          options={VISIBILITY.map((v) => ({ id: v.id, label: v.label, muted: v.id === "schedule" && !status.canSchedule }))}
+          options={VISIBILITY.map((v) => ({
+            id: v.id,
+            label: v.label,
+            muted: v.id === "schedule" && !status.canSchedule,
+          }))}
           onChange={chooseVisibility}
         />
         <Swap text={VISIBILITY.find((v) => v.id === d.visibility)?.line ?? ""} />
@@ -230,7 +271,9 @@ export function PublishForm({
           onChange={(v) => set("madeForKids", v === "yes")}
           invalid={!!problems.madeForKids}
         />
-        <p className="text-[13px] text-pretty text-muted-foreground">YouTube asks this of every video. Choose Yes only if it&apos;s made for children.</p>
+        <p className="text-[13px] text-pretty text-muted-foreground">
+          YouTube asks this of every video. Choose Yes only if it&apos;s made for children.
+        </p>
         <InlineMessage message={problems.madeForKids ?? null} className="-mt-1" />
       </div>
 
@@ -306,10 +349,34 @@ function ChannelPicker({
                 onClick={() => onPick(c.id)}
                 className="relative flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange"
               >
-                {on && <motion.span layoutId="yt-channel-pick" aria-hidden className="absolute inset-0 rounded-[14px] bg-orange-soft/50 ring-1 ring-orange/45" transition={SPRING} />}
-                <ChannelPicture title={c.title} src={c.thumbnailUrl} size={30} dim={c.status !== "active"} className="relative" />
-                <span className={cn("relative min-w-0 flex-1 truncate text-[15px] transition-colors", on ? "text-foreground" : "text-muted-foreground")}>{c.title}</span>
-                {c.status !== "active" && <span className="relative text-[12px] text-warning">{c.status === "expired" ? "Expired" : "Revoked"}</span>}
+                {on && (
+                  <motion.span
+                    layoutId="yt-channel-pick"
+                    aria-hidden
+                    className="absolute inset-0 rounded-[14px] bg-orange-soft/50 ring-1 ring-orange/45"
+                    transition={SPRING}
+                  />
+                )}
+                <ChannelPicture
+                  title={c.title}
+                  src={c.thumbnailUrl}
+                  size={30}
+                  dim={c.status !== "active"}
+                  className="relative"
+                />
+                <span
+                  className={cn(
+                    "relative min-w-0 flex-1 truncate text-[15px] transition-colors",
+                    on ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {c.title}
+                </span>
+                {c.status !== "active" && (
+                  <span className="relative text-[12px] text-warning">
+                    {c.status === "expired" ? "Expired" : "Revoked"}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -336,7 +403,11 @@ function ChannelPicker({
                 {broken ? "This connection stopped working." : problem}
               </p>
               {broken && (
-                <button type="button" onClick={onReconnect} className="h-9 rounded-[11px] bg-card px-4 text-[14px] font-medium text-foreground ring-1 ring-orange/45 outline-none transition-shadow hover:ring-orange focus-visible:ring-2 focus-visible:ring-orange">
+                <button
+                  type="button"
+                  onClick={onReconnect}
+                  className="h-9 rounded-[11px] bg-card px-4 text-[14px] font-medium text-foreground ring-1 ring-orange/45 outline-none transition-shadow hover:ring-orange focus-visible:ring-2 focus-visible:ring-orange"
+                >
                   Reconnect
                 </button>
               )}
@@ -374,7 +445,16 @@ function Field({
           {label}
           {hint && <span className="text-muted-foreground/60">, {hint.toLowerCase()}</span>}
         </label>
-        {count && <span className={cn("text-[12px] tabular-nums transition-colors", over ? "text-destructive" : "text-muted-foreground/70")}>{count}</span>}
+        {count && (
+          <span
+            className={cn(
+              "text-[12px] tabular-nums transition-colors",
+              over ? "text-destructive" : "text-muted-foreground/70",
+            )}
+          >
+            {count}
+          </span>
+        )}
       </div>
       {children}
       <InlineMessage message={problem ?? null} className="-mt-1" />
@@ -404,7 +484,10 @@ function Segmented<T extends string>({
       aria-labelledby={label}
       aria-invalid={invalid || undefined}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-      className={cn("grid gap-1 rounded-[14px] bg-sand/60 p-1 ring-1 transition-[box-shadow]", invalid ? "ring-destructive/55" : "ring-transparent")}
+      className={cn(
+        "grid gap-1 rounded-[14px] bg-sand/60 p-1 ring-1 transition-[box-shadow]",
+        invalid ? "ring-destructive/55" : "ring-transparent",
+      )}
     >
       {options.map((o, i) => {
         const on = value === o.id;
@@ -417,20 +500,39 @@ function Segmented<T extends string>({
             tabIndex={on || (value === null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.id)}
             onKeyDown={(e) => {
-              const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+              const dir =
+                e.key === "ArrowRight" || e.key === "ArrowDown"
+                  ? 1
+                  : e.key === "ArrowLeft" || e.key === "ArrowUp"
+                    ? -1
+                    : 0;
               if (!dir) return;
               e.preventDefault();
               const next = options[(i + dir + options.length) % options.length];
               if (next && !next.muted) onChange(next.id);
-              (e.currentTarget.parentElement?.children[(i + dir + options.length) % options.length] as HTMLElement | undefined)?.focus();
+              (
+                e.currentTarget.parentElement?.children[(i + dir + options.length) % options.length] as
+                  HTMLElement | undefined
+              )?.focus();
             }}
             className="relative flex h-9 min-w-0 items-center justify-center rounded-[10px] px-1.5 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange"
           >
-            {on && <motion.span layoutId={`seg-${name}`} aria-hidden className="absolute inset-0 rounded-[10px] bg-card shadow-card ring-1 ring-orange/40" transition={SPRING} />}
+            {on && (
+              <motion.span
+                layoutId={`seg-${name}`}
+                aria-hidden
+                className="absolute inset-0 rounded-[10px] bg-card shadow-card ring-1 ring-orange/40"
+                transition={SPRING}
+              />
+            )}
             <span
               className={cn(
                 "relative truncate transition-colors duration-200",
-                on ? "text-foreground" : o.muted ? "text-muted-foreground/60 hover:text-muted-foreground" : "text-muted-foreground hover:text-foreground",
+                on
+                  ? "text-foreground"
+                  : o.muted
+                    ? "text-muted-foreground/60 hover:text-muted-foreground"
+                    : "text-muted-foreground hover:text-foreground",
               )}
             >
               {o.label}
@@ -477,7 +579,11 @@ function Toggle({
           on ? "justify-end bg-orange ring-orange" : "justify-start bg-ink/15 ring-transparent",
         )}
       >
-        <motion.span layout transition={SPRING} className="block size-5 rounded-full bg-card shadow-[0_1px_2px_rgb(11_20_48/0.3)]" />
+        <motion.span
+          layout
+          transition={SPRING}
+          className="block size-5 rounded-full bg-card shadow-[0_1px_2px_rgb(11_20_48/0.3)]"
+        />
       </button>
     </div>
   );

@@ -38,13 +38,104 @@ type Spec = {
 };
 
 export const EXPR: Record<Expression, Spec> = {
-  neutral: { browY: 0, browTilt: 0, browAsym: 0, eyeOpen: 1, smile: 0, eyeScale: 1, pupil: 1, mouth: "smile", curve: 0.3, width: 0.75, open: 0, blush: 0 },
-  happy: { browY: 0.2, browTilt: 6, browAsym: 0, eyeOpen: 1, smile: 0.34, eyeScale: 1, pupil: 1, mouth: "grin", curve: 1, width: 1.05, open: 0.32, blush: 0.6 },
-  sad: { browY: 0.1, browTilt: 24, browAsym: 0, eyeOpen: 0.78, smile: 0, eyeScale: 1, pupil: 1, mouth: "frown", curve: -0.9, width: 0.75, open: 0, blush: 0 },
-  angry: { browY: -0.3, browTilt: -26, browAsym: 0, eyeOpen: 0.82, smile: 0.08, eyeScale: 1, pupil: 0.85, mouth: "flat", curve: -0.45, width: 0.9, open: 0, blush: 0 },
-  surprised: { browY: 0.6, browTilt: 6, browAsym: 0, eyeOpen: 1, smile: 0, eyeScale: 1.2, pupil: 0.72, mouth: "o", curve: 0, width: 0.6, open: 0.4, blush: 0 },
-  worried: { browY: 0.28, browTilt: 22, browAsym: 0, eyeOpen: 0.95, smile: 0, eyeScale: 1.04, pupil: 0.9, mouth: "wavy", curve: -0.4, width: 0.7, open: 0, blush: 0 },
-  smug: { browY: 0.05, browTilt: -8, browAsym: 0.4, eyeOpen: 0.56, smile: 0.12, eyeScale: 1, pupil: 1, mouth: "smirk", curve: 0.8, width: 0.9, open: 0, blush: 0.25 },
+  neutral: {
+    browY: 0,
+    browTilt: 0,
+    browAsym: 0,
+    eyeOpen: 1,
+    smile: 0,
+    eyeScale: 1,
+    pupil: 1,
+    mouth: "smile",
+    curve: 0.3,
+    width: 0.75,
+    open: 0,
+    blush: 0,
+  },
+  happy: {
+    browY: 0.2,
+    browTilt: 6,
+    browAsym: 0,
+    eyeOpen: 1,
+    smile: 0.34,
+    eyeScale: 1,
+    pupil: 1,
+    mouth: "grin",
+    curve: 1,
+    width: 1.05,
+    open: 0.32,
+    blush: 0.6,
+  },
+  sad: {
+    browY: 0.1,
+    browTilt: 24,
+    browAsym: 0,
+    eyeOpen: 0.78,
+    smile: 0,
+    eyeScale: 1,
+    pupil: 1,
+    mouth: "frown",
+    curve: -0.9,
+    width: 0.75,
+    open: 0,
+    blush: 0,
+  },
+  angry: {
+    browY: -0.3,
+    browTilt: -26,
+    browAsym: 0,
+    eyeOpen: 0.82,
+    smile: 0.08,
+    eyeScale: 1,
+    pupil: 0.85,
+    mouth: "flat",
+    curve: -0.45,
+    width: 0.9,
+    open: 0,
+    blush: 0,
+  },
+  surprised: {
+    browY: 0.6,
+    browTilt: 6,
+    browAsym: 0,
+    eyeOpen: 1,
+    smile: 0,
+    eyeScale: 1.2,
+    pupil: 0.72,
+    mouth: "o",
+    curve: 0,
+    width: 0.6,
+    open: 0.4,
+    blush: 0,
+  },
+  worried: {
+    browY: 0.28,
+    browTilt: 22,
+    browAsym: 0,
+    eyeOpen: 0.95,
+    smile: 0,
+    eyeScale: 1.04,
+    pupil: 0.9,
+    mouth: "wavy",
+    curve: -0.4,
+    width: 0.7,
+    open: 0,
+    blush: 0,
+  },
+  smug: {
+    browY: 0.05,
+    browTilt: -8,
+    browAsym: 0.4,
+    eyeOpen: 0.56,
+    smile: 0.12,
+    eyeScale: 1,
+    pupil: 1,
+    mouth: "smirk",
+    curve: 0.8,
+    width: 0.9,
+    open: 0,
+    blush: 0.25,
+  },
 };
 
 /** Design-space layout for the round looks (units: 256 = the patch height; x squeezed by `sx` so circles stay round). */
@@ -67,9 +158,51 @@ type Layout = {
 
 const LAYOUT: Record<Look3D, Layout> = {
   // Blocky numbers are only used for anchors (glasses, beard); its face is drawn by paintBlocky in 512 space.
-  blocky: { sx: 1, eyeX: 44, eyeY: 119, rx: 20, ry: 26, browGap: 15, browLen: 40, browW: 11, mouthY: 172, mouthW: 82, line: 9, sclera: true, split: 153.6 },
-  lowpoly: { sx: 1.13, eyeX: 37, eyeY: 96, rx: 13, ry: 17, browGap: 13, browLen: 34, browW: 9, mouthY: 178, mouthW: 56, line: 7, sclera: false, split: 128 },
-  toon: { sx: 0.76, eyeX: 54, eyeY: 120, rx: 25, ry: 31, browGap: 14, browLen: 36, browW: 10, mouthY: 196, mouthW: 64, line: 6, sclera: true, split: 168 },
+  blocky: {
+    sx: 1,
+    eyeX: 44,
+    eyeY: 119,
+    rx: 20,
+    ry: 26,
+    browGap: 15,
+    browLen: 40,
+    browW: 11,
+    mouthY: 172,
+    mouthW: 82,
+    line: 9,
+    sclera: true,
+    split: 153.6,
+  },
+  lowpoly: {
+    sx: 1.13,
+    eyeX: 37,
+    eyeY: 96,
+    rx: 13,
+    ry: 17,
+    browGap: 13,
+    browLen: 34,
+    browW: 9,
+    mouthY: 178,
+    mouthW: 56,
+    line: 7,
+    sclera: false,
+    split: 128,
+  },
+  toon: {
+    sx: 0.76,
+    eyeX: 54,
+    eyeY: 120,
+    rx: 25,
+    ry: 31,
+    browGap: 14,
+    browLen: 36,
+    browW: 10,
+    mouthY: 196,
+    mouthW: 64,
+    line: 6,
+    sclera: true,
+    split: 168,
+  },
 };
 export const LAYOUT_PUBLIC: Readonly<Record<Look3D, Readonly<Layout>>> = LAYOUT;
 
@@ -91,8 +224,24 @@ export function faceShell(look: Look3D, layer: FaceLayer): THREE.BufferGeometry 
   const thLen = ((y1 - y0) / 256) * s.thLen;
   return geom(`face-shell|${look}|${layer}`, () =>
     look === "toon"
-      ? new THREE.SphereGeometry(0.506, 24, Math.max(4, Math.round(thLen / 5)), s.phi0 * D, s.phiLen * D, th0 * D, thLen * D)
-      : new THREE.SphereGeometry(0.512, 3, Math.round(thLen / (180 / 7)), s.phi0 * D, s.phiLen * D, th0 * D, thLen * D),
+      ? new THREE.SphereGeometry(
+          0.506,
+          24,
+          Math.max(4, Math.round(thLen / 5)),
+          s.phi0 * D,
+          s.phiLen * D,
+          th0 * D,
+          thLen * D,
+        )
+      : new THREE.SphereGeometry(
+          0.512,
+          3,
+          Math.round(thLen / (180 / 7)),
+          s.phi0 * D,
+          s.phiLen * D,
+          th0 * D,
+          thLen * D,
+        ),
   );
 }
 
@@ -103,7 +252,13 @@ export const BLOCKY_SPLIT = 0.6;
  * Blocky decal for one layer: the front of a rounded box (W × H × D, edge radius r, centred at the origin)
  * between its layer's fractions of the face height, wrapped over the rounded edges, UVs 0..1 over the band.
  */
-export function blockyFaceBand(W: number, H: number, D: number, r: number, layer: FaceLayer): THREE.BufferGeometry {
+export function blockyFaceBand(
+  W: number,
+  H: number,
+  D: number,
+  r: number,
+  layer: FaceLayer,
+): THREE.BufferGeometry {
   const f = (v: number) => v.toFixed(4);
   return geom(`face-band|${f(W)}|${f(H)}|${f(D)}|${f(r)}|${layer}`, () => {
     const y0 = layer === "upper" ? 0 : BLOCKY_SPLIT;
@@ -234,7 +389,16 @@ const B_INK = "#2b2b36";
 const B_MOUTH = "#6e2232";
 const B_TONGUE = "#f07c93";
 
-function paintBlocky(g: CanvasRenderingContext2D, k: FaceKey, layer: FaceLayer, blink: number, m: number, lx: number, ly: number, browAdd: number) {
+function paintBlocky(
+  g: CanvasRenderingContext2D,
+  k: FaceKey,
+  layer: FaceLayer,
+  blink: number,
+  m: number,
+  lx: number,
+  ly: number,
+  browAdd: number,
+) {
   const upper = layer === "upper";
   const e = k.expression;
   const brow = k.brow;
@@ -733,7 +897,15 @@ function paintBlocky(g: CanvasRenderingContext2D, k: FaceKey, layer: FaceLayer, 
 }
 
 /** Blocky animals: dot eyes (owl: big orange eyes), expressive brows; the cat's nose, mouth and whiskers. 512 design space. */
-function paintBlockyAnimal(g: CanvasRenderingContext2D, k: FaceKey, layer: FaceLayer, blink: number, m: number, lx: number, ly: number) {
+function paintBlockyAnimal(
+  g: CanvasRenderingContext2D,
+  k: FaceKey,
+  layer: FaceLayer,
+  blink: number,
+  m: number,
+  lx: number,
+  ly: number,
+) {
   const e = k.expression;
   const spec = EXPR[e];
   const owl = k.variant === "owl";
@@ -865,7 +1037,17 @@ function paintBlockyAnimal(g: CanvasRenderingContext2D, k: FaceKey, layer: FaceL
 
 /* ================= Round looks (lowpoly, toon) and animals ================= */
 
-function paintRound(ctx: CanvasRenderingContext2D, k: FaceKey, layer: FaceLayer, spec: Spec, blink: number, m: number, lx: number, ly: number, browAdd: number) {
+function paintRound(
+  ctx: CanvasRenderingContext2D,
+  k: FaceKey,
+  layer: FaceLayer,
+  spec: Spec,
+  blink: number,
+  m: number,
+  lx: number,
+  ly: number,
+  browAdd: number,
+) {
   const L = LAYOUT[k.look];
   ctx.save();
   ctx.translate(128, 0);
@@ -986,7 +1168,21 @@ function paintRound(ctx: CanvasRenderingContext2D, k: FaceKey, layer: FaceLayer,
   ctx.restore();
 }
 
-function drawEye(ctx: CanvasRenderingContext2D, k: FaceKey, L: Layout, cx: number, cy: number, rx: number, ry: number, open: number, smile: number, lx: number, ly: number, pupil: number, owl: boolean) {
+function drawEye(
+  ctx: CanvasRenderingContext2D,
+  k: FaceKey,
+  L: Layout,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  open: number,
+  smile: number,
+  lx: number,
+  ly: number,
+  pupil: number,
+  owl: boolean,
+) {
   const lw = L.line;
   const sclera = L.sclera || owl;
   if (open < 0.15) {

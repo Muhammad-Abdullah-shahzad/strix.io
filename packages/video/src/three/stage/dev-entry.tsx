@@ -18,21 +18,73 @@ import { Stage3DPreviews, Story3D } from "./previews";
 const Debug: React.FC<{ props: VideoProps | null }> = ({ props }) =>
   props && is3DLook(props.storyLook) ? <Story3D props={props} look={props.storyLook} /> : null;
 
-const HW = ["none", "crown", "laurel", "helmet", "hat", "cap", "hood", "turban", "headscarf", "hard-hat", "space-helmet"] as const;
+const HW = [
+  "none",
+  "crown",
+  "laurel",
+  "helmet",
+  "hat",
+  "cap",
+  "hood",
+  "turban",
+  "headscarf",
+  "hard-hat",
+  "space-helmet",
+] as const;
 const HAIR = ["short", "long", "bun", "curly", "bald", "ponytail", "braids"] as const;
 const BUILDS = ["average", "child", "broad", "slim", "elder"] as const;
-type Probe = { key: string; member: CastMember; action: CartoonAction; frame: number; look: "blocky" | "lowpoly" | "toon" };
+type Probe = {
+  key: string;
+  member: CastMember;
+  action: CartoonAction;
+  frame: number;
+  look: "blocky" | "lowpoly" | "toon";
+};
 
 function probes(): Probe[] {
   const out: Probe[] = [];
-  const base = (id: string): CastMember => ({ id, name: id, kind: "person", build: "average", skin: "tan", hair: "short", hairColor: "brown", outfit: "suit", outfitColor: "blue", headwear: "none", facialHair: "none", accessory: "none" });
+  const base = (id: string): CastMember => ({
+    id,
+    name: id,
+    kind: "person",
+    build: "average",
+    skin: "tan",
+    hair: "short",
+    hairColor: "brown",
+    outfit: "suit",
+    outfitColor: "blue",
+    headwear: "none",
+    facialHair: "none",
+    accessory: "none",
+  });
   for (const look of ["blocky", "lowpoly", "toon"] as const) {
     for (const build of BUILDS) {
-      for (const hw of HW) out.push({ key: `${look}|${build}|hw:${hw}|idle`, member: { ...base(`p${out.length}`), build, headwear: hw }, action: "idle", frame: 0, look });
-      for (const hair of HAIR) out.push({ key: `${look}|${build}|hair:${hair}|idle`, member: { ...base(`p${out.length}`), build, hair }, action: "idle", frame: 0, look });
+      for (const hw of HW)
+        out.push({
+          key: `${look}|${build}|hw:${hw}|idle`,
+          member: { ...base(`p${out.length}`), build, headwear: hw },
+          action: "idle",
+          frame: 0,
+          look,
+        });
+      for (const hair of HAIR)
+        out.push({
+          key: `${look}|${build}|hair:${hair}|idle`,
+          member: { ...base(`p${out.length}`), build, hair },
+          action: "idle",
+          frame: 0,
+          look,
+        });
     }
     for (const action of ["bow", "sit", "think", "shocked", "sad"] as const) {
-      for (let f = 0; f < 150; f += 10) out.push({ key: `${look}|average|hw:none|${action}|${f}`, member: base(`q${out.length}`), action, frame: f, look });
+      for (let f = 0; f < 150; f += 10)
+        out.push({
+          key: `${look}|average|hw:none|${action}|${f}`,
+          member: base(`q${out.length}`),
+          action,
+          frame: f,
+          look,
+        });
     }
   }
   return out;
@@ -46,11 +98,26 @@ const Probe1: React.FC<{ p: Probe; x: number }> = ({ p, x }) => {
     g.updateWorldMatrix(true, true);
     const b = new THREE.Box3().setFromObject(g);
     const h = personHeights(p.look, p.member.build);
-    console.log(`PROBE ${p.key} top=${b.max.y.toFixed(3)} headTop=${h.headTop.toFixed(3)} minX=${(b.min.x - x).toFixed(3)} maxX=${(b.max.x - x).toFixed(3)} minZ=${b.min.z.toFixed(3)} maxZ=${b.max.z.toFixed(3)}`);
+    console.log(
+      `PROBE ${p.key} top=${b.max.y.toFixed(3)} headTop=${h.headTop.toFixed(3)} minX=${(b.min.x - x).toFixed(3)} maxX=${(b.max.x - x).toFixed(3)} minZ=${b.min.z.toFixed(3)} maxZ=${b.max.z.toFixed(3)}`,
+    );
   });
   return (
     <group ref={ref} position={[x, 0, 0]}>
-      <Character3D look={p.look} member={p.member} action={p.action} expression="neutral" facing="front" mouth={0} blink={0} frame={p.frame} fps={30} durationInFrames={150} seed={1} theme={SAMPLE_THEME_3D} />
+      <Character3D
+        look={p.look}
+        member={p.member}
+        action={p.action}
+        expression="neutral"
+        facing="front"
+        mouth={0}
+        blink={0}
+        frame={p.frame}
+        fps={30}
+        durationInFrames={150}
+        seed={1}
+        theme={SAMPLE_THEME_3D}
+      />
     </group>
   );
 };
@@ -70,7 +137,14 @@ const DevRoot: React.FC = () => (
   <>
     <World3DPreviews />
     <Stage3DPreviews />
-    <Composition id="ThreeD-Debug-Heights" component={Heights} width={200} height={200} fps={30} durationInFrames={1} />
+    <Composition
+      id="ThreeD-Debug-Heights"
+      component={Heights}
+      width={200}
+      height={200}
+      fps={30}
+      durationInFrames={1}
+    />
     <Composition
       id="ThreeD-Debug-Props"
       component={Debug}
@@ -80,7 +154,14 @@ const DevRoot: React.FC = () => (
       durationInFrames={30}
       defaultProps={{ props: null as VideoProps | null }}
       calculateMetadata={({ props }) =>
-        props.props ? { width: props.props.width, height: props.props.height, fps: props.props.fps, durationInFrames: props.props.durationInFrames } : {}
+        props.props
+          ? {
+              width: props.props.width,
+              height: props.props.height,
+              fps: props.props.fps,
+              durationInFrames: props.props.durationInFrames,
+            }
+          : {}
       }
     />
   </>

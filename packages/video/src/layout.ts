@@ -89,7 +89,12 @@ export function getLayout(
   const portraitHost = withHost && orientation === "portrait";
 
   const s = spec.safe;
-  const safe = rect(width * s.left, height * s.top, width * (1 - s.left - s.right), height * (1 - s.top - s.bottom));
+  const safe = rect(
+    width * s.left,
+    height * s.top,
+    width * (1 - s.left - s.right),
+    height * (1 - s.top - s.bottom),
+  );
 
   const [cTop, cBottom] = (portraitHost ? PORTRAIT_WITH_HOST : spec).caption[captionPosition];
   const caption = rect(safe.x, height * cTop, safe.width, height * (cBottom - cTop));
@@ -105,13 +110,29 @@ export function getLayout(
     // Right-hand column: the content narrows, the host stands beside it above the caption band.
     const colW = width * (orientation === "landscape" ? 0.17 : 0.26);
     const right = safe.x + safe.width;
-    host = rect(right - colW, height * (bottom - (bottom - top) * 0.72), colW, (bottom - top) * height * 0.72);
+    host = rect(
+      right - colW,
+      height * (bottom - (bottom - top) * 0.72),
+      colW,
+      (bottom - top) * height * 0.72,
+    );
     contentW = host.x - contentX - 24 * scale;
     if (orientation !== "landscape") contentX = safe.x;
   }
   const content = rect(contentX, height * top, contentW, height * (bottom - top));
 
-  return { width, height, orientation, scale, unit: 8 * scale, safe, content, caption, captionPosition, host };
+  return {
+    width,
+    height,
+    orientation,
+    scale,
+    unit: 8 * scale,
+    safe,
+    content,
+    caption,
+    captionPosition,
+    host,
+  };
 }
 
 /** Shrink a rect by a padding (px) on every side. */
@@ -163,7 +184,11 @@ export type CartoonLayout = {
  * Cartoon-story layout. The ground line sits just above a low caption band (or low in the frame when
  * captions are at the top); people are sized so heads leave room for bubbles above them.
  */
-export function getCartoonLayout(width: number, height: number, captionPosition: CaptionPosition = "center"): CartoonLayout {
+export function getCartoonLayout(
+  width: number,
+  height: number,
+  captionPosition: CaptionPosition = "center",
+): CartoonLayout {
   const capTop = captionPosition === "top";
   const layout = getLayout(width, height, capTop ? "top" : "bottom");
   const { orientation, safe, caption } = layout;
@@ -208,7 +233,13 @@ export function getCartoonLayout(width: number, height: number, captionPosition:
   }
 
   const actorBand = rect(0, groundY - plainPerson * 1.12, width, plainPerson * 1.16);
-  return { layout, caption, plain: { groundY, personPx: plainPerson, band, bubbleSafe }, withOverlay, actorBand };
+  return {
+    layout,
+    caption,
+    plain: { groundY, personPx: plainPerson, band, bubbleSafe },
+    withOverlay,
+    actorBand,
+  };
 }
 
 /**
@@ -219,7 +250,12 @@ export function getCartoonThumbFrame(width: number, height: number): StageFrame 
   const orientation = getOrientation(width, height);
   const full = rect(0, 0, width, height);
   if (orientation === "landscape") {
-    return { groundY: Math.round(height * 0.93), personPx: Math.round(height * 0.68), band: { x0: Math.round(width * 0.5), x1: Math.round(width * 1.0) }, bubbleSafe: full };
+    return {
+      groundY: Math.round(height * 0.93),
+      personPx: Math.round(height * 0.68),
+      band: { x0: Math.round(width * 0.5), x1: Math.round(width * 1.0) },
+      bubbleSafe: full,
+    };
   }
   const square = orientation === "square";
   return {

@@ -138,8 +138,13 @@ type Ctx = {
   seed: number;
 };
 type Ramp3 = { d: number; b: number; l: number };
-const rampOf = (c: Ctx, r: { d: string; b: string; l: string }): Ramp3 => ({ d: c.k(r.d), b: c.k(r.b), l: c.k(r.l) });
-const art = (c: Ctx, rows: readonly string[], x: number, y: number, map: Record<string, number>) => c.g.stamp(rows, x, y, map);
+const rampOf = (c: Ctx, r: { d: string; b: string; l: string }): Ramp3 => ({
+  d: c.k(r.d),
+  b: c.k(r.b),
+  l: c.k(r.l),
+});
+const art = (c: Ctx, rows: readonly string[], x: number, y: number, map: Record<string, number>) =>
+  c.g.stamp(rows, x, y, map);
 
 /** Shade a filled box: left column light, right column dark (light from the upper left). */
 function box(c: Ctx, x: number, y: number, w: number, h: number, r: Ramp3): void {
@@ -166,7 +171,13 @@ function glassWindow(c: Ctx, x: number, y: number, w: number, h: number, frame: 
   c.g.rect(x - 1, y - 1, w + 2, h + 2, frame.d);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const col = on ? (j === 0 || i === 0 ? c.lit(LIGHT.on) : c.lit(LIGHT.glow)) : j + i < 2 ? c.k("#E6F6FF") : c.k("#7EB8DA");
+      const col = on
+        ? j === 0 || i === 0
+          ? c.lit(LIGHT.on)
+          : c.lit(LIGHT.glow)
+        : j + i < 2
+          ? c.k("#E6F6FF")
+          : c.k("#7EB8DA");
       c.g.set(x + i, y + j, col);
     }
   if (w >= 3) c.g.vline(x + Math.floor(w / 2), y, y + h - 1, frame.d);
@@ -178,7 +189,11 @@ function glassWindow(c: Ctx, x: number, y: number, w: number, h: number, frame: 
 const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
   "coin-pile": (c) => {
     const G = rampOf(c, MAT.gold);
-    art(c, ["....YYGG....", "..YGGgGGGg..", ".YGgGGGgGGg.", "YGGGgGGGGgGg", "gGgggGggGggg"], -6, -6, { Y: G.l, G: G.b, g: G.d });
+    art(c, ["....YYGG....", "..YGGgGGGg..", ".YGgGGGgGGg.", "YGGGgGGGGgGg", "gGgggGggGggg"], -6, -6, {
+      Y: G.l,
+      G: G.b,
+      g: G.d,
+    });
     sparkle(c, [-2, -6], [3, -4]);
   },
   "money-bag": (c) => {
@@ -186,7 +201,19 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     const G = rampOf(c, MAT.gold);
     art(
       c,
-      ["...ZZZZ...", "....ss....", "...CCCC...", "..CLCCCC..", ".CLCCCCCc.", "CLCCYYCCCc", "CCCYCCCCCc", "CCCCYYCCCc", "CCCCCCYCcc", ".CCYYYCcc.", "..cccccc.."],
+      [
+        "...ZZZZ...",
+        "....ss....",
+        "...CCCC...",
+        "..CLCCCC..",
+        ".CLCCCCCc.",
+        "CLCCYYCCCc",
+        "CCCYCCCCCc",
+        "CCCCYYCCCc",
+        "CCCCCCYCcc",
+        ".CCYYYCcc.",
+        "..cccccc..",
+      ],
       -5,
       -12,
       { Z: c.k("#8E2232"), s: S.d, C: S.b, c: S.d, L: S.l, Y: G.b },
@@ -244,7 +271,12 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
   crown: (c) => {
     const G = rampOf(c, MAT.gold);
     const R = rampOf(c, { d: "#7E1E26", b: "#B8303A", l: "#E25A5A" });
-    art(c, ["Y..Y..Y.", "GY.G.YG.", "GGGGGGG.", "GRGUGRG."], -4, -8, { Y: G.l, G: G.b, R: c.k("#E0405A"), U: c.k("#4A8AF0") });
+    art(c, ["Y..Y..Y.", "GY.G.YG.", "GGGGGGG.", "GRGUGRG."], -4, -8, {
+      Y: G.l,
+      G: G.b,
+      R: c.k("#E0405A"),
+      U: c.k("#4A8AF0"),
+    });
     c.g.rect(-5, -4, 10, 2, R.b);
     c.g.hline(-4, 4, -3, R.d);
     c.g.set(-5, -2, c.k(MAT.gold.b));
@@ -318,8 +350,10 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     }
     const k = (c.t % 8) / 8;
     // sand: top shrinks, bottom grows (looping)
-    for (let j = 0; j < 3; j++) if (j >= Math.round(k * 2)) c.g.hline(-2 + Math.floor(j / 2), 1 - Math.floor(j / 2), -11 + j, S);
-    for (let j = 0; j < 2 + Math.round(k * 2); j++) c.g.hline(-2 + (j > 1 ? 1 : 0), 1 - (j > 1 ? 1 : 0), -4 - j, j === 0 ? Sd : S);
+    for (let j = 0; j < 3; j++)
+      if (j >= Math.round(k * 2)) c.g.hline(-2 + Math.floor(j / 2), 1 - Math.floor(j / 2), -11 + j, S);
+    for (let j = 0; j < 2 + Math.round(k * 2); j++)
+      c.g.hline(-2 + (j > 1 ? 1 : 0), 1 - (j > 1 ? 1 : 0), -4 - j, j === 0 ? Sd : S);
     if (c.t % 2 === 0) c.g.vline(-1, -8, -6, S);
     else c.g.vline(0, -8, -6, S);
   },
@@ -356,7 +390,13 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     const D = rampOf(c, MAT.darkwood);
     const H = rampOf(c, { d: "#B8902E", b: "#E2BE52", l: "#F6DC86" });
     // hay load
-    for (let i = 0; i < 18; i++) c.g.vline(-10 + i, -14 + Math.round(Math.abs(Math.sin(i * 1.3)) * 1.5), -9, i % 3 === 0 ? H.d : i % 3 === 1 ? H.b : H.l);
+    for (let i = 0; i < 18; i++)
+      c.g.vline(
+        -10 + i,
+        -14 + Math.round(Math.abs(Math.sin(i * 1.3)) * 1.5),
+        -9,
+        i % 3 === 0 ? H.d : i % 3 === 1 ? H.b : H.l,
+      );
     box(c, -11, -9, 20, 4, W);
     c.g.hline(-11, 8, -8, W.d);
     c.g.hline(9, 11, -7, D.b);
@@ -499,12 +539,31 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     const M = rampOf(c, MAT.steel);
     const on = c.lit("#FFE87A");
     const hi = c.lit("#FFFBE0");
-    art(c, ["..YYYY..", ".YWWYYY.", "YWWYYYYY", "YWYYYYYY", "YYYYYYYY", ".YYYYYY.", "..YYYY..", "...YY...", "..MMMM..", "..mmmm..", "..MMMM..", "...mm..."], -4, -14, {
-      Y: on,
-      W: hi,
-      M: M.b,
-      m: M.d,
-    });
+    art(
+      c,
+      [
+        "..YYYY..",
+        ".YWWYYY.",
+        "YWWYYYYY",
+        "YWYYYYYY",
+        "YYYYYYYY",
+        ".YYYYYY.",
+        "..YYYY..",
+        "...YY...",
+        "..MMMM..",
+        "..mmmm..",
+        "..MMMM..",
+        "...mm...",
+      ],
+      -4,
+      -14,
+      {
+        Y: on,
+        W: hi,
+        M: M.b,
+        m: M.d,
+      },
+    );
     c.g.vline(-1, -9, -8, c.lit("#E8A830"));
     c.g.vline(0, -9, -8, c.lit("#E8A830"));
     sparkle(c, [-6, -14], [5, -11]);
@@ -614,7 +673,11 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     c.g.line(-26, -17, -30, -24, D.b);
   },
   tent: (c) => {
-    const A = rampOf(c, { d: darken(c.accent, 0.4), b: mix(c.accent, "#F0E6D0", 0.35), l: mix(c.accent, "#FFFFFF", 0.55) });
+    const A = rampOf(c, {
+      d: darken(c.accent, 0.4),
+      b: mix(c.accent, "#F0E6D0", 0.35),
+      l: mix(c.accent, "#FFFFFF", 0.55),
+    });
     const C = rampOf(c, MAT.cream);
     for (let y = -24; y <= -2; y++) {
       const k = (y + 24) / 22;
@@ -765,7 +828,8 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
     for (let y = -30; y <= -2; y++) {
       const k = y < -22 ? Math.sqrt(Math.max(0, 1 - ((y + 22) / 9) ** 2)) : 1;
       const half = Math.round(10 * k);
-      for (let x = -half; x < half; x++) c.g.set(x, y, x === -1 || x === 0 ? D.d : (x + 20) % 4 === 0 ? D.d : D.b);
+      for (let x = -half; x < half; x++)
+        c.g.set(x, y, x === -1 || x === 0 ? D.d : (x + 20) % 4 === 0 ? D.d : D.b);
     }
     for (const y of [-24, -12]) c.g.hline(-9, 8, y, M.d);
     c.g.rect(-3, -16, 2, 2, M.l);
@@ -829,7 +893,8 @@ const DRAW: Record<SceneProp, (c: Ctx) => void> = withEverydayProps({
         if (d2 > 1) continue;
         const band = Math.floor((ny + 1) * 4) % 2 === 0;
         const lightV = -nx * 0.6 - ny * 0.6 + 0.3;
-        const col = lightV > 0.55 ? P.l : lightV < -0.25 ? P.d : band ? P.b : c.k(mix("#E08A4A", "#C8683A", 0.6));
+        const col =
+          lightV > 0.55 ? P.l : lightV < -0.25 ? P.d : band ? P.b : c.k(mix("#E08A4A", "#C8683A", 0.6));
         c.g.set(cx + x, cy + y, col);
       }
     // front half of the ring

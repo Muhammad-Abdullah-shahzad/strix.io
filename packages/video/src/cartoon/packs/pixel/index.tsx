@@ -29,13 +29,29 @@ export const PIXEL_PACK: ArtPack = {
 };
 
 /** Rows that headwear adds above the 11-row head (stage estimate). */
-const WEAR_ROWS: Partial<Record<CastMember["headwear"], number>> = { crown: 3, laurel: 2, helmet: 2, "space-helmet": 3, hat: 2, "hard-hat": 2, turban: 2 };
+const WEAR_ROWS: Partial<Record<CastMember["headwear"], number>> = {
+  crown: 3,
+  laurel: 2,
+  helmet: 2,
+  "space-helmet": 3,
+  hat: 2,
+  "hard-hat": 2,
+  turban: 2,
+};
 
 /** People: head = the top 11 rows under a 1-row outline. Animals: landmarks of the drawn idle sprite. Stage units, feet at 0. */
 function pixelMetrics(m: CastMember): CharacterMetrics | null {
   if (m.kind !== "person") {
     const a = animalMarks(m);
-    return { headTopY: a.top * PX, headCenterY: a.cy * PX, headX: m.kind === "owl" ? 0 : a.x * PX, mouthY: a.mouth * PX, handY: a.hand * PX, halfWidth: a.half * PX, headR: a.r * PX };
+    return {
+      headTopY: a.top * PX,
+      headCenterY: a.cy * PX,
+      headX: m.kind === "owl" ? 0 : a.x * PX,
+      mouthY: a.mouth * PX,
+      handY: a.hand * PX,
+      halfWidth: a.half * PX,
+      headR: a.r * PX,
+    };
   }
   const rows = personRows(m.build);
   const cy = -(rows - 6.5) * PX;

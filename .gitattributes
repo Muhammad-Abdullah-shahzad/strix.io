@@ -7,3 +7,7 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+
+# Third-party code kept as published: not ours to lint or count in language stats
+apps/web/src/components/reactbits/** linguist-vendored
+docs/references/** linguist-vendored

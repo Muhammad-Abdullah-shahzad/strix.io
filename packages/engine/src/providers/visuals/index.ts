@@ -1,4 +1,11 @@
-import { IMPLEMENTED_STYLES, KineticVisualSchema, STYLE_INFO, type KineticVisual, type ScenePlanItem, type Style } from "@strix/shared";
+import {
+  IMPLEMENTED_STYLES,
+  KineticVisualSchema,
+  STYLE_INFO,
+  type KineticVisual,
+  type ScenePlanItem,
+  type Style,
+} from "@strix/shared";
 import { isKnownIcon, normalizeIconName } from "@strix/video";
 
 export interface VisualResult {
@@ -41,9 +48,16 @@ export class KineticVisualProvider implements VisualProvider {
 
     fixIcons(visual.props as Record<string, unknown>, warnings, scene.id);
 
-    if (visual.component === "ImageFrame" && visual.props.src !== undefined && !pictureSrcAllowed(visual.props.src, opts.productImages)) {
+    if (
+      visual.component === "ImageFrame" &&
+      visual.props.src !== undefined &&
+      !pictureSrcAllowed(visual.props.src, opts.productImages)
+    ) {
       // Not one of this run's pictures (no image provider yet; never an address): the icon illustration instead.
-      if (/^[a-z][a-z0-9+.-]*:|^\/\/|[/\\]/i.test(visual.props.src)) warnings.push(`${scene.id}: ImageFrame src "${visual.props.src.slice(0, 60)}" is not a picture of this video; drawing the illustration instead`);
+      if (/^[a-z][a-z0-9+.-]*:|^\/\/|[/\\]/i.test(visual.props.src))
+        warnings.push(
+          `${scene.id}: ImageFrame src "${visual.props.src.slice(0, 60)}" is not a picture of this video; drawing the illustration instead`,
+        );
       delete visual.props.src;
       if (!visual.props.icon) visual.props.icon = "Image";
     }
@@ -51,7 +65,10 @@ export class KineticVisualProvider implements VisualProvider {
       visual.props.highlightIndex = Math.min(visual.props.highlightIndex, visual.props.events.length - 1);
     }
     if (visual.component === "BarChart") {
-      visual.props.bars = visual.props.bars.map((b) => ({ ...b, value: Number.isFinite(b.value) ? b.value : 0 }));
+      visual.props.bars = visual.props.bars.map((b) => ({
+        ...b,
+        value: Number.isFinite(b.value) ? b.value : 0,
+      }));
     }
     return { visual: KineticVisualSchema.parse(visual), warnings };
   }
@@ -68,7 +85,8 @@ function fixIcons(node: unknown, warnings: string[], sceneId: string): void {
     if (key === "icon" && typeof value === "string") {
       const name = normalizeIconName(value);
       obj[key] = name;
-      if (!isKnownIcon(name)) warnings.push(`${sceneId}: unknown icon "${value}" (a fallback icon will be used)`);
+      if (!isKnownIcon(name))
+        warnings.push(`${sceneId}: unknown icon "${value}" (a fallback icon will be used)`);
     } else {
       fixIcons(value, warnings, sceneId);
     }

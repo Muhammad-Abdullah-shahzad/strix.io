@@ -22,7 +22,17 @@ const CACHE = new Lru<Entry>(24);
 const ANIM = new Lru<Partial<Record<LayerName, PathPart[]>>>(48);
 
 function entryOf(p: SetProps): Entry {
-  const key = [p.set, p.time, p.width, p.height, Math.round(p.groundY), Math.round(p.personPx), p.seed, p.theme.accent, p.theme.accentAlt].join("|");
+  const key = [
+    p.set,
+    p.time,
+    p.width,
+    p.height,
+    Math.round(p.groundY),
+    Math.round(p.personPx),
+    p.seed,
+    p.theme.accent,
+    p.theme.accentAlt,
+  ].join("|");
   const hit = CACHE.get(key);
   if (hit) return hit;
   const geo = makeGeo(p.width, p.height, p.groundY, p.personPx);
@@ -55,10 +65,25 @@ const camT = (cam: Camera, depth: number) => {
   return `scale(${s.toFixed(5)}) translate(${(-cam.x * depth).toFixed(2)}px, ${(-cam.y * depth).toFixed(2)}px)`;
 };
 
-const Layer: React.FC<{ geo: Geo; p: SetProps; depth: number; children: React.ReactNode }> = ({ geo, p, depth, children }) => {
+const Layer: React.FC<{ geo: Geo; p: SetProps; depth: number; children: React.ReactNode }> = ({
+  geo,
+  p,
+  depth,
+  children,
+}) => {
   const { P, x0, x1, y0, y1 } = geo;
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: p.width, height: p.height, transformOrigin: "50% 50%", transform: camT(p.camera, depth) }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: p.width,
+        height: p.height,
+        transformOrigin: "50% 50%",
+        transform: camT(p.camera, depth),
+      }}
+    >
       <svg
         width={(x1 - x0) * P}
         height={(y1 - y0) * P}
@@ -78,7 +103,13 @@ export const PixelSetBackdrop: React.FC<SetProps> = (p) => {
   const tick = tickOf(p.absFrame, p.fps);
   const anim = animOf(e, tick);
   const depth = (n: LayerName) =>
-    n === "far" ? (e.built.depth?.far ?? PIXEL_LAYER_DEPTH.far) : n === "mid" ? (e.built.depth?.mid ?? PIXEL_LAYER_DEPTH.mid) : n === "sky" ? PIXEL_LAYER_DEPTH.sky : PIXEL_LAYER_DEPTH.ground;
+    n === "far"
+      ? (e.built.depth?.far ?? PIXEL_LAYER_DEPTH.far)
+      : n === "mid"
+        ? (e.built.depth?.mid ?? PIXEL_LAYER_DEPTH.mid)
+        : n === "sky"
+          ? PIXEL_LAYER_DEPTH.sky
+          : PIXEL_LAYER_DEPTH.ground;
   const bg = SKY[p.time][SKY[p.time].length - 1];
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: bg }}>

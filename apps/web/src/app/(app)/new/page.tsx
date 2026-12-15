@@ -1,19 +1,17 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { NewVideoForm, NewVideoSkeleton } from "@/components/new-video/new-video-form";
+import { MakeScreen, MakeSkeleton } from "@/components/new-video/make-screen";
 
 export const metadata: Metadata = { title: "New video" };
 
 /**
- * Make fills the whole panel (phase-5.md §10: a full-width frame, no page header). The form's stage is
- * as tall as the panel; its old room for the bottom dock (a -9rem margin and 9rem padding) is undone here.
+ * Make: a greeting, sample Shorts, and one bar for a product link or a prompt, whose mode makes one video
+ * or plans a month on the Calendar as a conversation. See make-screen.tsx.
  */
 export default function NewPage() {
   return (
-    <div className="w-full [&>form]:mb-0 [&>form]:min-h-[calc(100dvh-var(--chrome-h,0px))] [&>form]:pb-20">
-      <Suspense fallback={<NewVideoSkeleton />}>
-        <NewVideoForm />
-      </Suspense>
-    </div>
+    <Suspense fallback={<MakeSkeleton />}>
+      <MakeScreen />
+    </Suspense>
   );
 }

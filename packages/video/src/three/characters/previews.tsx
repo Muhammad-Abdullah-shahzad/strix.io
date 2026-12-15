@@ -1,7 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Composition, Still, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { CARTOON_ACTIONS, HANDHELD_PROPS, type CartoonAction, type CastMember, type Expression, type HandheldProp, type SceneProp, type Theme, type TimeOfDay } from "@strix/shared";
+import {
+  CARTOON_ACTIONS,
+  HANDHELD_PROPS,
+  type CartoonAction,
+  type CastMember,
+  type Expression,
+  type HandheldProp,
+  type SceneProp,
+  type Theme,
+  type TimeOfDay,
+} from "@strix/shared";
 import { HeldProp3D, PROP3D_SIZE, Prop3D } from "../props";
 import type { Look3D } from "../types";
 import { Character3D, headMetrics3D, personHeights } from ".";
@@ -40,32 +50,158 @@ const P = (id: string, p: Partial<CastMember>): CastMember => ({
 
 export const CAST: Record<string, CastMember> = {
   hero: P("hero", { skin: "fair", hair: "short", hairColor: "brown", outfit: "casual", outfitColor: "blue" }),
-  emperor: P("emperor", { build: "broad", skin: "fair", hair: "short", hairColor: "gray", outfit: "toga", outfitColor: "white", headwear: "laurel", accessory: "cape" }),
-  soldier: P("soldier", { skin: "tan", hair: "short", hairColor: "black", outfit: "armor", outfitColor: "red", headwear: "helmet", facialHair: "stubble" }),
-  peasant: P("peasant", { build: "slim", skin: "light", hair: "braids", hairColor: "blonde", outfit: "peasant", outfitColor: "green", headwear: "headscarf" }),
-  scientist: P("scientist", { skin: "brown", hair: "curly", hairColor: "black", outfit: "lab-coat", outfitColor: "teal", accessory: "glasses" }),
-  astronaut: P("astronaut", { skin: "fair", hair: "short", hairColor: "brown", outfit: "spacesuit", outfitColor: "blue", headwear: "space-helmet" }),
-  king: P("king", { build: "elder", skin: "light", hair: "short", hairColor: "white", outfit: "royal", outfitColor: "purple", headwear: "crown", facialHair: "beard", accessory: "necklace" }),
-  business: P("business", { build: "slim", skin: "dark", hair: "bald", hairColor: "black", outfit: "suit", outfitColor: "gray", facialHair: "mustache" }),
-  girl: P("girl", { build: "child", skin: "tan", hair: "ponytail", hairColor: "red", outfit: "dress", outfitColor: "pink", accessory: "scarf" }),
-  monk: P("monk", { build: "average", skin: "tan", hair: "bald", hairColor: "brown", outfit: "robe", outfitColor: "orange", headwear: "hood", accessory: "sash" }),
-  worker: P("worker", { build: "broad", skin: "brown", hair: "short", hairColor: "black", outfit: "casual", outfitColor: "orange", headwear: "hard-hat", facialHair: "beard" }),
-  officer: P("officer", { skin: "fair", hair: "short", hairColor: "blonde", outfit: "uniform", outfitColor: "blue", headwear: "cap" }),
-  merchant: P("merchant", { build: "broad", skin: "brown", hair: "short", hairColor: "black", outfit: "tunic", outfitColor: "gold", headwear: "turban", facialHair: "beard" }),
-  farmer: P("farmer", { build: "elder", skin: "tan", hair: "short", hairColor: "gray", outfit: "peasant", outfitColor: "brown", headwear: "hat", facialHair: "stubble" }),
-  lady: P("lady", { skin: "dark", hair: "bun", hairColor: "black", outfit: "dress", outfitColor: "teal", accessory: "necklace" }),
+  emperor: P("emperor", {
+    build: "broad",
+    skin: "fair",
+    hair: "short",
+    hairColor: "gray",
+    outfit: "toga",
+    outfitColor: "white",
+    headwear: "laurel",
+    accessory: "cape",
+  }),
+  soldier: P("soldier", {
+    skin: "tan",
+    hair: "short",
+    hairColor: "black",
+    outfit: "armor",
+    outfitColor: "red",
+    headwear: "helmet",
+    facialHair: "stubble",
+  }),
+  peasant: P("peasant", {
+    build: "slim",
+    skin: "light",
+    hair: "braids",
+    hairColor: "blonde",
+    outfit: "peasant",
+    outfitColor: "green",
+    headwear: "headscarf",
+  }),
+  scientist: P("scientist", {
+    skin: "brown",
+    hair: "curly",
+    hairColor: "black",
+    outfit: "lab-coat",
+    outfitColor: "teal",
+    accessory: "glasses",
+  }),
+  astronaut: P("astronaut", {
+    skin: "fair",
+    hair: "short",
+    hairColor: "brown",
+    outfit: "spacesuit",
+    outfitColor: "blue",
+    headwear: "space-helmet",
+  }),
+  king: P("king", {
+    build: "elder",
+    skin: "light",
+    hair: "short",
+    hairColor: "white",
+    outfit: "royal",
+    outfitColor: "purple",
+    headwear: "crown",
+    facialHair: "beard",
+    accessory: "necklace",
+  }),
+  business: P("business", {
+    build: "slim",
+    skin: "dark",
+    hair: "bald",
+    hairColor: "black",
+    outfit: "suit",
+    outfitColor: "gray",
+    facialHair: "mustache",
+  }),
+  girl: P("girl", {
+    build: "child",
+    skin: "tan",
+    hair: "ponytail",
+    hairColor: "red",
+    outfit: "dress",
+    outfitColor: "pink",
+    accessory: "scarf",
+  }),
+  monk: P("monk", {
+    build: "average",
+    skin: "tan",
+    hair: "bald",
+    hairColor: "brown",
+    outfit: "robe",
+    outfitColor: "orange",
+    headwear: "hood",
+    accessory: "sash",
+  }),
+  worker: P("worker", {
+    build: "broad",
+    skin: "brown",
+    hair: "short",
+    hairColor: "black",
+    outfit: "casual",
+    outfitColor: "orange",
+    headwear: "hard-hat",
+    facialHair: "beard",
+  }),
+  officer: P("officer", {
+    skin: "fair",
+    hair: "short",
+    hairColor: "blonde",
+    outfit: "uniform",
+    outfitColor: "blue",
+    headwear: "cap",
+  }),
+  merchant: P("merchant", {
+    build: "broad",
+    skin: "brown",
+    hair: "short",
+    hairColor: "black",
+    outfit: "tunic",
+    outfitColor: "gold",
+    headwear: "turban",
+    facialHair: "beard",
+  }),
+  farmer: P("farmer", {
+    build: "elder",
+    skin: "tan",
+    hair: "short",
+    hairColor: "gray",
+    outfit: "peasant",
+    outfitColor: "brown",
+    headwear: "hat",
+    facialHair: "stubble",
+  }),
+  lady: P("lady", {
+    skin: "dark",
+    hair: "bun",
+    hairColor: "black",
+    outfit: "dress",
+    outfitColor: "teal",
+    accessory: "necklace",
+  }),
   dog: P("dog", { kind: "dog", hairColor: "brown", outfitColor: "red" }),
   cat: P("cat", { kind: "cat", hairColor: "gray", outfitColor: "teal" }),
   bird: P("bird", { kind: "bird", hairColor: "blonde", outfitColor: "blue" }),
   owl: P("owl", { kind: "owl" }),
-  elder: P("elder", { build: "elder", skin: "light", hair: "bald", hairColor: "gray", outfit: "suit", outfitColor: "brown", facialHair: "beard", accessory: "glasses" }),
+  elder: P("elder", {
+    build: "elder",
+    skin: "light",
+    hair: "bald",
+    hairColor: "gray",
+    outfit: "suit",
+    outfitColor: "brown",
+    facialHair: "beard",
+    accessory: "glasses",
+  }),
 };
 
 /* ---------- Preview scene ---------- */
 
 export const Lights: React.FC<{ night?: boolean }> = ({ night }) => (
   <>
-    <hemisphereLight args={[night ? "#6E7FB8" : "#EAF4FF", night ? "#1A1A2A" : "#8C7A66", night ? 0.45 : 1.1]} />
+    <hemisphereLight
+      args={[night ? "#6E7FB8" : "#EAF4FF", night ? "#1A1A2A" : "#8C7A66", night ? 0.45 : 1.1]}
+    />
     <directionalLight
       position={[-5, 9, 7]}
       intensity={night ? 0.7 : 2.3}
@@ -90,10 +226,21 @@ const Ground: React.FC<{ color?: string }> = ({ color = "#CFE3C0" }) => (
   </mesh>
 );
 
-type CamProps = { position: [number, number, number]; target: [number, number, number]; fov?: number; zoom?: number; ortho?: boolean };
+type CamProps = {
+  position: [number, number, number];
+  target: [number, number, number];
+  fov?: number;
+  zoom?: number;
+  ortho?: boolean;
+};
 
-
-export const Canvas3D: React.FC<{ cam: CamProps; bg?: string; night?: boolean; children: React.ReactNode; ground?: string | null }> = ({ cam, bg = "#BFE2F7", night, children, ground }) => {
+export const Canvas3D: React.FC<{
+  cam: CamProps;
+  bg?: string;
+  night?: boolean;
+  children: React.ReactNode;
+  ground?: string | null;
+}> = ({ cam, bg = "#BFE2F7", night, children, ground }) => {
   const { width, height } = useVideoConfig();
   return (
     <ThreeCanvas
@@ -101,7 +248,11 @@ export const Canvas3D: React.FC<{ cam: CamProps; bg?: string; night?: boolean; c
       height={height}
       shadows
       orthographic={cam.ortho}
-      camera={cam.ortho ? { position: cam.position, zoom: cam.zoom ?? 100, near: 0.1, far: 200 } : { position: cam.position, fov: cam.fov ?? 30, near: 0.1, far: 200 }}
+      camera={
+        cam.ortho
+          ? { position: cam.position, zoom: cam.zoom ?? 100, near: 0.1, far: 200 }
+          : { position: cam.position, fov: cam.fov ?? 30, near: 0.1, far: 200 }
+      }
       onCreated={(s) => s.camera.lookAt(cam.target[0], cam.target[1], cam.target[2])}
     >
       <color attach="background" args={[bg]} />
@@ -112,8 +263,27 @@ export const Canvas3D: React.FC<{ cam: CamProps; bg?: string; night?: boolean; c
   );
 };
 
-const Label: React.FC<{ x: number; y: number; text: string; size?: number; color?: string }> = ({ x, y, text, size = 22, color = "#1B2433" }) => (
-  <div style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, 0)", fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: size, color, whiteSpace: "nowrap", textShadow: "0 1px 0 rgba(255,255,255,0.6)" }}>
+const Label: React.FC<{ x: number; y: number; text: string; size?: number; color?: string }> = ({
+  x,
+  y,
+  text,
+  size = 22,
+  color = "#1B2433",
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: "translate(-50%, 0)",
+      fontFamily: "Inter, sans-serif",
+      fontWeight: 700,
+      fontSize: size,
+      color,
+      whiteSpace: "nowrap",
+      textShadow: "0 1px 0 rgba(255,255,255,0.6)",
+    }}
+  >
     {text}
   </div>
 );
@@ -163,7 +333,20 @@ const LineupScene: React.FC<LookProps> = ({ look }) => {
               </mesh>
               {row.map(([id, expr], i) => (
                 <group key={id} position={[(i - (row.length - 1) / 2) * gap, 0, 0]}>
-                  <Character3D look={look} member={CAST[id]!} action="idle" expression={expr} facing="front" mouth={0} blink={0} frame={frame} fps={fps} durationInFrames={120} seed={i + ri * 10} theme={THEME} />
+                  <Character3D
+                    look={look}
+                    member={CAST[id]!}
+                    action="idle"
+                    expression={expr}
+                    facing="front"
+                    mouth={0}
+                    blink={0}
+                    frame={frame}
+                    fps={fps}
+                    durationInFrames={120}
+                    seed={i + ri * 10}
+                    theme={THEME}
+                  />
                 </group>
               ))}
             </group>
@@ -186,11 +369,29 @@ const HeroScene: React.FC<LookProps & { action?: string }> = ({ look }) => {
       <Canvas3D cam={{ position: [0, 1.5, look === "blocky" ? 9 : 7.4], target: [0, 0.95, 0], fov: 30 }}>
         {ids.map((id, i) => (
           <group key={id} position={[(i - 2) * (look === "blocky" ? 1.5 : 1.15), 0, 0]}>
-            <Character3D look={look} member={CAST[id]!} action="idle" expression={ex[i]!} facing="front" mouth={0} blink={0} frame={frame} fps={fps} durationInFrames={120} seed={i} theme={THEME} />
+            <Character3D
+              look={look}
+              member={CAST[id]!}
+              action="idle"
+              expression={ex[i]!}
+              facing="front"
+              mouth={0}
+              blink={0}
+              frame={frame}
+              fps={fps}
+              durationInFrames={120}
+              seed={i}
+              theme={THEME}
+            />
           </group>
         ))}
       </Canvas3D>
-      <Label x={width / 2} y={12} text={`${look} · emperor · soldier · peasant woman · scientist · astronaut`} size={26} />
+      <Label
+        x={width / 2}
+        y={12}
+        text={`${look} · emperor · soldier · peasant woman · scientist · astronaut`}
+        size={26}
+      />
     </AbsoluteFill>
   );
 };
@@ -216,11 +417,36 @@ const FacesScene: React.FC<LookProps> = ({ look }) => {
   const cy = hc;
   return (
     <AbsoluteFill>
-      <Canvas3D cam={{ ortho: true, position: [0, cy + 0.6, 30], target: [0, cy, 0], zoom }} ground={null} bg="#E4EEF6">
+      <Canvas3D
+        cam={{ ortho: true, position: [0, cy + 0.6, 30], target: [0, cy, 0], zoom }}
+        ground={null}
+        bg="#E4EEF6"
+      >
         {FACE_ROWS.map((row, r) =>
           EXPRS.map((e, i) => (
-            <group key={`${r}${e}`} position={[(i - (EXPRS.length - 1) / 2) * cw, -(r - (FACE_ROWS.length - 1) / 2) * rh - (personHeights(look, CAST[row.id]!.build).headTop - personHeights(look, "average").headTop), r * 3]}>
-              <Character3D look={look} member={CAST[row.id]!} action="idle" expression={e} facing="front" mouth={row.mouth} blink={row.blink} frame={frame} fps={fps} durationInFrames={120} seed={0} theme={THEME} />
+            <group
+              key={`${r}${e}`}
+              position={[
+                (i - (EXPRS.length - 1) / 2) * cw,
+                -(r - (FACE_ROWS.length - 1) / 2) * rh -
+                  (personHeights(look, CAST[row.id]!.build).headTop - personHeights(look, "average").headTop),
+                r * 3,
+              ]}
+            >
+              <Character3D
+                look={look}
+                member={CAST[row.id]!}
+                action="idle"
+                expression={e}
+                facing="front"
+                mouth={row.mouth}
+                blink={row.blink}
+                frame={frame}
+                fps={fps}
+                durationInFrames={120}
+                seed={0}
+                theme={THEME}
+              />
             </group>
           )),
         )}
@@ -233,17 +459,34 @@ const FacesScene: React.FC<LookProps> = ({ look }) => {
 };
 
 /** One face filling ~40% of the frame (what the stage's close-ups show). */
-const CloseupScene: React.FC<LookProps & { id: string; expression: Expression; mouth: number; facing?: "front" | "left" | "right" }> = ({ look, id, expression, mouth, facing = "front" }) => {
+const CloseupScene: React.FC<
+  LookProps & { id: string; expression: Expression; mouth: number; facing?: "front" | "left" | "right" }
+> = ({ look, id, expression, mouth, facing = "front" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const m = CAST[id]!;
   const d = makeDims(look, m.build);
   const hc = personHeights(look, m.build).headTop - d.headH * 0.5;
-  const dist = (d.headH / 0.4) / (2 * Math.tan((15 * Math.PI) / 180)) * 1.0;
+  const dist = (d.headH / 0.4 / (2 * Math.tan((15 * Math.PI) / 180))) * 1.0;
   return (
     <AbsoluteFill>
-      <Canvas3D cam={{ position: [0.35 * dist * 0.3, hc + 0.05, dist], target: [0, hc - d.headH * 0.12, 0], fov: 30 }}>
-        <Character3D look={look} member={m} action="talk" expression={expression} facing={facing} mouth={mouth} blink={0} frame={frame} fps={fps} durationInFrames={120} seed={2} theme={THEME} />
+      <Canvas3D
+        cam={{ position: [0.35 * dist * 0.3, hc + 0.05, dist], target: [0, hc - d.headH * 0.12, 0], fov: 30 }}
+      >
+        <Character3D
+          look={look}
+          member={m}
+          action="talk"
+          expression={expression}
+          facing={facing}
+          mouth={mouth}
+          blink={0}
+          frame={frame}
+          fps={fps}
+          durationInFrames={120}
+          seed={2}
+          theme={THEME}
+        />
       </Canvas3D>
     </AbsoluteFill>
   );
@@ -265,7 +508,10 @@ const AnimalScene: React.FC<LookProps> = ({ look }) => {
       <Canvas3D cam={{ ortho: true, position: [0, 2.2 + 3, 30], target: [0, 1.6, 0], zoom }} ground={null}>
         {ANIMALS.map((id, r) =>
           ANIMAL_ACTIONS.map((a, i) => (
-            <group key={`${id}${a}`} position={[(i - (ANIMAL_ACTIONS.length - 1) / 2) * cw, (ANIMALS.length - 1 - r) * rh, r * 2]}>
+            <group
+              key={`${id}${a}`}
+              position={[(i - (ANIMAL_ACTIONS.length - 1) / 2) * cw, (ANIMALS.length - 1 - r) * rh, r * 2]}
+            >
               <mesh position={[0, -0.03, 0]} receiveShadow>
                 <cylinderGeometry args={[0.5, 0.5, 0.06, 32]} />
                 <meshStandardMaterial color="#DDE8D0" />
@@ -301,7 +547,23 @@ const PROP_ROWS: SceneProp[][] = [
   ["tower", "rocket", "ship", "house", "tree"],
   ["tent", "gate", "wall", "column", "statue", "planet"],
   ["cart", "throne", "table", "computer", "chart-board", "map", "globe", "flag", "torch", "clock"],
-  ["sword", "rock", "barrel", "fire", "test-tubes", "lightbulb", "scroll", "treasure-chest", "coin-pile", "money-bag", "books", "crown", "shield", "hourglass", "wheat"],
+  [
+    "sword",
+    "rock",
+    "barrel",
+    "fire",
+    "test-tubes",
+    "lightbulb",
+    "scroll",
+    "treasure-chest",
+    "coin-pile",
+    "money-bag",
+    "books",
+    "crown",
+    "shield",
+    "hourglass",
+    "wheat",
+  ],
 ];
 
 const TILT = (10 * Math.PI) / 180;
@@ -331,7 +593,10 @@ const PropsScene: React.FC<LookProps & { time: TimeOfDay }> = ({ look, time }) =
   });
   const cos = Math.cos(TILT);
   const sin = Math.sin(TILT);
-  const ups = placed.flatMap((r) => [(r.y - 0.1) * cos - (r.z + 0.8) * sin, (r.y + r.h + 0.1) * cos - (r.z - 0.8) * sin]);
+  const ups = placed.flatMap((r) => [
+    (r.y - 0.1) * cos - (r.z + 0.8) * sin,
+    (r.y + r.h + 0.1) * cos - (r.z - 0.8) * sin,
+  ]);
   const minUp = Math.min(...ups) - 0.35;
   const maxUp = Math.max(...ups);
   const midUp = (minUp + maxUp) / 2;
@@ -358,11 +623,32 @@ const PropsScene: React.FC<LookProps & { time: TimeOfDay }> = ({ look, time }) =
               <meshStandardMaterial color={night ? "#3B4A5E" : "#CFE0BF"} />
             </mesh>
             <group position={[personW / 2, 0, 0]}>
-              <Character3D look={look} member={CAST.hero!} action="idle" expression="neutral" facing="front" mouth={0} blink={0} frame={frame} fps={fps} durationInFrames={120} seed={ri} theme={THEME} />
+              <Character3D
+                look={look}
+                member={CAST.hero!}
+                action="idle"
+                expression="neutral"
+                facing="front"
+                mouth={0}
+                blink={0}
+                frame={frame}
+                fps={fps}
+                durationInFrames={120}
+                seed={ri}
+                theme={THEME}
+              />
             </group>
             {r.items.map((it, i) => (
               <group key={it.k} position={[it.x, 0, 0]}>
-                <Prop3D look={look} kind={it.k} frame={frame} fps={fps} seed={i + ri * 11} theme={THEME} time={time} />
+                <Prop3D
+                  look={look}
+                  kind={it.k}
+                  frame={frame}
+                  fps={fps}
+                  seed={i + ri * 11}
+                  theme={THEME}
+                  time={time}
+                />
               </group>
             ))}
           </group>
@@ -386,7 +672,10 @@ const HeldScene: React.FC<LookProps> = ({ look }) => {
   const rh = 1.25;
   return (
     <AbsoluteFill>
-      <Canvas3D cam={{ ortho: true, position: [0, 3.2, 30], target: [0, 0.75, 0], zoom: width / (cols * cw + 0.4) }} ground={null}>
+      <Canvas3D
+        cam={{ ortho: true, position: [0, 3.2, 30], target: [0, 0.75, 0], zoom: width / (cols * cw + 0.4) }}
+        ground={null}
+      >
         {HANDHELD_PROPS.map((k, i) => {
           const c = i % cols;
           const r = Math.floor(i / cols);
@@ -405,7 +694,13 @@ const HeldScene: React.FC<LookProps> = ({ look }) => {
         })}
       </Canvas3D>
       {HANDHELD_PROPS.map((k, i) => (
-        <Label key={k} x={((i % cols) + 0.5) * (width / cols)} y={Math.floor(i / cols) === 0 ? 300 : 640} text={k} size={18} />
+        <Label
+          key={k}
+          x={((i % cols) + 0.5) * (width / cols)}
+          y={Math.floor(i / cols) === 0 ? 300 : 640}
+          text={k}
+          size={18}
+        />
       ))}
     </AbsoluteFill>
   );
@@ -445,8 +740,22 @@ const ActionScene: React.FC<LookProps> = ({ look }) => {
                 look={look}
                 member={member}
                 action={a}
-                expression={a === "sad" ? "sad" : a === "angry" || a === "fight" ? "angry" : a === "shocked" ? "surprised" : a === "cheer" ? "happy" : a === "think" ? "worried" : "neutral"}
-                facing={travel || a === "point" || a === "give" || a === "fight" || a === "bow" ? "right" : "front"}
+                expression={
+                  a === "sad"
+                    ? "sad"
+                    : a === "angry" || a === "fight"
+                      ? "angry"
+                      : a === "shocked"
+                        ? "surprised"
+                        : a === "cheer"
+                          ? "happy"
+                          : a === "think"
+                            ? "worried"
+                            : "neutral"
+                }
+                facing={
+                  travel || a === "point" || a === "give" || a === "fight" || a === "bow" ? "right" : "front"
+                }
                 holding={HOLD[a] ?? (a === "talk" ? undefined : undefined)}
                 mouth={a === "talk" || a === "explain" ? 0.5 + 0.5 * Math.sin(frame * 0.9) : 0}
                 blink={frame % 70 > 66 ? 1 : 0}
@@ -464,7 +773,15 @@ const ActionScene: React.FC<LookProps> = ({ look }) => {
         const c = i % cols;
         const r = Math.floor(i / cols);
         const zoomA = Math.min(width / (cols * 1.9), height / (4 * 2.25 + 0.4));
-        return <Label key={a} x={((c + 0.5) / cols) * width} y={height / 2 - ((3 - r) * 2.25 - 4.6) * zoomA + 14} text={a} size={20} />;
+        return (
+          <Label
+            key={a}
+            x={((c + 0.5) / cols) * width}
+            y={height / 2 - ((3 - r) * 2.25 - 4.6) * zoomA + 14}
+            text={a}
+            size={20}
+          />
+        );
       })}
     </AbsoluteFill>
   );
@@ -472,14 +789,88 @@ const ActionScene: React.FC<LookProps> = ({ look }) => {
 
 /* ---------- Gestures at close-up framing: hands must keep off the face ---------- */
 
-const GESTURE_ROWS: Array<{ id: string; facing: "front" | "right" | "left"; actions: Array<[CartoonAction, Expression, HandheldProp?]> }> = [
-  { id: "hero", facing: "front", actions: [["shocked", "surprised"], ["think", "worried"], ["sad", "sad"], ["angry", "angry"], ["fight", "angry"]] },
-  { id: "hero", facing: "right", actions: [["shocked", "surprised"], ["think", "worried"], ["sad", "sad"], ["angry", "angry"], ["fight", "angry"]] },
-  { id: "lady", facing: "front", actions: [["point", "happy"], ["wave", "happy"], ["cheer", "happy"], ["explain", "neutral"], ["talk", "happy", "test-tube"]] },
-  { id: "lady", facing: "left", actions: [["point", "happy"], ["wave", "happy"], ["cheer", "happy"], ["give", "happy", "coin"], ["shocked", "surprised", "torch"]] },
-  { id: "elder", facing: "front", actions: [["talk", "smug"], ["think", "worried"], ["shocked", "surprised"], ["angry", "angry"], ["idle", "neutral"]] },
-  { id: "elder", facing: "right", actions: [["talk", "smug"], ["think", "worried"], ["shocked", "surprised"], ["angry", "angry"], ["idle", "neutral"]] },
-  { id: "elder", facing: "left", actions: [["talk", "smug"], ["think", "worried"], ["shocked", "surprised"], ["angry", "angry"], ["idle", "neutral"]] },
+const GESTURE_ROWS: Array<{
+  id: string;
+  facing: "front" | "right" | "left";
+  actions: Array<[CartoonAction, Expression, HandheldProp?]>;
+}> = [
+  {
+    id: "hero",
+    facing: "front",
+    actions: [
+      ["shocked", "surprised"],
+      ["think", "worried"],
+      ["sad", "sad"],
+      ["angry", "angry"],
+      ["fight", "angry"],
+    ],
+  },
+  {
+    id: "hero",
+    facing: "right",
+    actions: [
+      ["shocked", "surprised"],
+      ["think", "worried"],
+      ["sad", "sad"],
+      ["angry", "angry"],
+      ["fight", "angry"],
+    ],
+  },
+  {
+    id: "lady",
+    facing: "front",
+    actions: [
+      ["point", "happy"],
+      ["wave", "happy"],
+      ["cheer", "happy"],
+      ["explain", "neutral"],
+      ["talk", "happy", "test-tube"],
+    ],
+  },
+  {
+    id: "lady",
+    facing: "left",
+    actions: [
+      ["point", "happy"],
+      ["wave", "happy"],
+      ["cheer", "happy"],
+      ["give", "happy", "coin"],
+      ["shocked", "surprised", "torch"],
+    ],
+  },
+  {
+    id: "elder",
+    facing: "front",
+    actions: [
+      ["talk", "smug"],
+      ["think", "worried"],
+      ["shocked", "surprised"],
+      ["angry", "angry"],
+      ["idle", "neutral"],
+    ],
+  },
+  {
+    id: "elder",
+    facing: "right",
+    actions: [
+      ["talk", "smug"],
+      ["think", "worried"],
+      ["shocked", "surprised"],
+      ["angry", "angry"],
+      ["idle", "neutral"],
+    ],
+  },
+  {
+    id: "elder",
+    facing: "left",
+    actions: [
+      ["talk", "smug"],
+      ["think", "worried"],
+      ["shocked", "surprised"],
+      ["angry", "angry"],
+      ["idle", "neutral"],
+    ],
+  },
 ];
 
 const GestureScene: React.FC<LookProps> = ({ look }) => {
@@ -496,7 +887,10 @@ const GestureScene: React.FC<LookProps> = ({ look }) => {
         const zoom = width / (row.actions.length * cw);
         const yc = hm.center[1] - 0.12;
         return (
-          <div key={r} style={{ position: "absolute", left: 0, top: r * rowH, width, height: rowH, overflow: "hidden" }}>
+          <div
+            key={r}
+            style={{ position: "absolute", left: 0, top: r * rowH, width, height: rowH, overflow: "hidden" }}
+          >
             <ThreeCanvas
               width={width}
               height={rowH}
@@ -525,7 +919,17 @@ const GestureScene: React.FC<LookProps> = ({ look }) => {
                     theme={THEME}
                   />
                   {/* bubble anchor from headMetrics3D */}
-                  <mesh position={headMetrics3D(look, member, row.facing, a, { frame, fps, durationInFrames: 120, seed: i + r, holding: held }).face}>
+                  <mesh
+                    position={
+                      headMetrics3D(look, member, row.facing, a, {
+                        frame,
+                        fps,
+                        durationInFrames: 120,
+                        seed: i + r,
+                        holding: held,
+                      }).face
+                    }
+                  >
                     <sphereGeometry args={[0.018, 8, 6]} />
                     <meshBasicMaterial color="#FF2E88" />
                   </mesh>
@@ -533,7 +937,13 @@ const GestureScene: React.FC<LookProps> = ({ look }) => {
               ))}
             </ThreeCanvas>
             {row.actions.map(([a, , held], i) => (
-              <Label key={a + i} x={((i + 0.5) / row.actions.length) * width} y={6} text={`${a}${held ? ` + ${held}` : ""} (${row.facing})`} size={18} />
+              <Label
+                key={a + i}
+                x={((i + 0.5) / row.actions.length) * width}
+                y={6}
+                text={`${a}${held ? ` + ${held}` : ""} (${row.facing})`}
+                size={18}
+              />
             ))}
           </div>
         );
@@ -550,17 +960,101 @@ export const Characters3DPreviews: React.FC = () => (
   <>
     {LOOKS.map((look) => (
       <React.Fragment key={look}>
-        <Still id={`ThreeD-Chars-Lineup-${look}`} component={LineupScene} width={1920} height={1080} defaultProps={{ look }} />
-        <Still id={`ThreeD-Chars-Hero-${look}`} component={HeroScene} width={1920} height={1080} defaultProps={{ look }} />
-        <Composition id={`ThreeD-Chars-Actions-${look}`} component={ActionScene} width={1600} height={1800} fps={30} durationInFrames={120} defaultProps={{ look }} />
-        <Still id={`ThreeD-Chars-Faces-${look}`} component={FacesScene} width={1920} height={1080} defaultProps={{ look }} />
-        <Composition id={`ThreeD-Chars-Gestures-${look}`} component={GestureScene} width={1600} height={2800} fps={30} durationInFrames={120} defaultProps={{ look }} />
-        <Still id={`ThreeD-Chars-Closeup-${look}`} component={CloseupScene} width={1080} height={1080} defaultProps={{ look, id: "hero", expression: "happy" as Expression, mouth: 0.5 }} />
-        <Still id={`ThreeD-Chars-CloseupElder-${look}`} component={CloseupScene} width={1080} height={1080} defaultProps={{ look, id: "elder", expression: "smug" as Expression, mouth: 0.3, facing: "right" as const }} />
-        <Composition id={`ThreeD-Chars-Animals-${look}`} component={AnimalScene} width={1500} height={1100} fps={30} durationInFrames={120} defaultProps={{ look }} />
-        <Composition id={`ThreeD-Props-Day-${look}`} component={PropsScene} width={1920} height={1500} fps={30} durationInFrames={120} defaultProps={{ look, time: "day" as TimeOfDay }} />
-        <Composition id={`ThreeD-Props-Night-${look}`} component={PropsScene} width={1920} height={1500} fps={30} durationInFrames={120} defaultProps={{ look, time: "night" as TimeOfDay }} />
-        <Composition id={`ThreeD-Props-Held-${look}`} component={HeldScene} width={1500} height={760} fps={30} durationInFrames={90} defaultProps={{ look }} />
+        <Still
+          id={`ThreeD-Chars-Lineup-${look}`}
+          component={LineupScene}
+          width={1920}
+          height={1080}
+          defaultProps={{ look }}
+        />
+        <Still
+          id={`ThreeD-Chars-Hero-${look}`}
+          component={HeroScene}
+          width={1920}
+          height={1080}
+          defaultProps={{ look }}
+        />
+        <Composition
+          id={`ThreeD-Chars-Actions-${look}`}
+          component={ActionScene}
+          width={1600}
+          height={1800}
+          fps={30}
+          durationInFrames={120}
+          defaultProps={{ look }}
+        />
+        <Still
+          id={`ThreeD-Chars-Faces-${look}`}
+          component={FacesScene}
+          width={1920}
+          height={1080}
+          defaultProps={{ look }}
+        />
+        <Composition
+          id={`ThreeD-Chars-Gestures-${look}`}
+          component={GestureScene}
+          width={1600}
+          height={2800}
+          fps={30}
+          durationInFrames={120}
+          defaultProps={{ look }}
+        />
+        <Still
+          id={`ThreeD-Chars-Closeup-${look}`}
+          component={CloseupScene}
+          width={1080}
+          height={1080}
+          defaultProps={{ look, id: "hero", expression: "happy" as Expression, mouth: 0.5 }}
+        />
+        <Still
+          id={`ThreeD-Chars-CloseupElder-${look}`}
+          component={CloseupScene}
+          width={1080}
+          height={1080}
+          defaultProps={{
+            look,
+            id: "elder",
+            expression: "smug" as Expression,
+            mouth: 0.3,
+            facing: "right" as const,
+          }}
+        />
+        <Composition
+          id={`ThreeD-Chars-Animals-${look}`}
+          component={AnimalScene}
+          width={1500}
+          height={1100}
+          fps={30}
+          durationInFrames={120}
+          defaultProps={{ look }}
+        />
+        <Composition
+          id={`ThreeD-Props-Day-${look}`}
+          component={PropsScene}
+          width={1920}
+          height={1500}
+          fps={30}
+          durationInFrames={120}
+          defaultProps={{ look, time: "day" as TimeOfDay }}
+        />
+        <Composition
+          id={`ThreeD-Props-Night-${look}`}
+          component={PropsScene}
+          width={1920}
+          height={1500}
+          fps={30}
+          durationInFrames={120}
+          defaultProps={{ look, time: "night" as TimeOfDay }}
+        />
+        <Composition
+          id={`ThreeD-Props-Held-${look}`}
+          component={HeldScene}
+          width={1500}
+          height={760}
+          fps={30}
+          durationInFrames={90}
+          defaultProps={{ look }}
+        />
       </React.Fragment>
     ))}
   </>

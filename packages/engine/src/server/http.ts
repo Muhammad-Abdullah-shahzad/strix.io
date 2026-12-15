@@ -1,7 +1,16 @@
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
-import { PLANS, STYLE_INFO, type ApiError, type InputValidationError, type PaywallError, type PaywallReason, type PlanId, type Style } from "@strix/shared";
+import {
+  PLANS,
+  STYLE_INFO,
+  type ApiError,
+  type InputValidationError,
+  type PaywallError,
+  type PaywallReason,
+  type PlanId,
+  type Style,
+} from "@strix/shared";
 
 export type Issue = NonNullable<ApiError["issues"]>[number];
 
@@ -31,7 +40,11 @@ export class PaywallHttpError extends HttpError {
 }
 
 /** The 402 for a plan rule, in plain words. */
-export function paywallError(reason: PaywallReason, plan: PlanId, opts: { style?: Style; resetsAt?: string | null } = {}): PaywallHttpError {
+export function paywallError(
+  reason: PaywallReason,
+  plan: PlanId,
+  opts: { style?: Style; resetsAt?: string | null } = {},
+): PaywallHttpError {
   const limits = PLANS[plan].limits;
   const paywall: PaywallError["paywall"] = { reason, plan, ...(opts.style ? { style: opts.style } : {}) };
   switch (reason) {
@@ -43,11 +56,17 @@ export function paywallError(reason: PaywallReason, plan: PlanId, opts: { style?
         paywall,
       );
     case "locked-style":
-      return new PaywallHttpError(`${opts.style ? STYLE_INFO[opts.style].label : "This style"} is a Premium style.`, paywall);
+      return new PaywallHttpError(
+        `${opts.style ? STYLE_INFO[opts.style].label : "This style"} is a Premium style.`,
+        paywall,
+      );
     case "watermark":
       return new PaywallHttpError("Videos without the Strix watermark need Premium.", paywall);
     case "channel-limit":
-      return new PaywallHttpError(`The ${PLANS[plan].label} plan has ${limits.channels === 1 ? "1 channel" : `${limits.channels} channels`}. Upgrade to Premium for more.`, paywall);
+      return new PaywallHttpError(
+        `The ${PLANS[plan].label} plan has ${limits.channels === 1 ? "1 channel" : `${limits.channels} channels`}. Upgrade to Premium for more.`,
+        paywall,
+      );
     case "youtube-channel":
       return new PaywallHttpError(
         `The ${PLANS[plan].label} plan posts to ${limits.youtubeChannels === 1 ? "1 YouTube channel" : `${limits.youtubeChannels} YouTube channels`}. Upgrade to Premium to connect more.`,
@@ -70,7 +89,10 @@ export function issuesFromLines(lines: readonly string[], prefix = ""): Issue[] 
 }
 
 export function issuesFromZod(error: z.ZodError, prefix = ""): Issue[] {
-  return error.issues.map((i) => ({ path: [prefix, ...i.path.map(String)].filter(Boolean).join("."), message: i.message }));
+  return error.issues.map((i) => ({
+    path: [prefix, ...i.path.map(String)].filter(Boolean).join("."),
+    message: i.message,
+  }));
 }
 
 /** An invalid VideoInput → 400 with one issue per field. */

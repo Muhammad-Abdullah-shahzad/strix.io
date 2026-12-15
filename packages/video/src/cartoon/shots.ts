@@ -58,10 +58,35 @@ export type ShotPlanInput = {
 /** Actions that move the actor across the stage. */
 const MOVING = new Set<string>(["walk-in", "walk-out", "run"]);
 /** Set dressing: fine in a wide, but an insert on it shows an empty set. */
-const SCENERY: ReadonlySet<string> = new Set(["table", "tree", "rock", "house", "wall", "gate", "column", "tent", "tower", "cart", "ship", "throne", "statue", "barrel"]);
+const SCENERY: ReadonlySet<string> = new Set([
+  "table",
+  "tree",
+  "rock",
+  "house",
+  "wall",
+  "gate",
+  "column",
+  "tent",
+  "tower",
+  "cart",
+  "ship",
+  "throne",
+  "statue",
+  "barrel",
+]);
 
 /** Actions whose front hand stays near its resting or offering height (safe to frame a held prop). */
-const HAND_AT_REST = new Set<string>(["idle", "talk", "explain", "give", "count-money", "nod", "sad", "sit", "walk-in"]);
+const HAND_AT_REST = new Set<string>([
+  "idle",
+  "talk",
+  "explain",
+  "give",
+  "count-money",
+  "nod",
+  "sad",
+  "sit",
+  "walk-in",
+]);
 /** Actions that move the head well below where it stands (sit is handled by the stage's seated metrics). */
 const HEAD_DROPS = new Set<string>(["bow"]);
 
@@ -115,20 +140,37 @@ export function planShots(input: ShotPlanInput): Shot[] {
   const named = keyActor(stage);
   const firstStill = stage.actors.findIndex((_, i) => still(i));
   const key: number | null =
-    named === null ? null : still(named) ? named : firstStill >= 0 ? firstStill : stage.actors[named]!.action === "walk-in" ? named : null;
+    named === null
+      ? null
+      : still(named)
+        ? named
+        : firstStill >= 0
+          ? firstStill
+          : stage.actors[named]!.action === "walk-in"
+            ? named
+            : null;
   const allWide = stage.actors.length > 0 && key === null;
   const others = stage.actors.map((_, i) => i).filter((i) => i !== key && still(i));
   // Inserts aim at the resting or offered hand; actions that raise the hand (to the face, overhead, in a
   // fist) would leave the insert on the hip.
-  const canInsertOn = (a: Stage["actors"][number], i: number) => Boolean(a.holding) && still(i) && HAND_AT_REST.has(a.action);
+  const canInsertOn = (a: Stage["actors"][number], i: number) =>
+    Boolean(a.holding) && still(i) && HAND_AT_REST.has(a.action);
   // Product videos: the product is the story's subject. Its stand opens the scene in the wide and gets the
   // insert; else the hand holding it does.
   const productProp = stage.props.findIndex((p) => p.kind === "product");
-  const productHolder = allowInserts ? stage.actors.findIndex((a, i) => a.holding === "product" && canInsertOn(a, i)) : -1;
-  const holder = !allowInserts ? -1 : productHolder >= 0 ? productHolder : stage.actors.findIndex((a, i) => canInsertOn(a, i));
+  const productHolder = allowInserts
+    ? stage.actors.findIndex((a, i) => a.holding === "product" && canInsertOn(a, i))
+    : -1;
+  const holder = !allowInserts
+    ? -1
+    : productHolder >= 0
+      ? productHolder
+      : stage.actors.findIndex((a, i) => canInsertOn(a, i));
   // Inserts only go to story objects: a held-out shot of a table, wall or tree reads as an empty set.
   const props = allowInserts
-    ? stage.props.map((_, i) => i).filter((i) => stage.props[i]!.size !== "large" && !SCENERY.has(stage.props[i]!.kind))
+    ? stage.props
+        .map((_, i) => i)
+        .filter((i) => stage.props[i]!.size !== "large" && !SCENERY.has(stage.props[i]!.kind))
     : [];
   const bounds = [0, ...cuts.map((c) => c.f), dur];
 
@@ -155,7 +197,10 @@ export function planShots(input: ShotPlanInput): Shot[] {
       actor = null;
     } else if (i === 0) {
       const arriving = stage.actors.some((a) => a.action === "walk-in");
-      framing = newSet || arriving || stage.actors.length > 1 || stage.camera === "zoom-in" || productProp >= 0 ? "wide" : "medium";
+      framing =
+        newSet || arriving || stage.actors.length > 1 || stage.camera === "zoom-in" || productProp >= 0
+          ? "wide"
+          : "medium";
       if (framing === "wide") actor = null;
     } else if (punch) {
       framing = "close";
@@ -164,7 +209,11 @@ export function planShots(input: ShotPlanInput): Shot[] {
       usedInsert = true;
       actor = null;
       prop = productProp;
-    } else if (!usedInsert && (holder >= 0 || (props.length && rnd(`ins${i}`) < 0.25)) && to - from >= minLen) {
+    } else if (
+      !usedInsert &&
+      (holder >= 0 || (props.length && rnd(`ins${i}`) < 0.25)) &&
+      to - from >= minLen
+    ) {
       framing = "insert";
       usedInsert = true;
       if (holder >= 0) actor = holder;
@@ -188,11 +237,13 @@ export function planShots(input: ShotPlanInput): Shot[] {
       if (actor === null && key !== null) actor = key;
     }
     // A bowing head drops out of a face close-up: frame the bow from the waist up instead.
-    if (framing === "close" && actor !== null && HEAD_DROPS.has(stage.actors[actor]!.action)) framing = "medium";
+    if (framing === "close" && actor !== null && HEAD_DROPS.has(stage.actors[actor]!.action))
+      framing = "medium";
 
     const m = rnd(`m${i}`);
     const move: ShotMove = m < 0.7 ? "push" : m < 0.85 ? "pull" : m < 0.925 ? "pan-left" : "pan-right";
-    const amount = move === "push" || move === "pull" ? 0.03 + rnd(`a${i}`) * 0.04 : 0.03 + rnd(`a${i}`) * 0.03;
+    const amount =
+      move === "push" || move === "pull" ? 0.03 + rnd(`a${i}`) * 0.04 : 0.03 + rnd(`a${i}`) * 0.03;
     shots.push({ from, to, framing, actor, prop, move, amount: punch ? amount * 1.4 : amount });
   }
   return shots;

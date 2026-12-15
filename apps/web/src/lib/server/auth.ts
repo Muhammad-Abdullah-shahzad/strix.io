@@ -7,6 +7,7 @@
  * verification tokens have their own tables. The first real account adopts the library made before
  * accounts existed; @strix.test accounts (builders' tests) never do.
  */
+import { withBase } from "@/lib/base-path";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
@@ -34,12 +35,15 @@ export function googleConfig(): { clientId: string; clientSecret: string } | nul
 }
 
 /** A sign-up via the email form or an OAuth callback. */
-const methodOf = (path: string | undefined) => (path?.startsWith("/callback/") ? path.slice("/callback/".length) : "email");
+const methodOf = (path: string | undefined) =>
+  path?.startsWith("/callback/") ? path.slice("/callback/".length) : "email";
 
 function createAuth(db: DB) {
   const google = googleConfig();
   return betterAuth({
     appName: "Strix",
+    // Hosted under a path (/strix), the auth routes are too.
+    basePath: withBase("/api/auth"),
     secret: readOrCreateSecret(repoRoot(), AUTH_SECRET_FILE, process.env.BETTER_AUTH_SECRET),
     // Strix runs on this computer: any local host name on any port (BETTER_AUTH_URL pins one when hosted).
     baseURL: process.env.BETTER_AUTH_URL?.trim() || {
@@ -53,7 +57,9 @@ function createAuth(db: DB) {
     }),
     telemetry: { enabled: false },
     emailAndPassword: { enabled: true, autoSignIn: true, minPasswordLength: 8, maxPasswordLength: 128 },
-    ...(google ? { socialProviders: { google: { clientId: google.clientId, clientSecret: google.clientSecret } } } : {}),
+    ...(google
+      ? { socialProviders: { google: { clientId: google.clientId, clientSecret: google.clientSecret } } }
+      : {}),
     user: {
       additionalFields: {
         // New accounts start onboarding at its first step; only the server moves it (PATCH /api/me/onboarding).
@@ -68,7 +74,10 @@ function createAuth(db: DB) {
             try {
               await ensureUserProject(db, user.id);
               const owner = await adoptLocalLibrary(db, user);
-              await recordEvent(db, user.id, "signup", { method: methodOf(ctx?.path), ...(owner ? { owner: true } : {}) });
+              await recordEvent(db, user.id, "signup", {
+                method: methodOf(ctx?.path),
+                ...(owner ? { owner: true } : {}),
+              });
             } catch (e) {
               console.error(`Setting up the new account failed: ${(e as Error).message.split("\n")[0]}`);
             }
@@ -80,9 +89,13 @@ function createAuth(db: DB) {
       after: createAuthMiddleware(async (ctx) => {
         const session = ctx.context.newSession;
         if (!session) return;
-        if (ctx.path === "/sign-in/email") return recordEvent(db, session.user.id, "login", { method: "email" });
+        if (ctx.path === "/sign-in/email")
+          return recordEvent(db, session.user.id, "login", { method: "email" });
         // An OAuth callback signs in an existing account, or signs up a new one (already a "signup").
-        if (ctx.path.startsWith("/callback/") && Date.now() - new Date(session.user.createdAt).getTime() > 60_000) {
+        if (
+          ctx.path.startsWith("/callback/") &&
+          Date.now() - new Date(session.user.createdAt).getTime() > 60_000
+        ) {
           return recordEvent(db, session.user.id, "login", { method: methodOf(ctx.path) });
         }
       }),

@@ -26,7 +26,8 @@ const CONTENT_TYPES: Record<string, string> = {
   ".wav": "audio/wav",
 };
 
-export type RunFile = { kind: "file"; path: string; type: string } | { kind: "thumb"; path: string; index: number; type: string };
+export type RunFile =
+  { kind: "file"; path: string; type: string } | { kind: "thumb"; path: string; index: number; type: string };
 
 /**
  * Resolve `name` inside runs/<id> if both are allowed. Null for anything else: unknown names, path
@@ -38,9 +39,16 @@ export function resolveRunFile(runsDir: string, id: string, name: string): RunFi
   const rel = path.relative(runsDir, dir);
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.includes(path.sep)) return null;
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return null;
-  if (Object.hasOwn(RUN_FILES, name)) return { kind: "file", path: path.join(dir, name), type: RUN_FILES[name]! };
+  if (Object.hasOwn(RUN_FILES, name))
+    return { kind: "file", path: path.join(dir, name), type: RUN_FILES[name]! };
   const m = THUMB_RE.exec(name);
-  if (m) return { kind: "thumb", path: path.join(dir, "thumbs", `scene-${m[1]}.jpg`), index: Number(m[1]) - 1, type: "image/jpeg" };
+  if (m)
+    return {
+      kind: "thumb",
+      path: path.join(dir, "thumbs", `scene-${m[1]}.jpg`),
+      index: Number(m[1]) - 1,
+      type: "image/jpeg",
+    };
   return null;
 }
 
@@ -49,7 +57,9 @@ export function resolvePreview(previewsDir: string, name: string): { path: strin
   const m = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(mp4|jpg)$/.exec(name);
   if (!m) return null;
   const p = path.join(previewsDir, name);
-  return fs.existsSync(p) && fs.statSync(p).isFile() ? { path: p, type: m[1] === "mp4" ? "video/mp4" : "image/jpeg" } : null;
+  return fs.existsSync(p) && fs.statSync(p).isFile()
+    ? { path: p, type: m[1] === "mp4" ? "video/mp4" : "image/jpeg" }
+    : null;
 }
 
 /** `<style>.jpg` next to each preview clip that has none (or an older one): a frame at 2.5 s, 360 px wide. */
@@ -62,7 +72,10 @@ export async function ensureStyleStills(previewsDir: string): Promise<number> {
     const still = clip.replace(/\.mp4$/, ".jpg");
     if (fs.existsSync(still) && fs.statSync(still).mtimeMs >= fs.statSync(clip).mtimeMs) continue;
     const tmp = `${still}.${process.pid}.tmp.jpg`;
-    await ffmpeg(["-ss", "2.5", "-i", clip, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "3", tmp], 60_000);
+    await ffmpeg(
+      ["-ss", "2.5", "-i", clip, "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "3", tmp],
+      60_000,
+    );
     fs.renameSync(tmp, still);
     made++;
   }
@@ -75,7 +88,10 @@ export type ByteRange = { start: number; end: number };
  * Parse a Range header against a file size. Null = serve the whole file (no header, another unit, or
  * several ranges); "unsatisfiable" = 416.
  */
-export function parseRange(header: string | undefined | null, size: number): ByteRange | "unsatisfiable" | null {
+export function parseRange(
+  header: string | undefined | null,
+  size: number,
+): ByteRange | "unsatisfiable" | null {
   if (!header) return null;
   const m = /^bytes=\s*(\d*)\s*-\s*(\d*)\s*$/.exec(header.trim());
   if (!m) return null;
@@ -101,17 +117,25 @@ export function parseRange(header: string | undefined | null, size: number): Byt
 /** A file as a Response, honouring Range (206 / 416). */
 export function fileResponse(
   file: string,
-  opts: { type?: string; range?: string | null; method?: string; download?: string | null; cache?: string } = {},
+  opts: {
+    type?: string;
+    range?: string | null;
+    method?: string;
+    download?: string | null;
+    cache?: string;
+  } = {},
 ): Response {
   const stat = fs.statSync(file);
   const size = stat.size;
   const headers = new Headers({
-    "content-type": opts.type ?? CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+    "content-type":
+      opts.type ?? CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream",
     "accept-ranges": "bytes",
     "last-modified": stat.mtime.toUTCString(),
     "cache-control": opts.cache ?? "no-cache",
   });
-  if (opts.download) headers.set("content-disposition", `attachment; filename="${opts.download.replace(/["\\\r\n]/g, "")}"`);
+  if (opts.download)
+    headers.set("content-disposition", `attachment; filename="${opts.download.replace(/["\\\r\n]/g, "")}"`);
   const range = parseRange(opts.range, size);
   if (range === "unsatisfiable") {
     headers.set("content-range", `bytes */${size}`);
@@ -131,12 +155,16 @@ export function fileResponse(
 export function sceneMidpoints(dir: string): number[] {
   const compose = path.join(dir, "compose.json");
   if (fs.existsSync(compose)) {
-    const { props } = readJson<{ props: { fps: number; scenes: Array<{ startFrame: number; durationInFrames: number }> } }>(compose);
+    const { props } = readJson<{
+      props: { fps: number; scenes: Array<{ startFrame: number; durationInFrames: number }> };
+    }>(compose);
     return props.scenes.map((s) => (s.startFrame + s.durationInFrames / 2) / props.fps);
   }
   const align = path.join(dir, "align.json");
   if (fs.existsSync(align)) {
-    return readJson<{ scenes: Array<{ startMs: number; endMs: number }> }>(align).scenes.map((s) => (s.startMs + s.endMs) / 2000);
+    return readJson<{ scenes: Array<{ startMs: number; endMs: number }> }>(align).scenes.map(
+      (s) => (s.startMs + s.endMs) / 2000,
+    );
   }
   return [];
 }
@@ -158,7 +186,22 @@ export async function ensureSceneThumb(dir: string, index: number, out: string):
     p = (async () => {
       fs.mkdirSync(path.dirname(out), { recursive: true });
       const tmp = `${out}.${process.pid}.tmp.jpg`;
-      await ffmpeg(["-ss", t.toFixed(3), "-i", video, "-frames:v", "1", "-vf", "scale='min(360,iw)':-2", "-q:v", "4", tmp], 60_000);
+      await ffmpeg(
+        [
+          "-ss",
+          t.toFixed(3),
+          "-i",
+          video,
+          "-frames:v",
+          "1",
+          "-vf",
+          "scale='min(360,iw)':-2",
+          "-q:v",
+          "4",
+          tmp,
+        ],
+        60_000,
+      );
       fs.renameSync(tmp, out);
     })().finally(() => extracting.delete(out));
     extracting.set(out, p);

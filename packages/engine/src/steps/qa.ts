@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DURATION_TOLERANCE, KINETIC_COMPONENTS, type QACheck, type QAReport, type Script } from "@strix/shared";
+import {
+  DURATION_TOLERANCE,
+  KINETIC_COMPONENTS,
+  type QACheck,
+  type QAReport,
+  type Script,
+} from "@strix/shared";
 import { runStep, type JobContext } from "../job";
 import { frameStats, measureLoudness, probe } from "../util/ffmpeg";
 import { alignSequences, median, normalizeWord, percentile, tokenize, wordErrorRate } from "../util/text";
@@ -51,7 +57,10 @@ export function storyboardCheck(props: ComposeOutput["props"], fallback: readonl
   const fromRules = fallback.filter((id) => ids.has(id));
   const share = props.scenes.length ? fromRules.length / props.scenes.length : 1;
   const shareOk = share < MAX_FALLBACK_SHARE;
-  if (!shareOk) notes.push(`${fromRules.length}/${props.scenes.length} scenes staged by the rule-based fallback (${fromRules.join(", ")})`);
+  if (!shareOk)
+    notes.push(
+      `${fromRules.length}/${props.scenes.length} scenes staged by the rule-based fallback (${fromRules.join(", ")})`,
+    );
   const staged = props.scenes.filter((s) => s.stage).length;
   return {
     // "storyboard" is a new check id; @strix/shared's QACheckSchema lists it once the lead adds it.
@@ -95,7 +104,13 @@ export async function qaStep(
     version: "1",
     cache: "global",
     file: "qa-report.json",
-    summary: (r) => (r.passed ? "all checks passed" : `failed: ${r.checks.filter((c) => !c.passed).map((c) => c.id).join(", ")}`),
+    summary: (r) =>
+      r.passed
+        ? "all checks passed"
+        : `failed: ${r.checks
+            .filter((c) => !c.passed)
+            .map((c) => c.id)
+            .join(", ")}`,
     compute: async (rec) => {
       const finalPath = path.join(ctx.dir, render.final);
       const props = compose.props;
@@ -136,7 +151,10 @@ export async function qaStep(
       });
       checks.push({
         id: "caption-sync",
-        passed: Number.isFinite(med) && med < QA_THRESHOLDS.captionDriftMs && pairs.length >= props.words.length * 0.6,
+        passed:
+          Number.isFinite(med) &&
+          med < QA_THRESHOLDS.captionDriftMs &&
+          pairs.length >= props.words.length * 0.6,
         value: Number.isFinite(med) ? Math.round(med) : null,
         threshold: `median |offset| < ${QA_THRESHOLDS.captionDriftMs} ms`,
         details:
@@ -144,7 +162,10 @@ export async function qaStep(
           `p95 ${Math.round(percentile(abs, 95))} ms, mean signed ${Math.round(deltas.reduce((s, d) => s + d, 0) / Math.max(1, deltas.length))} ms`,
         scenes: [...driftScenes],
       });
-      const wer = wordErrorRate(tokenize(script.fullText), transcript.words.map((w) => w.word));
+      const wer = wordErrorRate(
+        tokenize(script.fullText),
+        transcript.words.map((w) => w.word),
+      );
       checks.push({
         id: "narration-match",
         passed: wer <= QA_THRESHOLDS.maxWer,
@@ -168,7 +189,10 @@ export async function qaStep(
       }
       if (open) runs.push(open);
       const bad = runs.filter((r) => r.to - r.from + step >= QA_THRESHOLDS.blankMinSec);
-      const sceneAt = (t: number) => props.scenes.findIndex((s) => t * props.fps >= s.startFrame && t * props.fps < s.startFrame + s.durationInFrames);
+      const sceneAt = (t: number) =>
+        props.scenes.findIndex(
+          (s) => t * props.fps >= s.startFrame && t * props.fps < s.startFrame + s.durationInFrames,
+        );
       const minEdge = stats.length ? Math.min(...stats.map((s) => s.yAvg)) : 0;
       checks.push({
         id: "blank-frames",
@@ -184,7 +208,9 @@ export async function qaStep(
       // 4. Loudness.
       checks.push({
         id: "loudness",
-        passed: Math.abs(loud.integrated - QA_THRESHOLDS.lufsTarget) <= QA_THRESHOLDS.lufsTolerance && loud.truePeak <= QA_THRESHOLDS.maxTruePeak + 0.5,
+        passed:
+          Math.abs(loud.integrated - QA_THRESHOLDS.lufsTarget) <= QA_THRESHOLDS.lufsTolerance &&
+          loud.truePeak <= QA_THRESHOLDS.maxTruePeak + 0.5,
         value: loud.integrated,
         threshold: `${QA_THRESHOLDS.lufsTarget} ± ${QA_THRESHOLDS.lufsTolerance} LUFS, peak ≤ ${QA_THRESHOLDS.maxTruePeak} dBFS`,
         details: `Integrated ${loud.integrated} LUFS, true peak ${loud.truePeak} dBFS, LRA ${loud.lra} LU`,
@@ -198,7 +224,9 @@ export async function qaStep(
           (KINETIC_COMPONENTS as readonly string[]).includes(s.visual.component) &&
           seg !== undefined &&
           fs.existsSync(path.join(ctx.dir, seg.file)) &&
-          Math.abs((await probe(path.join(ctx.dir, seg.file))).durationSec * props.fps - s.durationInFrames) <= 2;
+          Math.abs(
+            (await probe(path.join(ctx.dir, seg.file))).durationSec * props.fps - s.durationInFrames,
+          ) <= 2;
         if (!ok) missing.push(i);
       }
       checks.push({
@@ -229,7 +257,8 @@ export async function qaStep(
 export function fixableScenes(report: QAReport): number[] {
   const ids = new Set<number>();
   for (const c of report.checks) {
-    if (!c.passed && (c.id === "blank-frames" || c.id === "scene-visuals")) c.scenes?.forEach((s) => ids.add(s));
+    if (!c.passed && (c.id === "blank-frames" || c.id === "scene-visuals"))
+      c.scenes?.forEach((s) => ids.add(s));
   }
   return [...ids].sort((a, b) => a - b);
 }

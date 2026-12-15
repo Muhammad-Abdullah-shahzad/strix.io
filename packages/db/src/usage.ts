@@ -3,7 +3,13 @@
  * web app's GET /api/me and the engine's checks when a video or channel is made, so both always agree
  * (docs/decisions/phase-5.md §3; limits in packages/shared/src/plans.ts).
  */
-import { PLANS, type BillingInterval, type PlanId, type SubscriptionInfo, type UsageSummary } from "@strix/shared";
+import {
+  PLANS,
+  type BillingInterval,
+  type PlanId,
+  type SubscriptionInfo,
+  type UsageSummary,
+} from "@strix/shared";
 import { and, count, desc, eq, gte, inArray, lt, notInArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type * as schema from "./schema";
@@ -19,7 +25,9 @@ export const UNCOUNTED_VIDEO_STATUSES = ["failed", "cancelled"] as const;
 export function addMonths(d: Date, n: number): Date {
   const y = d.getUTCFullYear();
   const m = d.getUTCMonth() + n;
-  const target = new Date(Date.UTC(y, m, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()));
+  const target = new Date(
+    Date.UTC(y, m, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()),
+  );
   const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
   target.setUTCDate(Math.min(d.getUTCDate(), last));
   return target;
@@ -51,7 +59,8 @@ const LIVE = new Set(["active", "cancelling"]);
 export function subscriptionInfo(row: SubscriptionRow, now: Date = new Date()): SubscriptionInfo {
   const end = row.periodEnd ? new Date(row.periodEnd) : null;
   const expired = !end || end <= now;
-  const status = (["active", "cancelling", "cancelled", "paused"] as const).find((s) => s === row.status) ?? "cancelled";
+  const status =
+    (["active", "cancelling", "cancelled", "paused"] as const).find((s) => s === row.status) ?? "cancelled";
   return {
     plan: row.plan === "premium" ? "premium" : "free",
     interval: row.interval === "year" ? "year" : "month",
@@ -70,7 +79,12 @@ export interface AccountPlan {
 
 /** The latest subscription row of a user (one per user in practice: a new checkout updates it). */
 export async function latestSubscription(db: Db, userId: string): Promise<SubscriptionRow | null> {
-  const rows = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).orderBy(desc(subscriptions.createdAt)).limit(1);
+  const rows = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, userId))
+    .orderBy(desc(subscriptions.createdAt))
+    .limit(1);
   return rows[0] ?? null;
 }
 
@@ -90,7 +104,12 @@ export async function accountPlan(db: Db, userId: string, now: Date = new Date()
  * Videos a user made in [since, until): new videos and duplicates (each is a row), not failed or
  * cancelled ones. Edits change a video in place and never add a row.
  */
-export async function countVideos(db: Db, userId: string, since: string | null, until: string | null = null): Promise<number> {
+export async function countVideos(
+  db: Db,
+  userId: string,
+  since: string | null,
+  until: string | null = null,
+): Promise<number> {
   const mine = db.select({ id: projects.id }).from(projects).where(eq(projects.userId, userId));
   const [row] = await db
     .select({ n: count() })
@@ -107,7 +126,10 @@ export async function countVideos(db: Db, userId: string, since: string | null, 
 }
 
 export async function countChannels(db: Db, userId: string): Promise<number> {
-  const [row] = await db.select({ n: count() }).from(channelProfiles).where(eq(channelProfiles.userId, userId));
+  const [row] = await db
+    .select({ n: count() })
+    .from(channelProfiles)
+    .where(eq(channelProfiles.userId, userId));
   return row?.n ?? 0;
 }
 
@@ -135,7 +157,10 @@ export async function usageSummary(db: Db, userId: string, now: Date = new Date(
     periodStart = start.toISOString() > accountStart ? start.toISOString() : accountStart;
     periodEnd = end.toISOString();
   }
-  const [videosUsed, channelsUsed] = await Promise.all([countVideos(db, userId, periodStart, periodEnd), countChannels(db, userId)]);
+  const [videosUsed, channelsUsed] = await Promise.all([
+    countVideos(db, userId, periodStart, periodEnd),
+    countChannels(db, userId),
+  ]);
   return {
     plan,
     videosUsed,

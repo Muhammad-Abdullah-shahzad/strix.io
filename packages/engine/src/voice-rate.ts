@@ -35,11 +35,21 @@ export async function measureVoiceWpm(ctx: JobContext): Promise<number | null> {
   const cached = ctx.cache.getJson<{ wpm: number }>("voice-rate", key);
   if (cached) return cached.wpm;
   try {
-    const { durationMs } = await ctx.tts.synthesize({ text: CALIBRATION, voice, language, outPath: ctx.cache.filePath(key, "wav") });
+    const { durationMs } = await ctx.tts.synthesize({
+      text: CALIBRATION,
+      voice,
+      language,
+      outPath: ctx.cache.filePath(key, "wav"),
+    });
     const passageWpm = spokenWordCount(CALIBRATION) / (durationMs / 60_000);
     if (!Number.isFinite(passageWpm) || passageWpm < MIN_WPM || passageWpm > MAX_WPM) return null;
     const wpm = Math.round((WORDS_PER_MINUTE * passageWpm) / REFERENCE_WPM);
-    ctx.cache.putJson("voice-rate", key, { wpm, passageWpm: Math.round(passageWpm), voice: voice.voiceId, speed: voice.speed });
+    ctx.cache.putJson("voice-rate", key, {
+      wpm,
+      passageWpm: Math.round(passageWpm),
+      voice: voice.voiceId,
+      speed: voice.speed,
+    });
     return wpm;
   } catch {
     return null;

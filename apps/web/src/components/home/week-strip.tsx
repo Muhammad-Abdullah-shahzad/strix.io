@@ -19,7 +19,7 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
       aria-labelledby="home-week"
       className="flex min-w-0 items-stretch gap-3 rounded-[22px] border border-border bg-white py-3 pr-3 pl-5 shadow-[0_1px_2px_rgb(11_20_48/3%),0_12px_32px_-22px_rgb(11_20_48/16%)]"
     >
-      <div className="flex w-[104px] shrink-0 flex-col justify-center border-r border-border pr-3">
+      <div className="flex w-[104px] shrink-0 flex-col justify-center pr-3">
         <h2 id="home-week" className="display text-[15px] leading-tight whitespace-nowrap text-foreground">
           Next 7 days
         </h2>
@@ -48,15 +48,30 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
                 )}
               >
                 <span className="flex items-baseline justify-between gap-1">
-                  <span className={cn("text-[11.5px] font-semibold", i === 0 ? "text-orange-ink" : "text-muted-foreground")}>
+                  <span
+                    className={cn(
+                      "text-[11.5px] font-semibold",
+                      i === 0 ? "text-orange-ink" : "text-muted-foreground",
+                    )}
+                  >
                     {i === 0 ? "Today" : w.short} <span className="tabular-nums">{w.number}</span>
                   </span>
-                  {e && <StatusMark status={e.status} className="[&>span:last-child]:hidden xl:[&>span:last-child]:inline-grid" />}
+                  {e && (
+                    <StatusMark
+                      status={e.status}
+                      className="[&>span:last-child]:hidden xl:[&>span:last-child]:inline-grid"
+                    />
+                  )}
                 </span>
                 {loading ? (
                   <Skeleton className="h-3 w-[80%] rounded-full" />
                 ) : (
-                  <span className={cn("truncate text-[12.5px] leading-snug", e ? "font-medium text-foreground" : "text-muted-foreground")}>
+                  <span
+                    className={cn(
+                      "truncate text-[12.5px] leading-snug",
+                      e ? "font-medium text-foreground" : "text-muted-foreground",
+                    )}
+                  >
                     {e ? e.topic : "Open"}
                   </span>
                 )}
@@ -70,7 +85,16 @@ export function WeekStrip({ calendar, loading }: { calendar: CalendarView | unde
         aria-label="Open the calendar"
         className="inline-grid size-9 shrink-0 place-items-center self-center rounded-full border border-border bg-white text-foreground outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-orange/45 hover:bg-orange-soft/30 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]"
       >
-        <svg aria-hidden viewBox="0 0 12 12" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          aria-hidden
+          viewBox="0 0 12 12"
+          className="size-[11px]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M4.5 2.5 8 6 4.5 9.5" />
         </svg>
       </Link>

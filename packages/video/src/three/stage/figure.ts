@@ -13,9 +13,45 @@ type Hair = CastMember["hair"];
 type Build = CastMember["build"];
 
 const HEADWEAR: Record<Look3D, Record<Headwear, number>> = {
-  blocky: { none: 0, crown: 0.17, laurel: 0.06, helmet: 0.16, hat: 0.17, cap: 0.13, hood: 0.06, turban: 0.11, headscarf: 0.04, "hard-hat": 0.16, "space-helmet": 0.14 },
-  lowpoly: { none: 0, crown: 0.155, laurel: 0.045, helmet: 0.06, hat: 0.075, cap: 0.045, hood: 0.025, turban: 0.08, headscarf: 0.02, "hard-hat": 0.045, "space-helmet": 0.045 },
-  toon: { none: 0, crown: 0.14, laurel: 0.1, helmet: 0.16, hat: 0.155, cap: 0.1, hood: 0.085, turban: 0.1, headscarf: 0.06, "hard-hat": 0.1, "space-helmet": 0.12 },
+  blocky: {
+    none: 0,
+    crown: 0.17,
+    laurel: 0.06,
+    helmet: 0.16,
+    hat: 0.17,
+    cap: 0.13,
+    hood: 0.06,
+    turban: 0.11,
+    headscarf: 0.04,
+    "hard-hat": 0.16,
+    "space-helmet": 0.14,
+  },
+  lowpoly: {
+    none: 0,
+    crown: 0.155,
+    laurel: 0.045,
+    helmet: 0.06,
+    hat: 0.075,
+    cap: 0.045,
+    hood: 0.025,
+    turban: 0.08,
+    headscarf: 0.02,
+    "hard-hat": 0.045,
+    "space-helmet": 0.045,
+  },
+  toon: {
+    none: 0,
+    crown: 0.14,
+    laurel: 0.1,
+    helmet: 0.16,
+    hat: 0.155,
+    cap: 0.1,
+    hood: 0.085,
+    turban: 0.1,
+    headscarf: 0.06,
+    "hard-hat": 0.1,
+    "space-helmet": 0.12,
+  },
 };
 const HAIR: Record<Look3D, Record<Hair, number>> = {
   blocky: { short: 0.07, long: 0.045, bun: 0.205, curly: 0.095, bald: 0, ponytail: 0.065, braids: 0.04 },
@@ -47,7 +83,12 @@ export function figure3D(look: Look3D, member: CastMember, action: CartoonAction
     let lowY = m.center[1];
     let fwd = 0;
     for (let f = 0; f < 150; f += 6) {
-      const h = headMetrics3D(look, member, "front", action, { frame: f, fps: 30, durationInFrames: 150, seed: 0 });
+      const h = headMetrics3D(look, member, "front", action, {
+        frame: f,
+        fps: 30,
+        durationInFrames: 150,
+        seed: 0,
+      });
       if (h.center[1] < lowY) {
         lowY = h.center[1];
         fwd = h.center[2] - m.center[2];

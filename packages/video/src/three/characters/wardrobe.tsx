@@ -7,7 +7,22 @@ import React from "react";
 import type { CastMember, Theme } from "@strix/shared";
 import type { Look3D } from "../types";
 import { Ball, Box, Cap, Cone, Cyl, Dome, M, Ring, geom, mixHex, useLook, type V3 } from "./parts";
-import { BRONZE, CLOTH, CREAM, DENIM, GOLD, HAIR, INK, LEATHER, SECOND, SHOE, SKIN, STEEL, SUIT_WHITE, WHITE } from "./palette";
+import {
+  BRONZE,
+  CLOTH,
+  CREAM,
+  DENIM,
+  GOLD,
+  HAIR,
+  INK,
+  LEATHER,
+  SECOND,
+  SHOE,
+  SKIN,
+  STEEL,
+  SUIT_WHITE,
+  WHITE,
+} from "./palette";
 import type { Dims } from "./rig";
 import { LAYOUT_PUBLIC, SHELL } from "./face";
 import * as THREE from "three";
@@ -45,7 +60,8 @@ export type Wear = {
   sole?: string;
 };
 
-export const isFeminine = (m: CastMember) => ["long", "bun", "braids", "ponytail"].includes(m.hair) || m.headwear === "headscarf";
+export const isFeminine = (m: CastMember) =>
+  ["long", "bun", "braids", "ponytail"].includes(m.hair) || m.headwear === "headscarf";
 
 export function wearOf(m: CastMember): Wear {
   const cloth = CLOTH[m.outfitColor];
@@ -54,34 +70,196 @@ export function wearOf(m: CastMember): Wear {
   const base = { hand: skin, bulk: 1, foreBulk: 1 };
   switch (m.outfit) {
     case "toga":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: skin, thigh: skin, shin: skin, foot: LEATHER, skirt: { c: cloth, len: 0.78, flare: 1.22 }, drape: second, belt: undefined };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: skin,
+        thigh: skin,
+        shin: skin,
+        foot: LEATHER,
+        skirt: { c: cloth, len: 0.78, flare: 1.22 },
+        drape: second,
+        belt: undefined,
+      };
     case "armor": {
       const metal = ["gold", "brown", "orange"].includes(m.outfitColor) ? BRONZE : STEEL;
       const tunic = ["gray", "white", "black"].includes(m.outfitColor) ? CLOTH.red : cloth;
-      return { ...base, torso: metal, pelvis: tunic, upper: tunic, fore: skin, thigh: skin, shin: skin, foot: LEATHER, skirt: { c: tunic, len: 0.44, flare: 1.14, strips: true }, plate: metal, pads: metal, belt: LEATHER, greaves: metal };
+      return {
+        ...base,
+        torso: metal,
+        pelvis: tunic,
+        upper: tunic,
+        fore: skin,
+        thigh: skin,
+        shin: skin,
+        foot: LEATHER,
+        skirt: { c: tunic, len: 0.44, flare: 1.14, strips: true },
+        plate: metal,
+        pads: metal,
+        belt: LEATHER,
+        greaves: metal,
+      };
     }
     case "robe":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: cloth, thigh: cloth, shin: cloth, foot: SHOE, skirt: { c: cloth, len: 1.02, flare: 1.32 }, belt: "#C9A66B", foreBulk: 1.3 };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: cloth,
+        thigh: cloth,
+        shin: cloth,
+        foot: SHOE,
+        skirt: { c: cloth, len: 1.02, flare: 1.32 },
+        belt: "#C9A66B",
+        foreBulk: 1.3,
+      };
     case "royal":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: cloth, thigh: cloth, shin: cloth, foot: SHOE, skirt: { c: cloth, len: 1.02, flare: 1.26, trim: GOLD }, collar: "#F5F2EA", belt: GOLD, buttons: GOLD, foreBulk: 1.12 };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: cloth,
+        thigh: cloth,
+        shin: cloth,
+        foot: SHOE,
+        skirt: { c: cloth, len: 1.02, flare: 1.26, trim: GOLD },
+        collar: "#F5F2EA",
+        belt: GOLD,
+        buttons: GOLD,
+        foreBulk: 1.12,
+      };
     case "tunic":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: skin, thigh: "#6B5A48", shin: "#6B5A48", foot: LEATHER, skirt: { c: cloth, len: 0.38, flare: 1.14 }, belt: LEATHER };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: skin,
+        thigh: "#6B5A48",
+        shin: "#6B5A48",
+        foot: LEATHER,
+        skirt: { c: cloth, len: 0.38, flare: 1.14 },
+        belt: LEATHER,
+      };
     case "peasant":
       return isFeminine(m)
-        ? { ...base, torso: cloth, pelvis: cloth, upper: CREAM, fore: skin, thigh: skin, shin: skin, foot: LEATHER, skirt: { c: mixHex(cloth, "#5C4A3A", 0.3), len: 0.95, flare: 1.34 }, apron: CREAM, vNeck: CREAM }
-        : { ...base, torso: mixHex(cloth, "#8B6B4A", 0.3), pelvis: "#6B5A48", upper: mixHex(cloth, "#8B6B4A", 0.3), fore: skin, thigh: "#6B5A48", shin: "#6B5A48", foot: LEATHER, belt: "#C9A66B" };
+        ? {
+            ...base,
+            torso: cloth,
+            pelvis: cloth,
+            upper: CREAM,
+            fore: skin,
+            thigh: skin,
+            shin: skin,
+            foot: LEATHER,
+            skirt: { c: mixHex(cloth, "#5C4A3A", 0.3), len: 0.95, flare: 1.34 },
+            apron: CREAM,
+            vNeck: CREAM,
+          }
+        : {
+            ...base,
+            torso: mixHex(cloth, "#8B6B4A", 0.3),
+            pelvis: "#6B5A48",
+            upper: mixHex(cloth, "#8B6B4A", 0.3),
+            fore: skin,
+            thigh: "#6B5A48",
+            shin: "#6B5A48",
+            foot: LEATHER,
+            belt: "#C9A66B",
+          };
     case "suit":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: cloth, thigh: cloth, shin: cloth, foot: SHOE, vNeck: WHITE, tie: second, lapel: mixHex(cloth, INK, 0.25), buttons: mixHex(cloth, INK, 0.4) };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: cloth,
+        thigh: cloth,
+        shin: cloth,
+        foot: SHOE,
+        vNeck: WHITE,
+        tie: second,
+        lapel: mixHex(cloth, INK, 0.25),
+        buttons: mixHex(cloth, INK, 0.4),
+      };
     case "lab-coat":
-      return { ...base, torso: WHITE, pelvis: "#4A4F5C", upper: WHITE, fore: WHITE, thigh: "#4A4F5C", shin: "#4A4F5C", foot: SHOE, skirt: { c: WHITE, len: 0.6, flare: 1.12 }, vNeck: cloth, lapel: "#DCE1E6", pocket: "#DCE1E6" };
+      return {
+        ...base,
+        torso: WHITE,
+        pelvis: "#4A4F5C",
+        upper: WHITE,
+        fore: WHITE,
+        thigh: "#4A4F5C",
+        shin: "#4A4F5C",
+        foot: SHOE,
+        skirt: { c: WHITE, len: 0.6, flare: 1.12 },
+        vNeck: cloth,
+        lapel: "#DCE1E6",
+        pocket: "#DCE1E6",
+      };
     case "uniform":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: cloth, thigh: mixHex(cloth, INK, 0.12), shin: mixHex(cloth, INK, 0.12), foot: SHOE, belt: "#2A2A2E", buckle: GOLD, badge: true, pads: GOLD, buttons: GOLD };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: cloth,
+        thigh: mixHex(cloth, INK, 0.12),
+        shin: mixHex(cloth, INK, 0.12),
+        foot: SHOE,
+        belt: "#2A2A2E",
+        buckle: GOLD,
+        badge: true,
+        pads: GOLD,
+        buttons: GOLD,
+      };
     case "casual":
-      return { ...base, torso: cloth, pelvis: DENIM, upper: cloth, fore: skin, thigh: DENIM, shin: DENIM, foot: WHITE, sole: "#C9CED6" };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: DENIM,
+        upper: cloth,
+        fore: skin,
+        thigh: DENIM,
+        shin: DENIM,
+        foot: WHITE,
+        sole: "#C9CED6",
+      };
     case "dress":
-      return { ...base, torso: cloth, pelvis: cloth, upper: cloth, fore: skin, thigh: skin, shin: skin, foot: mixHex(cloth, INK, 0.35), skirt: { c: cloth, len: 0.74, flare: 1.55 }, belt: second };
+      return {
+        ...base,
+        torso: cloth,
+        pelvis: cloth,
+        upper: cloth,
+        fore: skin,
+        thigh: skin,
+        shin: skin,
+        foot: mixHex(cloth, INK, 0.35),
+        skirt: { c: cloth, len: 0.74, flare: 1.55 },
+        belt: second,
+      };
     case "spacesuit":
-      return { ...base, torso: SUIT_WHITE, pelvis: SUIT_WHITE, upper: SUIT_WHITE, fore: SUIT_WHITE, hand: "#9AA7B8", thigh: SUIT_WHITE, shin: SUIT_WHITE, foot: "#8C96A3", stripe: cloth, pack: "#D5DAE0", badge: true, bulk: 1.28, foreBulk: 1.0, belt: "#9AA7B8" };
+      return {
+        ...base,
+        torso: SUIT_WHITE,
+        pelvis: SUIT_WHITE,
+        upper: SUIT_WHITE,
+        fore: SUIT_WHITE,
+        hand: "#9AA7B8",
+        thigh: SUIT_WHITE,
+        shin: SUIT_WHITE,
+        foot: "#8C96A3",
+        stripe: cloth,
+        pack: "#D5DAE0",
+        badge: true,
+        bulk: 1.28,
+        foreBulk: 1.0,
+        belt: "#9AA7B8",
+      };
   }
 }
 
@@ -91,13 +269,22 @@ export function wearOf(m: CastMember): Wear {
 export function facePoint(look: Look3D, d: Dims, x: number, y: number, lift = 0): V3 {
   const L = LAYOUT_PUBLIC[look];
   const cx = 128 + x * L.sx;
-  if (look === "blocky") return [(cx / 256 - 0.5) * d.headW * 0.98, d.headH / 2 + (0.5 - y / 256) * d.headH * 0.98, d.headD / 2 + 0.004 + lift];
+  if (look === "blocky")
+    return [
+      (cx / 256 - 0.5) * d.headW * 0.98,
+      d.headH / 2 + (0.5 - y / 256) * d.headH * 0.98,
+      d.headD / 2 + 0.004 + lift,
+    ];
   const s = SHELL[look];
   const D = Math.PI / 180;
   const phi = (s.phi0 + (cx / 256) * s.phiLen) * D;
   const th = (s.th0 + (y / 256) * s.thLen) * D;
   const r = 0.5 + lift;
-  return [-Math.cos(phi) * Math.sin(th) * r * d.headW, Math.cos(th) * r * d.headH + d.headH / 2, Math.sin(phi) * Math.sin(th) * r * d.headD];
+  return [
+    -Math.cos(phi) * Math.sin(th) * r * d.headW,
+    Math.cos(th) * r * d.headH + d.headH / 2,
+    Math.sin(phi) * Math.sin(th) * r * d.headD,
+  ];
 }
 
 /* ---------- Hair ---------- */
@@ -119,17 +306,36 @@ export const Hair: React.FC<{ m: CastMember; d: Dims; sway: number }> = ({ m, d,
       <group>
         {!hood ? <Box s={[W + t, H * 0.2, Dp + t]} p={[0, H * 0.9 + t / 2, 0]} c={c} /> : null}
         {!hood && !covered ? <Box s={[W + t, H * 0.09, t]} p={[0, H * 0.8, Dp / 2 + 0.006]} c={c} /> : null}
-        <Box s={[W + t, m.hair === "long" ? H * 1.15 : H * 0.72, t * 1.4]} p={[0, m.hair === "long" ? H * 0.42 : H * 0.62, -Dp / 2 - t * 0.5]} c={c} />
+        <Box
+          s={[W + t, m.hair === "long" ? H * 1.15 : H * 0.72, t * 1.4]}
+          p={[0, m.hair === "long" ? H * 0.42 : H * 0.62, -Dp / 2 - t * 0.5]}
+          c={c}
+        />
         {m.hair === "long" ? (
           <>
             <Box s={[t, H * 0.85, Dp * 0.55]} p={[W / 2 + t / 2, H * 0.5, -Dp * 0.2]} c={c} />
             <Box s={[t, H * 0.85, Dp * 0.55]} p={[-W / 2 - t / 2, H * 0.5, -Dp * 0.2]} c={c} />
           </>
         ) : null}
-        {m.hair === "bun" ? <Box s={[0.17 * d.s, 0.15 * d.s, 0.17 * d.s]} p={[0, H + 0.07 * d.s, -Dp * 0.18]} c={c} /> : null}
+        {m.hair === "bun" ? (
+          <Box s={[0.17 * d.s, 0.15 * d.s, 0.17 * d.s]} p={[0, H + 0.07 * d.s, -Dp * 0.18]} c={c} />
+        ) : null}
         {m.hair === "curly" && !hood
-          ? ([[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]] as const).map(([i, k], n) => (
-              <Box key={n} s={[W * 0.36, H * 0.18, Dp * 0.36]} p={[i * W * 0.3, H + 0.05, k * Dp * 0.28]} c={mixHex(c, "#000000", n % 2 ? 0.08 : 0)} />
+          ? (
+              [
+                [-1, -1],
+                [1, -1],
+                [-1, 1],
+                [1, 1],
+                [0, 0],
+              ] as const
+            ).map(([i, k], n) => (
+              <Box
+                key={n}
+                s={[W * 0.36, H * 0.18, Dp * 0.36]}
+                p={[i * W * 0.3, H + 0.05, k * Dp * 0.28]}
+                c={mixHex(c, "#000000", n % 2 ? 0.08 : 0)}
+              />
             ))
           : null}
         {m.hair === "ponytail" ? (
@@ -152,7 +358,12 @@ export const Hair: React.FC<{ m: CastMember; d: Dims; sway: number }> = ({ m, d,
     <group position={[0, H / 2, 0]}>
       {!hood ? <Dome s={[W * capK, H * capK, Dp * capK]} r={[tilt, 0, 0]} c={c} /> : null}
       {!hood && !covered && look === "toon" && m.hair !== "curly" ? (
-        <Ball s={[W * 0.62, H * 0.2, Dp * 0.32]} p={[W * 0.08, H * 0.38, Dp * 0.33]} r={[0.55, 0, -0.25]} c={c} />
+        <Ball
+          s={[W * 0.62, H * 0.2, Dp * 0.32]}
+          p={[W * 0.08, H * 0.38, Dp * 0.33]}
+          r={[0.55, 0, -0.25]}
+          c={c}
+        />
       ) : null}
       {m.hair === "long" ? (
         <>
@@ -163,9 +374,16 @@ export const Hair: React.FC<{ m: CastMember; d: Dims; sway: number }> = ({ m, d,
       ) : null}
       {m.hair === "bun" ? <Ball s={W * 0.42} p={[0, H * 0.5, -Dp * 0.28]} c={c} /> : null}
       {m.hair === "curly" && !hood
-        ? ([[-0.34, 0.36, 0.12], [0.34, 0.36, 0.12], [0, 0.46, -0.05], [-0.4, 0.1, -0.3], [0.4, 0.1, -0.3], [0, 0.25, -0.42]] as const).map(([x, y, z], i) => (
-            <Ball key={i} s={W * 0.4} p={[x * W, y * H, z * Dp]} c={c} />
-          ))
+        ? (
+            [
+              [-0.34, 0.36, 0.12],
+              [0.34, 0.36, 0.12],
+              [0, 0.46, -0.05],
+              [-0.4, 0.1, -0.3],
+              [0.4, 0.1, -0.3],
+              [0, 0.25, -0.42],
+            ] as const
+          ).map(([x, y, z], i) => <Ball key={i} s={W * 0.4} p={[x * W, y * H, z * Dp]} c={c} />)
         : null}
       {m.hair === "ponytail" ? (
         <group position={[0, H * 0.12, -Dp * 0.52]} rotation={[0.35 + sway * 0.12, 0, sway * 0.2]}>
@@ -195,8 +413,24 @@ const hoodGeo = (look: Look3D) =>
     const seg = look === "toon" ? 24 : look === "lowpoly" ? 8 : 4;
     const rows = look === "toon" ? 16 : 6;
     const capT = Math.PI * 0.3;
-    const cap = new THREE.SphereGeometry(0.5, seg, Math.max(2, Math.round(rows * 0.4)), 0, Math.PI * 2, 0, capT);
-    const band = new THREE.SphereGeometry(0.5, seg, Math.max(2, Math.round(rows * 0.6)), Math.PI * 0.5 + 1.0, Math.PI * 2 - 2.0, capT, Math.PI * 0.8 - capT);
+    const cap = new THREE.SphereGeometry(
+      0.5,
+      seg,
+      Math.max(2, Math.round(rows * 0.4)),
+      0,
+      Math.PI * 2,
+      0,
+      capT,
+    );
+    const band = new THREE.SphereGeometry(
+      0.5,
+      seg,
+      Math.max(2, Math.round(rows * 0.6)),
+      Math.PI * 0.5 + 1.0,
+      Math.PI * 2 - 2.0,
+      capT,
+      Math.PI * 0.8 - capT,
+    );
     const parts = [cap, band].map((g) => g.toNonIndexed());
     const g = mergeGeometries(parts)!;
     if (look !== "lowpoly") {
@@ -209,7 +443,11 @@ const hoodGeo = (look: Look3D) =>
     return g;
   });
 
-export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: number }> = ({ m, d, theme }) => {
+export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: number }> = ({
+  m,
+  d,
+  theme,
+}) => {
   const look = useLook();
   const { headW: W, headH: H, headD: Dp } = d;
   const hairT = m.hair === "bald" ? 0 : m.hair === "curly" ? 0.06 * d.s : 0.025 * d.s;
@@ -223,22 +461,57 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
       return null;
     case "crown": {
       const y = top - (blocky ? 0.01 : H * 0.1);
-      const pts = blocky ? [[-1, 1], [1, 1], [-1, -1], [1, -1], [0, 1]] : [0, 1, 2, 3, 4, 5].map((i) => [Math.cos((i / 6) * Math.PI * 2 + Math.PI / 2), Math.sin((i / 6) * Math.PI * 2 + Math.PI / 2)]);
+      const pts = blocky
+        ? [
+            [-1, 1],
+            [1, 1],
+            [-1, -1],
+            [1, -1],
+            [0, 1],
+          ]
+        : [0, 1, 2, 3, 4, 5].map((i) => [
+            Math.cos((i / 6) * Math.PI * 2 + Math.PI / 2),
+            Math.sin((i / 6) * Math.PI * 2 + Math.PI / 2),
+          ]);
       return (
         <group position={[0, y, 0]}>
           {blocky ? (
             <Box s={[W * 0.96, 0.08, Dp * 0.96]} p={[0, 0.04, 0]} c={GOLD} o={{ metal: 0.3, rough: 0.35 }} />
           ) : (
-            <Cyl s={[R * 1.75, 0.09 * d.s, R * 1.75 * (Dp / W)]} taper={1.12} p={[0, 0.045 * d.s, 0]} c={GOLD} o={{ metal: 0.3, rough: 0.35, double: true }} open />
+            <Cyl
+              s={[R * 1.75, 0.09 * d.s, R * 1.75 * (Dp / W)]}
+              taper={1.12}
+              p={[0, 0.045 * d.s, 0]}
+              c={GOLD}
+              o={{ metal: 0.3, rough: 0.35, double: true }}
+              open
+            />
           )}
           {pts.map(([x, z], i) =>
             blocky ? (
-              <Box key={i} s={[0.06, 0.08, 0.06]} p={[(x as number) * W * 0.4, 0.12, (z as number) * Dp * 0.4]} c={GOLD} o={{ metal: 0.3, rough: 0.35 }} />
+              <Box
+                key={i}
+                s={[0.06, 0.08, 0.06]}
+                p={[(x as number) * W * 0.4, 0.12, (z as number) * Dp * 0.4]}
+                c={GOLD}
+                o={{ metal: 0.3, rough: 0.35 }}
+              />
             ) : (
-              <Cone key={i} s={[0.05 * d.s, 0.09 * d.s, 0.05 * d.s]} p={[(x as number) * R * 0.9, 0.13 * d.s, (z as number) * R * 0.9 * (Dp / W)]} c={GOLD} o={{ metal: 0.3, rough: 0.35 }} />
+              <Cone
+                key={i}
+                s={[0.05 * d.s, 0.09 * d.s, 0.05 * d.s]}
+                p={[(x as number) * R * 0.9, 0.13 * d.s, (z as number) * R * 0.9 * (Dp / W)]}
+                c={GOLD}
+                o={{ metal: 0.3, rough: 0.35 }}
+              />
             ),
           )}
-          <Ball s={0.045 * d.s} p={[0, 0.05 * d.s, (blocky ? Dp * 0.48 : R * 0.9 * (Dp / W)) + 0.005]} c={theme.accent} o={{ glow: 0.15 }} />
+          <Ball
+            s={0.045 * d.s}
+            p={[0, 0.05 * d.s, (blocky ? Dp * 0.48 : R * 0.9 * (Dp / W)) + 0.005]}
+            c={theme.accent}
+            o={{ glow: 0.15 }}
+          />
         </group>
       );
     }
@@ -249,7 +522,17 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
         return (
           <group position={[0, y, 0]}>
             {[-3, -2, -1, 1, 2, 3].map((i) => (
-              <Box key={i} s={[0.07, 0.06, 0.09]} p={[Math.sign(i) * (W / 2 + 0.02), 0.02 + Math.abs(i) * 0.012, Dp * 0.35 - Math.abs(i) * 0.11]} r={[0, 0, Math.sign(i) * 0.4]} c={i % 2 ? leaf : "#4C8A32"} />
+              <Box
+                key={i}
+                s={[0.07, 0.06, 0.09]}
+                p={[
+                  Math.sign(i) * (W / 2 + 0.02),
+                  0.02 + Math.abs(i) * 0.012,
+                  Dp * 0.35 - Math.abs(i) * 0.11,
+                ]}
+                r={[0, 0, Math.sign(i) * 0.4]}
+                c={i % 2 ? leaf : "#4C8A32"}
+              />
             ))}
             <Box s={[W + 0.03, 0.04, 0.03]} p={[0, 0.0, -Dp / 2 - 0.01]} c={leaf} />
           </group>
@@ -272,24 +555,63 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
       );
     }
     case "helmet": {
-      const metal = m.outfit === "armor" && ["gold", "brown", "orange"].includes(m.outfitColor) ? BRONZE : STEEL;
+      const metal =
+        m.outfit === "armor" && ["gold", "brown", "orange"].includes(m.outfitColor) ? BRONZE : STEEL;
       const crest = m.outfit === "armor" ? CLOTH.red : cloth;
       if (blocky)
         return (
           <group>
-            <Box s={[W + 0.05, H * 0.38, Dp + 0.05]} p={[0, H * 0.82, 0]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
-            <Box s={[0.06, H * 0.42, Dp * 0.45]} p={[W / 2 + 0.03, H * 0.42, Dp * 0.1]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
-            <Box s={[0.06, H * 0.42, Dp * 0.45]} p={[-W / 2 - 0.03, H * 0.42, Dp * 0.1]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
+            <Box
+              s={[W + 0.05, H * 0.38, Dp + 0.05]}
+              p={[0, H * 0.82, 0]}
+              c={metal}
+              o={{ metal: 0.25, rough: 0.35 }}
+            />
+            <Box
+              s={[0.06, H * 0.42, Dp * 0.45]}
+              p={[W / 2 + 0.03, H * 0.42, Dp * 0.1]}
+              c={metal}
+              o={{ metal: 0.25, rough: 0.35 }}
+            />
+            <Box
+              s={[0.06, H * 0.42, Dp * 0.45]}
+              p={[-W / 2 - 0.03, H * 0.42, Dp * 0.1]}
+              c={metal}
+              o={{ metal: 0.25, rough: 0.35 }}
+            />
             <Box s={[0.08, H * 0.26, Dp * 1.0]} p={[0, H * 1.12, -0.02]} c={crest} />
           </group>
         );
       return (
         <group position={[0, H / 2, 0]}>
-          <Dome s={[W * 1.14, H * 1.12, Dp * 1.14]} r={[-0.42, 0, 0]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
-          <Box s={[0.035 * d.s, H * 0.42, Dp * 0.36]} p={[W * 0.53, -H * 0.12, Dp * 0.08]} r={[0, 0, -0.08]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
-          <Box s={[0.035 * d.s, H * 0.42, Dp * 0.36]} p={[-W * 0.53, -H * 0.12, Dp * 0.08]} r={[0, 0, 0.08]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
+          <Dome
+            s={[W * 1.14, H * 1.12, Dp * 1.14]}
+            r={[-0.42, 0, 0]}
+            c={metal}
+            o={{ metal: 0.25, rough: 0.35 }}
+          />
+          <Box
+            s={[0.035 * d.s, H * 0.42, Dp * 0.36]}
+            p={[W * 0.53, -H * 0.12, Dp * 0.08]}
+            r={[0, 0, -0.08]}
+            c={metal}
+            o={{ metal: 0.25, rough: 0.35 }}
+          />
+          <Box
+            s={[0.035 * d.s, H * 0.42, Dp * 0.36]}
+            p={[-W * 0.53, -H * 0.12, Dp * 0.08]}
+            r={[0, 0, 0.08]}
+            c={metal}
+            o={{ metal: 0.25, rough: 0.35 }}
+          />
           <Ball s={[0.07 * d.s, H * 0.42, Dp * 1.05]} p={[0, H * 0.62, -Dp * 0.06]} c={crest} />
-          <Cyl s={[W * 1.12, 0.03 * d.s, Dp * 1.12]} p={[0, -H * 0.02, -Dp * 0.06]} r={[-0.42, 0, 0]} c={metal} o={{ metal: 0.25, rough: 0.35 }} />
+          <Cyl
+            s={[W * 1.12, 0.03 * d.s, Dp * 1.12]}
+            p={[0, -H * 0.02, -Dp * 0.06]}
+            r={[-0.42, 0, 0]}
+            c={metal}
+            o={{ metal: 0.25, rough: 0.35 }}
+          />
         </group>
       );
     }
@@ -315,8 +637,21 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
           ) : (
             <Dome s={[W * 1.12, H * 0.62, Dp * 1.12]} c={cc} />
           )}
-          <Box s={[W * 0.8, 0.02 * d.s, Dp * 0.42]} p={[0, 0.012, Dp * 0.62]} r={[0.12, 0, 0]} c={mixHex(cc, INK, 0.25)} />
-          {m.outfit === "uniform" ? <Ball s={[0.06 * d.s, 0.06 * d.s, 0.02]} p={[0, H * 0.13, Dp * 0.54 + (blocky ? 0.02 : 0.0)]} c={theme.accent} o={{ metal: 0.3 }} round /> : null}
+          <Box
+            s={[W * 0.8, 0.02 * d.s, Dp * 0.42]}
+            p={[0, 0.012, Dp * 0.62]}
+            r={[0.12, 0, 0]}
+            c={mixHex(cc, INK, 0.25)}
+          />
+          {m.outfit === "uniform" ? (
+            <Ball
+              s={[0.06 * d.s, 0.06 * d.s, 0.02]}
+              p={[0, H * 0.13, Dp * 0.54 + (blocky ? 0.02 : 0.0)]}
+              c={theme.accent}
+              o={{ metal: 0.3 }}
+              round
+            />
+          ) : null}
         </group>
       );
     }
@@ -331,7 +666,15 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
             <Box s={[0.05, H + 0.06, Dp + 0.06]} p={[-W / 2 - 0.035, H * 0.5, 0]} c={hc} />
           </group>
         );
-      return <M g={hoodGeo(look)} s={[W * 1.3, H * 1.28, Dp * 1.3]} p={[0, H * 0.5, -Dp * 0.04]} c={hc} o={{ double: true }} />;
+      return (
+        <M
+          g={hoodGeo(look)}
+          s={[W * 1.3, H * 1.28, Dp * 1.3]}
+          p={[0, H * 0.5, -Dp * 0.04]}
+          c={hc}
+          o={{ double: true }}
+        />
+      );
     }
     case "turban": {
       const tc = mixHex(cloth === CLOTH.white ? "#F2EEE4" : cloth, "#FFFFFF", 0.25);
@@ -346,7 +689,13 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
       return (
         <group position={[0, H * 0.78, 0]}>
           <Ball s={[W * 1.16, H * 0.62, Dp * 1.18]} p={[0, H * 0.1, -Dp * 0.02]} c={tc} />
-          <Ring s={[W * 1.08, Dp * 1.1, 1]} tube={0.11} r={[Math.PI / 2 + 0.18, 0, 0]} p={[0, 0.0, 0]} c={mixHex(tc, INK, 0.08)} />
+          <Ring
+            s={[W * 1.08, Dp * 1.1, 1]}
+            tube={0.11}
+            r={[Math.PI / 2 + 0.18, 0, 0]}
+            p={[0, 0.0, 0]}
+            c={mixHex(tc, INK, 0.08)}
+          />
           <Ball s={0.05 * d.s} p={[0, H * 0.02, Dp * 0.6]} c={theme.accent} o={{ glow: 0.1 }} />
         </group>
       );
@@ -365,7 +714,13 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
         );
       return (
         <group>
-          <M g={hoodGeo(look)} s={[W * 1.12, H * 1.16, Dp * 1.14]} p={[0, H * 0.53, -Dp * 0.03]} c={sc} o={{ double: true }} />
+          <M
+            g={hoodGeo(look)}
+            s={[W * 1.12, H * 1.16, Dp * 1.14]}
+            p={[0, H * 0.53, -Dp * 0.03]}
+            c={sc}
+            o={{ double: true }}
+          />
           <Ball s={[W * 0.2, H * 0.14, Dp * 0.18]} p={[0, H * 0.04, Dp * 0.2]} c={mixHex(sc, INK, 0.12)} />
         </group>
       );
@@ -393,13 +748,47 @@ export const Headwear: React.FC<{ m: CastMember; d: Dims; theme: Theme; frame: n
       return (
         <group>
           {blocky ? (
-            <Box s={[W * 1.35, H * 1.3, Dp * 1.38]} p={[0, H * 0.5, 0.02]} c="#BFE3FF" o={{ opacity: 0.22, raw: true }} shadow={false} renderOrder={5} />
+            <Box
+              s={[W * 1.35, H * 1.3, Dp * 1.38]}
+              p={[0, H * 0.5, 0.02]}
+              c="#BFE3FF"
+              o={{ opacity: 0.22, raw: true }}
+              shadow={false}
+              renderOrder={5}
+            />
           ) : (
-            <Ball s={[W * k, H * k, Dp * k * 1.05]} p={[0, H * 0.5, 0.01]} c="#BFE3FF" o={{ opacity: 0.2, raw: true }} shadow={false} renderOrder={5} round />
+            <Ball
+              s={[W * k, H * k, Dp * k * 1.05]}
+              p={[0, H * 0.5, 0.01]}
+              c="#BFE3FF"
+              o={{ opacity: 0.2, raw: true }}
+              shadow={false}
+              renderOrder={5}
+              round
+            />
           )}
-          <Ball s={[W * 0.36, H * 0.26, 0.02]} p={[-W * 0.32, H * 0.85, Dp * 0.58]} r={[0, -0.5, 0.4]} c="#FFFFFF" o={{ opacity: 0.35, raw: true }} shadow={false} renderOrder={6} round />
-          <Cyl s={[W * 1.12, 0.08 * d.s, Dp * 1.2]} p={[0, -d.neck * 0.6, 0]} c={ringC} o={{ metal: 0.3, rough: 0.35 }} />
-          <Box s={[0.05 * d.s, 0.03 * d.s, 0.02]} p={[W * 0.25, -d.neck * 0.6, Dp * 0.6]} c={theme.accent} o={{ glow: 0.4 }} />
+          <Ball
+            s={[W * 0.36, H * 0.26, 0.02]}
+            p={[-W * 0.32, H * 0.85, Dp * 0.58]}
+            r={[0, -0.5, 0.4]}
+            c="#FFFFFF"
+            o={{ opacity: 0.35, raw: true }}
+            shadow={false}
+            renderOrder={6}
+            round
+          />
+          <Cyl
+            s={[W * 1.12, 0.08 * d.s, Dp * 1.2]}
+            p={[0, -d.neck * 0.6, 0]}
+            c={ringC}
+            o={{ metal: 0.3, rough: 0.35 }}
+          />
+          <Box
+            s={[0.05 * d.s, 0.03 * d.s, 0.02]}
+            p={[W * 0.25, -d.neck * 0.6, Dp * 0.6]}
+            c={theme.accent}
+            o={{ glow: 0.4 }}
+          />
         </group>
       );
     }
@@ -434,7 +823,13 @@ export const FacialHair: React.FC<{ m: CastMember; d: Dims }> = ({ m, d }) => {
   return (
     <group>
       {[-1, 1].map((s) => (
-        <Ball key={s} s={[W * 0.2, H * 0.06, Dp * 0.1]} p={[s * W * 0.085, must[1], must[2]]} r={[0, s * 0.35, -s * 0.28]} c={c} />
+        <Ball
+          key={s}
+          s={[W * 0.2, H * 0.06, Dp * 0.1]}
+          p={[s * W * 0.085, must[1], must[2]]}
+          r={[0, s * 0.35, -s * 0.28]}
+          c={c}
+        />
       ))}
       {m.facialHair === "beard" ? (
         <Ball s={[W * 0.78, H * 0.42, Dp * 0.62]} p={[0, chin[1] + H * 0.06, chin[2] - Dp * 0.2]} c={c} />
@@ -453,7 +848,12 @@ export const FacialHair: React.FC<{ m: CastMember; d: Dims }> = ({ m, d }) => {
 function headSurface(look: Look3D, d: Dims, phi: number, th: number, lift: number): THREE.Vector3 {
   const D = Math.PI / 180;
   const r = 0.5 + lift;
-  const at = (p: number, t: number) => new THREE.Vector3(-Math.cos(p * D) * Math.sin(t * D) * r, Math.cos(t * D) * r, Math.sin(p * D) * Math.sin(t * D) * r);
+  const at = (p: number, t: number) =>
+    new THREE.Vector3(
+      -Math.cos(p * D) * Math.sin(t * D) * r,
+      Math.cos(t * D) * r,
+      Math.sin(p * D) * Math.sin(t * D) * r,
+    );
   let v: THREE.Vector3;
   if (look === "lowpoly") {
     const ps = 36;
@@ -467,7 +867,10 @@ function headSurface(look: Look3D, d: Dims, phi: number, th: number, lift: numbe
     const c = at(k * ps, (j + 1) * ts);
     const e = at((k + 1) * ps, (j + 1) * ts);
     // SphereGeometry's two triangles per cell: (a, b, e) where fv <= fu, (b, c, e) otherwise.
-    v = fv <= fu ? b.clone().addScaledVector(a.clone().sub(b), fu).addScaledVector(e.clone().sub(a), fv) : b.clone().addScaledVector(c.clone().sub(b), fv).addScaledVector(e.clone().sub(c), fu);
+    v =
+      fv <= fu
+        ? b.clone().addScaledVector(a.clone().sub(b), fu).addScaledVector(e.clone().sub(a), fv)
+        : b.clone().addScaledVector(c.clone().sub(b), fv).addScaledVector(e.clone().sub(c), fu);
   } else v = at(phi, th);
   return new THREE.Vector3(v.x * d.headW, v.y * d.headH + d.headH / 2, v.z * d.headD);
 }
@@ -487,7 +890,10 @@ function roundGlassesGeo(look: "toon" | "lowpoly", d: Dims): THREE.BufferGeometr
     const unit = ((S.thLen * Math.PI) / 180 / 256) * 0.5 * d.headH;
     const tube = (look === "toon" ? 3.4 : 4) * unit;
     const radial = look === "toon" ? 6 : 4;
-    const angles = (x: number, y: number): [number, number] => [S.phi0 + ((128 + x * L.sx) / 256) * S.phiLen, S.th0 + (y / 256) * S.thLen];
+    const angles = (x: number, y: number): [number, number] => [
+      S.phi0 + ((128 + x * L.sx) / 256) * S.phiLen,
+      S.th0 + (y / 256) * S.thLen,
+    ];
     const onFace = (x: number, y: number, extra = 0) => {
       const [p, t] = angles(x, y);
       return headSurface(look, d, p, t, lift + extra);
@@ -502,7 +908,15 @@ function roundGlassesGeo(look: "toon" | "lowpoly", d: Dims): THREE.BufferGeometr
         const a = (i / 28) * Math.PI * 2;
         pts.push(onFace(s * L.eyeX + Math.cos(a) * Rx, L.eyeY + Math.sin(a) * Ry));
       }
-      parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), look === "toon" ? 40 : 20, tube, radial, true));
+      parts.push(
+        new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(pts, true),
+          look === "toon" ? 40 : 20,
+          tube,
+          radial,
+          true,
+        ),
+      );
       // Temple: from the rim's outer edge back along the head, at eye level, to just past the ear.
       const y = L.eyeY - L.ry * 0.15;
       const [p0, t0] = angles(s * (L.eyeX + Rx), y);
@@ -541,7 +955,14 @@ export const Glasses: React.FC<{ d: Dims }> = ({ d }) => {
       {[-1, 1].map((s) => (
         <group key={s}>
           <Ring s={[r * 2.1, ry * 2.1, 1]} tube={0.07} p={[s * Math.abs(lx), ly, lz]} c={frame} />
-          <M g={geom("lens-disc", () => new THREE.CircleGeometry(0.5, 24))} s={[r * 2, ry * 2, 1]} p={[s * Math.abs(lx), ly, lz - 0.002]} c="#CFE8FF" o={{ opacity: 0.25, raw: true }} shadow={false} />
+          <M
+            g={geom("lens-disc", () => new THREE.CircleGeometry(0.5, 24))}
+            s={[r * 2, ry * 2, 1]}
+            p={[s * Math.abs(lx), ly, lz - 0.002]}
+            c="#CFE8FF"
+            o={{ opacity: 0.25, raw: true }}
+            shadow={false}
+          />
         </group>
       ))}
       <Box s={[Math.abs(lx) * 2 - r * 2, 0.008, 0.008]} p={[0, ly + ry * 0.2, lz + 0.004]} c={frame} />

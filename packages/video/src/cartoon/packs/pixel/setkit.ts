@@ -136,7 +136,8 @@ export function celestial(c: SCtx, g: Grid, horizon: number): void {
     for (let y2 = y0; y2 < horizon - 6; y2++)
       for (let x2 = x0; x2 < x1; x2++) {
         const h = hash01(x2, y2, 11);
-        if (h > 0.985 && g.get(x2, y2) !== cid("#F4F0DC")) g.set(x2, y2, cid(h > 0.996 ? "#FFFFFF" : "#9AA8D8"));
+        if (h > 0.985 && g.get(x2, y2) !== cid("#F4F0DC"))
+          g.set(x2, y2, cid(h > 0.996 ? "#FFFFFF" : "#9AA8D8"));
       }
   }
 }
@@ -179,7 +180,7 @@ export function clouds(c: SCtx, g: Grid, tick: number, rows: readonly [number, n
   const S = cid(c.time === "day" ? "#D2E4F6" : c.time === "sunset" ? "#C8708A" : "#26325A");
   for (let i = 0; i < count; i++) {
     const speed = 0.12 + c.rnd(`cs${i}`) * 0.12;
-    const x = x0 - 25 + ((Math.floor(c.rnd(`cx${i}`) * span + tick * speed) % span) + span) % span;
+    const x = x0 - 25 + (((Math.floor(c.rnd(`cx${i}`) * span + tick * speed) % span) + span) % span);
     const y = Math.round(rows[0] + c.rnd(`cy${i}`) * (rows[1] - rows[0]));
     g.stamp(i % 2 ? CLOUD2 : CLOUD, x, y, { W, S });
   }
@@ -188,21 +189,44 @@ export function clouds(c: SCtx, g: Grid, tick: number, rows: readonly [number, n
 /* ---------------------------------------------------------------- landforms */
 
 /** Rolling silhouette from `base` up by `amp`, filled down to the bottom of the box, top edge lit. */
-export function hills(c: SCtx, g: Grid, base: number, amp: number, freq: number, ramp: Rid, salt: string, rough = 0): void {
+export function hills(
+  c: SCtx,
+  g: Grid,
+  base: number,
+  amp: number,
+  freq: number,
+  ramp: Rid,
+  salt: string,
+  rough = 0,
+): void {
   const { x0, x1, y1 } = c.geo;
   const ph = c.rnd(salt) * 100;
   for (let x = x0; x < x1; x++) {
-    const v = Math.sin(x * freq + ph) * 0.6 + Math.sin(x * freq * 2.3 + ph * 1.7) * 0.3 + Math.sin(x * freq * 5.1 + ph) * rough;
+    const v =
+      Math.sin(x * freq + ph) * 0.6 +
+      Math.sin(x * freq * 2.3 + ph * 1.7) * 0.3 +
+      Math.sin(x * freq * 5.1 + ph) * rough;
     const top = Math.round(base - amp * (0.5 + v * 0.5));
-    for (let y = top; y < y1; y++) g.set(x, y, y === top ? ramp.l : y - top < 2 && hash01(x, y, 5) > 0.5 ? ramp.l : ramp.b);
+    for (let y = top; y < y1; y++)
+      g.set(x, y, y === top ? ramp.l : y - top < 2 && hash01(x, y, 5) > 0.5 ? ramp.l : ramp.b);
   }
   // dithered darker lower part
   for (let y = base; y < y1; y++)
-    for (let x = x0; x < x1; x++) if (g.get(x, y) === ramp.b && bayer(x, y) < Math.min(1, (y - base) / 10)) g.set(x, y, ramp.d);
+    for (let x = x0; x < x1; x++)
+      if (g.get(x, y) === ramp.b && bayer(x, y) < Math.min(1, (y - base) / 10)) g.set(x, y, ramp.d);
 }
 
 /** Jagged mountain range with snow caps. */
-export function mountains(c: SCtx, g: Grid, base: number, height: number, ramp: Rid, snow: number | null, salt: string, step = 26): void {
+export function mountains(
+  c: SCtx,
+  g: Grid,
+  base: number,
+  height: number,
+  ramp: Rid,
+  snow: number | null,
+  salt: string,
+  step = 26,
+): void {
   const { x0, x1, y1 } = c.geo;
   for (let px = x0 - step; px < x1 + step; px += step) {
     const peakX = px + Math.round(c.rnd(`${salt}x${px}`) * step * 0.6);
@@ -221,7 +245,8 @@ export function mountains(c: SCtx, g: Grid, base: number, height: number, ramp: 
         const lightSide = x < peakX;
         let col = lightSide ? ramp.l : ramp.b;
         if (!lightSide && bayer(x, y) < 0.3) col = ramp.d;
-        if (snow !== null && y < top + h * 0.28 + (hash01(x, 0, 3) > 0.5 ? 1 : 0)) col = lightSide ? snow : cid(mix("#FFFFFF", "#9AAAC8", 0.45));
+        if (snow !== null && y < top + h * 0.28 + (hash01(x, 0, 3) > 0.5 ? 1 : 0))
+          col = lightSide ? snow : cid(mix("#FFFFFF", "#9AAAC8", 0.45));
         g.set(x, y, col);
       }
     }
@@ -239,7 +264,8 @@ export function treeline(c: SCtx, g: Grid, base: number, size: number, ramp: Rid
   }
   for (let y = base; y < y1; y++) g.hline(x0, x1 - 1, y, ramp.d);
   for (let y = base - size * 2; y < base; y++)
-    for (let x = x0; x < x1; x++) if (g.get(x, y) === ramp.b && bayer(x, y) < (y - (base - size)) / size) g.set(x, y, ramp.d);
+    for (let x = x0; x < x1; x++)
+      if (g.get(x, y) === ramp.b && bayer(x, y) < (y - (base - size)) / size) g.set(x, y, ramp.d);
 }
 
 /* ---------------------------------------------------------------- plants */
@@ -253,7 +279,8 @@ export function pine(c: SCtx, g: Grid, x: number, base: number, h: number, ramp:
     const w = Math.round((tiers - t) * 2.2) + 1;
     for (let j = 0; j < 6; j++) {
       const hw = Math.round((w * (j + 1)) / 6);
-      for (let i = -hw; i < hw; i++) g.set(x + i, tb - 6 + j, i < -hw / 3 ? ramp.l : i > hw / 3 ? ramp.d : ramp.b);
+      for (let i = -hw; i < hw; i++)
+        g.set(x + i, tb - 6 + j, i < -hw / 3 ? ramp.l : i > hw / 3 ? ramp.d : ramp.b);
     }
   }
   g.set(x, base - h - 1, ramp.l);
@@ -309,7 +336,17 @@ export function bush(c: SCtx, g: Grid, x: number, base: number, w: number, ramp:
 /* ---------------------------------------------------------------- buildings */
 
 /** A lit or dark window (lights on at night, sometimes at sunset). */
-export function win(c: SCtx, g: Grid, x: number, y: number, w: number, h: number, frame: number, on: boolean, mullion = true): void {
+export function win(
+  c: SCtx,
+  g: Grid,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  frame: number,
+  on: boolean,
+  mullion = true,
+): void {
   g.rect(x - 1, y - 1, w + 2, h + 2, frame);
   const lit = on && c.time !== "day";
   for (let j = 0; j < h; j++)
@@ -389,7 +426,20 @@ export function temple(c: SCtx, g: Grid, x: number, base: number, w: number, h: 
 
 /* ---------------------------------------------------------------- floors */
 
-export type FloorKind = "grass" | "dirt" | "sand" | "cobble" | "pavers" | "planks" | "checker" | "tiles" | "carpet" | "concrete" | "lunar" | "snowrock" | "forest";
+export type FloorKind =
+  | "grass"
+  | "dirt"
+  | "sand"
+  | "cobble"
+  | "pavers"
+  | "planks"
+  | "checker"
+  | "tiles"
+  | "carpet"
+  | "concrete"
+  | "lunar"
+  | "snowrock"
+  | "forest";
 
 /** Fill the floor from row `back` down to the bottom of the box. Row 0 is the actors' ground line. */
 export function floor(c: SCtx, g: Grid, kind: FloorKind, back: number): void {
@@ -522,7 +572,13 @@ export function craters(c: SCtx, g: Grid, back: number): void {
 /* ---------------------------------------------------------------- interiors */
 
 /** Back wall from the top of the box down to `base`, with a skirting board. */
-export function backWall(c: SCtx, g: Grid, base: number, wall: Rid, pattern: "plain" | "stripes" | "bricks" | "panels" | "tiles" | "marble"): void {
+export function backWall(
+  c: SCtx,
+  g: Grid,
+  base: number,
+  wall: Rid,
+  pattern: "plain" | "stripes" | "bricks" | "panels" | "tiles" | "marble",
+): void {
   const { x0, x1, y0 } = c.geo;
   for (let y = y0; y < base; y++)
     for (let x = x0; x < x1; x++) {
@@ -556,7 +612,16 @@ export function backWall(c: SCtx, g: Grid, base: number, wall: Rid, pattern: "pl
 }
 
 /** A window in a back wall showing the sky of the time of day. */
-export function skyWindow(c: SCtx, g: Grid, x: number, y: number, w: number, h: number, frame: Rid, arched = false): void {
+export function skyWindow(
+  c: SCtx,
+  g: Grid,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  frame: Rid,
+  arched = false,
+): void {
   const bands = SKY[c.time];
   g.rect(x - 2, y - 2, w + 4, h + 4, frame.b);
   g.vline(x + w + 1, y - 2, y + h + 1, frame.d);
@@ -592,14 +657,16 @@ export function water(c: SCtx, g: Grid, top: number, bottom: number): void {
   const r = c.r(MAT.water);
   for (let y = top; y < bottom; y++) {
     const depth = (y - top) / Math.max(1, bottom - top);
-    for (let x = x0; x < x1; x++) g.set(x, y, depth < 0.15 ? (bayer(x, y) < 0.5 ? r.l : r.b) : bayer(x, y) < depth * 0.9 ? r.d : r.b);
+    for (let x = x0; x < x1; x++)
+      g.set(x, y, depth < 0.15 ? (bayer(x, y) < 0.5 ? r.l : r.b) : bayer(x, y) < depth * 0.9 ? r.d : r.b);
   }
 }
 
 /** Moving highlight dashes on water (per tick). */
 export function shimmer(c: SCtx, g: Grid, top: number, bottom: number, tick: number): void {
   const { x0, x1 } = c.geo;
-  const hi = c.time === "night" ? c.lit("#8EA8E0") : c.time === "sunset" ? c.lit("#FFC890") : c.lit("#E6F8FF");
+  const hi =
+    c.time === "night" ? c.lit("#8EA8E0") : c.time === "sunset" ? c.lit("#FFC890") : c.lit("#E6F8FF");
   const k = Math.floor(tick / 3);
   for (let y = top; y < bottom; y += 2)
     for (let x = x0; x < x1; x++) {
@@ -620,7 +687,14 @@ export function lamp(c: SCtx, g: Grid, x: number, base: number, h: number): void
 }
 
 /** Dithered round glow (drawn into a separate glow layer). */
-export function glowDisc(g: Grid, x: number, y: number, r: number, inner = LIGHT.on, outer = LIGHT.glow): void {
+export function glowDisc(
+  g: Grid,
+  x: number,
+  y: number,
+  r: number,
+  inner = LIGHT.on,
+  outer = LIGHT.glow,
+): void {
   for (let j = -r; j <= r; j++)
     for (let i = -r; i <= r; i++) {
       const d = Math.sqrt(i * i + j * j) / r;

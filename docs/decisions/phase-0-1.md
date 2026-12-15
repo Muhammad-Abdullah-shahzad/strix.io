@@ -9,10 +9,10 @@ This covers what we build first: the monorepo and a CLI that turns one JSON inpu
 
 ## 1. Monorepo and TypeScript
 
-| Option | Works | Doesn't |
-|---|---|---|
+| Option                             | Works                                 | Doesn't                                       |
+| ---------------------------------- | ------------------------------------- | --------------------------------------------- |
 | pnpm workspaces + Turborepo (spec) | Fast installs, task caching, standard | Turbo adds little until there are build steps |
-| npm/yarn workspaces | Fewer tools | Slower, weaker filtering |
+| npm/yarn workspaces                | Fewer tools                           | Slower, weaker filtering                      |
 
 **Choice:** pnpm 10 + Turborepo, TypeScript **6.0** in strict mode (not TS 7: `typescript-eslint` only supports `<6.1`).
 Packages are consumed **as TypeScript source** (`exports` → `src/index.ts`) and run with `tsx`; there is no build
@@ -28,11 +28,11 @@ Remotion Studio (the component preview pages).
 Interface (spec 4.3) plus two optional fields: `step` (for logging and fixtures) and `model` (per-step override).
 Every call returns usage, which the orchestrator writes to `job_steps.tokens_in/tokens_out/cost_usd`.
 
-| Provider | When | Notes |
-|---|---|---|
+| Provider      | When                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `claude-code` | Phases 0–5, local dev by the account owner | Spawns the unmodified `claude` CLI: `claude -p --output-format json --tools "" --strict-mcp-config --no-session-persistence --system-prompt-file <file> --model <LLM_MODEL>`. Prompt goes over **stdin** (Windows has an 8 KB command-line limit). Never touches tokens or credential files. Prints the required warning at startup. CLI path from `CLAUDE_CLI_PATH`, else `claude` on PATH. |
-| `anthropic` | Phase 6 | `@anthropic-ai/sdk`, structured outputs via `zodOutputFormat`, cached system prompt (`cache_control`), server-side refusal fallback. Implemented now, untested until a key exists. |
-| `fixture` | Tests, CI, offline demo | Returns hand-written JSON from `examples/fixtures/<set>/<step>.json`. Lets the whole pipeline run with no LLM. |
+| `anthropic`   | Phase 6                                    | `@anthropic-ai/sdk`, structured outputs via `zodOutputFormat`, cached system prompt (`cache_control`), server-side refusal fallback. Implemented now, untested until a key exists.                                                                                                                                                                                                           |
+| `fixture`     | Tests, CI, offline demo                    | Returns hand-written JSON from `examples/fixtures/<set>/<step>.json`. Lets the whole pipeline run with no LLM.                                                                                                                                                                                                                                                                               |
 
 JSON mode for the CLI: the Zod schema is converted to JSON Schema (`z.toJSONSchema`) and placed in the prompt; the
 reply is parsed, Zod-validated, and retried up to 2 times with the validation error appended. We don't pass
@@ -43,16 +43,16 @@ shell. Developers must install the CLI and run `claude` → `/login` once (READM
 
 ## 3. Audio: TTS and alignment (Python sidecar)
 
-| Option | Works | Doesn't |
-|---|---|---|
-| `kokoro` (PyTorch) | Reference implementation, timestamps | PyTorch ~1–2 GB; no Intel-Mac wheels after torch 2.2 |
-| **`kokoro-onnx`** | ~same voice quality, CPU-fast, small deps | Needs `onnxruntime`; Intel-Mac wheels stop at 1.23.2 |
-| ElevenLabs | Best quality, many languages | Paid; behind the interface, not built in Phase 1 |
+| Option             | Works                                     | Doesn't                                              |
+| ------------------ | ----------------------------------------- | ---------------------------------------------------- |
+| `kokoro` (PyTorch) | Reference implementation, timestamps      | PyTorch ~1–2 GB; no Intel-Mac wheels after torch 2.2 |
+| **`kokoro-onnx`**  | ~same voice quality, CPU-fast, small deps | Needs `onnxruntime`; Intel-Mac wheels stop at 1.23.2 |
+| ElevenLabs         | Best quality, many languages              | Paid; behind the interface, not built in Phase 1     |
 
-| Alignment | Works | Doesn't |
-|---|---|---|
+| Alignment                          | Works                                           | Doesn't             |
+| ---------------------------------- | ----------------------------------------------- | ------------------- |
 | **faster-whisper** word timestamps | Any voice, any TTS, pip wheels on Win/mac/Linux | ±50–100 ms per word |
-| whisper.cpp | No Python | Native build per OS |
+| whisper.cpp                        | No Python                                       | Native build per OS |
 
 **Choice:** a FastAPI sidecar in `services/audio`, managed with **uv** and pinned to **Python 3.12**
 (`onnxruntime<1.24` on Intel Macs via a platform marker). Endpoints: `GET /health`, `GET /voices`,
@@ -76,6 +76,7 @@ size come from props via `calculateMetadata`.
 
 Rendering is **per scene**: each scene's frame range is rendered to its own H.264 segment (muted), segments are
 concatenated with FFmpeg (`-c copy`), and the audio mix is muxed in. Why:
+
 - "Regenerate scene 3" re-renders only scene 3; every other segment is a cache hit (spec 4.2).
 - Each segment is cached by a hash of exactly what is on screen during it.
 
@@ -104,10 +105,10 @@ tracks can be dropped in later with a manifest entry.
 
 ## 6. Database and queue
 
-| Option | Works | Doesn't |
-|---|---|---|
-| `better-sqlite3` | Fast, popular | Native build; prebuilt binaries lag new Node versions; painful on Windows |
-| **`@libsql/client`** | Prebuilt binaries for Win/mac/Linux, Drizzle support | Slightly less common |
+| Option               | Works                                                | Doesn't                                                                   |
+| -------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| `better-sqlite3`     | Fast, popular                                        | Native build; prebuilt binaries lag new Node versions; painful on Windows |
+| **`@libsql/client`** | Prebuilt binaries for Win/mac/Linux, Drizzle support | Slightly less common                                                      |
 
 **Choice:** Drizzle ORM + libsql, full spec section 7 schema created now; arrays and JSON stored as JSON text.
 Migrations are generated by `drizzle-kit` and applied automatically on startup. Phase 1 runs jobs in-process from
@@ -128,14 +129,14 @@ is generated; the chosen template id is stored on the video.
 
 ## 8. QA (step 9)
 
-| Check | Method | Pass |
-|---|---|---|
-| Duration | ffprobe | within ±10% of target |
-| Caption sync | re-transcribe the **final mix**, match words to caption words | median offset < 150 ms (p95 reported) |
-| Black/empty frames | FFmpeg `signalstats` at 4 fps: flat (YMAX−YMIN small) or black frames | no run ≥ 0.5 s |
-| Loudness | FFmpeg `ebur128` on final.mp4 | −14 ± 1 LUFS |
-| Every scene has a visual | validated visual + rendered segment per scene | all scenes |
-| Narration matches script | word error rate of final-audio transcript vs script | WER ≤ 15% |
+| Check                    | Method                                                                | Pass                                  |
+| ------------------------ | --------------------------------------------------------------------- | ------------------------------------- |
+| Duration                 | ffprobe                                                               | within ±10% of target                 |
+| Caption sync             | re-transcribe the **final mix**, match words to caption words         | median offset < 150 ms (p95 reported) |
+| Black/empty frames       | FFmpeg `signalstats` at 4 fps: flat (YMAX−YMIN small) or black frames | no run ≥ 0.5 s                        |
+| Loudness                 | FFmpeg `ebur128` on final.mp4                                         | −14 ± 1 LUFS                          |
+| Every scene has a visual | validated visual + rendered segment per scene                         | all scenes                            |
+| Narration matches script | word error rate of final-audio transcript vs script                   | WER ≤ 15%                             |
 
 Scene-level failures trigger an auto-fix (regenerate that scene's visual, re-render) up to 2 times, then the
 report is flagged `needsReview`.
@@ -163,27 +164,28 @@ Example: `examples/short-history.json` with `LLM_PROVIDER=fixture`.
 
 Changes from the plan above, each made because a measurement showed it was needed:
 
-| Change | Why |
-|---|---|
+| Change                                                                                                                       | Why                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scenes render in **several browsers at once** (default 3 browsers × 4 tabs on 12 threads, `RENDER_CONCURRENCY` = total tabs) | One Chrome process plateaus at ~7.5 fps however many tabs it gets (its compositor is shared). 3 browsers reach ~11.9 fps. GL backends were slower: `angle` 4.5 fps, `swangle` 0.3 fps. |
-| **No Whisper `initial_prompt`** in align or QA | A prompt made each scene's transcription 6–8× slower (about 7 s instead of 1 s). The script aligner already maps words onto the script. QA must also hear the audio independently. |
-| The engine starts the sidecar with **`--preload`**, and health checks wait 3 s | The first Kokoro load holds Python's lock for about 1 s and can stall `/health`. |
-| All Remotion calls wait up to **120 s** for the page | A newly downloaded browser took about 30 s to launch while macOS scanned it, just over Remotion's 28 s default. |
-| **QA is cached** by content (segments, mix, words, thresholds), and its 3 measurements run in parallel | An unchanged re-run no longer re-transcribes the video. |
-| The meta step writes `meta-llm.json` | It shared `meta.json` with the packaged result, so resuming a job appended "Sources" again. |
-| Fixture sets can **pin a narrative template** (`fixture.json`) | A canned script is written for one template. |
-| IconGrid picks the column count that gives the largest icons | 4 items rendered as one thin row in portrait. |
+| **No Whisper `initial_prompt`** in align or QA                                                                               | A prompt made each scene's transcription 6–8× slower (about 7 s instead of 1 s). The script aligner already maps words onto the script. QA must also hear the audio independently.     |
+| The engine starts the sidecar with **`--preload`**, and health checks wait 3 s                                               | The first Kokoro load holds Python's lock for about 1 s and can stall `/health`.                                                                                                       |
+| All Remotion calls wait up to **120 s** for the page                                                                         | A newly downloaded browser took about 30 s to launch while macOS scanned it, just over Remotion's 28 s default.                                                                        |
+| **QA is cached** by content (segments, mix, words, thresholds), and its 3 measurements run in parallel                       | An unchanged re-run no longer re-transcribes the video.                                                                                                                                |
+| The meta step writes `meta-llm.json`                                                                                         | It shared `meta.json` with the packaged result, so resuming a job appended "Sources" again.                                                                                            |
+| Fixture sets can **pin a narrative template** (`fixture.json`)                                                               | A canned script is written for one template.                                                                                                                                           |
+| IconGrid picks the column count that gives the largest icons                                                                 | 4 items rendered as one thin row in portrait.                                                                                                                                          |
 
 Results, all from the same input:
 
-| | Time | Notes |
-|---|---|---|
-| **Cold run** (empty cache, includes the 27 s first template bundle) | **3 m 54 s** | voice 32 s · align 11 s · compose 8 s · render 2 m 28 s (1638 frames at 11.9 fps) · QA 31 s · package 2 s |
-| Same input again | 42 s, now about 10 s | Every step is a cache hit and only the concat/mux runs. QA was not cached in the 42 s run; it is now. |
-| `--regen-scene 3` | 1 m 8 s | 1 LLM call (fixture) · 1 segment rendered (116 frames) · other 13 segments byte-identical |
-| Live LLM (Claude Code CLI) | not measured | Needs the account owner's `claude` login. Expect +1–2 min for research, script and scenes (meta runs in parallel with voice and render). |
+|                                                                     | Time                 | Notes                                                                                                                                    |
+| ------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cold run** (empty cache, includes the 27 s first template bundle) | **3 m 54 s**         | voice 32 s · align 11 s · compose 8 s · render 2 m 28 s (1638 frames at 11.9 fps) · QA 31 s · package 2 s                                |
+| Same input again                                                    | 42 s, now about 10 s | Every step is a cache hit and only the concat/mux runs. QA was not cached in the 42 s run; it is now.                                    |
+| `--regen-scene 3`                                                   | 1 m 8 s              | 1 LLM call (fixture) · 1 segment rendered (116 frames) · other 13 segments byte-identical                                                |
+| Live LLM (Claude Code CLI)                                          | not measured         | Needs the account owner's `claude` login. Expect +1–2 min for research, script and scenes (meta runs in parallel with voice and render). |
 
 QA on the output:
+
 - 54.6 s at 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo.
 - Caption drift: median 13 ms (p95 173 ms).
 - Narration word error: 4.3%.
@@ -191,6 +193,7 @@ QA on the output:
 - 10 distinct components, no blank run. The only near-empty frames are the first 2 frames of a fade-in.
 
 Still open:
+
 - **Speaking rate.** WORDS_PER_MINUTE stays at 160. Kokoro `am_michael` at speed 1.05 spoke 139 words in 50.6 s (about 165 wpm), so the word budget holds. The 139-word fixture sits at the top of its range and made a 54.6 s video for a 50 s target, within the ±10% tolerance.
 - **Blank-frame threshold.** The edge threshold of 0.6 is calibrated on this render: content frames score about 3.2, and a fade-in's first frame about 0.004.
 
@@ -198,12 +201,11 @@ Still open:
 
 **Decision:** an optional animated host, `"host": { "character": "owl" }` or `--host owl`. The owl is an original character drawn as SVG in React (`packages/video/src/host/`), not generated art, so it costs nothing, runs offline and renders deterministically like every other component.
 
-| Choice | Why |
-|---|---|
-| An owl | Strix is the Latin genus name of an owl. It doubles as the brand mascot. Tawny-owl look: round head, facial disc, amber eyes, no ear tufts, bow tie in the theme accent. |
-| Lip sync from the narration's loudness, per frame | Kokoro gives no visemes. The engine reads each voice clip (`readWavMono`), measures RMS per video frame and normalises against the narration's own loud frames, with a gate for breaths. Falls back to syllable pulses from word timings. |
-| A pose per scene, picked from what is on screen | Deterministic and free: point at charts/maps/timelines, surprised at big numbers and hard hits, think on questions, wave on the outro, explain otherwise, never the same pose 3 scenes running. No LLM change, so existing caches and fixtures stay valid. |
-| Poses ease in after each cut and back to idle before the next | Segments are rendered and cached per scene. Breathing, sway, blinks and gaze are functions of the absolute frame, and gestures return to idle at every cut, so the owl stays continuous across segment joins. |
-| Own layout band | 9:16: content and captions move up and the owl perches below them (its branch may reach into the platform-UI strip). 16:9 and 1:1: a right-hand column. Tests check the host never overlaps content or captions. |
-| Host left out of the seed and of the segment keys when absent | Adding a host keeps the same theme, music and variants, and videos without one keep their cached segments. |
-
+| Choice                                                        | Why                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An owl                                                        | Strix is the Latin genus name of an owl. It doubles as the brand mascot. Tawny-owl look: round head, facial disc, amber eyes, no ear tufts, bow tie in the theme accent.                                                                                   |
+| Lip sync from the narration's loudness, per frame             | Kokoro gives no visemes. The engine reads each voice clip (`readWavMono`), measures RMS per video frame and normalises against the narration's own loud frames, with a gate for breaths. Falls back to syllable pulses from word timings.                  |
+| A pose per scene, picked from what is on screen               | Deterministic and free: point at charts/maps/timelines, surprised at big numbers and hard hits, think on questions, wave on the outro, explain otherwise, never the same pose 3 scenes running. No LLM change, so existing caches and fixtures stay valid. |
+| Poses ease in after each cut and back to idle before the next | Segments are rendered and cached per scene. Breathing, sway, blinks and gaze are functions of the absolute frame, and gestures return to idle at every cut, so the owl stays continuous across segment joins.                                              |
+| Own layout band                                               | 9:16: content and captions move up and the owl perches below them (its branch may reach into the platform-UI strip). 16:9 and 1:1: a right-hand column. Tests check the host never overlaps content or captions.                                           |
+| Host left out of the seed and of the segment keys when absent | Adding a host keeps the same theme, music and variants, and videos without one keep their cached segments.                                                                                                                                                 |

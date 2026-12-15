@@ -50,19 +50,32 @@ export class ChannelService {
   private async counts(userId: string): Promise<Map<string, number>> {
     const ch = sql<string | null>`json_extract(${videos.inputJson}, '$.channelProfileId')`;
     const mine = this.db.select({ id: projects.id }).from(projects).where(eq(projects.userId, userId));
-    const rows = await this.db.select({ id: ch, n: sql<number>`count(*)` }).from(videos).where(inArray(videos.projectId, mine)).groupBy(ch);
+    const rows = await this.db
+      .select({ id: ch, n: sql<number>`count(*)` })
+      .from(videos)
+      .where(inArray(videos.projectId, mine))
+      .groupBy(ch);
     return new Map(rows.filter((r) => r.id).map((r) => [r.id!, Number(r.n)]));
   }
 
   async list(userId: string): Promise<ChannelProfile[]> {
-    const rows = await this.db.select().from(channelProfiles).where(eq(channelProfiles.userId, userId)).orderBy(channelProfiles.createdAt);
+    const rows = await this.db
+      .select()
+      .from(channelProfiles)
+      .where(eq(channelProfiles.userId, userId))
+      .orderBy(channelProfiles.createdAt);
     const counts = await this.counts(userId);
     return rows.map((r) => toProfile(r, counts.get(r.id) ?? 0));
   }
 
   /** The user's channel, or a 404 (also when it is someone else's). */
   async get(id: string, userId: string): Promise<ChannelProfile> {
-    const row = (await this.db.select().from(channelProfiles).where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId))))[0];
+    const row = (
+      await this.db
+        .select()
+        .from(channelProfiles)
+        .where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)))
+    )[0];
     if (!row) throw notFound(`Channel "${id}"`);
     return toProfile(row, (await this.counts(userId)).get(id) ?? 0);
   }
@@ -78,12 +91,17 @@ export class ChannelService {
   async update(id: string, body: unknown, userId: string): Promise<ChannelProfile> {
     await this.get(id, userId);
     const v = this.validate(body);
-    await this.db.update(channelProfiles).set(columns(v)).where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)));
+    await this.db
+      .update(channelProfiles)
+      .set(columns(v))
+      .where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)));
     return this.get(id, userId);
   }
 
   async remove(id: string, userId: string): Promise<void> {
     await this.get(id, userId);
-    await this.db.delete(channelProfiles).where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)));
+    await this.db
+      .delete(channelProfiles)
+      .where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)));
   }
 }

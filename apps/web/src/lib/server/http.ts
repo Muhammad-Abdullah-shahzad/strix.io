@@ -13,7 +13,10 @@ export class RouteError extends Error {
 }
 
 export function errorResponse(status: number, error: string, issues?: ApiError["issues"]): Response {
-  return Response.json((issues?.length ? { error, issues } : { error }) satisfies ApiError, { status, headers: { "cache-control": "no-store" } });
+  return Response.json((issues?.length ? { error, issues } : { error }) satisfies ApiError, {
+    status,
+    headers: { "cache-control": "no-store" },
+  });
 }
 
 export const unauthorized = () => errorResponse(401, "Sign in to continue.");
@@ -44,13 +47,16 @@ export async function readBody<S extends z.ZodType>(req: Request, schema: S): Pr
   return parsed.data;
 }
 
-/** Run a route body: RouteErrors become their JSON answer, anything else a 500 with one plain line. */
+/**
+ * Run a route body: RouteErrors become their JSON answer; anything else is logged here in full and
+ * answered with a plain 500 that leaks nothing (no stack, paths or SQL) to the browser.
+ */
 export async function handle(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
   } catch (e) {
     if (e instanceof RouteError) return errorResponse(e.status, e.message, e.issues);
     console.error(e);
-    return errorResponse(500, (e as Error).message?.split("\n")[0] || "Internal error");
+    return errorResponse(500, "Something went wrong on our side. Try again in a moment.");
   }
 }

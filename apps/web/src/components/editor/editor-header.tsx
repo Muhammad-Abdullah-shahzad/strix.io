@@ -14,7 +14,14 @@ import { api, assetUrl, qk } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +33,16 @@ import { VideoStatusBadge, isJobActive } from "@/components/video-status-badge";
 import { EASE, InlineMessage, SwapText } from "./feedback";
 import { StyleTag } from "./style-tag";
 import { paywallOf } from "@/lib/paywall";
-import { BUILT_STYLES, downloadFile, errorText, formatWords, lengthWords, slugify, styleLabel, worldColor } from "./video-utils";
+import {
+  BUILT_STYLES,
+  downloadFile,
+  errorText,
+  formatWords,
+  lengthWords,
+  slugify,
+  styleLabel,
+  worldColor,
+} from "./video-utils";
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 14, filter: "blur(6px)" },
@@ -34,7 +50,13 @@ const rise = (delay: number) => ({
   transition: { delay, duration: 0.6, ease: EASE },
 });
 
-export function EditorHeader({ detail, versioned }: { detail: VideoDetail; versioned: (path: string | null) => string | null }) {
+export function EditorHeader({
+  detail,
+  versioned,
+}: {
+  detail: VideoDetail;
+  versioned: (path: string | null) => string | null;
+}) {
   const { summary } = detail;
   const created = new Date(summary.createdAt);
   const [message, setMessage] = useState<string | null>(null);
@@ -52,10 +74,16 @@ export function EditorHeader({ detail, versioned }: { detail: VideoDetail; versi
             Library
           </Link>
         </motion.div>
-        <motion.h1 {...rise(0.05)} className="display fire-text mt-1.5 pb-1 text-[clamp(28px,2.9vw,44px)] leading-[1.06]">
+        <motion.h1
+          {...rise(0.05)}
+          className="display fire-text mt-1.5 pb-1 text-[clamp(28px,2.9vw,44px)] leading-[1.06]"
+        >
           {summary.title}
         </motion.h1>
-        <motion.p {...rise(0.12)} className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted-foreground">
+        <motion.p
+          {...rise(0.12)}
+          className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted-foreground"
+        >
           <span>
             <StyleTag style={summary.style} className="text-foreground" />
             <span>
@@ -108,8 +136,18 @@ function DownloadMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 rounded-[14px] p-1.5">
-        <MenuItem disabled={!detail.files.video} onSelect={() => void download(detail.files.video, `${name}.mp4`, "video")} title="The video" note="MP4, ready to upload" />
-        <MenuItem disabled={!detail.files.srt} onSelect={() => void download(detail.files.srt, `${name}.srt`, "captions")} title="Captions" note="SRT file" />
+        <MenuItem
+          disabled={!detail.files.video}
+          onSelect={() => void download(detail.files.video, `${name}.mp4`, "video")}
+          title="The video"
+          note="MP4, ready to upload"
+        />
+        <MenuItem
+          disabled={!detail.files.srt}
+          onSelect={() => void download(detail.files.srt, `${name}.srt`, "captions")}
+          title="Captions"
+          note="SRT file"
+        />
         <MenuItem
           disabled={!detail.files.thumbnail}
           onSelect={() => void download(detail.files.thumbnail, `${name}-thumbnail.png`, "thumbnail")}
@@ -121,7 +159,11 @@ function DownloadMenu({
   );
 }
 
-function MenuItem({ title, note, ...props }: React.ComponentProps<typeof DropdownMenuItem> & { title: string; note: string }) {
+function MenuItem({
+  title,
+  note,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuItem> & { title: string; note: string }) {
   return (
     <DropdownMenuItem className="flex-col items-start gap-0.5 rounded-[10px] px-3 py-2" {...props}>
       <span className="text-[14px]">{title}</span>
@@ -130,7 +172,13 @@ function MenuItem({ title, note, ...props }: React.ComponentProps<typeof Dropdow
   );
 }
 
-function DuplicateMenu({ detail, onError }: { detail: VideoDetail; onError: (message: string | null) => void }) {
+function DuplicateMenu({
+  detail,
+  onError,
+}: {
+  detail: VideoDetail;
+  onError: (message: string | null) => void;
+}) {
   const router = useRouter();
   const qc = useQueryClient();
   const [styleOpen, setStyleOpen] = useState(false);
@@ -162,13 +210,25 @@ function DuplicateMenu({ detail, onError }: { detail: VideoDetail; onError: (mes
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" disabled={duplicate.isPending || opening} className="h-11 rounded-[14px] px-5 text-[15px]">
+          <Button
+            variant="outline"
+            disabled={duplicate.isPending || opening}
+            className="h-11 rounded-[14px] px-5 text-[15px]"
+          >
             <SwapText>{label}</SwapText>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72 rounded-[14px] p-1.5">
-          <MenuItem onSelect={() => duplicate.mutate({ fresh: false })} title="Same video again" note="Same script and scenes, rendered again." />
-          <MenuItem onSelect={() => duplicate.mutate({ fresh: true })} title="New take" note="Same brief, a fresh script and scenes." />
+          <MenuItem
+            onSelect={() => duplicate.mutate({ fresh: false })}
+            title="Same video again"
+            note="Same script and scenes, rendered again."
+          />
+          <MenuItem
+            onSelect={() => duplicate.mutate({ fresh: true })}
+            title="New take"
+            note="Same brief, a fresh script and scenes."
+          />
           <DropdownMenuSeparator />
           <MenuItem
             onSelect={() => {
@@ -215,7 +275,9 @@ function StyleDialog({
 }) {
   const styles = useQuery({ queryKey: qk.styles, queryFn: api.styles, staleTime: 5 * 60_000, enabled: open });
   const options = (
-    styles.data?.filter((s) => s.built).map((s) => ({ id: s.id, description: s.description as string | null, still: assetUrl(s.stillUrl) })) ??
+    styles.data
+      ?.filter((s) => s.built)
+      .map((s) => ({ id: s.id, description: s.description as string | null, still: assetUrl(s.stillUrl) })) ??
     BUILT_STYLES.map((s) => ({ id: s, description: null as string | null, still: null as string | null }))
   ).filter((s) => s.id !== current);
   const [picked, setPicked] = useState<Style | null>(null);
@@ -228,7 +290,8 @@ function StyleDialog({
         <DialogHeader>
           <DialogTitle className="display text-[28px] leading-tight">Make it in another style</DialogTitle>
           <DialogDescription className="text-[15px]">
-            Strix keeps the script and the voice and draws every scene again in the new style. This {format === "short" ? "short" : "video"} stays as it is.
+            Strix keeps the script and the voice and draws every scene again in the new style. This{" "}
+            {format === "short" ? "short" : "video"} stays as it is.
           </DialogDescription>
         </DialogHeader>
         <div role="radiogroup" aria-label="Style" className="flex gap-3 overflow-x-auto pt-1 pb-2">
@@ -248,12 +311,29 @@ function StyleDialog({
               >
                 <span className="relative block aspect-[9/16] overflow-hidden rounded-[16px] bg-sand shadow-card">
                   {o.still && (
-                    <img src={o.still} alt="" className={cn("absolute inset-0 size-full object-cover transition-opacity duration-300", on ? "opacity-100" : "opacity-60")} />
+                    <img
+                      src={o.still}
+                      alt=""
+                      className={cn(
+                        "absolute inset-0 size-full object-cover transition-opacity duration-300",
+                        on ? "opacity-100" : "opacity-60",
+                      )}
+                    />
                   )}
-                  {on && <motion.span layoutId="another-style" className="absolute inset-0 rounded-[16px] ring-2 ring-orange-deep ring-inset" transition={SPRING} />}
+                  {on && (
+                    <motion.span
+                      layoutId="another-style"
+                      className="absolute inset-0 rounded-[16px] ring-2 ring-orange-deep ring-inset"
+                      transition={SPRING}
+                    />
+                  )}
                 </span>
                 <span className="mt-2 flex items-center gap-1.5 text-[13px] leading-tight">
-                  <span aria-hidden className="size-[7px] shrink-0 rounded-full" style={{ background: worldColor(o.id) }} />
+                  <span
+                    aria-hidden
+                    className="size-[7px] shrink-0 rounded-full"
+                    style={{ background: worldColor(o.id) }}
+                  />
                   <span className={on ? "text-foreground" : "text-muted-foreground"}>{styleLabel(o.id)}</span>
                 </span>
               </motion.button>
@@ -268,8 +348,14 @@ function StyleDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="h-10 rounded-[12px]">
             Cancel
           </Button>
-          <Button disabled={!choice || pending} onClick={() => choice && onPick(choice)} className="h-10 rounded-[12px] px-5">
-            <SwapText>{pending ? "Starting…" : choice ? `Make it in ${styleLabel(choice)}` : "Pick a style"}</SwapText>
+          <Button
+            disabled={!choice || pending}
+            onClick={() => choice && onPick(choice)}
+            className="h-10 rounded-[12px] px-5"
+          >
+            <SwapText>
+              {pending ? "Starting…" : choice ? `Make it in ${styleLabel(choice)}` : "Pick a style"}
+            </SwapText>
           </Button>
         </DialogFooter>
       </DialogContent>

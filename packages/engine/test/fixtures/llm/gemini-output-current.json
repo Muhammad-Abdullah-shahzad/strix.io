@@ -5,7 +5,15 @@
     "models": {
       "gemini-2.5-flash": {
         "api": { "totalRequests": 1, "totalErrors": 0, "totalLatencyMs": 1210, "errorsByType": {} },
-        "tokens": { "input": 812, "prompt": 1836, "candidates": 9, "total": 1890, "cached": 1024, "thoughts": 45, "tool": 0 },
+        "tokens": {
+          "input": 812,
+          "prompt": 1836,
+          "candidates": 9,
+          "total": 1890,
+          "cached": 1024,
+          "thoughts": 45,
+          "tool": 0
+        },
         "roles": {}
       }
     },

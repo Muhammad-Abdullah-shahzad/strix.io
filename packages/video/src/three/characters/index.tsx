@@ -39,7 +39,10 @@ export type HeadMetrics3D = {
 };
 
 /** Frame timing for an exact, posed head (persons); omitted, the head of the action's first frame. */
-export type HeadAt = Pick<Character3DProps, "frame" | "fps" | "durationInFrames" | "seed" | "holding" | "seat">;
+export type HeadAt = Pick<
+  Character3DProps,
+  "frame" | "fps" | "durationInFrames" | "seed" | "holding" | "seat"
+>;
 
 const v3 = (v: THREE.Vector3): [number, number, number] => [v.x, v.y, v.z];
 
@@ -59,9 +62,11 @@ export function headMetrics3D(
   if (member.kind === "person") {
     const { d, pose, xf, yaw } = personPose(look, { member, action, facing, ...at });
     const sq = pose.squash;
-    const e = (r: [number, number, number]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2]));
+    const e = (r: [number, number, number]) =>
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2]));
     const one = new THREE.Vector3(1, 1, 1);
-    const step = (pos: [number, number, number], rot: [number, number, number], scl = one) => new THREE.Matrix4().compose(new THREE.Vector3(...pos), e(rot), scl);
+    const step = (pos: [number, number, number], rot: [number, number, number], scl = one) =>
+      new THREE.Matrix4().compose(new THREE.Vector3(...pos), e(rot), scl);
     const m = new THREE.Matrix4()
       .multiply(step([0, 0, 0], [0, yaw, 0]))
       .multiply(step(xf.root, [0, 0, 0], new THREE.Vector3(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq))))
@@ -89,7 +94,11 @@ export function headMetrics3D(
   const yaw = animalYaw(member.kind, facing);
   const sn = Math.sin(yaw);
   const cs = Math.cos(yaw);
-  const turn = (v: [number, number, number]): [number, number, number] => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
+  const turn = (v: [number, number, number]): [number, number, number] => [
+    v[0] * cs + v[2] * sn,
+    v[1],
+    -v[0] * sn + v[2] * cs,
+  ];
   return {
     center: turn(h.c),
     half: h.half,

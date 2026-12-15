@@ -62,13 +62,30 @@ const PILL =
 /** The arrow of a pill that goes somewhere: up and to the right, the control's own mark. */
 function Arrow() {
   return (
-    <svg aria-hidden viewBox="0 0 12 12" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden
+      viewBox="0 0 12 12"
+      className="size-[11px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M3 9 9 3M4.2 3H9v4.8" />
     </svg>
   );
 }
 
-export function PillLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+export function PillLink({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <Link href={href} className={cn(PILL, className)}>
       <Arrow />
@@ -86,7 +103,12 @@ export function PillButton({ children, className, ...props }: React.ComponentPro
 }
 
 /** A round previous/next button: the chevron is the control. */
-export function StepButton({ dir, label, className, ...props }: { dir: "prev" | "next"; label: string } & React.ComponentProps<"button">) {
+export function StepButton({
+  dir,
+  label,
+  className,
+  ...props
+}: { dir: "prev" | "next"; label: string } & React.ComponentProps<"button">) {
   return (
     <button
       type="button"
@@ -97,7 +119,16 @@ export function StepButton({ dir, label, className, ...props }: { dir: "prev" | 
         className,
       )}
     >
-      <svg aria-hidden viewBox="0 0 12 12" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        aria-hidden
+        viewBox="0 0 12 12"
+        className="size-[11px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d={dir === "prev" ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6 4.5 9.5"} />
       </svg>
     </button>

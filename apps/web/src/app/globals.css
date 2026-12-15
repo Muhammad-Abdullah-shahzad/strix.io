@@ -203,7 +203,12 @@
       radial-gradient(64vw 60vh at 108% 2%, rgb(35 80 255 / 85%), transparent 68%),
       radial-gradient(52vw 56vh at -10% 72%, rgb(35 80 255 / 70%), transparent 70%),
       radial-gradient(52vw 56vh at 110% 76%, rgb(61 123 255 / 75%), transparent 70%),
-      radial-gradient(100vw 55vh at 50% 120%, rgb(29 80 192 / 100%), rgb(35 80 255 / 75%) 45%, transparent 80%),
+      radial-gradient(
+        100vw 55vh at 50% 120%,
+        rgb(29 80 192 / 100%),
+        rgb(35 80 255 / 75%) 45%,
+        transparent 80%
+      ),
       linear-gradient(180deg, #c4d8fe 0%, #a2c1fd 48%, #78a6ff 100%);
   }
   ::selection {
@@ -300,7 +305,13 @@
   /* Sunrise: the warm orange light behind key moments (a hero, a final call, the footer). */
   .sunrise {
     background:
-      radial-gradient(120% 80% at 50% 100%, #2350ff 0%, #3d7bff 32%, rgb(134 180 255 / 55%) 58%, rgb(243 247 255 / 0%) 82%),
+      radial-gradient(
+        120% 80% at 50% 100%,
+        #2350ff 0%,
+        #3d7bff 32%,
+        rgb(134 180 255 / 55%) 58%,
+        rgb(243 247 255 / 0%) 82%
+      ),
       var(--background);
   }
 
@@ -315,7 +326,12 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(180deg, rgb(35 80 255 / 65%), rgb(35 80 255 / 15%) 35%, rgb(11 20 48 / 6%) 70%);
+    background: linear-gradient(
+      180deg,
+      rgb(35 80 255 / 65%),
+      rgb(35 80 255 / 15%) 35%,
+      rgb(11 20 48 / 6%) 70%
+    );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -345,7 +361,12 @@
       radial-gradient(54% 70% at 50% -24%, rgb(35 80 255 / 50%), transparent 72%),
       radial-gradient(36% 72% at 0% -12%, rgb(61 123 255 / 80%), transparent 70%),
       radial-gradient(40% 76% at 100% -10%, rgb(35 80 255 / 66%), transparent 72%),
-      linear-gradient(180deg, rgb(134 180 255 / 50%) 0%, rgb(196 216 254 / 20%) 42%, rgb(255 255 255 / 0%) 92%);
+      linear-gradient(
+        180deg,
+        rgb(134 180 255 / 50%) 0%,
+        rgb(196 216 254 / 20%) 42%,
+        rgb(255 255 255 / 0%) 92%
+      );
   }
   .page-glow-warm {
     background:
@@ -389,10 +410,31 @@
     background: var(--window);
   }
   @media (min-width: 1024px) {
+    /* The landing's night (owner, 2026-12-15): near-black with a faint dot grid; app-shell.tsx adds the
+       drifting stars and the fine pixel mesh (.app-sky) behind the sidebar. The page panel stays white. */
     .app-frame {
       background:
-        radial-gradient(60% 55% at 47% 42%, rgb(16 44 112 / 55%), rgb(16 44 112 / 0) 70%),
-        linear-gradient(180deg, #05163f 0%, #082058 100%);
+        radial-gradient(circle at center, rgb(255 255 255 / 7%) 0.75px, transparent 1.25px) 0 0 / 26px 26px,
+        #090802;
+    }
+  }
+  .app-sky {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+  .app-sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 1.4%) 0 1.5px, transparent 1.5px 3px),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 1.4%) 0 1.5px, transparent 1.5px 6px);
+  }
+  @media (min-width: 1024px) {
+    .app-sky {
+      display: block;
     }
   }
   /* Tokens for anything that sits on the navy frame (the desktop sidebar): white ink, glass fills. */

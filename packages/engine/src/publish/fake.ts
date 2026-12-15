@@ -6,7 +6,17 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
-import { YOUTUBE_SCOPES, YouTubeError, sleep, type AccessToken, type ChannelInfo, type ProcessingState, type TokenSet, type UploadJob, type YouTubeProvider } from "./provider";
+import {
+  YOUTUBE_SCOPES,
+  YouTubeError,
+  sleep,
+  type AccessToken,
+  type ChannelInfo,
+  type ProcessingState,
+  type TokenSet,
+  type UploadJob,
+  type YouTubeProvider,
+} from "./provider";
 
 const rand = (bytes: number) => crypto.randomBytes(bytes).toString("base64url");
 const CHANNEL_PREFIX = "UCstrixFakeChannel";
@@ -40,17 +50,27 @@ export class FakeYouTubeProvider implements YouTubeProvider {
   }
 
   async exchangeCode(p: { code: string }): Promise<TokenSet> {
-    if (!p.code.startsWith("fake_")) throw new YouTubeError("rejected", "That sign-in code isn't from the test YouTube.");
-    return { accessToken: `fake-access-${rand(12)}`, refreshToken: `fake-refresh-${rand(24)}`, expiresIn: 3600, scope: YOUTUBE_SCOPES.join(" ") };
+    if (!p.code.startsWith("fake_"))
+      throw new YouTubeError("rejected", "That sign-in code isn't from the test YouTube.");
+    return {
+      accessToken: `fake-access-${rand(12)}`,
+      refreshToken: `fake-refresh-${rand(24)}`,
+      expiresIn: 3600,
+      scope: YOUTUBE_SCOPES.join(" "),
+    };
   }
 
   async refresh(refreshToken: string): Promise<AccessToken> {
-    if (!refreshToken.startsWith("fake-refresh-")) throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.");
+    if (!refreshToken.startsWith("fake-refresh-"))
+      throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.");
     return { accessToken: `fake-access-${rand(12)}`, expiresIn: 3600 };
   }
 
   /** Reconnecting an expired pretend channel gives it back; otherwise the next one ("Test channel", "Test channel 2", …). */
-  async channel(_accessToken: string, existing: { channelId: string; status: string }[]): Promise<ChannelInfo> {
+  async channel(
+    _accessToken: string,
+    existing: { channelId: string; status: string }[],
+  ): Promise<ChannelInfo> {
     const stale = existing.find((c) => c.channelId.startsWith(CHANNEL_PREFIX) && c.status !== "active");
     const taken = new Set(existing.map((c) => c.channelId));
     let n = 1;
@@ -82,7 +102,8 @@ export class FakeYouTubeProvider implements YouTubeProvider {
         let got = 0;
         while (got < want) {
           const { bytesRead } = await fd.read(buf, 0, Math.min(buf.length, want - got), sent + got);
-          if (!bytesRead) throw new YouTubeError("file", "The video file changed while it was uploading. Post it again.");
+          if (!bytesRead)
+            throw new YouTubeError("file", "The video file changed while it was uploading. Post it again.");
           got += bytesRead;
         }
         sent += got;

@@ -79,7 +79,12 @@ export const Background: React.FC<{
           };
 
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${angle}deg, ${theme.background} 0%, ${theme.backgroundAlt} 100%)`, overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{
+        background: `linear-gradient(${angle}deg, ${theme.background} 0%, ${theme.backgroundAlt} 100%)`,
+        overflow: "hidden",
+      }}
+    >
       <AbsoluteFill style={{ backgroundImage: gradients.join(", ") }} />
       <AbsoluteFill
         style={{
@@ -88,7 +93,9 @@ export const Background: React.FC<{
           maskImage: "radial-gradient(ellipse 75% 60% at 50% 42%, black 0%, transparent 100%)",
         }}
       />
-      {particles ? <Particles theme={theme} seed={seed} t={t} width={width} height={height} scale={scale} /> : null}
+      {particles ? (
+        <Particles theme={theme} seed={seed} t={t} width={width} height={height} scale={scale} />
+      ) : null}
       {grain ? <Grain seed={seed} frame={frame} scale={scale} /> : null}
       <AbsoluteFill
         style={{
@@ -99,14 +106,14 @@ export const Background: React.FC<{
   );
 };
 
-const Particles: React.FC<{ theme: Theme; seed: number; t: number; width: number; height: number; scale: number }> = ({
-  theme,
-  seed,
-  t,
-  width,
-  height,
-  scale,
-}) => {
+const Particles: React.FC<{
+  theme: Theme;
+  seed: number;
+  t: number;
+  width: number;
+  height: number;
+  scale: number;
+}> = ({ theme, seed, t, width, height, scale }) => {
   const count = 16;
   return (
     <AbsoluteFill>

@@ -6,12 +6,23 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { calendarEntries, calendarSettings, ensureUserProject, eq, openDb, subscriptions, users, videos as videoRows, youtubeConnections, type DB } from "@strix/db";
+import {
+  calendarEntries,
+  calendarSettings,
+  ensureUserProject,
+  eq,
+  openDb,
+  subscriptions,
+  users,
+  videos as videoRows,
+  youtubeConnections,
+  type DB,
+} from "@strix/db";
 import { getConfig, setConfigForTests } from "../src/config";
 import { CalendarPlanner } from "../src/calendar/planner";
 import { TokenCipher } from "../src/publish/crypto";
 import { FakeYouTubeProvider } from "../src/publish/fake";
-import { YouTubeError, type UploadJob, type UploadMetadata } from "../src/publish/provider";
+import type { UploadJob, UploadMetadata, YouTubeError } from "../src/publish/provider";
 import { isFinalPublish, PublishQueue, refreshContext } from "../src/publish/queue";
 import { createApp } from "../src/server/app";
 import { HarnessCache } from "../src/server/catalog";
@@ -92,7 +103,13 @@ export async function makeBench(name: string) {
   await posts.start();
 
   const newPlanner = () =>
-    new CalendarPlanner({ db, creating: { cfg, db, queue: jobs, settings }, videos: videos!, youtube: { queue: posts, mode: "fake" }, now: () => bench.clock.t });
+    new CalendarPlanner({
+      db,
+      creating: { cfg, db, queue: jobs, settings },
+      videos: videos!,
+      youtube: { queue: posts, mode: "fake" },
+      now: () => bench.clock.t,
+    });
   const planner = newPlanner();
   const app = createApp({
     cfg,
@@ -124,7 +141,9 @@ export async function makeBench(name: string) {
 
   const addUser = async (id: string, plan: "free" | "premium" = "free") => {
     const created = new Date(Date.now() - 3 * DAY).toISOString();
-    await db.insert(users).values({ id, email: `${id}@strix.test`, name: id, createdAt: created, updatedAt: created });
+    await db
+      .insert(users)
+      .values({ id, email: `${id}@strix.test`, name: id, createdAt: created, updatedAt: created });
     if (plan === "premium") {
       await db.insert(subscriptions).values({
         id: `sub-${id}`,
@@ -158,7 +177,15 @@ export async function makeBench(name: string) {
   };
 
   const setSettings = async (userId: string, values: Partial<typeof calendarSettings.$inferInsert> = {}) => {
-    const row = { timezone: "UTC", postTime: "18:00", style: "kinetic-explainer", format: "short", madeForKids: false, makeAheadDays: 2, ...values };
+    const row = {
+      timezone: "UTC",
+      postTime: "18:00",
+      style: "kinetic-explainer",
+      format: "short",
+      madeForKids: false,
+      makeAheadDays: 2,
+      ...values,
+    };
     await db
       .insert(calendarSettings)
       .values({ userId, ...row })
@@ -167,7 +194,11 @@ export async function makeBench(name: string) {
 
   let n = 0;
   /** A planned day going live at `at` (ms). */
-  const addDay = async (userId: string, at: number, values: Partial<typeof calendarEntries.$inferInsert> = {}) => {
+  const addDay = async (
+    userId: string,
+    at: number,
+    values: Partial<typeof calendarEntries.$inferInsert> = {},
+  ) => {
     const iso = new Date(at).toISOString();
     const id = `cal_t${++n}`;
     await db.insert(calendarEntries).values({
@@ -183,7 +214,8 @@ export async function makeBench(name: string) {
     return id;
   };
 
-  const day = async (id: string) => (await db.select().from(calendarEntries).where(eq(calendarEntries.id, id)))[0]!;
+  const day = async (id: string) =>
+    (await db.select().from(calendarEntries).where(eq(calendarEntries.id, id)))[0]!;
 
   /** Wait until a post is scheduled, published, failed or cancelled. */
   const postDone = async (publishId: string) => {
@@ -199,7 +231,25 @@ export async function makeBench(name: string) {
     fs.rmSync(tmp, { recursive: true, force: true });
   };
 
-  return Object.assign(bench, { jobs, videos, settings, provider, cipher, posts, planner, newPlanner, app, call, addUser, connect, setSettings, addDay, day, postDone, close });
+  return Object.assign(bench, {
+    jobs,
+    videos,
+    settings,
+    provider,
+    cipher,
+    posts,
+    planner,
+    newPlanner,
+    app,
+    call,
+    addUser,
+    connect,
+    setSettings,
+    addDay,
+    day,
+    postDone,
+    close,
+  });
 }
 
 export async function until(cond: () => Promise<boolean>, ms = 8000) {

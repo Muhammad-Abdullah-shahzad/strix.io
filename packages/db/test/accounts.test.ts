@@ -56,7 +56,10 @@ async function addUser(id: string, email: string, createdAt = "2026-12-01T00:00:
 }
 
 let n = 0;
-async function addVideo(projectId: string, opts: { status?: string; createdAt?: string; style?: string } = {}) {
+async function addVideo(
+  projectId: string,
+  opts: { status?: string; createdAt?: string; style?: string } = {},
+) {
   const id = `v${++n}`;
   await db.insert(videos).values({
     id,
@@ -100,7 +103,10 @@ describe("adoption", () => {
   it("two sign-ups at once: only one becomes the owner", async () => {
     await addUser("a", "a@example.com");
     await addUser("b", "b@example.com");
-    const results = await Promise.all([adoptLocalLibrary(db, { id: "a", email: "a@example.com" }), adoptLocalLibrary(db, { id: "b", email: "b@example.com" })]);
+    const results = await Promise.all([
+      adoptLocalLibrary(db, { id: "a", email: "a@example.com" }),
+      adoptLocalLibrary(db, { id: "b", email: "b@example.com" }),
+    ]);
     expect(results.filter(Boolean)).toHaveLength(1);
     expect((await db.select().from(users).where(eq(users.owner, true))).length).toBe(1);
   });
@@ -121,20 +127,72 @@ describe("purge of test accounts", () => {
     await db.insert(jobs).values({ id: `${doomed}#1`, videoId: doomed, status: "succeeded" });
     await db.insert(scenes).values({ id: `${doomed}-s0`, videoId: doomed, idx: 0, narration: "x" });
     await db.insert(channelProfiles).values({ id: "ch-t", userId: "t1", name: "Test" });
-    await db.insert(subscriptions).values({ id: "sub-t", userId: "t1", provider: "test", providerSubId: "x", plan: "premium", status: "active" });
+    await db.insert(subscriptions).values({
+      id: "sub-t",
+      userId: "t1",
+      provider: "test",
+      providerSubId: "x",
+      plan: "premium",
+      status: "active",
+    });
     await db.insert(sessions).values({ id: "s-t", userId: "t1", token: "tok", expiresAt: iso("2030-01-01") });
     await recordEvent(db, "t1", "signup");
     await recordEvent(db, "alice", "signup");
-    for (const [u, id] of [["t1", "ytc-t"], ["alice", "ytc-a"]] as const) {
-      await db.insert(youtubeConnections).values({ id, userId: u, provider: "fake", channelId: "UC1", title: "Test channel", refreshTokenEnc: "v1.x" });
-      await db.insert(youtubeOauthStates).values({ id: `st-${u}`, userId: u, provider: "fake", codeVerifierEnc: "v1.x", returnTo: "/home", expiresAt: iso("2030-01-01") });
+    for (const [u, id] of [
+      ["t1", "ytc-t"],
+      ["alice", "ytc-a"],
+    ] as const) {
+      await db.insert(youtubeConnections).values({
+        id,
+        userId: u,
+        provider: "fake",
+        channelId: "UC1",
+        title: "Test channel",
+        refreshTokenEnc: "v1.x",
+      });
+      await db.insert(youtubeOauthStates).values({
+        id: `st-${u}`,
+        userId: u,
+        provider: "fake",
+        codeVerifierEnc: "v1.x",
+        returnTo: "/home",
+        expiresAt: iso("2030-01-01"),
+      });
     }
     const req = { title: "t" };
-    await db.insert(publishes).values({ id: "pub-t", videoId: doomed, userId: "t1", connectionId: "ytc-t", channelTitle: "Test channel", privacy: "public", status: "published", requestJson: req });
-    await db.insert(publishes).values({ id: "pub-a", videoId: keep, userId: "alice", connectionId: "ytc-a", channelTitle: "Test channel", privacy: "public", status: "published", requestJson: req });
+    await db.insert(publishes).values({
+      id: "pub-t",
+      videoId: doomed,
+      userId: "t1",
+      connectionId: "ytc-t",
+      channelTitle: "Test channel",
+      privacy: "public",
+      status: "published",
+      requestJson: req,
+    });
+    await db.insert(publishes).values({
+      id: "pub-a",
+      videoId: keep,
+      userId: "alice",
+      connectionId: "ytc-a",
+      channelTitle: "Test channel",
+      privacy: "public",
+      status: "published",
+      requestJson: req,
+    });
 
     const res = await purgeTestAccounts(db);
-    expect(res).toMatchObject({ emails: ["one@strix.test"], videoIds: [doomed], channels: 1, subscriptions: 1, events: 1, sessions: 1, youtubeConnections: 1, publishes: 1, handedBack: false });
+    expect(res).toMatchObject({
+      emails: ["one@strix.test"],
+      videoIds: [doomed],
+      channels: 1,
+      subscriptions: 1,
+      events: 1,
+      sessions: 1,
+      youtubeConnections: 1,
+      publishes: 1,
+      handedBack: false,
+    });
     expect((await db.select().from(youtubeConnections)).map((c) => c.id)).toEqual(["ytc-a"]);
     expect((await db.select().from(youtubeOauthStates)).map((c) => c.userId)).toEqual(["alice"]);
     expect((await db.select().from(publishes)).map((c) => c.id)).toEqual(["pub-a"]);
@@ -152,8 +210,17 @@ describe("purge of test accounts", () => {
     const p = await addUser("t1", "cal@strix.test");
     const doomed = await addVideo(p);
     await db.insert(channelProfiles).values({ id: "ch-t", userId: "t1", name: "Test" });
-    for (const [u, ch] of [["t1", "ch-t"], ["alice", null]] as const) {
-      await db.insert(calendarSettings).values({ userId: u, timezone: "Asia/Karachi", style: "kinetic-explainer", madeForKids: false, channelProfileId: ch });
+    for (const [u, ch] of [
+      ["t1", "ch-t"],
+      ["alice", null],
+    ] as const) {
+      await db.insert(calendarSettings).values({
+        userId: u,
+        timezone: "Asia/Karachi",
+        style: "kinetic-explainer",
+        madeForKids: false,
+        channelProfileId: ch,
+      });
     }
     const day = (id: string, userId: string, date: string, videoId: string | null, status = "planned") => ({
       id,
@@ -164,14 +231,21 @@ describe("purge of test accounts", () => {
       status,
       videoId,
     });
-    await db.insert(calendarEntries).values([
-      day("cal-t1", "t1", "2026-12-14", null),
-      day("cal-t2", "t1", "2026-12-15", doomed, "ready"),
-      day("cal-a", "alice", "2026-12-14", keep, "ready"),
-    ]);
+    await db
+      .insert(calendarEntries)
+      .values([
+        day("cal-t1", "t1", "2026-12-14", null),
+        day("cal-t2", "t1", "2026-12-15", doomed, "ready"),
+        day("cal-a", "alice", "2026-12-14", keep, "ready"),
+      ]);
 
     const res = await purgeTestAccounts(db);
-    expect(res).toMatchObject({ emails: ["cal@strix.test"], videoIds: [doomed], calendarEntries: 2, calendarSettings: 1 });
+    expect(res).toMatchObject({
+      emails: ["cal@strix.test"],
+      videoIds: [doomed],
+      calendarEntries: 2,
+      calendarSettings: 1,
+    });
     expect((await db.select().from(calendarEntries)).map((e) => e.id)).toEqual(["cal-a"]);
     expect((await db.select().from(calendarSettings)).map((s) => s.userId)).toEqual(["alice"]);
     expect((await db.select().from(videos)).map((v) => v.id)).toEqual([keep]);
@@ -188,7 +262,15 @@ describe("purge of test accounts", () => {
   it("refuses while a test video is being posted to YouTube (unless forced)", async () => {
     const p = await addUser("t2", "two@strix.test");
     const v = await addVideo(p);
-    await db.insert(publishes).values({ id: "pub-up", videoId: v, userId: "t2", channelTitle: "Test channel", privacy: "public", status: "uploading", requestJson: {} });
+    await db.insert(publishes).values({
+      id: "pub-up",
+      videoId: v,
+      userId: "t2",
+      channelTitle: "Test channel",
+      privacy: "public",
+      status: "uploading",
+      requestJson: {},
+    });
     await expect(purgeTestAccounts(db)).rejects.toBeInstanceOf(ActiveTestJobsError);
     expect(await purgeTestAccounts(db, { force: true })).toMatchObject({ videoIds: [v], publishes: 1 });
   });
@@ -226,7 +308,15 @@ describe("plans and usage", () => {
     await addVideo(p, { status: "cancelled" });
     await db.insert(channelProfiles).values({ id: "c1", userId: "alice", name: "One" });
     const u = await usageSummary(db, "alice", new Date("2026-12-10T00:00:00Z"));
-    expect(u).toMatchObject({ plan: "free", videosUsed: 3, videosLimit: 3, period: "lifetime", periodEnd: null, channelsUsed: 1, channelsLimit: 1 });
+    expect(u).toMatchObject({
+      plan: "free",
+      videosUsed: 3,
+      videosLimit: 3,
+      period: "lifetime",
+      periodEnd: null,
+      channelsUsed: 1,
+      channelsLimit: 1,
+    });
   });
 
   it("premium: counts the current billing month; a cancelling plan stays Premium until its period ends, then reads as free", async () => {
@@ -246,7 +336,14 @@ describe("plans and usage", () => {
     await addVideo(p, { createdAt: "2026-11-14T00:00:00.000Z" }); // the month before
     const now = new Date("2026-12-10T00:00:00Z");
     const u = await usageSummary(db, "alice", now);
-    expect(u).toMatchObject({ plan: "premium", videosUsed: 2, videosLimit: 60, period: "month", periodEnd: "2026-12-15T10:00:00.000Z", channelsLimit: null });
+    expect(u).toMatchObject({
+      plan: "premium",
+      videosUsed: 2,
+      videosLimit: 60,
+      period: "month",
+      periodEnd: "2026-12-15T10:00:00.000Z",
+      channelsLimit: null,
+    });
     expect(u.periodStart).toBe("2026-11-15T10:00:00.000Z");
 
     await db.update(subscriptions).set({ status: "cancelling" }).where(eq(subscriptions.id, "s1"));

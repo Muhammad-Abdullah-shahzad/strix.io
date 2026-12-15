@@ -257,7 +257,11 @@ export function VoiceSampleButton({
         className,
       )}
       aria-label={
-        mine ? `Stop sample of ${name}` : failed ? `Couldn't play ${name}. Try again` : `Play sample of ${name}`
+        mine
+          ? `Stop sample of ${name}`
+          : failed
+            ? `Couldn't play ${name}. Try again`
+            : `Play sample of ${name}`
       }
       aria-pressed={mine}
       onClick={(e) => {
@@ -282,7 +286,10 @@ export function VoiceSampleButton({
               <span className="group-hover/sample:hidden group-focus-visible/sample:hidden">
                 <Equalizer />
               </span>
-              <Square className="hidden fill-current group-hover/sample:block group-focus-visible/sample:block" aria-hidden />
+              <Square
+                className="hidden fill-current group-hover/sample:block group-focus-visible/sample:block"
+                aria-hidden
+              />
             </>
           ) : (
             <Play className="translate-x-[1px] fill-current" aria-hidden />
@@ -350,12 +357,22 @@ function VoiceNotes({
   return (
     <AnimatePresence initial={false}>
       {sampleFailed && (
-        <motion.p key="sample-error" role="alert" {...reveal} className="overflow-hidden text-[13px] text-destructive">
+        <motion.p
+          key="sample-error"
+          role="alert"
+          {...reveal}
+          className="overflow-hidden text-[13px] text-destructive"
+        >
           Couldn&apos;t play {failedName}. The voice service may still be starting: try again in a moment.
         </motion.p>
       )}
       {!fitsLanguage && selected && (
-        <motion.p key="lang-warning" role="status" {...reveal} className="overflow-hidden text-[13px] text-orange-ink">
+        <motion.p
+          key="lang-warning"
+          role="status"
+          {...reveal}
+          className="overflow-hidden text-[13px] text-orange-ink"
+        >
           {voiceName(selected)} doesn&apos;t speak {langLabel}. Pick a {langLabel} voice.
         </motion.p>
       )}
@@ -445,9 +462,7 @@ export function VoiceRows({
     }
   }, [voices.data, value.voiceId]);
 
-  const order = filtered.length
-    ? rows.flatMap((r) => (r.kind === "voice" ? [r.voice] : []))
-    : [];
+  const order = filtered.length ? rows.flatMap((r) => (r.kind === "voice" ? [r.voice] : [])) : [];
   const tabStop = order.some((v) => v.id === value.voiceId) ? value.voiceId : order[0]?.id;
 
   const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -455,7 +470,8 @@ export function VoiceRows({
     const i = order.findIndex((v) => v.id === (e.target as HTMLElement).dataset.voice);
     let next: Voice | undefined;
     if (e.key === "ArrowDown" || e.key === "ArrowRight") next = order[(i + 1) % order.length];
-    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = order[(i - 1 + order.length) % order.length];
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft")
+      next = order[(i - 1 + order.length) % order.length];
     else if (e.key === "Home") next = order[0];
     else if (e.key === "End") next = order[order.length - 1];
     if (!next) return;
@@ -526,7 +542,10 @@ export function VoiceRows({
                   const on = v.id === value.voiceId;
                   const name = voiceName(v);
                   return (
-                    <div key={v.id} className="relative flex items-center gap-3 rounded-[14px] py-1.5 pr-1.5 pl-4">
+                    <div
+                      key={v.id}
+                      className="relative flex items-center gap-3 rounded-[14px] py-1.5 pr-1.5 pl-4"
+                    >
                       {on && (
                         <motion.span
                           layoutId={`${layoutId}-voice`}
@@ -577,7 +596,9 @@ export function VoiceRows({
 
       <VoiceNotes value={value} language={language} voices={voices.data} filtered={filtered} />
 
-      {showSpeed && <SpeedControl value={value} onChange={onChange} disabled={disabled} className="max-w-[320px]" />}
+      {showSpeed && (
+        <SpeedControl value={value} onChange={onChange} disabled={disabled} className="max-w-[320px]" />
+      )}
     </div>
   );
 }
@@ -850,7 +871,10 @@ function VoiceList({
               const isSelected = v.id === value.voiceId;
               const name = voiceName(v);
               return (
-                <li key={v.id} className="isolate flex items-center gap-1 rounded-[10px] pr-1 hover:bg-sand/60">
+                <li
+                  key={v.id}
+                  className="isolate flex items-center gap-1 rounded-[10px] pr-1 hover:bg-sand/60"
+                >
                   <button
                     type="button"
                     ref={(el) => {
@@ -864,7 +888,9 @@ function VoiceList({
                     onFocus={() => setFocus({ row: idx, col: 0 })}
                     className={cn(
                       "relative flex h-9 min-w-0 flex-1 items-center rounded-[10px] px-2.5 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-orange",
-                      isSelected ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+                      isSelected
+                        ? "font-medium text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {isSelected && (

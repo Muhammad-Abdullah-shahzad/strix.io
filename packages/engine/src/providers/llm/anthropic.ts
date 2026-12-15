@@ -1,7 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { formatIssues } from "@strix/shared";
-import { LLMError, type GenerateJSONOpts, type GenerateTextOpts, type LLMProvider, type LLMUsage } from "./types";
+import {
+  LLMError,
+  type GenerateJSONOpts,
+  type GenerateTextOpts,
+  type LLMProvider,
+  type LLMUsage,
+} from "./types";
 
 /** USD per million tokens (snapshot 2026-11; confirm against the live pricing page before setting prices). */
 const PRICES: Record<string, { input: number; output: number; cacheRead: number }> = {
@@ -25,7 +31,10 @@ export class AnthropicAPIProvider implements LLMProvider {
 
   constructor(private readonly opts: { apiKey?: string; model: string }) {
     if (!opts.apiKey) {
-      throw new LLMError("ANTHROPIC_API_KEY is not set.", "Set it in .env, or use LLM_PROVIDER=claude-code for local dev.");
+      throw new LLMError(
+        "ANTHROPIC_API_KEY is not set.",
+        "Set it in .env, or use LLM_PROVIDER=claude-code for local dev.",
+      );
     }
     this.client = new Anthropic({ apiKey: opts.apiKey });
   }
@@ -34,16 +43,32 @@ export class AnthropicAPIProvider implements LLMProvider {
     return [{ type: "text", text, cache_control: { type: "ephemeral" } }];
   }
 
-  private report(opts: GenerateTextOpts, model: string, usage: Anthropic.Beta.Messages.BetaUsage, started: number, attempt: number): void {
+  private report(
+    opts: GenerateTextOpts,
+    model: string,
+    usage: Anthropic.Beta.Messages.BetaUsage,
+    started: number,
+    attempt: number,
+  ): void {
     const p = PRICES[model];
     const input = usage.input_tokens ?? 0;
     const output = usage.output_tokens ?? 0;
     const cacheRead = usage.cache_read_input_tokens ?? 0;
     const cacheWrite = usage.cache_creation_input_tokens ?? 0;
-    const cost = p ? (input * p.input + cacheWrite * p.input * 1.25 + cacheRead * p.cacheRead + output * p.output) / 1e6 : 0;
+    const cost = p
+      ? (input * p.input + cacheWrite * p.input * 1.25 + cacheRead * p.cacheRead + output * p.output) / 1e6
+      : 0;
     const u: LLMUsage = {
-      provider: this.name, model, step: opts.step, inputTokens: input, outputTokens: output,
-      cacheReadTokens: cacheRead, cacheWriteTokens: cacheWrite, costUsd: cost, durationMs: Date.now() - started, attempt,
+      provider: this.name,
+      model,
+      step: opts.step,
+      inputTokens: input,
+      outputTokens: output,
+      cacheReadTokens: cacheRead,
+      cacheWriteTokens: cacheWrite,
+      costUsd: cost,
+      durationMs: Date.now() - started,
+      attempt,
     };
     opts.onUsage?.(u);
   }
@@ -62,7 +87,8 @@ export class AnthropicAPIProvider implements LLMProvider {
       })
       .finalMessage();
     this.report(opts, model, message.usage, started, 1);
-    if (message.stop_reason === "refusal") throw new LLMError(`${opts.step ?? "LLM"}: the model declined this request.`);
+    if (message.stop_reason === "refusal")
+      throw new LLMError(`${opts.step ?? "LLM"}: the model declined this request.`);
     return message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
   }
 
@@ -83,7 +109,8 @@ export class AnthropicAPIProvider implements LLMProvider {
         output_config: { format: betaZodOutputFormat(opts.schema) },
       });
       this.report(opts, model, message.usage, started, attempt);
-      if (message.stop_reason === "refusal") throw new LLMError(`${opts.step ?? "LLM"}: the model declined this request.`);
+      if (message.stop_reason === "refusal")
+        throw new LLMError(`${opts.step ?? "LLM"}: the model declined this request.`);
       const parsed = opts.schema.safeParse(message.parsed_output);
       if (parsed.success) {
         problems = opts.validate ? opts.validate(parsed.data) : [];
@@ -93,6 +120,8 @@ export class AnthropicAPIProvider implements LLMProvider {
       }
       prompt = `${opts.prompt}\n\n## Your previous reply had problems\n${problems.map((p) => `- ${p}`).join("\n")}\n\nPrevious reply:\n${JSON.stringify(message.parsed_output)}\n\nReturn a corrected reply.`;
     }
-    throw new LLMError(`${opts.step ?? "LLM"}: output still invalid after ${maxRetries + 1} attempts: ${problems.slice(0, 5).join("; ")}`);
+    throw new LLMError(
+      `${opts.step ?? "LLM"}: output still invalid after ${maxRetries + 1} attempts: ${problems.slice(0, 5).join("; ")}`,
+    );
   }
 }

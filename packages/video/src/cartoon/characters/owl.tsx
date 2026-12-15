@@ -33,7 +33,16 @@ const ACTION_POSE: Partial<Record<CartoonAction, HostPose>> = {
 const EXTRA: Partial<Record<CartoonAction, Partial<Rig>>> = {
   talk: { wingR: -26, waveR: 8, waveHz: 0.9, wingL: -8 },
   sad: { wingR: 2, wingL: 2, headTilt: 7, lookY: 0.7, upperLid: 0.7, browTilt: 7, lean: 0 },
-  angry: { wingR: -40, wingL: -40, waveR: 5, waveL: 5, waveHz: 4, browTilt: -10, browRaise: -4, upperLid: 0.8 },
+  angry: {
+    wingR: -40,
+    wingL: -40,
+    waveR: 5,
+    waveL: 5,
+    waveHz: 4,
+    browTilt: -10,
+    browRaise: -4,
+    upperLid: 0.8,
+  },
   shrug: { wingR: -64, wingL: -64, browRaise: 9, headTilt: -8 },
   fight: { wingR: -112, wingL: -112, waveHz: 3.2, waveR: 22, waveL: 22, browTilt: -9, lowerLid: 0 },
   bow: { lean: 0, lookY: 0.8, upperLid: 0.75 },
@@ -54,7 +63,19 @@ const EXPR: Record<Expression, Partial<Rig>> = {
   smug: { upperLid: 0.62, browAsym: 9, lowerLid: 0.18 },
 };
 
-export const OwlActor: React.FC<CharacterProps> = ({ action, expression, facing, holding, mouth, blink, frame, fps, durationInFrames, seed, theme }) => {
+export const OwlActor: React.FC<CharacterProps> = ({
+  action,
+  expression,
+  facing,
+  holding,
+  mouth,
+  blink,
+  frame,
+  fps,
+  durationInFrames,
+  seed,
+  theme,
+}) => {
   const id = `o${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const t = frame / fps + random(`owl:${seed}`) * 7;
   const hp: HostPose = ACTION_POSE[action] ?? "idle";
@@ -93,23 +114,43 @@ export const OwlActor: React.FC<CharacterProps> = ({ action, expression, facing,
   const kind = holding ?? (action === "count-money" ? "coin" : undefined);
   if (kind) {
     const right = facing !== "left";
-    const ang = right ? rig.wingR + (rig.waveR ? Math.sin(t * rig.waveHz * Math.PI * 2) * rig.waveR : 0) : rig.wingL;
+    const ang = right
+      ? rig.wingR + (rig.waveR ? Math.sin(t * rig.waveHz * Math.PI * 2) * rig.waveR : 0)
+      : rig.wingL;
     const base = right ? { x: 296, y: 266 } : { x: 104, y: 266 };
     const a = (ang * Math.PI) / 180;
     const tipL = { x: 22, y: 136 };
     const tip = right
-      ? { x: base.x + tipL.x * Math.cos(a) - tipL.y * Math.sin(a), y: base.y + tipL.x * Math.sin(a) + tipL.y * Math.cos(a) }
-      : { x: base.x - (tipL.x * Math.cos(a) - tipL.y * Math.sin(a)), y: base.y + tipL.x * Math.sin(a) + tipL.y * Math.cos(a) };
+      ? {
+          x: base.x + tipL.x * Math.cos(a) - tipL.y * Math.sin(a),
+          y: base.y + tipL.x * Math.sin(a) + tipL.y * Math.cos(a),
+        }
+      : {
+          x: base.x - (tipL.x * Math.cos(a) - tipL.y * Math.sin(a)),
+          y: base.y + tipL.x * Math.sin(a) + tipL.y * Math.cos(a),
+        };
     item = (
-      <g transform={`translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${(right ? 1 : -1) * Math.max(-40, Math.min(40, ang * 0.25))}) scale(${(0.8 / OWL_SCALE).toFixed(3)})`}>
+      <g
+        transform={`translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${(right ? 1 : -1) * Math.max(-40, Math.min(40, ang * 0.25))}) scale(${(0.8 / OWL_SCALE).toFixed(3)})`}
+      >
         <HeldProp kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} />
       </g>
     );
   }
 
   return (
-    <g transform={`translate(0 ${(-lift).toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${OWL_SCALE.toFixed(4)}) translate(${-OWL_BOX.centerX} ${-OWL_FEET})`}>
-      <Owl rig={rig} theme={theme} t={t} level={Math.max(0, Math.min(1, mouth))} blink={blink} leftWingFront={hp === "think"} id={id} />
+    <g
+      transform={`translate(0 ${(-lift).toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${OWL_SCALE.toFixed(4)}) translate(${-OWL_BOX.centerX} ${-OWL_FEET})`}
+    >
+      <Owl
+        rig={rig}
+        theme={theme}
+        t={t}
+        level={Math.max(0, Math.min(1, mouth))}
+        blink={blink}
+        leftWingFront={hp === "think"}
+        id={id}
+      />
       {item}
     </g>
   );

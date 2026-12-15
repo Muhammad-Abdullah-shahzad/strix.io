@@ -200,7 +200,8 @@ export function makePalette(time: TimeOfDay, interior = false): Pal {
   const hi = (hex: string, d = 0) => mixHex(lit(hex, d), L.hiTo, L.hiA * (1 - d));
   const glow = (hex: string, d = 0) => mixHex(hex, L.haze, d * 0.45);
   const win = (k: number, d = 0) => {
-    if (time === "night") return k < 0.55 ? glow(k < 0.2 ? "#FFE3A0" : "#FFCF70", d) : mixHex("#1E2850", L.haze, d);
+    if (time === "night")
+      return k < 0.55 ? glow(k < 0.2 ? "#FFE3A0" : "#FFCF70", d) : mixHex("#1E2850", L.haze, d);
     if (time === "sunset") return mixHex(k < 0.45 ? "#FFC98E" : k < 0.75 ? "#E8907E" : "#7B7DB0", L.haze, d);
     return mixHex(k < 0.5 ? "#A8DAF4" : "#86C0E6", L.haze, d);
   };
@@ -224,7 +225,10 @@ export function makePalette(time: TimeOfDay, interior = false): Pal {
 export type Rng = (key: string | number) => number;
 
 /** Seeded random in [0,1). Same set + seed → same layout details in every scene. */
-export const makeRng = (set: CartoonSet | string, seed: number): Rng => (key) => random(`set:${set}:${seed}:${key}`);
+export const makeRng =
+  (set: CartoonSet | string, seed: number): Rng =>
+  (key) =>
+    random(`set:${set}:${seed}:${key}`);
 
 /** Random in [a, b). */
 export const range = (r: Rng, key: string | number, a: number, b: number) => a + r(key) * (b - a);
@@ -240,7 +244,7 @@ export const ptsStr = (p: readonly Pt[]) => p.map(([x, y]) => `${n1(x)},${n1(y)}
 export const polyD = (p: readonly Pt[]) =>
   p.length ? `M${p.map(([x, y]) => `${n1(x)},${n1(y)}`).join("L")}Z` : "";
 
-const at = <T,>(a: readonly T[], i: number): T => a[Math.max(0, Math.min(a.length - 1, i))] as T;
+const at = <T>(a: readonly T[], i: number): T => a[Math.max(0, Math.min(a.length - 1, i))] as T;
 
 /** Smooth curve (Catmull-Rom → Bézier) through points, as path commands without the leading M. */
 export function smoothThrough(p: readonly Pt[]): string {
@@ -262,7 +266,12 @@ export function ridgeD(p: readonly Pt[], bottom: number, smooth = true): string 
   if (!p.length) return "";
   const first = at(p, 0);
   const last = at(p, p.length - 1);
-  const top = smooth ? smoothThrough(p) : p.slice(1).map(([x, y]) => `L${n1(x)},${n1(y)}`).join("");
+  const top = smooth
+    ? smoothThrough(p)
+    : p
+        .slice(1)
+        .map(([x, y]) => `L${n1(x)},${n1(y)}`)
+        .join("");
   return `M${n1(first[0])},${n1(bottom)}L${n1(first[0])},${n1(first[1])}${top}L${n1(last[0])},${n1(bottom)}Z`;
 }
 
@@ -336,5 +345,8 @@ export const mod = (a: number, b: number) => ((a % b) + b) % b;
 /** Spread `count` x positions over [a, b] with seeded jitter (fraction of the gap). */
 export function spread(r: Rng, key: string, a: number, b: number, count: number, jitter = 0.35): number[] {
   const gap = (b - a) / Math.max(1, count);
-  return Array.from({ length: count }, (_, i) => a + gap * (i + 0.5) + (r(`${key}${i}`) - 0.5) * gap * jitter);
+  return Array.from(
+    { length: count },
+    (_, i) => a + gap * (i + 0.5) + (r(`${key}${i}`) - 0.5) * gap * jitter,
+  );
 }

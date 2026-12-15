@@ -212,7 +212,12 @@ function ProgressSession({
         <div className="flex min-h-9 items-center gap-3">
           <AnimatePresence initial={false}>{phase === "running" && <LiveDot key="dot" />}</AnimatePresence>
           <span className="flex min-w-0 flex-1 items-baseline gap-2.5 text-[15px]">
-            <span className={cn("shrink-0 font-medium", phase === "failed" ? "text-destructive" : "text-foreground")}>
+            <span
+              className={cn(
+                "shrink-0 font-medium",
+                phase === "failed" ? "text-destructive" : "text-foreground",
+              )}
+            >
               <SwapText
                 value={
                   phase === "failed"
@@ -271,8 +276,12 @@ function ProgressSession({
       />
     ) : (
       <div role="alert" className={cn("flex max-w-[680px] flex-col items-start gap-4 pt-6", className)}>
-        <h2 className="display text-[clamp(28px,3vw,40px)] leading-tight">Can&apos;t follow this video right now</h2>
-        <p className="text-[16px] text-muted-foreground">The connection to the engine dropped. It may be restarting.</p>
+        <h2 className="display text-[clamp(28px,3vw,40px)] leading-tight">
+          Can&apos;t follow this video right now
+        </h2>
+        <p className="text-[16px] text-muted-foreground">
+          The connection to the engine dropped. It may be restarting.
+        </p>
         <Button variant="outline" onClick={onRestart} className="h-11 rounded-[12px] px-5">
           Reconnect
         </Button>
@@ -285,10 +294,22 @@ function ProgressSession({
   const styleLabel = STYLE_INFO[summary.style]?.label ?? summary.style;
   const stepIndex = current ? rows.findIndex((r) => r.step === current.step) : -1;
   const heat =
-    phase === "running" ? 1 : phase === "done" ? 1 : phase === "queued" ? 0.55 : phase === "failed" ? 0.25 : 0.35;
+    phase === "running"
+      ? 1
+      : phase === "done"
+        ? 1
+        : phase === "queued"
+          ? 0.55
+          : phase === "failed"
+            ? 0.25
+            : 0.35;
 
   return (
-    <motion.section layout="position" aria-label="Progress" className={cn("relative isolate w-full", className)}>
+    <motion.section
+      layout="position"
+      aria-label="Progress"
+      className={cn("relative isolate w-full", className)}
+    >
       <span className="sr-only" aria-live="polite">
         {announcement}
       </span>
@@ -304,8 +325,16 @@ function ProgressSession({
 
       <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 flex-col">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
-            <PhaseLine phase={phase} kind={job?.kind ?? "generate"} reconnecting={stream.state === "error" && live} />
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+          >
+            <PhaseLine
+              phase={phase}
+              kind={job?.kind ?? "generate"}
+              reconnecting={stream.state === "error" && live}
+            />
             <h1 className="display fire-text mt-3 max-w-[24ch] pb-1 text-[clamp(34px,4.2vw,62px)] leading-[1.04] text-balance">
               {summary.title}
             </h1>
@@ -475,7 +504,11 @@ function PhaseLine({
     <p
       className={cn(
         "flex items-center gap-2.5 text-[15px] transition-colors duration-300",
-        phase === "failed" ? "text-destructive" : phase === "done" ? "text-orange-ink" : "text-muted-foreground",
+        phase === "failed"
+          ? "text-destructive"
+          : phase === "done"
+            ? "text-orange-ink"
+            : "text-muted-foreground",
       )}
     >
       <AnimatePresence initial={false}>{phase === "running" && <LiveDot key="dot" />}</AnimatePresence>
@@ -498,7 +531,15 @@ function PhaseLine({
 }
 
 /** The huge number: the live percentage, or the place in line while it waits. */
-function BigFigure({ phase, pct, queuePosition }: { phase: Phase; pct: number; queuePosition: number | null }) {
+function BigFigure({
+  phase,
+  pct,
+  queuePosition,
+}: {
+  phase: Phase;
+  pct: number;
+  queuePosition: number | null;
+}) {
   const queued = phase === "queued";
   return (
     <div className="relative min-h-[0.86em] text-[clamp(96px,11vw,176px)] leading-[0.86]" aria-hidden>
@@ -653,7 +694,11 @@ function FireBar({
               }
             : { width: `${v}%` }
         }
-        transition={{ width: SOFT, filter: { duration: 1.1, ease: EASE }, boxShadow: { duration: 1.1, ease: EASE } }}
+        transition={{
+          width: SOFT,
+          filter: { duration: 1.1, ease: EASE },
+          boxShadow: { duration: 1.1, ease: EASE },
+        }}
       >
         {running && !reduce && (
           <motion.span
@@ -673,7 +718,17 @@ function FireBar({
  * The style's own sample, framed like the New Video stage. It develops while the video is made:
  * blurred and dim at the start, sharp by the end. It's a sample of the look, not this video.
  */
-function StyleGlimpse({ style, format, pct, phase }: { style: Style; format: Format; pct: number; phase: Phase }) {
+function StyleGlimpse({
+  style,
+  format,
+  pct,
+  phase,
+}: {
+  style: Style;
+  format: Format;
+  pct: number;
+  phase: Phase;
+}) {
   const reduce = useReducedMotion();
   const styles = useQuery({ queryKey: qk.styles, queryFn: api.styles, staleTime: 5 * 60_000 });
   const card = styles.data?.find((c) => c.id === style);

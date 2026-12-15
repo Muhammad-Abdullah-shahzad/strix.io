@@ -119,7 +119,8 @@ function lookup(name: string): IconComponent | null {
   const key = pascal.toLowerCase();
   const index = getLowerIndex();
   const hit = index.get(key) ?? index.get(key.replace(/\d+$/, ""));
-  if (hit && isIconComponent(everything[hit] ?? canonical[hit])) return (everything[hit] ?? canonical[hit]) as IconComponent;
+  if (hit && isIconComponent(everything[hit] ?? canonical[hit]))
+    return (everything[hit] ?? canonical[hit]) as IconComponent;
   const syn = SYNONYMS[key];
   if (syn) {
     const s = canonical[syn] ?? everything[syn];
@@ -132,7 +133,10 @@ function lookup(name: string): IconComponent | null {
 export const isKnownIcon = (name: string | null | undefined): boolean => !!name && lookup(name) !== null;
 
 /** Resolve an icon name to a Lucide component; unknown or empty names fall back to Sparkles. */
-export function resolveIcon(name: string | null | undefined, fallback: string = FALLBACK_ICON_NAME): IconComponent {
+export function resolveIcon(
+  name: string | null | undefined,
+  fallback: string = FALLBACK_ICON_NAME,
+): IconComponent {
   const found = name ? lookup(name) : null;
   if (found) return found;
   const fb = lookup(fallback) ?? lookup(FALLBACK_ICON_NAME);

@@ -56,7 +56,13 @@ export type ActorPlan3D = {
 };
 
 /** What the stage needs to know about a figure's size (from the look's character kit). */
-export type Figure3D = { headTop: number; top: number; headR: number; width: number; bow: { drop: number; fwd: number } | null };
+export type Figure3D = {
+  headTop: number;
+  top: number;
+  headR: number;
+  width: number;
+  bow: { drop: number; fwd: number } | null;
+};
 
 export type PropPlan3D = {
   key: string;
@@ -209,7 +215,9 @@ export function planStage3D(
       if (layer === "front") {
         const blocks = (xx: number, ss: number) =>
           faces.find(
-            (a) => Math.abs(a.x - xx) < (base.width * ss) / 2 + Math.max(0.3, a.width * 0.35) && base.height * ss > a.height * 0.62,
+            (a) =>
+              Math.abs(a.x - xx) < (base.width * ss) / 2 + Math.max(0.3, a.width * 0.35) &&
+              base.height * ss > a.height * 0.62,
           );
         const hit = blocks(x, s);
         if (hit) {

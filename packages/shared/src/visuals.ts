@@ -107,7 +107,10 @@ export const BarChartPropsSchema = z.object({
 
 export const IconGridPropsSchema = z.object({
   title: optText(50),
-  items: z.array(z.object({ icon: IconNameSchema, label: text(22) })).min(2).max(6),
+  items: z
+    .array(z.object({ icon: IconNameSchema, label: text(22) }))
+    .min(2)
+    .max(6),
 });
 
 export const ImageFrameMotionSchema = z.enum(["zoom-in", "zoom-out", "pan-left", "pan-right"]);

@@ -31,6 +31,13 @@ export type Theme = z.infer<typeof ThemeSchema>;
 export const ProductVisualSchema = z.object({
   name: z.string(),
   price: z.string().nullable(),
+  /**
+   * Words from the product's page for its screen when it has no picture (a laptop, monitor or phone shows
+   * its name, tagline, feature names and call to action instead of a blank glow).
+   */
+  tagline: z.string().nullable().optional(),
+  features: z.array(z.string()).max(4).optional(),
+  cta: z.string().nullable().optional(),
   /** How the 3D story looks draw the product (held, on its stand, on a screen). */
   form: ProductFormSchema.default("box"),
   images: z.array(
@@ -94,7 +101,10 @@ export const VideoPropsSchema = z.object({
   /** Deterministic seed for background variation. */
   seed: z.number().int(),
   /** Animated host character, or null/absent for none. */
-  host: z.object({ character: z.literal("owl") }).nullable().optional(),
+  host: z
+    .object({ character: z.literal("owl") })
+    .nullable()
+    .optional(),
   /**
    * Narration loudness per video frame (0–100), used for the host's lip sync. Without it the host
    * moves its beak from the word timings instead.
@@ -122,7 +132,10 @@ export const ThumbnailPropsSchema = z.object({
   visual: KineticVisualSchema.nullable(),
   seed: z.number().int(),
   /** Host character to feature on the thumbnail, if the video has one. */
-  host: z.object({ character: z.literal("owl") }).nullable().optional(),
+  host: z
+    .object({ character: z.literal("owl") })
+    .nullable()
+    .optional(),
   /** cartoon-story: the hero scene's stage and the cast, drawn behind the text. */
   stage: StageSchema.nullable().optional(),
   cast: z.array(CastMemberSchema).optional(),

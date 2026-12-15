@@ -38,13 +38,45 @@ function topExtra(m: CastMember): number {
 export function stickMetrics(m: CastMember): CharacterMetrics {
   switch (m.kind) {
     case "owl":
-      return { headTopY: -226, headCenterY: -150, headX: 0, mouthY: -132, handY: -46, halfWidth: 84, headR: 62 };
+      return {
+        headTopY: -226,
+        headCenterY: -150,
+        headX: 0,
+        mouthY: -132,
+        handY: -46,
+        halfWidth: 84,
+        headR: 62,
+      };
     case "dog":
-      return { headTopY: -192, headCenterY: -146, headX: 92, mouthY: -124, handY: -40, halfWidth: 140, headR: 46 };
+      return {
+        headTopY: -192,
+        headCenterY: -146,
+        headX: 92,
+        mouthY: -124,
+        handY: -40,
+        halfWidth: 140,
+        headR: 46,
+      };
     case "cat":
-      return { headTopY: -150, headCenterY: -102, headX: 60, mouthY: -88, handY: -28, halfWidth: 96, headR: 35 };
+      return {
+        headTopY: -150,
+        headCenterY: -102,
+        headX: 60,
+        mouthY: -88,
+        handY: -28,
+        halfWidth: 96,
+        headR: 35,
+      };
     case "bird":
-      return { headTopY: -96, headCenterY: -70, headX: 14, mouthY: -70, handY: -40, halfWidth: 50, headR: 25 };
+      return {
+        headTopY: -96,
+        headCenterY: -70,
+        headX: 14,
+        mouthY: -70,
+        handY: -40,
+        halfWidth: 50,
+        headR: 25,
+      };
     default: {
       const d = dimsFor(m);
       const sk = solve(d, REST, false);

@@ -6,7 +6,10 @@
 import type { Env } from "@strix/shared/node";
 import type { PublishErrorCode, YouTubeMode, YouTubePrivacy } from "@strix/shared";
 
-export const YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"] as const;
+export const YOUTUBE_SCOPES = [
+  "https://www.googleapis.com/auth/youtube.upload",
+  "https://www.googleapis.com/auth/youtube.readonly",
+] as const;
 
 /** A failure with the next step the Publish panel offers (PublishErrorCode). The message is plain words, never a token. */
 export class YouTubeError extends Error {
@@ -73,7 +76,8 @@ export interface UploadJob {
   signal: AbortSignal;
 }
 
-export type ProcessingState = { state: "processing" } | { state: "succeeded" } | { state: "failed"; reason: string };
+export type ProcessingState =
+  { state: "processing" } | { state: "succeeded" } | { state: "failed"; reason: string };
 
 export interface YouTubeProvider {
   readonly id: Exclude<YouTubeMode, "off">;
@@ -91,7 +95,10 @@ export interface YouTubeProvider {
    * The channel the grant is for (`mine=true`), or null if the Google account has none. `existing` is what
    * the user already connected (the fake picks the next pretend channel from it; Google ignores it).
    */
-  channel(accessToken: string, existing: { channelId: string; status: string }[]): Promise<ChannelInfo | null>;
+  channel(
+    accessToken: string,
+    existing: { channelId: string; status: string }[],
+  ): Promise<ChannelInfo | null>;
   /** Revoke the grant at Google. Best effort: never throws. */
   revoke(refreshToken: string): Promise<void>;
   /** Upload (or resume) the file; resolves with YouTube's video id. */
@@ -101,7 +108,9 @@ export interface YouTubeProvider {
 }
 
 /** "google" with both YOUTUBE_CLIENT_* set, else "fake" with STRIX_YOUTUBE=fake, else "off". */
-export function youtubeMode(env: Pick<Env, "YOUTUBE_CLIENT_ID" | "YOUTUBE_CLIENT_SECRET" | "STRIX_YOUTUBE">): YouTubeMode {
+export function youtubeMode(
+  env: Pick<Env, "YOUTUBE_CLIENT_ID" | "YOUTUBE_CLIENT_SECRET" | "STRIX_YOUTUBE">,
+): YouTubeMode {
   if (env.YOUTUBE_CLIENT_ID && env.YOUTUBE_CLIENT_SECRET) return "google";
   if (env.STRIX_YOUTUBE?.trim().toLowerCase() === "fake") return "fake";
   return "off";

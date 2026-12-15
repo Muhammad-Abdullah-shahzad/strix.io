@@ -49,7 +49,8 @@ export function QuickPrompt({
     if (!current) {
       setNudge(true);
       input.current?.focus();
-      if (!reduce) void animate(form.current, { x: [0, -8, 7, -4, 3, 0] }, { duration: 0.4, ease: "easeOut" });
+      if (!reduce)
+        void animate(form.current, { x: [0, -8, 7, -4, 3, 0] }, { duration: 0.4, ease: "easeOut" });
       return;
     }
     setOpening(true);
@@ -90,7 +91,9 @@ export function QuickPrompt({
                   }}
                   className={cn(
                     "block w-full truncate rounded-[11px] border px-3 py-2 text-left text-[13.5px] outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:border-orange focus-visible:shadow-[0_0_0_3px_rgb(35_80_255/0.22)]",
-                    on ? "border-orange/50 bg-orange-soft/45 text-foreground" : "border-border bg-white text-foreground hover:border-orange/40 hover:bg-orange-soft/25",
+                    on
+                      ? "border-orange/50 bg-orange-soft/45 text-foreground"
+                      : "border-border bg-white text-foreground hover:border-orange/40 hover:bg-orange-soft/25",
                   )}
                 >
                   {idea}
@@ -121,7 +124,9 @@ export function QuickPrompt({
           maxLength={MAX}
           aria-invalid={nudge || undefined}
           aria-describedby="home-topic-note"
-          placeholder={first ? "What should your first video be about?" : "What should your next video be about?"}
+          placeholder={
+            first ? "What should your first video be about?" : "What should your next video be about?"
+          }
           onChange={(e) => {
             setTopic(e.target.value);
             if (e.target.value.trim()) setNudge(false);
@@ -135,7 +140,14 @@ export function QuickPrompt({
           className="block w-full resize-none bg-transparent px-1.5 pt-1 text-[14.5px] leading-snug text-foreground caret-orange outline-none placeholder:text-muted-foreground/80"
         />
         <div className="mt-1.5 flex items-center justify-between gap-3 pl-1.5">
-          <p id="home-topic-note" aria-live="polite" className={cn("text-[12px] tabular-nums", nudge ? "font-medium text-orange-ink" : "text-muted-foreground")}>
+          <p
+            id="home-topic-note"
+            aria-live="polite"
+            className={cn(
+              "text-[12px] tabular-nums",
+              nudge ? "font-medium text-orange-ink" : "text-muted-foreground",
+            )}
+          >
             <SwapText value={nudge ? "Type a topic, or pick an idea." : `${topic.length}/${MAX}`} />
           </p>
           <button

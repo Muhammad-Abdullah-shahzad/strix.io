@@ -38,7 +38,16 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
   const avatar = Math.min(168 * u, box.height * 0.2);
   const groupH = variant === 1 ? 104 * u : avatar + (handleText ? 98 * u : 0);
   const subType = bodyType(theme, 500, { lineHeight: 1.25 });
-  const subFit = subtext ? fitText({ text: subtext, type: subType, maxWidth: box.width * 0.9, maxHeight: box.height * 0.14, maxFontSize: 40 * u, maxLines: 2 }) : null;
+  const subFit = subtext
+    ? fitText({
+        text: subtext,
+        type: subType,
+        maxWidth: box.width * 0.9,
+        maxHeight: box.height * 0.14,
+        maxFontSize: 40 * u,
+        maxLines: 2,
+      })
+    : null;
   const ctaType = displayType(theme);
   const gap = 40 * u;
   const ctaFit = fitText({
@@ -56,7 +65,7 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
   const tapped = frame >= tapAt;
   const press = lerp(frame, [tapAt - 3, tapAt, tapAt + 5], [1, 0.82, 1]);
   const ripple = lerp(frame, [tapAt, tapAt + 16], [0, 1]);
-  const ringT = ((frame / fps / 1.6) % 1 + 1) % 1;
+  const ringT = (((frame / fps / 1.6) % 1) + 1) % 1;
 
   const ctaEl = (
     <div style={{ position: "relative" }} key="cta">
@@ -67,13 +76,21 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
         style={{ textShadow: `0 ${6 * u}px ${36 * u}px ${alpha("#000", 0.45)}` }}
         wordStyle={({ index }) => ({
           ...blurIn(frame, 1 + index * wordGap, { blurPx: 16 * u }),
-          ...(index === hi ? { ...shinyText(theme, frame, fps, { start: 14, periodSec: 2.6 }), textShadow: "none" } : {}),
+          ...(index === hi
+            ? { ...shinyText(theme, frame, fps, { start: 14, periodSec: 2.6 }), textShadow: "none" }
+            : {}),
         })}
       />
     </div>
   );
   const subEl = subFit ? (
-    <div key="sub" style={{ opacity: fadeIn(frame, 8, 10), transform: `translateY(${(1 - fadeIn(frame, 8, 12)) * 16 * u}px)` }}>
+    <div
+      key="sub"
+      style={{
+        opacity: fadeIn(frame, 8, 10),
+        transform: `translateY(${(1 - fadeIn(frame, 8, 12)) * 16 * u}px)`,
+      }}
+    >
       <FittedText fit={subFit} type={subType} color={alpha(theme.text, 0.72)} />
     </div>
   ) : null;
@@ -117,7 +134,14 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
             justifyContent: "center",
           }}
         >
-          <Glyph name={icon} fallback="UserRound" size={avatar * 0.46} color={theme.text} strokeWidth={1.8} draw={lerp(frame, [6, 24], [0, 1])} />
+          <Glyph
+            name={icon}
+            fallback="UserRound"
+            size={avatar * 0.46}
+            color={theme.text}
+            strokeWidth={1.8}
+            draw={lerp(frame, [6, 24], [0, 1])}
+          />
         </div>
         {/* follow badge */}
         <div
@@ -136,7 +160,12 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
             transform: `scale(${press * (tapped ? 1 : 1 + 0.06 * wave(frame, fps, 0.9))})`,
           }}
         >
-          <Glyph name={tapped ? "Check" : "Plus"} size={30 * u} color={tapped ? theme.background : onColor(theme.accent)} strokeWidth={3} />
+          <Glyph
+            name={tapped ? "Check" : "Plus"}
+            size={30 * u}
+            color={tapped ? theme.background : onColor(theme.accent)}
+            strokeWidth={3}
+          />
           {tapped ? (
             <div
               style={{
@@ -174,7 +203,16 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
 
   const pillIn = springAt(frame, fps, 6, "pop");
   const pillEl = (
-    <div key="pill" style={{ display: "flex", alignItems: "center", gap: 22 * u, transform: `scale(${(0.6 + 0.4 * pillIn) * (1 + 0.035 * wave(frame, fps, 1.1))})`, opacity: fadeIn(frame, 6, 6) }}>
+    <div
+      key="pill"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 22 * u,
+        transform: `scale(${(0.6 + 0.4 * pillIn) * (1 + 0.035 * wave(frame, fps, 1.1))})`,
+        opacity: fadeIn(frame, 6, 6),
+      }}
+    >
       <div
         style={{
           display: "flex",
@@ -188,24 +226,63 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
           color: onColor(theme.accent),
         }}
       >
-        <div style={{ width: 72 * u, height: 72 * u, borderRadius: "50%", background: alpha(onColor(theme.accent), 0.14), display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Glyph name={icon} fallback="BellRing" size={40 * u} color={onColor(theme.accent)} strokeWidth={2.2} />
+        <div
+          style={{
+            width: 72 * u,
+            height: 72 * u,
+            borderRadius: "50%",
+            background: alpha(onColor(theme.accent), 0.14),
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Glyph
+            name={icon}
+            fallback="BellRing"
+            size={40 * u}
+            color={onColor(theme.accent)}
+            strokeWidth={2.2}
+          />
         </div>
-        <span style={{ fontFamily: subType.fontFamily, fontWeight: 800, fontSize: 40 * u, whiteSpace: "nowrap", letterSpacing: "-0.01em" }}>{handleText || "→"}</span>
+        <span
+          style={{
+            fontFamily: subType.fontFamily,
+            fontWeight: 800,
+            fontSize: 40 * u,
+            whiteSpace: "nowrap",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          {handleText || "→"}
+        </span>
       </div>
     </div>
   );
 
   const arrow = (
-    <div key="arrow" style={{ height: 70 * u, display: "flex", justifyContent: "center", opacity: fadeIn(frame, 10, 8) }}>
+    <div
+      key="arrow"
+      style={{ height: 70 * u, display: "flex", justifyContent: "center", opacity: fadeIn(frame, 10, 8) }}
+    >
       <div style={{ transform: `translateY(${Math.abs(wave(frame, fps, 0.8)) * 16 * u}px)` }}>
-        <Glyph name="ChevronsDown" size={64 * u} color={theme.accent} strokeWidth={2.4} style={{ filter: `drop-shadow(0 0 ${12 * u}px ${theme.accent})` }} />
+        <Glyph
+          name="ChevronsDown"
+          size={64 * u}
+          color={theme.accent}
+          strokeWidth={2.4}
+          style={{ filter: `drop-shadow(0 0 ${12 * u}px ${theme.accent})` }}
+        />
       </div>
     </div>
   );
 
   const order =
-    variant === 2 ? [avatarEl, ctaEl, subEl] : variant === 1 ? [ctaEl, subEl, pillEl, arrow] : [ctaEl, subEl, avatarEl];
+    variant === 2
+      ? [avatarEl, ctaEl, subEl]
+      : variant === 1
+        ? [ctaEl, subEl, pillEl, arrow]
+        : [ctaEl, subEl, avatarEl];
 
   // Pointer that taps the follow badge (variants 0 and 2).
   const showPointer = variant !== 1;
@@ -214,7 +291,17 @@ export const Outro: React.FC<KineticSceneProps<"Outro">> = ({
 
   return (
     <BoxFrame box={box}>
-      <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap,
+        }}
+      >
         {order}
       </div>
       {showPointer ? (
@@ -281,7 +368,13 @@ const PointerOverlay: React.FC<{
         filter: `drop-shadow(0 ${6 * u}px ${12 * u}px ${alpha("#000", 0.5)})`,
       }}
     >
-      <Glyph name="Pointer" size={size} color={theme.text} strokeWidth={1.6} style={{ fill: alpha(theme.background, 0.85) }} />
+      <Glyph
+        name="Pointer"
+        size={size}
+        color={theme.text}
+        strokeWidth={1.6}
+        style={{ fill: alpha(theme.background, 0.85) }}
+      />
     </div>
   );
 };

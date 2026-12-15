@@ -74,12 +74,19 @@ export function productBounds(n: number): [number, number] {
  * The usable days from the AI's answer: repeats of past topics, banned topics and duplicates dropped, the
  * first `n` kept. Product flags only count when a product was given.
  */
-export function usableDays(out: PlanLLM, ctx: Pick<PlanContext, "pastTopics" | "bannedTopics" | "productUrl" | "allProduct">, n: number) {
+export function usableDays(
+  out: PlanLLM,
+  ctx: Pick<PlanContext, "pastTopics" | "bannedTopics" | "productUrl" | "allProduct">,
+  n: number,
+) {
   const seen = new Set(ctx.pastTopics.map(topicKey));
   const kept: { topic: string; product: boolean }[] = [];
   const problems: string[] = [];
   for (const d of out.days) {
-    const topic = d.topic.replace(/\s+/g, " ").replace(/^["'“]+|["'”]+$/g, "").trim();
+    const topic = d.topic
+      .replace(/\s+/g, " ")
+      .replace(/^["'“]+|["'”]+$/g, "")
+      .trim();
     const key = topicKey(topic);
     if (!key || topic.length < 3) continue;
     if (seen.has(key)) {
@@ -92,7 +99,10 @@ export function usableDays(out: PlanLLM, ctx: Pick<PlanContext, "pastTopics" | "
       continue;
     }
     seen.add(key);
-    kept.push({ topic: topic.slice(0, 200), product: Boolean(ctx.productUrl) && (d.product || Boolean(ctx.allProduct)) });
+    kept.push({
+      topic: topic.slice(0, 200),
+      product: Boolean(ctx.productUrl) && (d.product || Boolean(ctx.allProduct)),
+    });
     if (kept.length === n) break;
   }
   return { kept, problems };
@@ -109,7 +119,8 @@ function planProblems(out: PlanLLM, ctx: PlanContext): string[] {
   if (ctx.productUrl && !ctx.allProduct) {
     const [min, max] = productBounds(n);
     const count = kept.filter((d) => d.product).length;
-    if (count < min || count > max) issues.push(`Mark ${min}–${max} of the ${n} days as product days (you marked ${count}).`);
+    if (count < min || count > max)
+      issues.push(`Mark ${min}–${max} of the ${n} days as product days (you marked ${count}).`);
   }
   return issues;
 }
@@ -134,7 +145,10 @@ export async function planTopics(llm: LLMProvider, ctx: PlanContext): Promise<Pl
     system: prompt.system,
     prompt: renderPrompt(prompt.user, {
       count: n,
-      formatLabel: ctx.format === "short" ? "short (Shorts/TikTok/Reels, under a minute)" : "long-form YouTube (8–12 minutes)",
+      formatLabel:
+        ctx.format === "short"
+          ? "short (Shorts/TikTok/Reels, under a minute)"
+          : "long-form YouTube (8–12 minutes)",
       theme: ctx.theme,
       audience: ctx.audience,
       tone: ctx.tone,
@@ -142,7 +156,11 @@ export async function planTopics(llm: LLMProvider, ctx: PlanContext): Promise<Pl
       days: ctx.dates.map((d, i) => `${i + 1}. ${weekdayOf(d)} ${d}`),
       pastTopics: ctx.pastTopics.slice(0, 80),
       bannedTopics: ctx.bannedTopics,
-      product: ctx.productUrl ? (ctx.product ? `${ctx.product.name} (${ctx.productUrl})` : ctx.productUrl) : null,
+      product: ctx.productUrl
+        ? ctx.product
+          ? `${ctx.product.name} (${ctx.productUrl})`
+          : ctx.productUrl
+        : null,
       productFacts: ctx.product ? productFacts(ctx.product) : [],
       allProduct: Boolean(ctx.productUrl && ctx.allProduct),
     }),
@@ -168,9 +186,19 @@ export function rotateStyles(styles: readonly Style[], n: number, offset = 0): S
 }
 
 /** Topics the user already has: their videos' (newest first) and their calendar days' (but the days in `replacing`). */
-export async function pastTopicsOf(db: DB, userId: string, replacing: ReadonlySet<string> = new Set(), limit = 200): Promise<string[]> {
+export async function pastTopicsOf(
+  db: DB,
+  userId: string,
+  replacing: ReadonlySet<string> = new Set(),
+  limit = 200,
+): Promise<string[]> {
   const mine = db.select({ id: projects.id }).from(projects).where(eq(projects.userId, userId));
-  const rows = await db.select({ input: videos.inputJson }).from(videos).where(inArray(videos.projectId, mine)).orderBy(desc(videos.createdAt)).limit(limit);
+  const rows = await db
+    .select({ input: videos.inputJson })
+    .from(videos)
+    .where(inArray(videos.projectId, mine))
+    .orderBy(desc(videos.createdAt))
+    .limit(limit);
   const days = (
     await db
       .select({ id: calendarEntries.id, topic: calendarEntries.topic })
@@ -181,7 +209,10 @@ export async function pastTopicsOf(db: DB, userId: string, replacing: ReadonlySe
   ).filter((d) => !replacing.has(d.id));
   const out: string[] = [];
   const seen = new Set<string>();
-  for (const t of [...rows.map((r) => (r.input as { topic?: unknown } | null)?.topic), ...days.map((d) => d.topic)]) {
+  for (const t of [
+    ...rows.map((r) => (r.input as { topic?: unknown } | null)?.topic),
+    ...days.map((d) => d.topic),
+  ]) {
     if (typeof t !== "string" || !t.trim()) continue;
     const k = topicKey(t);
     if (seen.has(k)) continue;

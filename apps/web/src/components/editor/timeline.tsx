@@ -106,12 +106,9 @@ export function Timeline({
     <section aria-label="Scene timeline" className={className}>
       <div className="flex items-baseline justify-between px-1 pb-2.5 text-[13px] text-muted-foreground">
         <span>
-          Scene <SwapText value={String(active + 1)} className="text-foreground tabular-nums" /> of {scenes.length}
-          {redoing !== null && (
-            <span className="ml-4 text-orange-ink">
-              Redoing scene {redoing + 1}
-            </span>
-          )}
+          Scene <SwapText value={String(active + 1)} className="text-foreground tabular-nums" /> of{" "}
+          {scenes.length}
+          {redoing !== null && <span className="ml-4 text-orange-ink">Redoing scene {redoing + 1}</span>}
         </span>
         <span className="tabular-nums">
           <span ref={timeRef} className="text-foreground">
@@ -162,7 +159,15 @@ export function Timeline({
               }}
               onKeyDown={(e) => {
                 const next =
-                  e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? scenes.length - 1 : null;
+                  e.key === "ArrowRight"
+                    ? i + 1
+                    : e.key === "ArrowLeft"
+                      ? i - 1
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? scenes.length - 1
+                          : null;
                 if (next === null) return;
                 e.preventDefault();
                 step(next);
@@ -182,7 +187,10 @@ export function Timeline({
                       animate={{ opacity: isRedoing ? 0.3 : isActive ? 1 : 0.42 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.3 }}
-                      className={cn("absolute inset-0 size-full object-cover", !isActive && "group-hover:opacity-80!")}
+                      className={cn(
+                        "absolute inset-0 size-full object-cover",
+                        !isActive && "group-hover:opacity-80!",
+                      )}
                     />
                   )}
                 </AnimatePresence>
@@ -203,7 +211,12 @@ export function Timeline({
                   {i + 1}
                 </span>
               </span>
-              {isRedoing && <span aria-hidden className="ember-halo pointer-events-none absolute inset-0 rounded-[10px]" />}
+              {isRedoing && (
+                <span
+                  aria-hidden
+                  className="ember-halo pointer-events-none absolute inset-0 rounded-[10px]"
+                />
+              )}
               {isActive && (
                 <motion.span
                   layoutId="timeline-current"

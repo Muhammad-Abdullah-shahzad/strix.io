@@ -59,14 +59,33 @@ export const BulletReveal: React.FC<KineticSceneProps<"BulletReveal">> = ({
 
   const bType = bodyType(theme, 600, { lineHeight: 1.18 });
   const fits0 = bullets.map((b) =>
-    fitText({ text: b, type: bType, maxWidth: textW, maxHeight: rowH - 28 * u, maxFontSize: 46 * u, maxLines: 2 }),
+    fitText({
+      text: b,
+      type: bType,
+      maxWidth: textW,
+      maxHeight: rowH - 28 * u,
+      maxFontSize: 46 * u,
+      maxLines: 2,
+    }),
   );
   const common = Math.min(...fits0.map((f) => f.fontSize));
   const fits = bullets.map((b) =>
-    fitText({ text: b, type: bType, maxWidth: textW, maxHeight: rowH - 28 * u, maxFontSize: common, maxLines: 2 }),
+    fitText({
+      text: b,
+      type: bType,
+      maxWidth: textW,
+      maxHeight: rowH - 28 * u,
+      maxFontSize: common,
+      maxLines: 2,
+    }),
   );
 
-  const reveals = staggerFrames(n, durationInFrames, fps, { start: titleFit ? 3 : 0, span: 0.55, minGapSec: 0.13, maxGapSec: 1.1 });
+  const reveals = staggerFrames(n, durationInFrames, fps, {
+    start: titleFit ? 3 : 0,
+    span: 0.55,
+    minGapSec: 0.13,
+    maxGapSec: 1.1,
+  });
   let current = 0;
   reveals.forEach((r, i) => {
     if (frame >= r) current = i;
@@ -108,8 +127,13 @@ export const BulletReveal: React.FC<KineticSceneProps<"BulletReveal">> = ({
         const s = springAt(frame, fps, start, "snappy");
         const o = fadeIn(frame, start, 5);
         const isCurrent = i === current && frame >= start;
-        const lit = isCurrent ? lerp(frame, [start, start + 8], [0, 1]) : i < current ? lerp(frame, [reveals[i + 1] ?? 0, (reveals[i + 1] ?? 0) + 8], [1, 0]) : 0;
-        const y = (wide ? (box.height - listH) / 2 : top + titleBlockH + (titleFit ? gap : 0)) + i * (rowH + rowGap);
+        const lit = isCurrent
+          ? lerp(frame, [start, start + 8], [0, 1])
+          : i < current
+            ? lerp(frame, [reveals[i + 1] ?? 0, (reveals[i + 1] ?? 0) + 8], [1, 0])
+            : 0;
+        const y =
+          (wide ? (box.height - listH) / 2 : top + titleBlockH + (titleFit ? gap : 0)) + i * (rowH + rowGap);
         const pulse = isCurrent ? 0.5 + 0.5 * wave(frame, fps, 1.8) : 0;
         return (
           <div
@@ -127,7 +151,10 @@ export const BulletReveal: React.FC<KineticSceneProps<"BulletReveal">> = ({
               opacity: o * (frame >= start ? (isCurrent ? 1 : 0.78 + 0.22 * lit) : 0),
               transform: `translateX(${(1 - s) * -70 * u}px) scale(${0.94 + 0.06 * s})`,
               transformOrigin: "left center",
-              ...glassStyle(theme, u, { radius: Math.min(rowH / 2, 32 * u), active: lit * (0.75 + 0.25 * pulse) }),
+              ...glassStyle(theme, u, {
+                radius: Math.min(rowH / 2, 32 * u),
+                active: lit * (0.75 + 0.25 * pulse),
+              }),
             }}
           >
             {variant === 0 ? (
@@ -153,10 +180,27 @@ export const BulletReveal: React.FC<KineticSceneProps<"BulletReveal">> = ({
               </div>
             ) : variant === 1 ? (
               <div style={{ transform: `scale(${0.5 + 0.5 * springAt(frame, fps, start + 2, "pop")})` }}>
-                <IconBadge theme={theme} icon={icon ?? "Check"} size={marker} shape="circle" solid={lit > 0.5} glow={0.3 + lit * 0.5} draw={lerp(frame, [start + 2, start + 14], [0, 1])} />
+                <IconBadge
+                  theme={theme}
+                  icon={icon ?? "Check"}
+                  size={marker}
+                  shape="circle"
+                  solid={lit > 0.5}
+                  glow={0.3 + lit * 0.5}
+                  draw={lerp(frame, [start + 2, start + 14], [0, 1])}
+                />
               </div>
             ) : (
-              <div style={{ width: marker * 0.5, height: rowH * 0.6, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+              <div
+                style={{
+                  width: marker * 0.5,
+                  height: rowH * 0.6,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: "none",
+                }}
+              >
                 <div
                   style={{
                     width: 8 * u,
@@ -176,7 +220,9 @@ export const BulletReveal: React.FC<KineticSceneProps<"BulletReveal">> = ({
               type={bType}
               color={mix(theme.text, theme.textMuted, 0.15 * (1 - lit))}
               align="left"
-              wordStyle={({ index }) => blurIn(frame, start + 1 + index * 1.2, { blurPx: 8 * u, distanceEm: 0.18, duration: 8 })}
+              wordStyle={({ index }) =>
+                blurIn(frame, start + 1 + index * 1.2, { blurPx: 8 * u, distanceEm: 0.18, duration: 8 })
+              }
             />
           </div>
         );

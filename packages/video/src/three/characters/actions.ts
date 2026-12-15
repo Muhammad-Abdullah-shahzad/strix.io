@@ -8,7 +8,19 @@ import { SEATED_ACTIONS, type CartoonAction, type HandheldProp, type Seat } from
 import { actionTravel } from "../../cartoon/types";
 import type { Character3DProps, Look3D } from "../types";
 import { easeInOut, easeOut, fract, lerp, smooth, type V3 } from "./parts";
-import { REST, makeDims, mixPose, resolve, solveBody, type ArmT, type BodyXf, type Dims, type Pose, type RArm, type RPose } from "./rig";
+import {
+  REST,
+  makeDims,
+  mixPose,
+  resolve,
+  solveBody,
+  type ArmT,
+  type BodyXf,
+  type Dims,
+  type Pose,
+  type RArm,
+  type RPose,
+} from "./rig";
 
 export type ActCtx = {
   d: Dims;
@@ -29,6 +41,11 @@ export type ActCtx = {
 const TAU = Math.PI * 2;
 const sin = (x: number) => Math.sin(x * TAU);
 const cos = (x: number) => Math.cos(x * TAU);
+/**
+ * A soft bounce 0..1, `x` cycles per unit, rounded at the bottom (unlike |sin|, whose sharp floor reads as
+ * a jolt every beat). Every rhythmic motion here stays under ~3 Hz: faster reads as shaking on video.
+ */
+const bounce = (x: number) => 0.5 - 0.5 * Math.cos(x * TAU * 2);
 
 type Key = [at: number, pose: RPose];
 
@@ -69,7 +86,11 @@ function idleLayer(p: RPose, c: ActCtx, k = 1): RPose {
     x: p.x + 0.018 * w * k,
     hipRoll: p.hipRoll + 2.2 * w * k,
     side: p.side - 1.6 * w * k,
-    head: [p.head[0] + 1.5 * sin(c.lt / 4.1) * k, p.head[1] + 5 * sin(c.lt / 6.3 + 0.2) * k, p.head[2] + 2 * w * k],
+    head: [
+      p.head[0] + 1.5 * sin(c.lt / 4.1) * k,
+      p.head[1] + 5 * sin(c.lt / 6.3 + 0.2) * k,
+      p.head[2] + 2 * w * k,
+    ],
     footO: [p.footO[0], p.footO[1] + Math.max(0, w) * 0.012 * k, p.footO[2] + 0.01 * k],
     toeO: p.toeO + Math.max(0, w) * 6 * k,
   };
@@ -92,7 +113,11 @@ function gaitPose(c: ActCtx, run: boolean, base: Pose): RPose {
       return [lerp(stride / 2, -stride / 2, g), 0, g > 0.7 ? (g - 0.7) * (run ? 70 : 45) : 0];
     }
     const g = (f - stance) / (1 - stance);
-    return [lerp(-stride / 2, stride / 2, easeInOut(g)), Math.sin(Math.PI * g) * (run ? 0.2 : 0.1), lerp(run ? 18 : 12, -8, g)];
+    return [
+      lerp(-stride / 2, stride / 2, easeInOut(g)),
+      Math.sin(Math.PI * g) * (run ? 0.2 : 0.1),
+      lerp(run ? 18 : 12, -8, g),
+    ];
   };
   const [zM, yM, toeM] = footAt(u);
   const [zO, yO, toeO] = footAt(u + 0.5);
@@ -131,7 +156,8 @@ function gaitPose(c: ActCtx, run: boolean, base: Pose): RPose {
 export const SEAT_HEIGHT: Record<Seat, number> = { chair: 0.46, sofa: 0.42, bed: 0.48, desk: 0.46 };
 
 /** Height of the hip joint (m) of someone sitting on a seat of this kind. */
-export const seatHip = (d: Dims, seat: Seat | undefined): number => Math.min((seat ? SEAT_HEIGHT[seat] : 0.46) * d.s, d.hipY * 0.62);
+export const seatHip = (d: Dims, seat: Seat | undefined): number =>
+  Math.min((seat ? SEAT_HEIGHT[seat] : 0.46) * d.s, d.hipY * 0.62);
 
 /**
  * The same pose sitting down: the hips go to the seat and the legs fold (in bed they lie straight under the
@@ -196,32 +222,76 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
       const keys: Key[] = holding
         ? [
             [0, B({ armO: { at: "sh", o: [0.2, -0.6, 0.42], pole: [0.4, -0.4, -1] }, handO: "open" })],
-            [0.3, B({ armO: { at: "sh", o: [0.32, -0.46, 0.5], pole: [0.4, -0.4, -1] }, handO: "open", head: [2, -4, 4] })],
-            [0.62, B({ armO: { at: "sh", o: [0.24, -0.55, 0.38], pole: [0.4, -0.4, -1] }, handO: "open", head: [-2, 3, -2] })],
+            [
+              0.3,
+              B({
+                armO: { at: "sh", o: [0.32, -0.46, 0.5], pole: [0.4, -0.4, -1] },
+                handO: "open",
+                head: [2, -4, 4],
+              }),
+            ],
+            [
+              0.62,
+              B({
+                armO: { at: "sh", o: [0.24, -0.55, 0.38], pole: [0.4, -0.4, -1] },
+                handO: "open",
+                head: [-2, 3, -2],
+              }),
+            ],
           ]
         : [
             [0, B({ armM: { at: "sh", o: [0.2, -0.62, 0.42], pole: [0.4, -0.4, -1] }, handM: "open" })],
-            [0.28, B({ armM: { at: "sh", o: [0.34, -0.45, 0.52], pole: [0.4, -0.4, -1] }, handM: "open", head: [2, -4, 5] })],
-            [0.55, B({ armM: { at: "sh", o: [0.22, -0.58, 0.44], pole: [0.4, -0.4, -1] }, armO: { at: "sh", o: [0.2, -0.62, 0.38], pole: [0.4, -0.4, -1] }, handM: "open", handO: "open", head: [-2, 3, -3] })],
+            [
+              0.28,
+              B({
+                armM: { at: "sh", o: [0.34, -0.45, 0.52], pole: [0.4, -0.4, -1] },
+                handM: "open",
+                head: [2, -4, 5],
+              }),
+            ],
+            [
+              0.55,
+              B({
+                armM: { at: "sh", o: [0.22, -0.58, 0.44], pole: [0.4, -0.4, -1] },
+                armO: { at: "sh", o: [0.2, -0.62, 0.38], pole: [0.4, -0.4, -1] },
+                handM: "open",
+                handO: "open",
+                head: [-2, 3, -3],
+              }),
+            ],
             [0.8, B({ armM: { at: "sh", o: [0.16, -0.75, 0.3], pole: [0.4, -0.3, -1] }, handM: "relaxed" })],
           ];
       const p = loop(keys, lt / 3.4);
-      return idleLayer({ ...p, head: [p.head[0] + 3 * sin(lt * 2.1), p.head[1], p.head[2]], lean: p.lean + 2 }, c, 0.6);
+      return idleLayer(
+        { ...p, head: [p.head[0] + 2.5 * sin(lt * 0.9), p.head[1], p.head[2]], lean: p.lean + 2 },
+        c,
+        0.6,
+      );
     }
 
     case "explain": {
       const spread = (k: number, tilt: number): RPose =>
         B({
           lean: 5,
-          armM: holding ? HOLD_M : { at: "sh", o: [0.14 + 0.34 * k, -0.42 + 0.06 * k, 0.6 - 0.12 * k], pole: [0.5, -0.6, -1] },
+          armM: holding
+            ? HOLD_M
+            : { at: "sh", o: [0.14 + 0.34 * k, -0.42 + 0.06 * k, 0.6 - 0.12 * k], pole: [0.5, -0.6, -1] },
           armO: { at: "sh", o: [0.14 + 0.34 * k, -0.44 + 0.06 * k, 0.6 - 0.12 * k], pole: [0.5, -0.6, -1] },
           handM: holding ? "fist" : "open",
           handO: "open",
           head: [0, 4 * tilt, 6 * tilt],
           brow: 0.25,
         });
-      const p = loop([[0, spread(0, -1)], [0.4, spread(1, 1)], [0.6, spread(0.85, 1)], [0.85, spread(0.15, -1)]], lt / 2.6);
-      return idleLayer({ ...p, drop: p.drop + 0.012 * Math.abs(sin(lt * 1.6)) }, c, 0.5);
+      const p = loop(
+        [
+          [0, spread(0, -1)],
+          [0.4, spread(1, 1)],
+          [0.6, spread(0.85, 1)],
+          [0.85, spread(0.15, -1)],
+        ],
+        lt / 2.6,
+      );
+      return idleLayer({ ...p, drop: p.drop + 0.01 * bounce(lt / 2.6) }, c, 0.5);
     }
 
     case "point": {
@@ -253,15 +323,24 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
     }
 
     case "cheer": {
+      // Two jumps, then the fists stay up with a soft bounce: hopping for a whole scene reads as jitter.
       const per = c.child ? 0.8 : 0.95;
-      const u = fract(lt / per);
+      const jumps = 2;
+      const jumping = c.t < per * jumps;
+      const u = jumping ? fract(c.t / per) : 0;
       // crouch (0-0.2), jump (0.2-0.7), land (0.7-0.85), recover
       const air = u > 0.2 && u < 0.7 ? Math.sin(((u - 0.2) / 0.5) * Math.PI) : 0;
-      const crouch = u < 0.2 ? Math.sin((u / 0.2) * Math.PI) : u > 0.7 && u < 0.95 ? Math.sin(((u - 0.7) / 0.25) * Math.PI) : 0;
-      const up = 0.78 + 0.16 * air;
+      const crouch =
+        u < 0.2
+          ? Math.sin((u / 0.2) * Math.PI)
+          : u > 0.7 && u < 0.95
+            ? Math.sin(((u - 0.7) / 0.25) * Math.PI)
+            : 0;
+      const pump = jumping ? 0 : bounce((c.t - per * jumps) / 1.8);
+      const up = 0.78 + 0.16 * air + 0.07 * pump;
       return B({
         lift: air * (c.child ? 0.2 : 0.15),
-        drop: crouch * 0.08,
+        drop: crouch * 0.08 + pump * 0.022,
         squash: 1 - crouch * 0.05 + air * 0.03,
         armM: { at: "sh", o: [0.36, up, 0.16], pole: [1, 0, -0.2] },
         armO: { at: "sh", o: [0.36, up, 0.16], pole: [1, 0, -0.2] },
@@ -278,7 +357,8 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
     }
 
     case "shocked": {
-      const t = fract(lt / 3.2) * 3.2;
+      // One jolt as the scene starts, then the pose holds (it used to snap back to rest every 3.2 s).
+      const t = c.t;
       const jolt = t < 0.45 ? Math.sin((t / 0.45) * Math.PI) : 0;
       const k = smooth(0, 0.18, t);
       const rest = B({});
@@ -288,7 +368,9 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         lean: -11,
         head: [-8, 0, 0],
         // Hands thrown up beside the head, palms out (never in front of the face: close-ups frame it).
-        armM: holding ? { at: "sh", o: [0.4, 0.06, 0.3], pole: [1, -1, -0.2] } : { at: "sh", o: [0.36, 0.48, 0.2], pole: [1, -1, -0.2] },
+        armM: holding
+          ? { at: "sh", o: [0.4, 0.06, 0.3], pole: [1, -1, -0.2] }
+          : { at: "sh", o: [0.36, 0.48, 0.2], pole: [1, -1, -0.2] },
         armO: { at: "sh", o: [0.36, 0.48, 0.2], pole: [1, -1, -0.2] },
         handM: holding ? "fist" : "open",
         handO: "open",
@@ -299,8 +381,8 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         shrug: 0.03,
       });
       const p = mixPose(rest, shock, k);
-      const tr = 0.006 * sin(c.t * 9);
-      return { ...p, x: p.x + tr, head: [p.head[0], p.head[1] + 3 * sin(c.t * 7), p.head[2]] };
+      // A slow disbelieving head shake and breathing, no tremble.
+      return idleLayer({ ...p, head: [p.head[0], p.head[1] + 4 * sin(lt / 1.6) * k, p.head[2]] }, c, 0.5);
     }
 
     case "sad": {
@@ -309,7 +391,9 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         lean: 12 + (c.elder ? 4 : 0),
         shrug: -0.03 + sigh * 0.03,
         head: [24 - sigh * 6, -4, 6],
-        armM: holding ? { ...HOLD_M, o: [0.06, -0.78, 0.3] } : { at: "sh", o: [0.02, -0.95, 0.2], pole: [0.3, 0, -1] },
+        armM: holding
+          ? { ...HOLD_M, o: [0.06, -0.78, 0.3] }
+          : { at: "sh", o: [0.02, -0.95, 0.2], pole: [0.3, 0, -1] },
         armO: { at: "sh", o: [0.02, -0.95, 0.18], pole: [0.3, 0, -1] },
         lookY: -0.6,
         drop: 0.02,
@@ -320,13 +404,15 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
     case "angry": {
       const stomp = fract(lt / 2.4);
       const lift = stomp < 0.18 ? Math.sin((stomp / 0.18) * Math.PI) : 0;
-      const hit = stomp > 0.18 && stomp < 0.3 ? 1 - (stomp - 0.18) / 0.12 : 0;
-      const shake = sin(c.t * 4.2);
+      const hit = stomp > 0.16 && stomp < 0.36 ? Math.sin(((stomp - 0.16) / 0.2) * Math.PI) : 0;
+      const shake = sin(lt * 1.4);
       const p = B({
         lean: 9,
         head: [6, 0, 0],
         drop: 0.03 + hit * 0.03,
-        armM: holding ? { at: "sh", o: [0.2, 0.25 + 0.06 * shake, 0.5], pole: [0.6, -1, 0] } : { at: "sh", o: [0.22, 0.12 + 0.06 * shake, 0.52], pole: [0.6, -1, 0] },
+        armM: holding
+          ? { at: "sh", o: [0.2, 0.25 + 0.06 * shake, 0.5], pole: [0.6, -1, 0] }
+          : { at: "sh", o: [0.22, 0.12 + 0.06 * shake, 0.52], pole: [0.6, -1, 0] },
         handM: "fist",
         armO: { at: "hip", o: [0.05, 0.03, 0.06], pole: [1, -0.2, -0.6] },
         handO: "fist",
@@ -335,7 +421,7 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         brow: -0.2,
         shrug: 0.02,
       });
-      return { ...p, x: p.x + hit * 0.006 * sin(c.t * 12) };
+      return p;
     }
 
     case "think": {
@@ -344,7 +430,9 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
       const low = Math.max(0, 0.4 - d.headH / d.s) * 0.35;
       const p = B({
         // Fist under the chin, a little to the side, so the mouth stays clear in close-ups.
-        armM: holding ? HOLD_M : { at: "chin", o: [0.055, -0.07 - low - 0.012 * tap, 0.07], pole: [0.5, -1, 0.1] },
+        armM: holding
+          ? HOLD_M
+          : { at: "chin", o: [0.055, -0.07 - low - 0.012 * tap, 0.07], pole: [0.5, -1, 0.1] },
         handM: "fist",
         armO: { at: "belly", o: [-0.02, 0.1, 0.09], pole: [1, -0.4, -0.2] },
         handO: "relaxed",
@@ -368,7 +456,19 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         lean: -2,
       });
       const down = B({ head: [0, 0, 3] });
-      return idleLayer(loop([[0, down], [0.22, up], [0.62, up], [0.88, down]], lt / 2.4), c, 0.4);
+      return idleLayer(
+        loop(
+          [
+            [0, down],
+            [0.22, up],
+            [0.62, up],
+            [0.88, down],
+          ],
+          lt / 2.4,
+        ),
+        c,
+        0.4,
+      );
     }
 
     case "nod": {
@@ -387,18 +487,42 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
     case "walk-out":
     case "run": {
       const tr = actionTravel(action, c.frame, c.fps, c.durationInFrames);
-      if (tr.gait) {
-        const gp = gaitPose(c, tr.gait === "run", base);
-        return action === "run" ? { ...gp, mouth: 0.15 } : gp;
-      }
-      // Arrived (or not yet leaving): settle into idle; just after a run, catch breath.
-      const idle = idleLayer(B({}), c);
-      if (action === "run") {
+      const run = action === "run";
+      // Blend a third of a second between stride and stand, so the legs never snap at the start or the end.
+      const settle = Math.round(0.3 * c.fps);
+      // Arrived (or not yet leaving): idle; just after a run, catch breath.
+      const standing = (): RPose => {
+        const idle = idleLayer(B({}), c);
+        if (!run) return idle;
         const since = c.t - Math.round(0.8 * c.fps) / c.fps;
         const pant = Math.max(0, 1 - since / 2.5);
-        return { ...idle, shrug: idle.shrug + pant * 0.012 * sin(c.t * 2.5), lean: idle.lean + pant * 6, mouth: pant * 0.3 };
+        return {
+          ...idle,
+          shrug: idle.shrug + pant * 0.012 * sin(c.t * 1.2),
+          lean: idle.lean + pant * 6,
+          mouth: pant * 0.3,
+        };
+      };
+      if (tr.gait) {
+        const gp = gaitPose(c, tr.gait === "run", base);
+        const moving = run ? { ...gp, mouth: 0.15 } : gp;
+        if (action !== "walk-out") return moving;
+        const start = Math.max(
+          Math.round(0.4 * c.fps),
+          c.durationInFrames - Math.round(1.4 * c.fps) - Math.round(0.1 * c.fps),
+        );
+        const k = Math.min(1, (c.frame - start + 1) / settle);
+        return k < 1 ? mixPose(standing(), moving, easeInOut(k)) : moving;
       }
-      return idle;
+      if (action !== "walk-out") {
+        const arrive = Math.round((run ? 0.8 : 1.4) * c.fps);
+        const k = (c.frame - arrive + 1) / settle;
+        if (c.frame >= arrive && k < 1) {
+          const last = gaitPose({ ...c, t: (arrive - 1) / c.fps }, run, base);
+          return mixPose(last, standing(), easeInOut(k));
+        }
+      }
+      return standing();
     }
 
     case "give": {
@@ -411,16 +535,59 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         footM: [0, 0, 0.08],
         lookY: -0.2,
       });
-      const rest = B({ armM: holding ? HOLD_M : { at: "sh", o: [0.16, -0.62, 0.4], pole: [0.3, -0.3, -1] }, handM: holding ? "fist" : "open" });
-      return idleLayer(loop([[0, rest], [0.3, offer], [0.75, offer]], lt / 3.4), c, 0.4);
+      const rest = B({
+        armM: holding ? HOLD_M : { at: "sh", o: [0.16, -0.62, 0.4], pole: [0.3, -0.3, -1] },
+        handM: holding ? "fist" : "open",
+      });
+      return idleLayer(
+        loop(
+          [
+            [0, rest],
+            [0.3, offer],
+            [0.75, offer],
+          ],
+          lt / 3.4,
+        ),
+        c,
+        0.4,
+      );
     }
 
     case "fight": {
-      const stance: Partial<Pose> = { drop: 0.07, lean: 9, footM: [0.05, 0, -0.12], footO: [0.05, 0, 0.14], twist: -8, head: [4, -6, 0] };
+      const stance: Partial<Pose> = {
+        drop: 0.07,
+        lean: 9,
+        footM: [0.05, 0, -0.12],
+        footO: [0.05, 0, 0.14],
+        twist: -8,
+        head: [4, -6, 0],
+      };
       if (longItem || holding === "shield") {
-        const wind = B({ ...stance, twist: -18, armM: { at: "sh", o: [0.3, 0.8, -0.15], pole: [1, -0.4, -0.5] }, handM: "fist", armO: { at: "chest", o: [0.12, 0.0, 0.18], pole: [1, -0.6, -0.4] } });
-        const slash = B({ ...stance, twist: 22, lean: 16, armM: { at: "sh", o: [0.02, -0.3, 0.92], pole: [0.6, -0.4, -0.6] }, handM: "fist", armO: { at: "sh", o: [0.3, -0.7, 0.2], pole: [0.4, 0, -1] } });
-        return loop([[0, wind], [0.32, wind], [0.42, slash], [0.7, slash]], lt / 1.5, easeOut);
+        const wind = B({
+          ...stance,
+          twist: -18,
+          armM: { at: "sh", o: [0.3, 0.8, -0.15], pole: [1, -0.4, -0.5] },
+          handM: "fist",
+          armO: { at: "chest", o: [0.12, 0.0, 0.18], pole: [1, -0.6, -0.4] },
+        });
+        const slash = B({
+          ...stance,
+          twist: 22,
+          lean: 16,
+          armM: { at: "sh", o: [0.02, -0.3, 0.92], pole: [0.6, -0.4, -0.6] },
+          handM: "fist",
+          armO: { at: "sh", o: [0.3, -0.7, 0.2], pole: [0.4, 0, -1] },
+        });
+        return loop(
+          [
+            [0, wind],
+            [0.32, wind],
+            [0.42, slash],
+            [0.7, slash],
+          ],
+          lt / 1.5,
+          easeOut,
+        );
       }
       const guard = B({
         ...stance,
@@ -429,10 +596,39 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         handM: "fist",
         handO: "fist",
       });
-      const jabMr = { ...B({ ...stance, twist: 14, armM: { at: "sh", o: [-0.15, 0.08, 0.98], pole: [1, -1, 0] }, handM: "fist", handO: "fist" }), armO: guard.armO };
-      const jabO = { ...B({ ...stance, twist: -22, armO: { at: "sh", o: [-0.15, 0.08, 0.98], pole: [1, -1, 0] }, handM: "fist", handO: "fist" }), armM: guard.armM };
-      const p = loop([[0, guard], [0.12, jabMr], [0.26, guard], [0.5, guard], [0.62, jabO], [0.76, guard]], lt / 1.6, easeOut);
-      return { ...p, drop: p.drop + 0.015 * Math.abs(sin(lt * 1.25)) };
+      const jabMr = {
+        ...B({
+          ...stance,
+          twist: 14,
+          armM: { at: "sh", o: [-0.15, 0.08, 0.98], pole: [1, -1, 0] },
+          handM: "fist",
+          handO: "fist",
+        }),
+        armO: guard.armO,
+      };
+      const jabO = {
+        ...B({
+          ...stance,
+          twist: -22,
+          armO: { at: "sh", o: [-0.15, 0.08, 0.98], pole: [1, -1, 0] },
+          handM: "fist",
+          handO: "fist",
+        }),
+        armM: guard.armM,
+      };
+      const p = loop(
+        [
+          [0, guard],
+          [0.12, jabMr],
+          [0.26, guard],
+          [0.5, guard],
+          [0.62, jabO],
+          [0.76, guard],
+        ],
+        lt / 1.6,
+        easeOut,
+      );
+      return { ...p, drop: p.drop + 0.015 * bounce(lt * 0.625) };
     }
 
     case "bow": {
@@ -447,8 +643,19 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         handO: "open",
         lookY: -0.5,
       });
-      const up = B({ armM: holding ? HOLD_M : { at: "belly", o: [0.02, 0.0, 0.06], pole: [1, -0.4, -0.3] }, handM: holding ? "fist" : "open" });
-      return loop([[0, up], [0.25, down], [0.55, down], [0.8, up]], lt / 3.6);
+      const up = B({
+        armM: holding ? HOLD_M : { at: "belly", o: [0.02, 0.0, 0.06], pole: [1, -0.4, -0.3] },
+        handM: holding ? "fist" : "open",
+      });
+      return loop(
+        [
+          [0, up],
+          [0.25, down],
+          [0.55, down],
+          [0.8, up],
+        ],
+        lt / 3.6,
+      );
     }
 
     case "sit": {
@@ -465,9 +672,26 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         armO: { at: "c", o: knee, pole: [0.4, 0, -1] },
       };
       const rest = B(sitBase);
-      const gest = B({ ...sitBase, armM: holding ? HOLD_M : { at: "sh", o: [0.24, -0.48, 0.5], pole: [0.4, -0.5, -1] }, handM: holding ? "fist" : "open", head: [0, 6, 5] });
-      const p = loop([[0, rest], [0.5, rest], [0.62, gest], [0.85, gest]], lt / 5);
-      return { ...p, shrug: p.shrug + 0.006 * sin(lt / 3.4), head: [p.head[0] + 2 * sin(lt / 4.2), p.head[1] + 5 * sin(lt / 6), p.head[2]] };
+      const gest = B({
+        ...sitBase,
+        armM: holding ? HOLD_M : { at: "sh", o: [0.24, -0.48, 0.5], pole: [0.4, -0.5, -1] },
+        handM: holding ? "fist" : "open",
+        head: [0, 6, 5],
+      });
+      const p = loop(
+        [
+          [0, rest],
+          [0.5, rest],
+          [0.62, gest],
+          [0.85, gest],
+        ],
+        lt / 5,
+      );
+      return {
+        ...p,
+        shrug: p.shrug + 0.006 * sin(lt / 3.4),
+        head: [p.head[0] + 2 * sin(lt / 4.2), p.head[1] + 5 * sin(lt / 6), p.head[2]],
+      };
     }
 
     case "count-money": {
@@ -542,7 +766,7 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
 
     case "dance": {
       const b = sin(lt * 1.9);
-      const b2 = Math.abs(sin(lt * 1.9));
+      const b2 = bounce(lt * 0.95);
       return B({
         drop: 0.03 + 0.035 * b2,
         hipRoll: 9 * b,
@@ -550,7 +774,9 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         twist: 11 * b,
         x: 0.03 * b,
         head: [-2, 8 * b, 6 * b],
-        armM: holding ? HOLD_M : { at: "sh", o: [0.42, 0.1 + 0.4 * Math.max(0, b), 0.38], pole: [1, -0.6, -0.2] },
+        armM: holding
+          ? HOLD_M
+          : { at: "sh", o: [0.42, 0.1 + 0.4 * Math.max(0, b), 0.38], pole: [1, -0.6, -0.2] },
         armO: { at: "sh", o: [0.42, 0.1 + 0.4 * Math.max(0, -b), 0.38], pole: [1, -0.6, -0.2] },
         handM: "fist",
         handO: "fist",
@@ -590,14 +816,18 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         lookY: eat ? -0.2 : 0.2,
       });
       const p = mixPose(low, sip, up);
-      const chew = eat && u > 0.5 ? 0.22 * Math.abs(sin(lt * 2.4)) : 0;
+      const chew = eat && u > 0.5 ? 0.22 * bounce(lt * 1.2) : 0;
       return idleLayer({ ...p, mouth: p.mouth + chew }, c, 0.5);
     }
 
     case "stressed": {
       // Both hands on the head, shoulders up, a small tremble.
       const top = d.torsoH - d.chestY + d.neck;
-      const hand: ArmT = { at: "c", o: [d.headW * 0.5 + 0.015, top + d.headH * 0.66, d.headD * 0.12], pole: [1, 0.3, -0.3] };
+      const hand: ArmT = {
+        at: "c",
+        o: [d.headW * 0.5 + 0.015, top + d.headH * 0.66, d.headD * 0.12],
+        pole: [1, 0.3, -0.3],
+      };
       const p = B({
         lean: 6,
         shrug: 0.04,
@@ -610,7 +840,12 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         lookY: -0.3,
         mouth: 0.1,
       });
-      return { ...p, x: p.x + 0.004 * sin(c.t * 8), head: [p.head[0] + 3 * sin(lt * 1.2), p.head[1] + 7 * sin(lt * 0.9), p.head[2]] };
+      // A slow head shake under the hands (a fast body tremble reads as a rendering glitch on video).
+      return idleLayer(
+        { ...p, head: [p.head[0] + 2.5 * sin(lt * 0.5), p.head[1] + 7 * sin(lt * 0.45), p.head[2]] },
+        c,
+        0.4,
+      );
     }
 
     case "search": {
@@ -618,7 +853,9 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
       const top = d.torsoH - d.chestY + d.neck;
       const turn = sin(lt / 3.2);
       const p = B({
-        armM: holding ? HOLD_M : { at: "c", o: [d.headW * 0.34, top + d.headH * 0.84, d.headD * 0.5 + 0.02], pole: [1, -0.4, 0] },
+        armM: holding
+          ? HOLD_M
+          : { at: "c", o: [d.headW * 0.34, top + d.headH * 0.84, d.headD * 0.5 + 0.02], pole: [1, -0.4, 0] },
         handM: holding ? "fist" : "open",
         wristM: [0, 0, -70],
         armO: { at: "hip", o: [0.06, 0.02, -0.01], pole: [1, -0.1, -0.4] },
@@ -651,8 +888,20 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
     case "relax": {
       // Leaning back with the hands behind the head, a slow breath.
       const top = d.torsoH - d.chestY + d.neck;
-      const hand: ArmT = { at: "c", o: [d.headW * 0.5, top + d.headH * 0.42, -d.headD * 0.3], pole: [1, 0.1, -0.5] };
-      const p = B({ lean: -11, head: [-6, 0, 0], armM: holding ? HOLD_M : hand, armO: hand, handM: holding ? "fist" : "open", handO: "open", lookY: 0.3 });
+      const hand: ArmT = {
+        at: "c",
+        o: [d.headW * 0.5, top + d.headH * 0.42, -d.headD * 0.3],
+        pole: [1, 0.1, -0.5],
+      };
+      const p = B({
+        lean: -11,
+        head: [-6, 0, 0],
+        armM: holding ? HOLD_M : hand,
+        armO: hand,
+        handM: holding ? "fist" : "open",
+        handO: "open",
+        lookY: 0.3,
+      });
       return idleLayer(p, c, 0.6);
     }
 
@@ -684,7 +933,11 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
         armO: { at: "belly", o: [0.06, 0.06, 0.2], pole: [1, -0.6, -0.4] },
         handO: "open",
         wristO: [0, 0, 70],
-        armM: { at: "belly", o: [0.02 + 0.04 * s1, 0.1 + 0.008 * sin(lt * 6.6), 0.22], pole: [1, -0.6, -0.4] },
+        armM: {
+          at: "belly",
+          o: [0.02 + 0.04 * s1, 0.1 + 0.008 * sin(lt * 2.9), 0.22],
+          pole: [1, -0.6, -0.4],
+        },
         handM: "fist",
       });
       return idleLayer(p, c, 0.4);
@@ -694,7 +947,14 @@ function standingPose(action: CartoonAction, c: ActCtx): RPose {
       // Head dropped to one side, arms slack, a slow deep breath (the face closes its eyes).
       const br = sin(lt / 4.2);
       const slack: ArmT = { at: "sh", o: [0.04, -0.95, 0.16], pole: [0.3, 0, -1] };
-      return B({ lean: 9 + 2 * br, head: [24 + 3 * br, 8, 12], shrug: -0.02 + 0.012 * br, armM: slack, armO: slack, lookY: -0.6 });
+      return B({
+        lean: 9 + 2 * br,
+        head: [24 + 3 * br, 8, 12],
+        shrug: -0.02 + 0.012 * br,
+        armM: slack,
+        armO: slack,
+        lookY: -0.6,
+      });
     }
 
     case "cook": {
@@ -725,7 +985,8 @@ function clearFace(d: Dims, p: RPose): RPose {
   const shY = d.torsoH - d.chestY - d.shoulderDrop;
   const fix = (a: RPose["armM"]): RPose["armM"] => {
     const [x, y, z] = a.T;
-    if (z > 0.22 && y > shY - 0.14 && y < shY + 0.3 && x < d.shoulderW + 0.3) return { ...a, T: [x + 0.04, Math.min(y, shY - 0.14), z] };
+    if (z > 0.22 && y > shY - 0.14 && y < shY + 0.3 && x < d.shoulderW + 0.3)
+      return { ...a, T: [x + 0.04, Math.min(y, shY - 0.14), z] };
     return a;
   };
   return { ...p, armM: fix(p.armM), armO: fix(p.armO) };
@@ -739,7 +1000,10 @@ export type PersonPose = { d: Dims; pose: RPose; xf: BodyXf; sM: 1 | -1; sHead: 
  */
 export function personPose(
   look: Look3D,
-  p: Pick<Character3DProps, "member" | "action" | "facing" | "holding" | "seat" | "frame" | "fps" | "durationInFrames" | "seed">,
+  p: Pick<
+    Character3DProps,
+    "member" | "action" | "facing" | "holding" | "seat" | "frame" | "fps" | "durationInFrames" | "seed"
+  >,
 ): PersonPose {
   const d = makeDims(look, p.member.build);
   const elder = p.member.build === "elder";
@@ -750,7 +1014,18 @@ export function personPose(
   const sHead: 1 | -1 = p.facing === "left" ? 1 : -1;
   const t = p.frame / p.fps;
   const { tempo, phase } = actorTempo(p.seed, elder, child);
-  const raw = actionPose(p.action, { d, t, lt: t * tempo + phase, fps: p.fps, frame: p.frame, durationInFrames: p.durationInFrames, holding: p.holding, seat: p.seat, elder, child });
+  const raw = actionPose(p.action, {
+    d,
+    t,
+    lt: t * tempo + phase,
+    fps: p.fps,
+    frame: p.frame,
+    durationInFrames: p.durationInFrames,
+    holding: p.holding,
+    seat: p.seat,
+    elder,
+    child,
+  });
   const pose = look === "blocky" ? clearFace(d, raw) : raw;
   const yaw = ((p.facing === "right" ? 60 : p.facing === "left" ? -60 : 0) * Math.PI) / 180;
   return { d, pose, xf: solveBody(d, pose, sM, sHead), sM, sHead, yaw };

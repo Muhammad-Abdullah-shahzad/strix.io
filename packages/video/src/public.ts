@@ -3,7 +3,14 @@
  * runtime API. The Remotion entry point (compositions) is "@strix/video/entry" → src/index.ts.
  */
 export { resolveIcon, isKnownIcon, normalizeIconName, FALLBACK_ICON_NAME, type IconComponent } from "./icons";
-export { FONT_FAMILIES, FONT_INFO, isBundledFont, fontStack, type FontFamilyName, type FontInfo } from "./font-families";
+export {
+  FONT_FAMILIES,
+  FONT_INFO,
+  isBundledFont,
+  fontStack,
+  type FontFamilyName,
+  type FontInfo,
+} from "./font-families";
 export {
   getLayout,
   getCartoonLayout,
@@ -28,7 +35,12 @@ export {
   type CaptionStyleName,
 } from "./captions/paginate";
 export { REGIONS as MAP_REGIONS } from "./components/kinetic/map/regions";
-export { buildVideoProps, synthesizeWords, type SceneSpec, type BuildVideoPropsInput } from "./fixtures/build";
+export {
+  buildVideoProps,
+  synthesizeWords,
+  type SceneSpec,
+  type BuildVideoPropsInput,
+} from "./fixtures/build";
 
 /** Composition ids registered in Root.tsx (same values as COMPOSITION_IDS in @strix/shared). */
 export const VIDEO_COMPOSITION_ID = "StrixVideo";

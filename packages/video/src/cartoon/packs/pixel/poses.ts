@@ -6,7 +6,8 @@ import type { CartoonAction, Expression, HandheldProp } from "@strix/shared";
 import type { ArmPose, EyeKind, Fx, LegPose, Pose, V2, View } from "./person";
 
 export const ANIM_FPS = 10;
-export const tickOf = (frame: number, fps: number, rate = ANIM_FPS): number => Math.floor((frame * rate) / fps);
+export const tickOf = (frame: number, fps: number, rate = ANIM_FPS): number =>
+  Math.floor((frame * rate) / fps);
 
 const arm = (e: V2, h: V2, extra: Partial<ArmPose> = {}): ArmPose => ({ e, h, ...extra });
 const leg = (k: V2, f: V2): LegPose => ({ k, f });
@@ -122,7 +123,15 @@ const LONG: ReadonlySet<HandheldProp> = new Set(["sword", "spear", "torch", "fla
  * Pose for an action at an animation tick. `t` is in ticks (10/s), `phase` a per-actor offset in ticks,
  * `gait` comes from actionTravel.
  */
-export function poseOf(action: CartoonAction, view: View, t: number, phase: number, gait: "walk" | "run" | null, holding: HandheldProp | undefined, gaitTick: number): Pose {
+export function poseOf(
+  action: CartoonAction,
+  view: View,
+  t: number,
+  phase: number,
+  gait: "walk" | "run" | null,
+  holding: HandheldProp | undefined,
+  gaitTick: number,
+): Pose {
   const A: ArmSet = view === "side" ? S : F;
   const tt = t + phase;
   const breathe = Math.floor(tt / 6) % 2;
@@ -132,7 +141,14 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
   if (gait) {
     if (view === "front") {
       const k = Math.floor(gaitTick) % 4;
-      p = { near: A.swingF ?? A.down, far: A.down, ln: k === 1 ? L.march : L.stand, lf: k === 3 ? L.march : L.stand, bob: k % 2 === 1 ? 0 : 0, crouch: k % 2 === 0 ? 0 : 0 };
+      p = {
+        near: A.swingF ?? A.down,
+        far: A.down,
+        ln: k === 1 ? L.march : L.stand,
+        lf: k === 3 ? L.march : L.stand,
+        bob: k % 2 === 1 ? 0 : 0,
+        crouch: k % 2 === 0 ? 0 : 0,
+      };
       p = { ...p, near: F.down, far: F.down };
     } else if (gait === "walk") {
       const k = Math.floor(gaitTick) % 4;
@@ -171,7 +187,11 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
       break;
     case "talk": {
       const k = Math.floor(tt / 4) % 4;
-      p = { near: k === 0 ? A.talkA : k === 1 ? A.talkB : k === 2 ? A.talkA : A.down, far: A.down, bob: breathe };
+      p = {
+        near: k === 0 ? A.talkA : k === 1 ? A.talkB : k === 2 ? A.talkA : A.down,
+        far: A.down,
+        bob: breathe,
+      };
       break;
     }
     case "explain": {
@@ -216,12 +236,25 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
       break;
     }
     case "sad":
-      p = { near: A.down, far: A.down, bob: 1 + (Math.floor(tt / 9) % 2), hy: 1, eyes: "down", lean: view === "side" ? 1 : 0 };
+      p = {
+        near: A.down,
+        far: A.down,
+        bob: 1 + (Math.floor(tt / 9) % 2),
+        hy: 1,
+        eyes: "down",
+        lean: view === "side" ? 1 : 0,
+      };
       fx.push("tear");
       break;
     case "angry": {
       const burst = tt % 12 < 4;
-      p = { near: A.hip, far: A.hip, dx: burst ? (tt % 2 ? 1 : -1) : 0, crouch: tt % 12 === 0 ? 1 : 0, bob: 0 };
+      p = {
+        near: A.hip,
+        far: A.hip,
+        dx: burst ? (tt % 2 ? 1 : -1) : 0,
+        crouch: tt % 12 === 0 ? 1 : 0,
+        bob: 0,
+      };
       if (view === "side") p = { ...p, near: S.fistUp, far: S.hip };
       fx.push("anger");
       if (tt % 24 < 8) fx.push("steam");
@@ -230,13 +263,20 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
     case "think": {
       const tap = Math.floor(tt / 4) % 2;
       const ch = view === "side" ? S.chin : F.chin;
-      p = { near: { ...ch, h: [ch.h[0], ch.h[1] + tap] }, far: view === "side" ? S.down : holding ? F.carry : F.cross, eyes: "up", bob: breathe };
+      p = {
+        near: { ...ch, h: [ch.h[0], ch.h[1] + tap] },
+        far: view === "side" ? S.down : holding ? F.carry : F.cross,
+        eyes: "up",
+        bob: breathe,
+      };
       break;
     }
     case "shrug": {
       const k = tt % 16;
       const up = k >= 3 && k <= 12;
-      p = up ? { near: A.shrug, far: A.shrug, bob: -1, hx: view === "front" ? 0 : 0, eyes: "open" } : { near: A.down, far: A.down };
+      p = up
+        ? { near: A.shrug, far: A.shrug, bob: -1, hx: view === "front" ? 0 : 0, eyes: "open" }
+        : { near: A.down, far: A.down };
       break;
     }
     case "nod": {
@@ -257,12 +297,42 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
         const seq: Pose[] = [
           { near: A.raise, far: A.guard, ln: L.stand, lf: L.brace, hold: { arm: "near", dir: "back" } },
           { near: A.raise, far: A.guard, ln: L.stand, lf: L.brace, hold: { arm: "near", dir: "up" } },
-          { near: A.strike, far: A.guard, dx: 1, ln: L.lunge, lf: L.brace, crouch: 1, hold: { arm: "near", dir: "down" } },
-          { near: A.strike, far: A.guard, dx: 1, ln: L.lunge, lf: L.brace, crouch: 1, hold: { arm: "near", dir: "fwd" } },
+          {
+            near: A.strike,
+            far: A.guard,
+            dx: 1,
+            ln: L.lunge,
+            lf: L.brace,
+            crouch: 1,
+            hold: { arm: "near", dir: "down" },
+          },
+          {
+            near: A.strike,
+            far: A.guard,
+            dx: 1,
+            ln: L.lunge,
+            lf: L.brace,
+            crouch: 1,
+            hold: { arm: "near", dir: "fwd" },
+          },
           { near: A.guard, far: A.guard, ln: L.stand, lf: L.brace, hold: { arm: "near", dir: "diag" } },
           { near: A.guard, far: A.guard, ln: L.stand, lf: L.brace, hold: { arm: "near", dir: "diag" } },
-          { near: A.guard, far: A.guard, ln: L.stand, lf: L.brace, bob: 1, hold: { arm: "near", dir: "diag" } },
-          { near: A.guard, far: A.guard, ln: L.stand, lf: L.brace, bob: 1, hold: { arm: "near", dir: "diag" } },
+          {
+            near: A.guard,
+            far: A.guard,
+            ln: L.stand,
+            lf: L.brace,
+            bob: 1,
+            hold: { arm: "near", dir: "diag" },
+          },
+          {
+            near: A.guard,
+            far: A.guard,
+            ln: L.stand,
+            lf: L.brace,
+            bob: 1,
+            hold: { arm: "near", dir: "diag" },
+          },
         ];
         p = seq[k] ?? seq[0]!;
       } else {
@@ -284,8 +354,14 @@ export function poseOf(action: CartoonAction, view: View, t: number, phase: numb
     case "bow": {
       const k = tt % 24;
       const down = k >= 4 && k <= 15;
-      if (view === "side") p = down ? { near: S.bowArm, far: S.down, lean: 3, hx: 1, hy: 3, eyes: "closed", bob: 1 } : { near: S.down, far: S.down };
-      else p = down ? { near: F.cross, far: F.down, hy: 2, bob: 1, eyes: "closed" } : { near: F.down, far: F.down };
+      if (view === "side")
+        p = down
+          ? { near: S.bowArm, far: S.down, lean: 3, hx: 1, hy: 3, eyes: "closed", bob: 1 }
+          : { near: S.down, far: S.down };
+      else
+        p = down
+          ? { near: F.cross, far: F.down, hy: 2, bob: 1, eyes: "closed" }
+          : { near: F.down, far: F.down };
       break;
     }
     case "sit":
@@ -318,9 +394,16 @@ function withHold(p: Pose, holding: HandheldProp | undefined, view: View, action
     return { ...p, far: isDown(p.far) ? A.carry : p.far, hold: { arm: "far", dir: "up" } };
   }
   if (action === "shrug" || action === "shocked") return { ...p, hold: { arm: "near", dir: "up" } };
-  if (view === "front" && p.near.h[0] < 0 && isDown(p.far)) return { ...p, far: A.carry, hold: { arm: "far", dir: "up" } };
-  if (nearBusy) return { ...p, far: isDown(p.far) ? A.carry : p.far, hold: { arm: "far", dir: view === "side" && LONG.has(holding) ? "diag" : "up" } };
-  if (view === "side" && LONG.has(holding) && isDown(p.near)) return { ...p, near: arm([1, 4], [4, 3]), hold: { arm: "near", dir: "diag" } };
+  if (view === "front" && p.near.h[0] < 0 && isDown(p.far))
+    return { ...p, far: A.carry, hold: { arm: "far", dir: "up" } };
+  if (nearBusy)
+    return {
+      ...p,
+      far: isDown(p.far) ? A.carry : p.far,
+      hold: { arm: "far", dir: view === "side" && LONG.has(holding) ? "diag" : "up" },
+    };
+  if (view === "side" && LONG.has(holding) && isDown(p.near))
+    return { ...p, near: arm([1, 4], [4, 3]), hold: { arm: "near", dir: "diag" } };
   return { ...p, near: isDown(p.near) ? A.carry : p.near, hold: { arm: "near", dir: "up" } };
 }
 

@@ -27,11 +27,19 @@ function countries(): Feature<Geometry>[] {
 
 type Pin = KineticSceneProps<"MapPin">["pins"][number];
 
-function buildMap(region: KineticSceneProps<"MapPin">["region"], pins: readonly Pin[], width: number, height: number) {
+function buildMap(
+  region: KineticSceneProps<"MapPin">["region"],
+  pins: readonly Pin[],
+  width: number,
+  height: number,
+) {
   const [w, s, e, n] = regionBoundsWithPins(region, pins);
   const spec = REGIONS[region];
   const centerLon = (w + e) / 2;
-  const proj = (spec.projection === "naturalEarth" ? geoNaturalEarth1() : geoMercator()).rotate([-centerLon, 0]);
+  const proj = (spec.projection === "naturalEarth" ? geoNaturalEarth1() : geoMercator()).rotate([
+    -centerLon,
+    0,
+  ]);
   const pts: [number, number][] = [];
   for (let i = 0; i <= 8; i++) {
     const lon = w + ((e - w) * i) / 8;
@@ -90,14 +98,24 @@ export const MapPin: React.FC<KineticSceneProps<"MapPin">> = ({
 
   const titleType = displayType(theme);
   const titleFit = title
-    ? fitText({ text: title, type: titleType, maxWidth: box.width, maxHeight: Math.min(160 * u, box.height * 0.18), maxFontSize: 84 * u, maxLines: 2 })
+    ? fitText({
+        text: title,
+        type: titleType,
+        maxWidth: box.width,
+        maxHeight: Math.min(160 * u, box.height * 0.18),
+        maxFontSize: 84 * u,
+        maxLines: 2,
+      })
     : null;
   const titleH = titleFit ? titleFit.height + 28 * u : 0;
   const mapW = box.width;
   const mapH = box.height - titleH;
 
   const pinsKey = JSON.stringify(pins);
-  const map = useMemo(() => buildMap(region, JSON.parse(pinsKey) as Pin[], mapW, mapH), [region, pinsKey, mapW, mapH]);
+  const map = useMemo(
+    () => buildMap(region, JSON.parse(pinsKey) as Pin[], mapW, mapH),
+    [region, pinsKey, mapW, mapH],
+  );
 
   // Camera: drift toward the pins' centroid and push in, never pushing a pin out of frame.
   const cx = mapW / 2;
@@ -130,7 +148,14 @@ export const MapPin: React.FC<KineticSceneProps<"MapPin">> = ({
   const placed: { x: number; y: number; w: number; h: number }[] = [];
   const pinSize = 64 * u;
   const labels = map.pins.map((p) => {
-    const fit: FitResult = fitText({ text: p.label, type: labelType, maxWidth: Math.min(380 * u, mapW * 0.5), maxHeight: 76 * u, maxFontSize: 32 * u, maxLines: 2 });
+    const fit: FitResult = fitText({
+      text: p.label,
+      type: labelType,
+      maxWidth: Math.min(380 * u, mapW * 0.5),
+      maxHeight: 76 * u,
+      maxFontSize: 32 * u,
+      maxLines: 2,
+    });
     const w = fit.width + 44 * u;
     const h = fit.height + 26 * u;
     const { X, Y } = toScreen(p.x, p.y);
@@ -164,7 +189,12 @@ export const MapPin: React.FC<KineticSceneProps<"MapPin">> = ({
     <BoxFrame box={box}>
       {titleFit ? (
         <div style={{ position: "absolute", left: 0, top: 0, width: box.width }}>
-          <FittedText fit={titleFit} type={titleType} color={theme.text} wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })} />
+          <FittedText
+            fit={titleFit}
+            type={titleType}
+            color={theme.text}
+            wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })}
+          />
         </div>
       ) : null}
       <div
@@ -198,7 +228,11 @@ export const MapPin: React.FC<KineticSceneProps<"MapPin">> = ({
               <path
                 key={i}
                 d={c.d}
-                fill={c.hot ? alpha(theme.accent, 0.1 + 0.22 * fadeIn(frame, dropAt(0) + 6, 12)) : alpha(theme.text, 0.075)}
+                fill={
+                  c.hot
+                    ? alpha(theme.accent, 0.1 + 0.22 * fadeIn(frame, dropAt(0) + 6, 12))
+                    : alpha(theme.text, 0.075)
+                }
                 stroke={c.hot ? alpha(theme.accent, 0.9) : alpha(theme.text, 0.2)}
                 strokeWidth={(c.hot ? 2 : 1) * u}
                 vectorEffect="non-scaling-stroke"
@@ -209,14 +243,30 @@ export const MapPin: React.FC<KineticSceneProps<"MapPin">> = ({
         </svg>
         {map.pins.map((p, i) => {
           const { X, Y } = toScreen(p.x, p.y);
-          return <PinMarker key={i} x={X} y={Y} size={pinSize} at={dropAt(i)} frame={frame} fps={fps} theme={theme} u={u} />;
+          return (
+            <PinMarker
+              key={i}
+              x={X}
+              y={Y}
+              size={pinSize}
+              at={dropAt(i)}
+              frame={frame}
+              fps={fps}
+              theme={theme}
+              u={u}
+            />
+          );
         })}
         {labels.map((l, i) => {
           const at = dropAt(i) + 6;
           const k = springAt(frame, fps, at, "snappy");
           return (
             <React.Fragment key={i}>
-              <svg width={mapW} height={mapH} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: fadeIn(frame, at, 6) }}>
+              <svg
+                width={mapW}
+                height={mapH}
+                style={{ position: "absolute", inset: 0, overflow: "visible", opacity: fadeIn(frame, at, 6) }}
+              >
                 <line
                   x1={l.X}
                   y1={l.below ? l.Y + 8 * u : l.Y - pinSize - 4 * u}
@@ -268,7 +318,7 @@ const PinMarker: React.FC<{
   const fall = (1 - drop) * -140 * u;
   const land = frame - at;
   const period = Math.round(1.5 * fps);
-  const rings = [0, 0.5].map((off) => ((land / period + off) % 1 + 1) % 1);
+  const rings = [0, 0.5].map((off) => (((land / period + off) % 1) + 1) % 1);
   const w = size * 0.72;
   return (
     <>
@@ -324,7 +374,12 @@ const PinMarker: React.FC<{
             <stop offset="100%" stopColor={theme.accent} />
           </linearGradient>
         </defs>
-        <path d="M18 49 C18 49 2 30 2 18 A16 16 0 0 1 34 18 C34 30 18 49 18 49 Z" fill={`url(#pin-${x.toFixed(0)}-${y.toFixed(0)})`} stroke={mix(theme.accent, "#ffffff", 0.5)} strokeWidth={1.5} />
+        <path
+          d="M18 49 C18 49 2 30 2 18 A16 16 0 0 1 34 18 C34 30 18 49 18 49 Z"
+          fill={`url(#pin-${x.toFixed(0)}-${y.toFixed(0)})`}
+          stroke={mix(theme.accent, "#ffffff", 0.5)}
+          strokeWidth={1.5}
+        />
         <circle cx={18} cy={18} r={6.5} fill={theme.background} />
       </svg>
     </>

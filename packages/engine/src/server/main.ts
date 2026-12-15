@@ -32,13 +32,18 @@ async function harnessWarning(h: HarnessId): Promise<string | null> {
   if (h === "codex" || h === "gemini") {
     const mod = (await import(`../providers/llm/${h}`).catch(() => ({}))) as Record<string, unknown>;
     const text = mod[h === "codex" ? "CODEX_WARNING" : "GEMINI_WARNING"];
-    return typeof text === "string" ? text : `${h === "codex" ? "Codex CLI" : "Gemini CLI"} provider is for local use by the account owner only.`;
+    return typeof text === "string"
+      ? text
+      : `${h === "codex" ? "Codex CLI" : "Gemini CLI"} provider is for local use by the account owner only.`;
   }
   return null;
 }
 
 function readVersion(root: string): string {
-  for (const file of [path.join(root, "package.json"), path.join(root, "packages", "engine", "package.json")]) {
+  for (const file of [
+    path.join(root, "package.json"),
+    path.join(root, "packages", "engine", "package.json"),
+  ]) {
     try {
       const v = (JSON.parse(fs.readFileSync(file, "utf8")) as { version?: string }).version;
       if (v) return v;
@@ -52,14 +57,20 @@ function readVersion(root: string): string {
 async function main(): Promise<void> {
   const cfg = getConfig();
   const port = Number(process.env.STRIX_SERVER_PORT || API_PORT);
-  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`STRIX_SERVER_PORT "${process.env.STRIX_SERVER_PORT}" is not a port`);
-  const origins = (process.env.STRIX_WEB_ORIGIN || `http://localhost:${WEB_PORT},http://127.0.0.1:${WEB_PORT}`)
+  if (!Number.isInteger(port) || port <= 0 || port > 65535)
+    throw new Error(`STRIX_SERVER_PORT "${process.env.STRIX_SERVER_PORT}" is not a port`);
+  const origins = (
+    process.env.STRIX_WEB_ORIGIN || `http://localhost:${WEB_PORT},http://127.0.0.1:${WEB_PORT}`
+  )
     .split(",")
     .map((s) => s.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
   const db = await openDb(cfg.env.DATABASE_URL, cfg.root);
-  const settings = new SettingsStore(path.join(cfg.root, ".strix", "settings.json"), SettingsStore.defaultsFor(harnessFromEnv(cfg)));
+  const settings = new SettingsStore(
+    path.join(cfg.root, ".strix", "settings.json"),
+    SettingsStore.defaultsFor(harnessFromEnv(cfg)),
+  );
   const audio = new AudioServiceClient(cfg.env.AUDIO_SERVICE_URL, cfg.audioServiceDir);
   let videos: VideoService | null = null;
   const queue = new JobQueue(db, createExecutor(cfg, db), (id) => videos!.styleOf(id));
@@ -102,23 +113,36 @@ async function main(): Promise<void> {
   });
 
   const server = serve({ fetch: app.fetch, port, hostname: "127.0.0.1" }, (info) => {
-    console.log(`Strix engine server on http://127.0.0.1:${info.port}  (for the web app's server; open Strix at ${origins[0]})`);
+    console.log(
+      `Strix engine server on http://127.0.0.1:${info.port}  (for the web app's server; open Strix at ${origins[0]})`,
+    );
     void warn(settings.get().harness);
   });
   server.on("error", (err: NodeJS.ErrnoException) => {
-    console.error(pc.red(err.code === "EADDRINUSE" ? `Port ${port} is in use: is the engine server already running? (set STRIX_SERVER_PORT)` : err.message));
+    console.error(
+      pc.red(
+        err.code === "EADDRINUSE"
+          ? `Port ${port} is in use: is the engine server already running? (set STRIX_SERVER_PORT)`
+          : err.message,
+      ),
+    );
     process.exit(1);
   });
 
   // A still per style preview clip (style cards show it until the clip plays).
   void ensureStyleStills(path.join(cfg.assetsDir, "style-previews"))
     .then((n) => n && console.log(`Made ${n} style preview still(s).`))
-    .catch((err: Error) => console.warn(pc.yellow(`Couldn't make the style preview stills: ${err.message.split("\n")[0]}`)));
+    .catch((err: Error) =>
+      console.warn(pc.yellow(`Couldn't make the style preview stills: ${err.message.split("\n")[0]}`)),
+    );
 
   const requeued = await queue.start();
   if (requeued) console.log(`Re-queued ${requeued} job(s) left running by the last server.`);
   const posts = await youtube.queue.start();
-  if (youtube.mode !== "off") console.log(`YouTube posting: ${youtube.mode === "fake" ? "fake (STRIX_YOUTUBE=fake: nothing goes to YouTube)" : "Google"}`);
+  if (youtube.mode !== "off")
+    console.log(
+      `YouTube posting: ${youtube.mode === "fake" ? "fake (STRIX_YOUTUBE=fake: nothing goes to YouTube)" : "Google"}`,
+    );
   if (posts) console.log(`Resuming ${posts} YouTube post(s).`);
   calendar.start();
 
@@ -136,6 +160,8 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", () => void stop());
   process.on("SIGTERM", () => void stop());
+  // A stray rejection is logged rather than ending the engine (and every job with it).
+  process.on("unhandledRejection", (reason) => console.error("Unhandled rejection:", reason));
 }
 
 main().catch((err: unknown) => {

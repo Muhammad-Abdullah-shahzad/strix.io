@@ -12,7 +12,8 @@ import { EASE, InlineMessage, SwapText } from "./feedback";
 import { PanelLayout } from "./panel";
 import { errorText } from "./video-utils";
 
-const sameVoice = (a: VoiceConfig, b: VoiceConfig) => a.voiceId === b.voiceId && a.provider === b.provider && Math.abs(a.speed - b.speed) < 0.001;
+const sameVoice = (a: VoiceConfig, b: VoiceConfig) =>
+  a.voiceId === b.voiceId && a.provider === b.provider && Math.abs(a.speed - b.speed) < 0.001;
 
 export function VoicePanel({
   videoId,
@@ -44,14 +45,35 @@ export function VoicePanel({
       footer={
         <div>
           <InlineMessage message={swap.isError ? errorText(swap.error) : null} className="-mt-1.5 pb-3" />
-          <InlineMessage message={busy && !swapping ? "Wait for the current change to finish." : null} tone="muted" className="-mt-1.5 pb-3" />
+          <InlineMessage
+            message={busy && !swapping ? "Wait for the current change to finish." : null}
+            tone="muted"
+            className="-mt-1.5 pb-3"
+          />
           <div className="flex items-center gap-2">
-            <Button onClick={() => swap.mutate()} disabled={!changed || busy || swap.isPending} className="h-10 rounded-[12px] px-5">
-              <SwapText>{swap.isPending ? "Starting…" : swapping ? `Switching to ${label(voice)}…` : changed ? `Re-record with ${label(voice)}` : "Re-record with a new voice"}</SwapText>
+            <Button
+              onClick={() => swap.mutate()}
+              disabled={!changed || busy || swap.isPending}
+              className="h-10 rounded-[12px] px-5"
+            >
+              <SwapText>
+                {swap.isPending
+                  ? "Starting…"
+                  : swapping
+                    ? `Switching to ${label(voice)}…`
+                    : changed
+                      ? `Re-record with ${label(voice)}`
+                      : "Re-record with a new voice"}
+              </SwapText>
             </Button>
             <AnimatePresence initial={false}>
               {changed && !busy && !swap.isPending && (
-                <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.18, ease: EASE }}>
+                <motion.span
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -6 }}
+                  transition={{ duration: 0.18, ease: EASE }}
+                >
                   <Button variant="ghost" onClick={() => setVoice(current)} className="h-10 rounded-[12px]">
                     Keep the current one
                   </Button>
@@ -65,14 +87,23 @@ export function VoicePanel({
       <p className="text-[13px] text-muted-foreground">Told by</p>
       <p className="display mt-1 text-[30px] leading-tight">
         <Swap value={label(current)} />
-        {current.speed !== 1 && <span className="ml-2 text-[16px] font-normal tracking-normal text-muted-foreground">at {current.speed.toFixed(2)} times speed</span>}
+        {current.speed !== 1 && (
+          <span className="ml-2 text-[16px] font-normal tracking-normal text-muted-foreground">
+            at {current.speed.toFixed(2)} times speed
+          </span>
+        )}
       </p>
       <p className="mt-3 text-[14px] leading-relaxed text-pretty text-muted-foreground">
-        Pick another voice and Strix records every scene again with it, re-times the captions and re-renders the video. The script stays the same. It takes a
-        few minutes.
+        Pick another voice and Strix records every scene again with it, re-times the captions and re-renders
+        the video. The script stays the same. It takes a few minutes.
       </p>
       <div className="mt-6">
-        <VoicePicker value={voice} onChange={setVoice} language={language.split("-")[0]} disabled={busy || swap.isPending} />
+        <VoicePicker
+          value={voice}
+          onChange={setVoice}
+          language={language.split("-")[0]}
+          disabled={busy || swap.isPending}
+        />
       </div>
     </PanelLayout>
   );

@@ -48,7 +48,15 @@ const TABS: Array<{ id: Tab; label: string }> = [
 
 const SPRING = { type: "spring", stiffness: 460, damping: 36 } as const;
 
-export function Editor({ detail, active, onJob }: { detail: VideoDetail; active: JobState | null; onJob: (job: JobState) => void }) {
+export function Editor({
+  detail,
+  active,
+  onJob,
+}: {
+  detail: VideoDetail;
+  active: JobState | null;
+  onJob: (job: JobState) => void;
+}) {
   const { summary, scenes } = detail;
   const id = summary.id;
   const busy = !!active;
@@ -71,7 +79,10 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
   useEffect(() => {
     if (finishedAt) setVersion(finishedAt);
   }, [finishedAt]);
-  const versioned = useCallback((path: string | null) => (path ? withVersion(path, version) : null), [version]);
+  const versioned = useCallback(
+    (path: string | null) => (path ? withVersion(path, version) : null),
+    [version],
+  );
 
   // Our own change knows its scene at once; a change started elsewhere (another tab) comes from the job.
   useEffect(() => {
@@ -108,7 +119,9 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
     <div className="mx-auto w-full max-w-[1480px] px-6 sm:px-10">
       <EditorHeader detail={detail} versioned={versioned} />
 
-      <AnimatePresence initial={false}>{active && <LiveBanner key="banner" id={id} onHeight={setBannerH} />}</AnimatePresence>
+      <AnimatePresence initial={false}>
+        {active && <LiveBanner key="banner" id={id} onHeight={setBannerH} />}
+      </AnimatePresence>
 
       <AnimatePresence initial={false}>
         {!active && lastJob && (lastJob.status === "failed" || lastJob.status === "cancelled") && (
@@ -167,7 +180,15 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
                     onJob={started}
                   />
                 )}
-                {tab === "voice" && <VoicePanel videoId={id} current={detail.input.voice} language={detail.input.language} busy={busy} onJob={onJob} />}
+                {tab === "voice" && (
+                  <VoicePanel
+                    videoId={id}
+                    current={detail.input.voice}
+                    language={detail.input.language}
+                    busy={busy}
+                    onJob={onJob}
+                  />
+                )}
                 {tab === "publish" && (
                   <PublishPanel
                     videoId={id}
@@ -184,18 +205,36 @@ export function Editor({ detail, active, onJob }: { detail: VideoDetail; active:
           </div>
         </aside>
 
-        <Timeline player={player} scenes={scenes} redoing={redoing?.index ?? null} thumbVersion={version} className="order-2 pt-1 lg:order-none lg:col-span-2" />
+        <Timeline
+          player={player}
+          scenes={scenes}
+          redoing={redoing?.index ?? null}
+          thumbVersion={version}
+          className="order-2 pt-1 lg:order-none lg:col-span-2"
+        />
       </div>
     </div>
   );
 }
 
 /** The side panel's switch: a quiet segmented control whose selection slides. */
-function PanelSwitch({ value, onChange, failedQa }: { value: Tab; onChange: (t: Tab) => void; failedQa: number }) {
+function PanelSwitch({
+  value,
+  onChange,
+  failedQa,
+}: {
+  value: Tab;
+  onChange: (t: Tab) => void;
+  failedQa: number;
+}) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   return (
     <div className="shrink-0 px-4 pt-4">
-      <div role="tablist" aria-label="Panels" className="grid grid-cols-4 gap-1 rounded-[14px] bg-sand/70 p-1 ring-1 ring-border">
+      <div
+        role="tablist"
+        aria-label="Panels"
+        className="grid grid-cols-4 gap-1 rounded-[14px] bg-sand/70 p-1 ring-1 ring-border"
+      >
         {TABS.map((t, i) => {
           const on = value === t.id;
           return (
@@ -223,12 +262,27 @@ function PanelSwitch({ value, onChange, failedQa }: { value: Tab; onChange: (t: 
               }}
               className="relative flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              {on && <motion.span layoutId="editor-panel" className="absolute inset-0 rounded-[10px] bg-ink shadow-card" transition={SPRING} />}
-              <span className={cn("relative transition-colors duration-200", on ? "text-on-ink" : "text-muted-foreground hover:text-foreground")}>{t.label}</span>
+              {on && (
+                <motion.span
+                  layoutId="editor-panel"
+                  className="absolute inset-0 rounded-[10px] bg-ink shadow-card"
+                  transition={SPRING}
+                />
+              )}
+              <span
+                className={cn(
+                  "relative transition-colors duration-200",
+                  on ? "text-on-ink" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.label}
+              </span>
               {t.id === "quality" && failedQa > 0 && (
                 <span className="relative">
                   <ToneMark tone="warning" />
-                  <span className="sr-only">, {failedQa === 1 ? "1 check failed" : `${failedQa} checks failed`}</span>
+                  <span className="sr-only">
+                    , {failedQa === 1 ? "1 check failed" : `${failedQa} checks failed`}
+                  </span>
                 </span>
               )}
             </button>
@@ -265,10 +319,11 @@ function LiveBanner({ id, onHeight }: { id: string; onHeight: (h: number) => voi
     >
       <div className="pt-3 pb-5">
         <div className="relative overflow-hidden rounded-[18px] bg-card/95 shadow-lift ring-1 ring-border backdrop-blur-xl">
-          <span aria-hidden className="fire-bar absolute inset-x-0 top-0 h-[2px]" />
           <div className="px-4 pt-3.5 pb-3">
             <ProgressView id={id} compact className="border-0 bg-transparent px-0 py-0 shadow-none" />
-            <p className="mt-1.5 text-[13px] text-muted-foreground">Editing is paused until this finishes. The player loads the new version by itself.</p>
+            <p className="mt-1.5 text-[13px] text-muted-foreground">
+              Editing is paused until this finishes. The player loads the new version by itself.
+            </p>
           </div>
         </div>
       </div>
@@ -277,7 +332,15 @@ function LiveBanner({ id, onHeight }: { id: string; onHeight: (h: number) => voi
 }
 
 /** The last change failed or was cancelled: say so in plain words, offer to resume it. */
-function FailedJob({ job, videoId, onJob }: { job: JobState; videoId: string; onJob: (job: JobState) => void }) {
+function FailedJob({
+  job,
+  videoId,
+  onJob,
+}: {
+  job: JobState;
+  videoId: string;
+  onJob: (job: JobState) => void;
+}) {
   const [dismissed, setDismissed] = useState(false);
   const retry = useMutation({
     mutationFn: () => api.retry(videoId),
@@ -285,11 +348,15 @@ function FailedJob({ job, videoId, onJob }: { job: JobState; videoId: string; on
   });
 
   // Engine errors can be raw (SQL, stack traces): show short, readable ones as they are, the rest behind "Details".
-  const technical = !!job.error && (job.error.length > 160 || /\n|query|stack|ERR_|Error:|at \S+ \(/i.test(job.error));
+  const technical =
+    !!job.error && (job.error.length > 160 || /\n|query|stack|ERR_|Error:|at \S+ \(/i.test(job.error));
   const plain = job.error && !technical ? job.error.trim().replace(/([^.!?])$/, "$1.") : null;
   const failedStep = job.steps.find((s) => s.status === "failed")?.step;
   const where = failedStep ? ` at ${STEP_LABELS[failedStep as StepName]?.toLowerCase() ?? failedStep}` : "";
-  const title = job.status === "cancelled" ? "The last change was cancelled" : `${FAILED_TEXT[job.kind] ?? "The last change didn't finish"}${where}`;
+  const title =
+    job.status === "cancelled"
+      ? "The last change was cancelled"
+      : `${FAILED_TEXT[job.kind] ?? "The last change didn't finish"}${where}`;
 
   return (
     // propagate: the outer AnimatePresence (in Editor) also plays this exit when the alert goes away.
@@ -303,13 +370,16 @@ function FailedJob({ job, videoId, onJob }: { job: JobState; videoId: string; on
           className="overflow-hidden"
         >
           <div className="pb-5">
-            <div role="alert" className="flex items-start gap-3 rounded-[18px] bg-destructive/6 p-4 ring-1 ring-destructive/30">
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-[18px] bg-destructive/6 p-4 ring-1 ring-destructive/30"
+            >
               <ToneMark tone={job.status === "cancelled" ? "muted" : "danger"} className="mt-[7px]" />
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] text-foreground">{title}.</p>
                 <p className="mt-0.5 text-[14px] text-pretty text-muted-foreground">
-                  {job.status === "cancelled" ? "" : `${plain ?? "Something went wrong inside the engine."} `}Nothing was lost: the video below is the last
-                  version that finished.
+                  {job.status === "cancelled" ? "" : `${plain ?? "Something went wrong inside the engine."} `}
+                  Nothing was lost: the video below is the last version that finished.
                 </p>
                 {technical && (
                   <details className="mt-1.5 text-[13px] text-muted-foreground">
@@ -319,12 +389,25 @@ function FailedJob({ job, videoId, onJob }: { job: JobState; videoId: string; on
                     <p className="mt-1 max-h-32 overflow-y-auto break-all whitespace-pre-wrap">{job.error}</p>
                   </details>
                 )}
-                <InlineMessage message={retry.isError ? `Couldn't try again: ${errorText(retry.error)}` : null} />
+                <InlineMessage
+                  message={retry.isError ? `Couldn't try again: ${errorText(retry.error)}` : null}
+                />
               </div>
-              <Button variant="outline" onClick={() => retry.mutate()} disabled={retry.isPending} className="h-9 rounded-[12px]">
+              <Button
+                variant="outline"
+                onClick={() => retry.mutate()}
+                disabled={retry.isPending}
+                className="h-9 rounded-[12px]"
+              >
                 <SwapText>{retry.isPending ? "Starting…" : "Try again"}</SwapText>
               </Button>
-              <Button size="icon-sm" variant="ghost" onClick={() => setDismissed(true)} aria-label="Dismiss" className="rounded-[10px]">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => setDismissed(true)}
+                aria-label="Dismiss"
+                className="rounded-[10px]"
+              >
                 <X />
               </Button>
             </div>

@@ -18,7 +18,14 @@ const ease = Easing.bezier(0.42, 0, 0.4, 1);
 
 const TALL_HELD: ReadonlySet<HandheldProp> = new Set(["sword", "spear", "torch", "flag", "shield"]);
 const HANDS_UP: ReadonlySet<CartoonAction> = new Set(["cheer", "wave"]);
-const HANDS_OUT: ReadonlySet<CartoonAction> = new Set(["point", "give", "explain", "fight", "shocked", "talk"]);
+const HANDS_OUT: ReadonlySet<CartoonAction> = new Set([
+  "point",
+  "give",
+  "explain",
+  "fight",
+  "shocked",
+  "talk",
+]);
 
 /** Rough world point of an actor's working hand (where a held prop is), by action. */
 function handPoint(a: ActorPlan, x: number, dir: number, groundY: number): { x: number; y: number } {
@@ -65,12 +72,22 @@ function clampToWorld(cam: Camera, w: number, h: number): Camera {
 /** A planned shot as the stage films it: the guard may change its framing, lower its zoom or shift it (screen px). */
 export type StageShot = Shot & { zoomScale: number; dx: number; dy: number };
 
-export function shotCamera(shot: Shot & Partial<Pick<StageShot, "zoomScale" | "dx" | "dy">>, frame: number, o: ShotCameraInput): Camera {
+export function shotCamera(
+  shot: Shot & Partial<Pick<StageShot, "zoomScale" | "dx" | "dy">>,
+  frame: number,
+  o: ShotCameraInput,
+): Camera {
   const { plan, width: w } = o;
   const view = (shot.framing === "close" || shot.framing === "insert") && o.tightView ? o.tightView : o.view;
   const t = ease(Math.max(0, Math.min(1, (frame - shot.from) / Math.max(1, shot.to - shot.from - 1))));
-  const zoomMove = shot.move === "push" ? 1 + shot.amount * t : shot.move === "pull" ? 1 + shot.amount * (1 - t) : 1;
-  const panMove = shot.move === "pan-left" ? (t - 0.5) * shot.amount * w : shot.move === "pan-right" ? -(t - 0.5) * shot.amount * w : 0;
+  const zoomMove =
+    shot.move === "push" ? 1 + shot.amount * t : shot.move === "pull" ? 1 + shot.amount * (1 - t) : 1;
+  const panMove =
+    shot.move === "pan-left"
+      ? (t - 0.5) * shot.amount * w
+      : shot.move === "pan-right"
+        ? -(t - 0.5) * shot.amount * w
+        : 0;
   const vw = view.x1 - view.x0;
   const vh = view.y1 - view.y0;
   const vcx = view.x0 + vw / 2;
@@ -138,7 +155,19 @@ export function shotCamera(shot: Shot & Partial<Pick<StageShot, "zoomScale" | "d
     }
   }
   zoom = Math.min(o.maxZoom ?? 6.5, zoom) * (shot.zoomScale ?? 1);
-  return clampToWorld(hold(fx, fy, sx + panMove + (shot.dx ?? 0), sy + (shot.dy ?? 0), Math.max(1, zoom * zoomMove), w, o.height), w, o.height);
+  return clampToWorld(
+    hold(
+      fx,
+      fy,
+      sx + panMove + (shot.dx ?? 0),
+      sy + (shot.dy ?? 0),
+      Math.max(1, zoom * zoomMove),
+      w,
+      o.height,
+    ),
+    w,
+    o.height,
+  );
 }
 
 /* ------------------------------------------------------------------ guard */
@@ -173,7 +202,9 @@ export function guardShot(shot: Shot, o: ShotCameraInput, guard: ShotGuard): Sta
   if (shot.framing === "wide") return base;
   const { plan, width: w, height: h } = o;
   const screen: Rect = { x: 0, y: 0, width: w, height: h };
-  const frames = [...new Set([shot.from, Math.round((shot.from + shot.to - 1) / 2), Math.max(shot.from, shot.to - 1)])];
+  const frames = [
+    ...new Set([shot.from, Math.round((shot.from + shot.to - 1) / 2), Math.max(shot.from, shot.to - 1)]),
+  ];
   const margin = h * 0.012;
   const actor = shot.actor !== null ? plan.actors.find((a) => a.index === shot.actor) : undefined;
   const props = shot.prop !== null ? plan.props.filter((p) => p.propIndex === shot.prop) : [];
@@ -190,17 +221,29 @@ export function guardShot(shot: Shot, o: ShotCameraInput, guard: ShotGuard): Sta
       const now = o.actorAt(actor, f);
       const g = actor.geo;
       const half = -(g.cy - g.r) * 0.12;
-      return rectOnScreen({ x: now.x - half * 2, y: plan.groundY + g.hand - half * 3, width: half * 4, height: half * 4 }, cam, w, h);
+      return rectOnScreen(
+        { x: now.x - half * 2, y: plan.groundY + g.hand - half * 3, width: half * 4, height: half * 4 },
+        cam,
+        w,
+        h,
+      );
     }
     const p = props[Math.floor((props.length - 1) / 2)];
-    return p ? rectOnScreen({ x: p.x - p.w / 2, y: p.baseY - p.h, width: p.w, height: p.h }, cam, w, h) : null;
+    return p
+      ? rectOnScreen({ x: p.x - p.w / 2, y: p.baseY - p.h, width: p.w, height: p.h }, cam, w, h)
+      : null;
   };
 
   /** The worst face/obstacle clash of a candidate (null: clean), or "lost" when the subject leaves the free region. */
   const judge = (s: StageShot): { face: Rect; ob: Rect } | "lost" | null => {
     const obs = guard.obstacles(s.framing);
     const v = viewOf(s.framing);
-    const free: Rect = { x: v.x0, y: Math.min(v.y0, 0), width: v.x1 - v.x0, height: v.y1 - Math.min(v.y0, 0) };
+    const free: Rect = {
+      x: v.x0,
+      y: Math.min(v.y0, 0),
+      width: v.x1 - v.x0,
+      height: v.y1 - Math.min(v.y0, 0),
+    };
     let worst: { face: Rect; ob: Rect; a: number } | null = null;
     for (const f of frames) {
       const cam = shotCamera(s, f, o);
@@ -217,7 +260,13 @@ export function guardShot(shot: Shot, o: ShotCameraInput, guard: ShotGuard): Sta
       if (sub) {
         const cx = sub.x + sub.width / 2;
         const cy = sub.y + sub.height / 2;
-        if (cx < free.x || cx > free.x + free.width || cy > free.y + free.height || area(intersect(sub, free)) < area(sub) * 0.6) return "lost";
+        if (
+          cx < free.x ||
+          cx > free.x + free.width ||
+          cy > free.y + free.height ||
+          area(intersect(sub, free)) < area(sub) * 0.6
+        )
+          return "lost";
       }
     }
     return worst ? { face: worst.face, ob: worst.ob } : null;

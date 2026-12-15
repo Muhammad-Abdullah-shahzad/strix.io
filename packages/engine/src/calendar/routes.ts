@@ -3,9 +3,22 @@
  * the signed-in user's own: another user's day is a 404. Bodies are checked with the shared zod schemas.
  */
 import type { Context, Hono } from "hono";
-import { accountPlan, and, calendarEntries, calendarSettings, eq, inArray, recordEvent, youtubeConnections, type DB } from "@strix/db";
+import {
+  accountPlan,
+  and,
+  calendarEntries,
+  calendarSettings,
+  eq,
+  inArray,
+  isNull,
+  or,
+  recordEvent,
+  youtubeConnections,
+  type DB,
+} from "@strix/db";
 import {
   CalendarSettingsInputSchema,
+  ClearCalendarRequestSchema,
   EntryInputSchema,
   EntryPatchSchema,
   IMPLEMENTED_STYLES,
@@ -16,6 +29,7 @@ import {
   type CalendarEntry,
   type CalendarSettings,
   type CalendarView,
+  type ClearCalendarResult,
   type ProductBrief,
 } from "@strix/shared";
 import type { EngineConfig } from "../config";
@@ -81,8 +95,10 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
 
   /** A day the user may plan: a real date, today or later in their zone. */
   const checkDate = (date: string, settings: SettingsRow, field = "date") => {
-    if (!isRealDate(date)) throw new HttpError(400, "The day has problems", issue(field, `"${date}" isn't a real date.`));
-    if (date < todayIn(settings.timezone, now())) throw new HttpError(400, "The day has problems", issue(field, "Pick today or a later day."));
+    if (!isRealDate(date))
+      throw new HttpError(400, "The day has problems", issue(field, `"${date}" isn't a real date.`));
+    if (date < todayIn(settings.timezone, now()))
+      throw new HttpError(400, "The day has problems", issue(field, "Pick today or a later day."));
   };
 
   /* ---------- View ---------- */
@@ -93,12 +109,16 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     const today = todayIn(settings?.timezone ?? "UTC", now());
     const from = c.req.query("from") ?? addDays(today, -7);
     const to = c.req.query("to") ?? addDays(today, 60);
-    for (const [k, v] of [["from", from], ["to", to]] as const) {
+    for (const [k, v] of [
+      ["from", from],
+      ["to", to],
+    ] as const) {
       if (!isRealDate(v)) throw new HttpError(400, "The range has problems", issue(k, "Use YYYY-MM-DD"));
     }
     const span = daysBetween(from, to);
     if (span < 0) throw new HttpError(400, "The range has problems", issue("to", "Must be on or after from"));
-    if (span > 400) throw new HttpError(400, "The range has problems", issue("to", "At most 400 days at once"));
+    if (span > 400)
+      throw new HttpError(400, "The range has problems", issue("to", "At most 400 days at once"));
     const auto = await automationState(db, userId, settings, planner.mode, now());
     const body: CalendarView = {
       settings: settings ? toSettings(settings) : null,
@@ -114,17 +134,38 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
   app.put("/api/calendar/settings", async (c) => {
     const userId = uid(c);
     const body = await readBody(c, CalendarSettingsInputSchema);
-    if (!isValidTimeZone(body.timezone)) throw new HttpError(400, "The settings have problems", issue("timezone", `"${body.timezone}" isn't a time zone Strix knows.`));
-    if (!IMPLEMENTED_STYLES.includes(body.style)) throw new HttpError(400, "The settings have problems", issue("style", "That style can't be made yet."));
+    if (!isValidTimeZone(body.timezone))
+      throw new HttpError(
+        400,
+        "The settings have problems",
+        issue("timezone", `"${body.timezone}" isn't a time zone Strix knows.`),
+      );
+    if (!IMPLEMENTED_STYLES.includes(body.style))
+      throw new HttpError(400, "The settings have problems", issue("style", "That style can't be made yet."));
     const { plan } = await accountPlan(db, userId);
-    if ((body.autoMake || body.autoPost) && !PLANS[plan].limits.schedule) throw paywallError("schedule", plan);
+    if ((body.autoMake || body.autoPost) && !PLANS[plan].limits.schedule)
+      throw paywallError("schedule", plan);
     if (!planAllowsStyle(plan, body.style)) throw paywallError("locked-style", plan, { style: body.style });
     if (body.channelProfileId && !(await channelOf(db, body.channelProfileId, userId))) {
-      throw new HttpError(400, "The settings have problems", issue("channelProfileId", "That channel preset isn't yours or was deleted."));
+      throw new HttpError(
+        400,
+        "The settings have problems",
+        issue("channelProfileId", "That channel preset isn't yours or was deleted."),
+      );
     }
     if (body.connectionId) {
-      const conn = (await db.select({ id: youtubeConnections.id }).from(youtubeConnections).where(and(eq(youtubeConnections.id, body.connectionId), eq(youtubeConnections.userId, userId))))[0];
-      if (!conn) throw new HttpError(400, "The settings have problems", issue("connectionId", "That YouTube channel isn't connected."));
+      const conn = (
+        await db
+          .select({ id: youtubeConnections.id })
+          .from(youtubeConnections)
+          .where(and(eq(youtubeConnections.id, body.connectionId), eq(youtubeConnections.userId, userId)))
+      )[0];
+      if (!conn)
+        throw new HttpError(
+          400,
+          "The settings have problems",
+          issue("connectionId", "That YouTube channel isn't connected."),
+        );
     }
     // Posting may be switched on before a channel is connected: the calendar then pauses with "no-connection".
 
@@ -147,7 +188,8 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
       .values({ userId, ...values })
       .onConflictDoUpdate({ target: calendarSettings.userId, set: values });
     const saved = (await settingsOf(db, userId))!;
-    if (!before || before.timezone !== saved.timezone || before.postTime !== saved.postTime) await retimeEntries(db, saved, now());
+    if (!before || before.timezone !== saved.timezone || before.postTime !== saved.postTime)
+      await retimeEntries(db, saved, now());
     planner.kick();
     return c.json(toSettings(saved) satisfies CalendarSettings);
   });
@@ -162,7 +204,11 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     const channel = await channelOf(db, settings.channelProfileId, userId);
     const campaign = body.productDays === "all";
     if (campaign && !body.productUrl) {
-      throw new HttpError(400, "A product campaign needs the product's page", issue("productUrl", "Paste the link to the product's page."));
+      throw new HttpError(
+        400,
+        "A product campaign needs the product's page",
+        issue("productUrl", "Paste the link to the product's page."),
+      );
     }
     const format = settings.format === "long" ? "long" : "short";
     // The days' own styles: a list the plan must allow, or "auto" (the plan's styles that suit the format).
@@ -172,7 +218,12 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
       if (body.styles === "auto") styles = autoStyles(plan, format);
       else {
         for (const st of body.styles) {
-          if (!IMPLEMENTED_STYLES.includes(st)) throw new HttpError(400, "The styles have problems", issue("styles", "One of those styles can't be made yet."));
+          if (!IMPLEMENTED_STYLES.includes(st))
+            throw new HttpError(
+              400,
+              "The styles have problems",
+              issue("styles", "One of those styles can't be made yet."),
+            );
           if (!planAllowsStyle(plan, st)) throw paywallError("locked-style", plan, { style: st });
         }
         styles = [...new Set(body.styles)];
@@ -180,14 +231,31 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     }
     // The product is read before the theme is checked: a campaign's theme is the product itself.
     let product: ProductBrief | null = null;
-    if (body.productUrl && deps.readProduct) product = await deps.readProduct(userId, body.productUrl).catch(() => null);
+    if (body.productUrl && deps.readProduct)
+      product = await deps.readProduct(userId, body.productUrl).catch(() => null);
     if (campaign && !product && deps.readProduct) {
-      return c.json({ error: "Strix couldn't read that product page, so it can't plan videos about it.", reason: "no-product" }, 422);
+      return c.json(
+        {
+          error: "Strix couldn't read that product page, so it can't plan videos about it.",
+          reason: "no-product",
+        },
+        422,
+      );
     }
-    const productTheme = campaign ? (product ? [product.name, product.tagline].filter(Boolean).join(": ") : new URL(body.productUrl!).hostname) : "";
+    const productTheme = campaign
+      ? product
+        ? [product.name, product.tagline].filter(Boolean).join(": ")
+        : new URL(body.productUrl!).hostname
+      : "";
     const theme = (body.theme?.trim() || productTheme || channel?.niche?.trim() || "").slice(0, 200);
-    if (!theme) throw new HttpError(400, "Tell Strix what the month is about", issue("theme", "Write a theme, or pick a channel preset with a niche in the settings."));
-    if (planning.has(userId)) throw new HttpError(409, "Strix is already planning your month. It takes about a minute.");
+    if (!theme)
+      throw new HttpError(
+        400,
+        "Tell Strix what the month is about",
+        issue("theme", "Write a theme, or pick a channel preset with a niche in the settings."),
+      );
+    if (planning.has(userId))
+      throw new HttpError(409, "Strix is already planning your month. It takes about a minute.");
     planning.add(userId);
     try {
       const dates = Array.from({ length: body.days }, (_, i) => addDays(body.startDate, i));
@@ -197,7 +265,8 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
         const replacing = body.replace ? existing.filter((e) => e.status === "planned") : [];
         const kept = new Set(existing.filter((e) => !replacing.includes(e)).map((e) => e.date));
         // Today only while its post time is still ahead.
-        const ahead = (d: string) => Date.parse(entryPublishAt({ date: d, postTime: null }, settings)) > now();
+        const ahead = (d: string) =>
+          Date.parse(entryPublishAt({ date: d, postTime: null }, settings)) > now();
         return { replacing, open: dates.filter((d) => !kept.has(d) && ahead(d)) };
       };
       const { replacing, open } = await free();
@@ -221,7 +290,8 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
           allProduct: campaign,
         });
       } catch (e) {
-        if (e instanceof LLMError) throw new HttpError(502, `The AI couldn't plan the month: ${e.message.split("\n")[0]}`);
+        if (e instanceof LLMError)
+          throw new HttpError(502, `The AI couldn't plan the month: ${e.message.split("\n")[0]}`);
         throw e;
       }
 
@@ -229,34 +299,43 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
       const after = await free();
       const stillOpen = new Set(after.open);
       if (after.replacing.length) {
-        await db.delete(calendarEntries).where(and(inArray(calendarEntries.id, after.replacing.map((e) => e.id)), eq(calendarEntries.status, "planned")));
+        await db.delete(calendarEntries).where(
+          and(
+            inArray(
+              calendarEntries.id,
+              after.replacing.map((e) => e.id),
+            ),
+            eq(calendarEntries.status, "planned"),
+          ),
+        );
       }
       const at = isoNow(now());
       const filling = days.filter((d) => stillOpen.has(d.date));
       // Continue the rotation from the day before the first one, so a second plan doesn't repeat its style.
       let offset = 0;
       if (styles && styles.length > 1 && filling.length) {
-        const before = (await entriesBetween(db, userId, addDays(filling[0]!.date, -1), addDays(filling[0]!.date, -1)))[0];
+        const before = (
+          await entriesBetween(db, userId, addDays(filling[0]!.date, -1), addDays(filling[0]!.date, -1))
+        )[0];
         const prev = before ? styles.indexOf((before.style ?? settings.style) as Style) : -1;
         offset = prev >= 0 ? prev + 1 : 0;
       }
       const looks = styles ? rotateStyles(styles, filling.length, offset) : [];
-      const rows = filling
-        .map((d, i) => ({
-          id: newEntryId(),
-          userId,
-          date: d.date,
-          publishAt: entryPublishAt({ date: d.date, postTime: null }, settings),
-          postTime: null,
-          topic: d.topic,
-          productUrl: d.product && body.productUrl ? body.productUrl : null,
-          style: looks[i] ?? null,
-          format: null,
-          status: "planned",
-          source: "ai",
-          createdAt: at,
-          updatedAt: at,
-        }));
+      const rows = filling.map((d, i) => ({
+        id: newEntryId(),
+        userId,
+        date: d.date,
+        publishAt: entryPublishAt({ date: d.date, postTime: null }, settings),
+        postTime: null,
+        topic: d.topic,
+        productUrl: d.product && body.productUrl ? body.productUrl : null,
+        style: looks[i] ?? null,
+        format: null,
+        status: "planned",
+        source: "ai",
+        createdAt: at,
+        updatedAt: at,
+      }));
       if (rows.length) await db.insert(calendarEntries).values(rows);
       await recordEvent(db, userId, "calendar_planned", {
         days: rows.length,
@@ -283,7 +362,8 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     const body = await readBody(c, EntryInputSchema);
     const settings = await requireSettings(userId);
     checkDate(body.date, settings);
-    if ((await entriesBetween(db, userId, body.date, body.date)).length) throw new HttpError(409, "That day already has a video planned. Edit it, or pick another day.");
+    if ((await entriesBetween(db, userId, body.date, body.date)).length)
+      throw new HttpError(409, "That day already has a video planned. Edit it, or pick another day.");
     const at = isoNow(now());
     const id = newEntryId();
     await db.insert(calendarEntries).values({
@@ -335,7 +415,11 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     }
 
     // A new topic, page, style or format means a new video: the old one (if any) stays in the library.
-    const content = next.topic !== row.topic || next.productUrl !== row.productUrl || next.style !== row.style || next.format !== row.format;
+    const content =
+      next.topic !== row.topic ||
+      next.productUrl !== row.productUrl ||
+      next.style !== row.style ||
+      next.format !== row.format;
     if (content) {
       next.videoId = null;
       next.publishId = null;
@@ -379,8 +463,15 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
       .returning({ id: calendarEntries.id });
     if (!done.length) throw new HttpError(409, "This day just changed (its video started). Look again.");
     if (swapWith) {
-      const moved = { date: row.date, publishAt: entryPublishAt({ date: row.date, postTime: swapWith.postTime }, settings), updatedAt: isoNow(t) };
-      await db.update(calendarEntries).set(moved).where(and(eq(calendarEntries.id, swapWith.id), inArray(calendarEntries.status, EDITABLE)));
+      const moved = {
+        date: row.date,
+        publishAt: entryPublishAt({ date: row.date, postTime: swapWith.postTime }, settings),
+        updatedAt: isoNow(t),
+      };
+      await db
+        .update(calendarEntries)
+        .set(moved)
+        .where(and(eq(calendarEntries.id, swapWith.id), inArray(calendarEntries.status, EDITABLE)));
     }
     planner.kick();
     return c.json(toEntry((await entryOf(db, row.id, userId))!) satisfies CalendarEntry);
@@ -399,10 +490,44 @@ export function registerCalendarRoutes(app: Hono<AppEnv>, deps: CalendarRouteDep
     return c.body(null, 204);
   });
 
+  // Delete the calendar: every day not on its way to YouTube (a made video waiting for its day is let go;
+  // the video stays in the Library), or only one product's days.
+  app.post("/api/calendar/clear", async (c) => {
+    const userId = uid(c);
+    const body = await readBody(c, ClearCalendarRequestSchema);
+    if (planning.has(userId))
+      throw new HttpError(409, "Strix is writing a plan right now. Delete the calendar once it's done.");
+    const scope = and(
+      eq(calendarEntries.userId, userId),
+      body.productUrl ? eq(calendarEntries.productUrl, body.productUrl) : undefined,
+    );
+    const gone = await db
+      .delete(calendarEntries)
+      .where(
+        and(
+          scope,
+          or(
+            inArray(calendarEntries.status, REMOVABLE),
+            and(eq(calendarEntries.status, "ready"), isNull(calendarEntries.publishId)),
+          ),
+        ),
+      )
+      .returning({ id: calendarEntries.id });
+    const left = await db.select({ id: calendarEntries.id }).from(calendarEntries).where(scope);
+    if (gone.length)
+      await recordEvent(db, userId, "calendar_cleared", {
+        removed: gone.length,
+        kept: left.length,
+        product: !!body.productUrl,
+      });
+    return c.json({ removed: gone.length, kept: left.length } satisfies ClearCalendarResult);
+  });
+
   app.post("/api/calendar/entries/:id/make-now", async (c) => {
     const userId = uid(c);
     const row = await requireEntry(c);
-    if (!MAKEABLE.includes(row.status as (typeof MAKEABLE)[number])) throw new HttpError(409, "This day's video is already on its way.");
+    if (!MAKEABLE.includes(row.status as (typeof MAKEABLE)[number]))
+      throw new HttpError(409, "This day's video is already on its way.");
     const settings = await requireSettings(userId);
     const after = await planner.make(row, settings, now(), "now");
     return c.json(toEntry(after) satisfies CalendarEntry);

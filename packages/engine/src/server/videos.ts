@@ -44,13 +44,28 @@ function firstWords(text: string, n = 8): string {
   return words.length > n ? `${words.slice(0, n).join(" ")}…` : words.join(" ");
 }
 
-const VIDEO_STATUSES: readonly VideoStatus[] = ["queued", "generating", "ready", "needs-review", "failed", "cancelled"];
+const VIDEO_STATUSES: readonly VideoStatus[] = [
+  "queued",
+  "generating",
+  "ready",
+  "needs-review",
+  "failed",
+  "cancelled",
+];
 
 /** The library status: a running job means generating; a queued first job means queued; else the row's. */
-export function videoStatus(rowStatus: string, job: Pick<JobState, "status"> | null, hasVideo: boolean): VideoStatus {
+export function videoStatus(
+  rowStatus: string,
+  job: Pick<JobState, "status"> | null,
+  hasVideo: boolean,
+): VideoStatus {
   if (job?.status === "running") return "generating";
   if (job?.status === "queued" && !hasVideo) return "queued";
-  if ((rowStatus === "generating" || rowStatus === "queued" || rowStatus === "draft") && job && job.status !== "queued") {
+  if (
+    (rowStatus === "generating" || rowStatus === "queued" || rowStatus === "draft") &&
+    job &&
+    job.status !== "queued"
+  ) {
     // The job ended without the row saying so (a crash, or a queued first job cancelled): go by the job and files.
     return hasVideo ? "ready" : job.status === "cancelled" ? "cancelled" : "failed";
   }
@@ -82,7 +97,14 @@ export class VideoService {
   /** The video's row if it belongs to `userId`. */
   async ownedRow(id: string, userId: string): Promise<VideoRow | null> {
     if (!isSafeId(id)) return null;
-    return (await this.db.select().from(videos).where(and(eq(videos.id, id), inArray(videos.projectId, this.projectsOf(userId)))))[0] ?? null;
+    return (
+      (
+        await this.db
+          .select()
+          .from(videos)
+          .where(and(eq(videos.id, id), inArray(videos.projectId, this.projectsOf(userId))))
+      )[0] ?? null
+    );
   }
 
   /** Which of `ids` belong to `userId`. */
@@ -110,7 +132,11 @@ export class VideoService {
 
   /** The user's library, newest first. Rows whose run folder was deleted are left out. */
   async list(userId: string): Promise<VideoSummary[]> {
-    const rows = await this.db.select().from(videos).where(inArray(videos.projectId, this.projectsOf(userId))).orderBy(desc(videos.createdAt));
+    const rows = await this.db
+      .select()
+      .from(videos)
+      .where(inArray(videos.projectId, this.projectsOf(userId)))
+      .orderBy(desc(videos.createdAt));
     const latest = await this.queue.currentRecords();
     const queued = await this.queue.queuedIds();
     const out: VideoSummary[] = [];
@@ -137,7 +163,11 @@ export class VideoService {
     const format = FormatSchema.safeParse(row.format);
     return {
       id: row.id,
-      title: meta?.titles?.[0] ?? input.topic ?? (input.productUrl ? productTitle(dir, input.productUrl) : null) ?? (scriptText ? firstWords(scriptText) : row.id),
+      title:
+        meta?.titles?.[0] ??
+        input.topic ??
+        (input.productUrl ? productTitle(dir, input.productUrl) : null) ??
+        (scriptText ? firstWords(scriptText) : row.id),
       topic: input.topic ?? null,
       status: videoStatus(row.status, jobState, Boolean(video)),
       style: style.success ? style.data : "kinetic-explainer",
@@ -147,6 +177,10 @@ export class VideoService {
       thumbnailUrl: versioned(`/files/${row.id}/thumbnail.png`, path.join(dir, "thumbnail.png")),
       videoUrl: video,
       job: jobState,
+      caption: captionOf(meta?.description),
+      hashtags: meta?.hashtags ?? [],
+      publishedAt: row.publishedAt ?? null,
+      youtubeVideoId: row.youtubeVideoId ?? null,
     };
   }
 
@@ -184,13 +218,19 @@ export class VideoService {
     const dir = this.dir(id);
     const n = sceneCount(dir);
     if (!n) return [];
-    const compose = readIf<{ props: { fps: number; scenes: Array<{ startFrame: number; durationInFrames: number }> } }>(path.join(dir, "compose.json"));
-    const align = compose ? null : readIf<{ scenes: Array<{ startMs: number; endMs: number }> }>(path.join(dir, "align.json"));
+    const compose = readIf<{
+      props: { fps: number; scenes: Array<{ startFrame: number; durationInFrames: number }> };
+    }>(path.join(dir, "compose.json"));
+    const align = compose
+      ? null
+      : readIf<{ scenes: Array<{ startMs: number; endMs: number }> }>(path.join(dir, "align.json"));
     const counts = new Map(
-      (await this.db
-        .select({ idx: scenesTable.idx, n: scenesTable.regeneratedCount })
-        .from(scenesTable)
-        .where(and(eq(scenesTable.videoId, id)))).map((r) => [r.idx, r.n]),
+      (
+        await this.db
+          .select({ idx: scenesTable.idx, n: scenesTable.regeneratedCount })
+          .from(scenesTable)
+          .where(and(eq(scenesTable.videoId, id)))
+      ).map((r) => [r.idx, r.n]),
     );
     const video = path.join(dir, "final.mp4");
     const out: SceneDetail[] = [];
@@ -199,7 +239,9 @@ export class VideoService {
       const vis = effectiveVisual(src);
       const t = compose?.props.scenes[i];
       const startSec = t ? t.startFrame / compose!.props.fps : (align?.scenes[i]?.startMs ?? 0) / 1000;
-      const endSec = t ? (t.startFrame + t.durationInFrames) / compose!.props.fps : (align?.scenes[i]?.endMs ?? 0) / 1000;
+      const endSec = t
+        ? (t.startFrame + t.durationInFrames) / compose!.props.fps
+        : (align?.scenes[i]?.endMs ?? 0) / 1000;
       const names = new Map(src.cast.map((m) => [m.id, m.name]));
       const story = STYLE_INFO[style].family === "story";
       out.push({
@@ -215,10 +257,17 @@ export class VideoService {
           ? {
               set: src.stage.set,
               time: src.stage.time ?? null,
-              actors: src.stage.actors.map((a) => ({ name: names.get(a.cast) ?? a.cast, action: a.action, holding: a.holding ?? null })),
+              actors: src.stage.actors.map((a) => ({
+                name: names.get(a.cast) ?? a.cast,
+                action: a.action,
+                holding: a.holding ?? null,
+              })),
             }
           : null,
-        thumbUrl: fs.existsSync(video) && t ? versioned(`/files/${id}/thumbs/scene-${String(i + 1).padStart(2, "0")}.jpg`, video) : null,
+        thumbUrl:
+          fs.existsSync(video) && t
+            ? versioned(`/files/${id}/thumbs/scene-${String(i + 1).padStart(2, "0")}.jpg`, video)
+            : null,
         regeneratedCount: counts.get(i) ?? 0,
       });
     }
@@ -235,4 +284,15 @@ function productTitle(dir: string, url: string): string {
   } catch {
     return url;
   }
+}
+
+/** The reel caption: the description's first paragraph, without links, at most 300 characters. */
+function captionOf(description: string | undefined): string | null {
+  const first = description
+    ?.split(/\n\s*\n/)[0]
+    ?.replace(/https?:\/\/\S+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!first) return null;
+  return first.length > 300 ? `${first.slice(0, 297).replace(/\s+\S*$/, "")}…` : first;
 }

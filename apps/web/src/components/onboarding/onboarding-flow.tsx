@@ -1,18 +1,31 @@
 "use client";
 
 /**
- * /onboarding (docs/decisions/phase-5.md §4, SPEC §10 "fast first win"): full screen, one question
- * at a time in big display type, an orange line across the top for progress. Welcome → niche → weekly
- * goal → style → voice → first video. Each step is saved as it's answered, so a reload resumes; Back
- * always works. The last step opens Make with the topic and the answers filled in.
+ * /onboarding (docs/decisions/phase-5.md §4, SPEC §10 "fast first win"): a set-up wizard on the white half
+ * of the split screen (the app shell draws the frame, auth/split-frame.tsx). A compact bar of six segments
+ * shows where you are; a step already passed opens again from its segment. Welcome → niche → weekly goal →
+ * style → voice → first video, then the plan (Free or Premium, skippable) unless the account is already on
+ * Premium. Each step is saved as it's answered, so a reload resumes; Back always works. Leaving opens Make
+ * with the topic and the answers filled in.
  */
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ONBOARDING_STEPS, type OnboardingAnswers, type OnboardingStep, type Style } from "@strix/shared";
+import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ONBOARDING_STEPS,
+  STYLE_INFO,
+  type OnboardingAnswers,
+  type OnboardingStep,
+  type Style,
+} from "@strix/shared";
 import { firstName, track, useMe, useSaveOnboarding } from "@/lib/account";
-import { StrixMark } from "@/components/shell/strix-mark";
+import { api, qk } from "@/lib/api";
+import { NICHES } from "@/lib/ideas";
+import { SampleShortsRow } from "@/components/samples/sample-shorts";
+import { voiceNameOf } from "@/components/voice-picker";
 import { Actions, Question } from "./parts";
+import { PlanStep } from "./plan-step";
 import { FirstVideoStep, GoalStep, NicheStep, StyleStep, VoiceStep } from "./steps";
 
 /** The steps a person sees ("done" is where they leave). */
@@ -20,6 +33,16 @@ const STEPS = ONBOARDING_STEPS.filter((s): s is Exclude<OnboardingStep, "done"> 
 type Step = (typeof STEPS)[number];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Each step's name in the step bar. */
+const NAMES: Record<Step, string> = {
+  welcome: "Welcome",
+  niche: "Your channel",
+  goal: "Weekly goal",
+  style: "Look",
+  voice: "Voice",
+  "first-video": "First video",
+};
 
 /** A topic typed on the landing page rides along through sign-up; kept for this tab in case of a reload. */
 const TOPIC_KEY = "strix:landing-topic";
@@ -29,6 +52,12 @@ export interface Answers extends OnboardingAnswers {
   goalPerWeek?: number;
   style?: Style;
   voiceId?: string;
+}
+
+/** Where onboarding leaves to: Make's address, and the idea-bank topic picked (for its event). */
+interface Exit {
+  url: string;
+  idea?: string;
 }
 
 const DEFAULTS = { goalPerWeek: 3, style: "cartoon-story" as Style, voiceId: "af_heart", language: "en" };
@@ -48,6 +77,8 @@ export function OnboardingFlow() {
   }));
   const [saveError, setSaveError] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  /** Set once the steps are through: the plan is showing, and this is where it leads. */
+  const [exit, setExit] = useState<Exit | null>(null);
   const [landingTopic] = useState<string | null>(() => {
     const fromUrl = params.get("topic")?.trim();
     if (typeof window === "undefined") return fromUrl || null;
@@ -58,14 +89,15 @@ export function OnboardingFlow() {
     return sessionStorage.getItem(TOPIC_KEY);
   });
 
-  // Already onboarded (opened /onboarding again): Home.
+  // Already onboarded (opened /onboarding again): where the app opens, New video.
   const doneOnArrival = useRef(saved === "done");
   useEffect(() => {
-    if (doneOnArrival.current) router.replace("/home");
+    if (doneOnArrival.current) router.replace("/new");
   }, [router]);
 
   const index = STEPS.indexOf(step);
-  const progress = index / (STEPS.length - 1);
+  const reduced = useReducedMotion();
+  const voices = useQuery({ queryKey: qk.voices, queryFn: api.voices, staleTime: 5 * 60_000 });
 
   const persist = (next: OnboardingStep, a: Answers) => {
     setSaveError(false);
@@ -80,8 +112,9 @@ export function OnboardingFlow() {
   const go = (next: Step, patch: Partial<Answers> = {}) => {
     const a = { ...answers, ...patch };
     setAnswers(a);
-    setDir(STEPS.indexOf(next) > index ? 1 : -1);
+    setDir(STEPS.indexOf(next) > index && !exit ? 1 : -1);
     setStep(next);
+    setExit(null);
     window.scrollTo({ top: 0 });
     if (STEPS.indexOf(next) > index) persist(next, a);
   };
@@ -94,8 +127,31 @@ export function OnboardingFlow() {
     if (prev) go(prev);
   };
 
-  /** Leave onboarding: mark it done, then open Make (with a topic) or Home. */
+  /** The steps are through: show the plan, or leave straight away for someone already on Premium. */
   const finish = (to: { topic?: string; idea?: boolean } | "home") => {
+    if (leaving) return;
+    const q = new URLSearchParams();
+    if (to !== "home") {
+      if (to.topic) q.set("topic", to.topic);
+      if (answers.style) q.set("style", answers.style);
+      if (answers.voiceId) q.set("voice", answers.voiceId);
+    }
+    const next: Exit = {
+      url: to === "home" ? "/new" : `/new?${q.toString()}`,
+      idea: to !== "home" && to.idea ? to.topic : undefined,
+    };
+    if (me.data?.usage.plan === "premium") {
+      leave(next);
+      return;
+    }
+    setDir(1);
+    setExit(next);
+    window.scrollTo({ top: 0 });
+    track("paywall_viewed", { reason: "upgrade", from: "onboarding" });
+  };
+
+  /** Leave onboarding: mark it done, then open Make. */
+  const leave = (to: Exit) => {
     if (leaving) return;
     setLeaving(true);
     const a = answers;
@@ -104,42 +160,50 @@ export function OnboardingFlow() {
       {
         onSettled: () => {
           sessionStorage.removeItem(TOPIC_KEY);
-          if (to === "home") {
-            router.push("/home");
-            return;
-          }
-          const q = new URLSearchParams();
-          if (to.topic) q.set("topic", to.topic);
-          if (a.style) q.set("style", a.style);
-          if (a.voiceId) q.set("voice", a.voiceId);
-          router.push(`/new?${q.toString()}`);
+          router.push(to.url);
         },
       },
     );
-    if (to !== "home" && to.topic && to.idea)
-      track("idea_used", { topic: to.topic, niche: a.niche ?? null, from: "onboarding" });
+    if (to.idea) track("idea_used", { topic: to.idea, niche: a.niche ?? null, from: "onboarding" });
   };
 
   const name = firstName(me.data);
+
+  /** What was answered at a step, for its segment's label. */
+  const answerOf = (s: Step): string | null => {
+    switch (s) {
+      case "niche":
+        return answers.niche ? (NICHES.find((n) => n.id === answers.niche)?.label ?? answers.niche) : null;
+      case "goal":
+        return answers.goalPerWeek ? `${answers.goalPerWeek >= 7 ? "7+" : answers.goalPerWeek} a week` : null;
+      case "style":
+        return answers.style ? STYLE_INFO[answers.style].label : null;
+      case "voice":
+        return answers.voiceId ? voiceNameOf(answers.voiceId, voices.data) : null;
+      default:
+        return null;
+    }
+  };
 
   const content = (() => {
     switch (step) {
       case "welcome":
         return (
           <Question
-            title={name ? `Hi ${name}. Let's make your first video.` : "Let's make your first video."}
+            title={name ? `Welcome to Strix, ${name}` : "Welcome to Strix"}
             line={
               landingTopic ? (
                 <>
-                  Four quick choices, then your idea, <span className="text-foreground">{landingTopic}</span>,
-                  is ready to make.
+                  Four quick choices about your channel, then your idea,{" "}
+                  <span className="font-medium text-foreground">{landingTopic}</span>, is ready to make.
                 </>
               ) : (
-                "Four quick choices, then Strix starts drawing."
+                "Four quick choices about your channel, then your first video is ready to make. It takes about a minute."
               )
             }
           >
-            <Actions onNext={() => forward()} nextLabel="Start" />
+            <SampleShortsRow className="max-w-[600px]" />
+            <Actions onNext={() => forward()} nextLabel="Get started" />
           </Question>
         );
       case "niche":
@@ -183,28 +247,59 @@ export function OnboardingFlow() {
     }
   })();
 
+  const place = exit ? "Your plan" : NAMES[step];
+  const canSkip = !exit && step !== "welcome" && step !== "first-video";
+
   return (
-    <div className="relative min-h-dvh">
-      {/* Progress: an orange line across the top. */}
-      <div className="fixed inset-x-0 top-0 z-30 h-[3px] bg-ink/[0.06]" aria-hidden>
-        <motion.div
-          className="fire-bar h-full origin-left rounded-r-full"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: Math.max(0.03, progress) }}
-          transition={{ type: "spring", stiffness: 120, damping: 24 }}
-        />
-      </div>
+    <div className="mx-auto w-full max-w-[600px]">
       <p className="sr-only" aria-live="polite">
-        Step {index + 1} of {STEPS.length}
+        {exit ? "Last step: Your plan" : `Step ${index + 1} of ${STEPS.length}: ${NAMES[step]}`}
       </p>
 
-      <header className="relative z-20 mx-auto flex max-w-[1280px] items-center justify-between px-6 pt-8 sm:px-12">
-        <span className="flex items-center gap-2.5">
-          <StrixMark className="size-8" />
-          <span className="display text-[18px]">Strix</span>
-        </span>
+      {/* Where you are: one segment per step; a passed one opens that step again. */}
+      <motion.nav
+        aria-label="Set-up steps"
+        className="mb-9 flex items-end gap-6"
+        initial={{ opacity: 0, y: reduced ? 0 : -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="mb-2.5 text-[13px] text-muted-foreground">
+            {exit ? "Last step" : `Step ${index + 1} of ${STEPS.length}`}{" "}
+            <span className="font-medium text-foreground">· {place}</span>
+          </p>
+          <ol className="flex gap-1.5">
+            {STEPS.map((s, i) => {
+              const done = exit ? true : i < index;
+              const answer = done ? answerOf(s) : null;
+              return (
+                <li key={s} className="flex-1">
+                  <button
+                    type="button"
+                    disabled={!done || leaving}
+                    onClick={() => go(s)}
+                    aria-current={!exit && i === index ? "step" : undefined}
+                    aria-label={`${NAMES[s]}${answer ? `: ${answer}` : ""}${done ? ", change" : ""}`}
+                    title={done ? `${NAMES[s]}${answer ? `: ${answer}` : ""}` : undefined}
+                    className="group block w-full rounded-full py-2 outline-none focus-visible:ring-2 focus-visible:ring-orange disabled:cursor-default"
+                  >
+                    <span className="block h-1 overflow-hidden rounded-full bg-ink/10">
+                      <motion.span
+                        className="block h-full origin-left bg-orange transition-opacity group-enabled:group-hover:opacity-70"
+                        initial={false}
+                        animate={{ scaleX: done || i === index ? 1 : 0 }}
+                        transition={{ duration: 0.4, ease: EASE }}
+                      />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
         <AnimatePresence initial={false}>
-          {step !== "welcome" && step !== "first-video" && (
+          {canSkip && (
             <motion.button
               key="skip"
               type="button"
@@ -212,49 +307,60 @@ export function OnboardingFlow() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => finish("home")}
-              className="rounded-[8px] text-[14px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
+              className="-mr-3 shrink-0 rounded-full px-3 py-1.5 text-[14px] font-medium text-muted-foreground outline-none transition-colors hover:bg-sand hover:text-foreground focus-visible:ring-2 focus-visible:ring-orange"
             >
               Skip for now
             </motion.button>
           )}
         </AnimatePresence>
-      </header>
+      </motion.nav>
 
-      <main className="relative z-10 mx-auto max-w-[1280px] px-6 pt-[11vh] pb-24 sm:px-12">
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.section
-            key={step}
-            custom={dir}
-            variants={{
-              enter: (d: number) => ({ opacity: 0, y: d * 36, filter: "blur(10px)" }),
-              center: { opacity: 1, y: 0, filter: "blur(0px)" },
-              exit: (d: number) => ({ opacity: 0, y: d * -28, filter: "blur(8px)" }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.36, ease: EASE }}
-            aria-label={`Step ${index + 1} of ${STEPS.length}`}
-          >
-            {content}
-          </motion.section>
-        </AnimatePresence>
-
-        <AnimatePresence initial={false}>
-          {saveError && (
-            <motion.p
-              role="status"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, ease: EASE }}
-              className="mt-10 max-w-[60ch] text-[14px] text-orange-ink"
-            >
-              That step didn&apos;t save. Your answers are kept here and go with the next one.
-            </motion.p>
+      <AnimatePresence mode="wait" initial={false} custom={dir}>
+        <motion.section
+          key={exit ? "plan" : step}
+          custom={dir}
+          variants={{
+            enter: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * 36, filter: "blur(8px)" }),
+            center: { opacity: 1, x: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } },
+            exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * -28, filter: "blur(6px)" }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.34, ease: EASE }}
+          aria-label={exit ? "Your plan" : `Step ${index + 1} of ${STEPS.length}: ${NAMES[step]}`}
+          className="flex flex-col"
+        >
+          {exit ? (
+            <PlanStep
+              leaving={leaving}
+              suggestPremium={params.get("plan") === "premium"}
+              onContinue={() => leave(exit)}
+              onBack={() => {
+                setDir(-1);
+                setExit(null);
+              }}
+            />
+          ) : (
+            content
           )}
-        </AnimatePresence>
-      </main>
+        </motion.section>
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {saveError && (
+          <motion.p
+            role="status"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="mt-5 max-w-[60ch] text-[14px] text-orange-ink"
+          >
+            That step didn&apos;t save. Your answers are kept here and go with the next one.
+          </motion.p>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -44,7 +44,14 @@ import { runStep, StepRecorder, type JobContext } from "../job";
 import { loadPrompt, promptFingerprint, renderPrompt, type PromptVars } from "../prompts";
 import { readJson, writeJson } from "../util/fs";
 import { normalizeWord, tokenize } from "../util/text";
-import { autoStage, autoStoryboard, OVERLAY_COMPONENTS, OWL_NARRATOR, setForText, stageVariant } from "../storyboard-auto";
+import {
+  autoStage,
+  autoStoryboard,
+  OVERLAY_COMPONENTS,
+  OWL_NARRATOR,
+  setForText,
+  stageVariant,
+} from "../storyboard-auto";
 import { loadRunProduct, productAngle, productCta, productFacts } from "../product/steps";
 import { researchFromBrief } from "../product/brief";
 import {
@@ -84,7 +91,10 @@ export interface StoryboardRules {
 export const StoryWorldSchema = z.object({
   hero: z.string().min(1).max(160).describe("Who the story follows, from the script"),
   setting: z.string().min(1).max(200).describe("Where and when it happens, from the script"),
-  objects: z.array(z.string().min(1).max(60)).max(12).describe("The concrete things the script names or needs, each as the library item that draws it"),
+  objects: z
+    .array(z.string().min(1).max(60))
+    .max(12)
+    .describe("The concrete things the script names or needs, each as the library item that draws it"),
 });
 export type StoryWorld = z.infer<typeof StoryWorldSchema>;
 
@@ -92,7 +102,15 @@ export type StoryWorld = z.infer<typeof StoryWorldSchema>;
 export const StoryboardLLMSchema = StoryboardSchema.extend({
   world: StoryWorldSchema.optional(),
   scenes: z
-    .array(StoryboardSceneSchema.extend({ shows: z.string().max(240).optional().describe("What the viewer literally sees in this scene, from its narration") }))
+    .array(
+      StoryboardSceneSchema.extend({
+        shows: z
+          .string()
+          .max(240)
+          .optional()
+          .describe("What the viewer literally sees in this scene, from its narration"),
+      }),
+    )
     .min(1)
     .max(60),
 });
@@ -103,7 +121,10 @@ export function planProblems(sb: StoryboardLLM): string[] {
   const problems: string[] = [];
   if (!sb.world) problems.push('Write "world" first: hero, setting and objects, all taken from the script');
   const missing = sb.scenes.filter((s) => !s.shows?.trim()).map((s) => s.id);
-  if (missing.length) problems.push(`Give every scene a "shows" line (what the viewer literally sees, from its narration): missing in ${missing.slice(0, 8).join(", ")}`);
+  if (missing.length)
+    problems.push(
+      `Give every scene a "shows" line (what the viewer literally sees, from its narration): missing in ${missing.slice(0, 8).join(", ")}`,
+    );
   return problems;
 }
 
@@ -230,28 +251,56 @@ export function bubbleRepeatsNarration(bubble: string, narration: string): boole
 /** Problems with one scene's stage, prefixed with its label. Shared by the storyboard, regen and patching. */
 export function stageProblems(
   stage: Stage,
-  opts: { castIds: ReadonlySet<string>; narration: string; label: string; first?: boolean; product?: boolean },
+  opts: {
+    castIds: ReadonlySet<string>;
+    narration: string;
+    label: string;
+    first?: boolean;
+    product?: boolean;
+  },
 ): string[] {
   const { label } = opts;
   const problems: string[] = [];
-  if (!opts.product && usesProduct(stage)) problems.push(`${label}: "product" and screens are only for product videos; use the library's other things`);
-  if (stage.actors.length > STORYBOARD_LIMITS.actors) problems.push(`${label}: ${stage.actors.length} actors; use at most ${STORYBOARD_LIMITS.actors}`);
-  if (opts.first && stage.actors.length === 0) problems.push(`${label}: the first scene (the hook) needs at least one actor`);
+  if (!opts.product && usesProduct(stage))
+    problems.push(
+      `${label}: "product" and screens are only for product videos; use the library's other things`,
+    );
+  if (stage.actors.length > STORYBOARD_LIMITS.actors)
+    problems.push(`${label}: ${stage.actors.length} actors; use at most ${STORYBOARD_LIMITS.actors}`);
+  if (opts.first && stage.actors.length === 0)
+    problems.push(`${label}: the first scene (the hook) needs at least one actor`);
+  else if (stage.actors.length === 0 && !stage.screen) {
+    // An empty room on screen while the narration goes on: a product story acts every scene out (or shows
+    // the screen); elsewhere a scene needs at least something to look at.
+    if (opts.product)
+      problems.push(
+        `${label}: nobody is on stage; put at least one actor in it acting out the narration, or make it a screen`,
+      );
+    else if (stage.props.length === 0 && !stage.overlay)
+      problems.push(`${label}: the stage is empty; add an actor or props that show the narration`);
+  }
   const seenCast = new Set<string>();
   const seenPos = new Set<string>();
   for (const a of stage.actors) {
-    if (!opts.castIds.has(a.cast)) problems.push(`${label}: actor "${a.cast}" is not in the cast (${[...opts.castIds].join(", ")})`);
-    if (seenCast.has(a.cast)) problems.push(`${label}: ${a.cast} appears twice; a character can only be in one place`);
-    if (seenPos.has(a.position)) problems.push(`${label}: two actors stand at "${a.position}"; give each actor its own position`);
+    if (!opts.castIds.has(a.cast))
+      problems.push(`${label}: actor "${a.cast}" is not in the cast (${[...opts.castIds].join(", ")})`);
+    if (seenCast.has(a.cast))
+      problems.push(`${label}: ${a.cast} appears twice; a character can only be in one place`);
+    if (seenPos.has(a.position))
+      problems.push(`${label}: two actors stand at "${a.position}"; give each actor its own position`);
     seenCast.add(a.cast);
     seenPos.add(a.position);
     if (a.bubble) {
       const text = a.bubble.text.trim();
       const words = tokenize(text).length;
       if (text.length > STORYBOARD_LIMITS.bubbleChars || words > STORYBOARD_LIMITS.bubbleWords) {
-        problems.push(`${label}: bubble "${text}" is too long (${text.length} characters, ${words} words); use 1–5 words, at most ${STORYBOARD_LIMITS.bubbleChars} characters`);
+        problems.push(
+          `${label}: bubble "${text}" is too long (${text.length} characters, ${words} words); use 1–5 words, at most ${STORYBOARD_LIMITS.bubbleChars} characters`,
+        );
       } else if (bubbleRepeatsNarration(text, opts.narration)) {
-        problems.push(`${label}: bubble "${text}" repeats the narration (the captions already show it); use a reaction or drop the bubble`);
+        problems.push(
+          `${label}: bubble "${text}" repeats the narration (the captions already show it); use a reaction or drop the bubble`,
+        );
       }
     }
   }
@@ -260,7 +309,9 @@ export function stageProblems(
 
 /** Does a stage use the product-only vocabulary (the product, a device screen)? */
 export const usesProduct = (stage: Stage): boolean =>
-  Boolean(stage.screen) || stage.props.some((p) => p.kind === "product") || stage.actors.some((a) => a.holding === "product");
+  Boolean(stage.screen) ||
+  stage.props.some((p) => p.kind === "product") ||
+  stage.actors.some((a) => a.holding === "product");
 
 /** Every problem with a storyboard for this scene plan; fed back to the model on retry. */
 export function validateStoryboard(sb: Storyboard, plan: ScenePlan, rules: StoryboardRules): string[] {
@@ -269,7 +320,9 @@ export function validateStoryboard(sb: Storyboard, plan: ScenePlan, rules: Story
   const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dupes.length) problems.push(`Cast ids must be unique (repeated: ${[...new Set(dupes)].join(", ")})`);
   if (rules.host === "owl" && !sb.cast.some((m) => m.kind === "owl")) {
-    problems.push('The owl host narrates this video: add it to the cast (id "c1", kind "owl", name "The owl (narrator)")');
+    problems.push(
+      'The owl host narrates this video: add it to the cast (id "c1", kind "owl", name "The owl (narrator)")',
+    );
   }
 
   const want = plan.scenes.map((s) => s.id);
@@ -277,7 +330,11 @@ export function validateStoryboard(sb: Storyboard, plan: ScenePlan, rules: Story
   if (want.join(",") !== got.join(",")) {
     const missing = want.filter((id) => !got.includes(id));
     const extra = got.filter((id) => !want.includes(id));
-    const detail = [missing.length ? `missing ${missing.join(", ")}` : "", extra.length ? `unexpected ${extra.join(", ")}` : "", !missing.length && !extra.length ? "wrong order or repeated ids" : ""]
+    const detail = [
+      missing.length ? `missing ${missing.join(", ")}` : "",
+      extra.length ? `unexpected ${extra.join(", ")}` : "",
+      !missing.length && !extra.length ? "wrong order or repeated ids" : "",
+    ]
       .filter(Boolean)
       .join("; ");
     problems.push(`Give exactly one stage per scene, in order: ${want.join(", ")} (${detail})`);
@@ -286,12 +343,24 @@ export function validateStoryboard(sb: Storyboard, plan: ScenePlan, rules: Story
   const castIds = new Set(ids);
   plan.scenes.forEach((scene, i) => {
     const stage = sb.scenes.find((s) => s.id === scene.id)?.stage;
-    if (stage) problems.push(...stageProblems(stage, { castIds, narration: scene.narration, label: scene.id, first: i === 0, product: rules.product }));
+    if (stage)
+      problems.push(
+        ...stageProblems(stage, {
+          castIds,
+          narration: scene.narration,
+          label: scene.id,
+          first: i === 0,
+          product: rules.product,
+        }),
+      );
   });
 
   const actions = new Set(sb.scenes.flatMap((s) => s.stage.actors.map((a) => a.action)));
   const need = minDistinctActions(plan.scenes.length);
-  if (actions.size < need) problems.push(`Use at least ${need} different actions across the video (you used ${actions.size}: ${[...actions].join(", ") || "none"})`);
+  if (actions.size < need)
+    problems.push(
+      `Use at least ${need} different actions across the video (you used ${actions.size}: ${[...actions].join(", ") || "none"})`,
+    );
   // The prompt asks for "never three running"; only four in a row costs a retry.
   for (const id of castIds) {
     const per = sb.scenes.map((s) => s.stage.actors.find((a) => a.cast === id)?.action ?? null);
@@ -314,7 +383,10 @@ const ANIMALS_HOLD_NOTHING = new Set<CastMember["kind"]>(["dog", "cat", "bird"])
  * Default facing: walkers face where they go (walk-out: the nearer edge; walk-in and run: in from it);
  * everyone else faces the other actors, or the centre when alone; a lone actor in the middle faces the viewer.
  */
-export function facingFor(actor: StageActor, others: readonly StageActor[]): NonNullable<StageActor["facing"]> {
+export function facingFor(
+  actor: StageActor,
+  others: readonly StageActor[],
+): NonNullable<StageActor["facing"]> {
   const x = STAGE_X[actor.position];
   if (actor.action === "walk-out") return x < 0.5 ? "left" : "right";
   if (actor.action === "walk-in" || actor.action === "run") return x < 0.5 ? "right" : "left";
@@ -328,7 +400,12 @@ export function facingFor(actor: StageActor, others: readonly StageActor[]): Non
  * a position and bad bubbles; keep one speaker; fill facing; drop colliding props; no "focus" without a
  * speaker; animals hold nothing.
  */
-export function normalizeStage(stage: Stage, cast: readonly CastMember[], narration = "", product = false): Stage {
+export function normalizeStage(
+  stage: Stage,
+  cast: readonly CastMember[],
+  narration = "",
+  product = false,
+): Stage {
   if (!product && usesProduct(stage)) {
     // The product vocabulary outside a product video: the hand empties, the stand and the screen go.
     const { screen: _screen, ...rest } = stage;
@@ -368,7 +445,11 @@ export function normalizeStage(stage: Stage, cast: readonly CastMember[], narrat
     actors.push(a);
   }
   for (const a of actors) {
-    if (!a.facing) a.facing = facingFor(a, actors.filter((o) => o !== a));
+    if (!a.facing)
+      a.facing = facingFor(
+        a,
+        actors.filter((o) => o !== a),
+      );
   }
   const propPos = new Set<string>();
   const props = stage.props.filter((p) => {
@@ -399,7 +480,11 @@ export function normalizeStoryboard(sb: Storyboard, plan: ScenePlan, product = f
  * Keep what the model got right, re-stage the rest by rules: missing or invalid scenes are cleaned up
  * first, and replaced with a rule-based stage only if they still break a rule. Returns the patched ids.
  */
-export function patchStoryboard(sb: Storyboard, plan: ScenePlan, opts: StoryboardRules & { topic: string }): { storyboard: Storyboard; patched: string[] } {
+export function patchStoryboard(
+  sb: Storyboard,
+  plan: ScenePlan,
+  opts: StoryboardRules & { topic: string },
+): { storyboard: Storyboard; patched: string[] } {
   let cast = sb.cast.filter((m, i) => sb.cast.findIndex((o) => o.id === m.id) === i);
   if (opts.host === "owl" && !cast.some((m) => m.kind === "owl")) {
     const used = new Set(cast.map((m) => m.id));
@@ -409,7 +494,8 @@ export function patchStoryboard(sb: Storyboard, plan: ScenePlan, opts: Storyboar
   }
   const castIds = new Set(cast.map((m) => m.id));
   const byId = new Map(sb.scenes.map((s) => [s.id, s.stage]));
-  const topicSet = setForText(opts.topic) ?? setForText(plan.scenes.map((s) => s.narration).join(" ")) ?? "modern-city";
+  const topicSet =
+    setForText(opts.topic) ?? setForText(plan.scenes.map((s) => s.narration).join(" ")) ?? "modern-city";
   const patched: string[] = [];
   const scenes: Storyboard["scenes"] = [];
   plan.scenes.forEach((scene, index) => {
@@ -418,12 +504,28 @@ export function patchStoryboard(sb: Storyboard, plan: ScenePlan, opts: Storyboar
     // Clean-up may only trim a stage: one that lost all its actors is re-staged instead.
     const emptied = raw && cleaned && raw.actors.length > 0 && cleaned.actors.length === 0;
     const ok =
-      cleaned && !emptied && stageProblems(cleaned, { castIds, narration: scene.narration, label: scene.id, first: index === 0, product: opts.product }).length === 0;
+      cleaned &&
+      !emptied &&
+      stageProblems(cleaned, {
+        castIds,
+        narration: scene.narration,
+        label: scene.id,
+        first: index === 0,
+        product: opts.product,
+      }).length === 0;
     if (ok) {
       scenes.push({ id: scene.id, stage: cleaned });
     } else {
       const prev = scenes[index - 1]?.stage ?? null;
-      scenes.push({ id: scene.id, stage: normalizeStage(autoStage(scene, { index, count: plan.scenes.length, cast, prev, topicSet }), cast, scene.narration, opts.product) });
+      scenes.push({
+        id: scene.id,
+        stage: normalizeStage(
+          autoStage(scene, { index, count: plan.scenes.length, cast, prev, topicSet }),
+          cast,
+          scene.narration,
+          opts.product,
+        ),
+      });
       patched.push(scene.id);
     }
   });
@@ -472,13 +574,20 @@ export function productStoryVars(story: ProductStory): PromptVars {
  * (a brief) are product stories (src/product/story.ts). Two model attempts; then invalid scenes are
  * patched by rules, or the whole storyboard comes from rules (with a warning).
  */
-export async function storyboardStep(ctx: JobContext, plan: ScenePlan, script: Script, brief?: ProductBrief | null): Promise<StoryboardOutput> {
+export async function storyboardStep(
+  ctx: JobContext,
+  plan: ScenePlan,
+  script: Script,
+  brief?: ProductBrief | null,
+): Promise<StoryboardOutput> {
   const { input } = ctx;
   const story = productStoryOf(ctx, brief);
   const prompt = loadPrompt("storyboard");
   const productPrompt = story ? loadPrompt("storyboard.product") : null;
   const host: StoryboardRules["host"] = input.host?.character === "owl" ? "owl" : "none";
-  const topic = story ? (story.angle ?? `${story.brief.name}: ${story.brief.tagline ?? story.brief.summary}`.slice(0, 200)) : storyboardTopic(ctx, script);
+  const topic = story
+    ? (story.angle ?? `${story.brief.name}: ${story.brief.tagline ?? story.brief.summary}`.slice(0, 200))
+    : storyboardTopic(ctx, script);
   // The offline fixtures were written before the world plan existed; every real model writes one.
   const requirePlan = ctx.llm.name !== "fixture";
   const inputs = {
@@ -492,7 +601,17 @@ export async function storyboardStep(ctx: JobContext, plan: ScenePlan, script: S
     style: input.style,
     host,
     topic,
-    ...(story ? { product: { name: story.brief.name, form: story.form, angle: story.angle, cta: story.cta, facts: productStoryVars(story).facts } } : {}),
+    ...(story
+      ? {
+          product: {
+            name: story.brief.name,
+            form: story.form,
+            angle: story.angle,
+            cta: story.cta,
+            facts: productStoryVars(story).facts,
+          },
+        }
+      : {}),
   };
   return runStep(ctx, "storyboard", {
     inputs,
@@ -504,7 +623,9 @@ export async function storyboardStep(ctx: JobContext, plan: ScenePlan, script: S
       const sets = new Set(s.scenes.map((x) => x.stage.set)).size;
       const actions = new Set(s.scenes.flatMap((x) => x.stage.actors.map((a) => a.action))).size;
       const fb = s.fallback.length ? ` · ${s.fallback.length}/${s.scenes.length} staged by rules` : "";
-      const shown = story ? ` · product in ${s.scenes.filter((x) => usesProduct(x.stage)).length}/${s.scenes.length}` : "";
+      const shown = story
+        ? ` · product in ${s.scenes.filter((x) => usesProduct(x.stage)).length}/${s.scenes.length}`
+        : "";
       return `${s.cast.length} characters · ${sets} sets · ${actions} actions${shown}${fb}`;
     },
     compute: async (rec) => {
@@ -512,10 +633,13 @@ export async function storyboardStep(ctx: JobContext, plan: ScenePlan, script: S
       const seen: { last: StoryboardLLM | null } = { last: null };
       const look = lookVars(input.style);
       const system = renderPrompt(prompt.system, libraryVars(plan.scenes.length, Boolean(story)));
-      const finish = (sb: Storyboard, patched: string[]): Storyboard => (story ? asProductStory(sb, plan, story, patched) : sb);
+      const finish = (sb: Storyboard, patched: string[]): Storyboard =>
+        story ? asProductStory(sb, plan, story, patched) : sb;
       const planOf = (sb: StoryboardLLM | null) => ({
         ...(sb?.world ? { world: sb.world } : {}),
-        ...(sb ? { shows: Object.fromEntries(sb.scenes.filter((x) => x.shows).map((x) => [x.id, x.shows!])) } : {}),
+        ...(sb
+          ? { shows: Object.fromEntries(sb.scenes.filter((x) => x.shows).map((x) => [x.id, x.shows!])) }
+          : {}),
       });
       try {
         const sb = await ctx.llm.generateJSON({
@@ -546,23 +670,54 @@ export async function storyboardStep(ctx: JobContext, plan: ScenePlan, script: S
             ];
           },
         });
-        if (sb.world) rec.log(`World: ${sb.world.hero} · ${sb.world.setting} · ${sb.world.objects.join(", ")}`);
-        return { ...finish(normalizeStoryboard(sb, plan, rules.product), []), fallback: [], source: "llm" as const, ...planOf(sb) };
+        if (sb.world)
+          rec.log(`World: ${sb.world.hero} · ${sb.world.setting} · ${sb.world.objects.join(", ")}`);
+        return {
+          ...finish(normalizeStoryboard(sb, plan, rules.product), []),
+          fallback: [],
+          source: "llm" as const,
+          ...planOf(sb),
+        };
       } catch (err) {
-        const reason = (err as Error).message.split("\n").slice(0, 3).join(" ").replace(/\s+/g, " ").slice(0, 240);
+        const reason = (err as Error).message
+          .split("\n")
+          .slice(0, 3)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .slice(0, 240);
         if (seen.last) {
           const { storyboard, patched } = patchStoryboard(seen.last, plan, { ...rules, topic });
           // A product story whose cast the model got wrong (mascots, costumes) takes the rule-based customers.
           const castOk = !story || productCastProblems(storyboard.cast, story).length === 0;
           if (castOk) {
-            rec.log(`Storyboard still had problems after 2 attempts (${reason}); ${patched.length}/${plan.scenes.length} scene(s) staged by rules`, "warn");
-            return { ...finish(storyboard, patched), fallback: patched, source: "llm" as const, ...planOf(seen.last) };
+            rec.log(
+              `Storyboard still had problems after 2 attempts (${reason}); ${patched.length}/${plan.scenes.length} scene(s) staged by rules`,
+              "warn",
+            );
+            return {
+              ...finish(storyboard, patched),
+              fallback: patched,
+              source: "llm" as const,
+              ...planOf(seen.last),
+            };
           }
         }
-        rec.log(`Storyboard failed (${reason}); using the rule-based storyboard for all ${plan.scenes.length} scenes`, "warn");
+        rec.log(
+          `Storyboard failed (${reason}); using the rule-based storyboard for all ${plan.scenes.length} scenes`,
+          "warn",
+        );
         const all = plan.scenes.map((s) => s.id);
-        if (story) return { ...normalizeStoryboard(fallbackProductStoryboard(plan, story), plan, true), fallback: all, source: "fallback" as const };
-        return { ...fallbackStoryboard(plan, { ...rules, topic }), fallback: all, source: "fallback" as const };
+        if (story)
+          return {
+            ...normalizeStoryboard(fallbackProductStoryboard(plan, story), plan, true),
+            fallback: all,
+            source: "fallback" as const,
+          };
+        return {
+          ...fallbackStoryboard(plan, { ...rules, topic }),
+          fallback: all,
+          source: "fallback" as const,
+        };
       }
     },
   });
@@ -614,7 +769,9 @@ export function sameStaging(a: Stage, b: Stage): boolean {
     JSON.stringify([
       s.set,
       s.camera,
-      [...s.actors].map((x) => `${x.cast}:${x.position}:${x.action}:${x.expression}:${x.holding ?? ""}`).sort(),
+      [...s.actors]
+        .map((x) => `${x.cast}:${x.position}:${x.action}:${x.expression}:${x.holding ?? ""}`)
+        .sort(),
       [...s.props].map((p) => `${p.kind}:${p.position}`).sort(),
     ]);
   return key(a) === key(b);
@@ -627,10 +784,17 @@ const StageRegenSchema = z.object({ stage: StageSchema });
  * scene's segment re-renders. The cast stays fixed. Fixture mode (and a failing model) use a
  * deterministic variant instead of a model call.
  */
-export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard: StoryboardOutput, index: number, reason: string): Promise<void> {
+export async function restageScene(
+  ctx: JobContext,
+  plan: ScenePlan,
+  storyboard: StoryboardOutput,
+  index: number,
+  reason: string,
+): Promise<void> {
   const scene = plan.scenes[index];
   const current = storyboard.scenes.find((s) => s.id === scene?.id)?.stage;
-  if (!scene || !current) throw new Error(`Scene ${index + 1} does not exist (this video has ${plan.scenes.length} scenes)`);
+  if (!scene || !current)
+    throw new Error(`Scene ${index + 1} does not exist (this video has ${plan.scenes.length} scenes)`);
   const overrides = loadStageOverrides(ctx);
   const prev = overrides[scene.id];
   const count = (prev?.count ?? 0) + 1;
@@ -644,7 +808,8 @@ export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard:
   const story = productStoryOf(ctx);
   const product = Boolean(story);
   const asStory = (st: Stage) => (story ? cleanProductStage(st, story) : st);
-  const variant = () => asStory(normalizeStage(stageVariant(current, cast, count), cast, scene.narration, product));
+  const variant = () =>
+    asStory(normalizeStage(stageVariant(current, cast, count), cast, scene.narration, product));
   let stage: Stage;
   let source: StageOverride["source"];
   if (ctx.llm.name === "fixture") {
@@ -668,9 +833,13 @@ export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard:
           formatLabel: formatLabel(ctx.input.format),
           lookLabel: STYLE_INFO[ctx.input.style].label,
           narration: scene.narration,
-          visual: describeVisual(scene.visual) + (OVERLAY_COMPONENTS.has(scene.visual.component) ? " (overlay suggested)" : ""),
+          visual:
+            describeVisual(scene.visual) +
+            (OVERLAY_COMPONENTS.has(scene.visual.component) ? " (overlay suggested)" : ""),
           language: ctx.input.language,
-          cast: cast.map((m) => `- ${m.id}: ${m.name} (${m.kind}${m.kind === "person" ? `, ${m.outfit}` : ""})`).join("\n"),
+          cast: cast
+            .map((m) => `- ${m.id}: ${m.name} (${m.kind}${m.kind === "person" ? `, ${m.outfit}` : ""})`)
+            .join("\n"),
           currentStage: JSON.stringify(current),
           tried: prev?.history ?? [],
           prevStage: neighbour(index - 1),
@@ -682,9 +851,18 @@ export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard:
         maxRetries: 1,
         onUsage: rec.onUsage,
         validate: (r) => {
-          const problems = stageProblems(r.stage, { castIds, narration: scene.narration, label: scene.id, first: index === 0, product });
+          const problems = stageProblems(r.stage, {
+            castIds,
+            narration: scene.narration,
+            label: scene.id,
+            first: index === 0,
+            product,
+          });
           const fresh = normalizeStage(r.stage, cast, scene.narration, product);
-          if (sameStaging(fresh, current)) problems.push("The new stage is the same as the current one: change the actions, positions, camera or props");
+          if (sameStaging(fresh, current))
+            problems.push(
+              "The new stage is the same as the current one: change the actions, positions, camera or props",
+            );
           return problems;
         },
       });
@@ -701,10 +879,16 @@ export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard:
   writeJson(stageOverridesPath(ctx), overrides);
   rec.log(`Scene ${index + 1}: ${stageSummary(current)} → ${stageSummary(stage)}`);
   ctx.stepLog.push({
-    step: "storyboard", status: "succeeded", inputHash: `restage:${scene.id}:${count}`,
-    durationMs: Date.now() - started, tokensIn: rec.usage.reduce((s, u) => s + u.inputTokens, 0),
-    tokensOut: rec.usage.reduce((s, u) => s + u.outputTokens, 0), cacheReadTokens: 0,
-    costUsd: rec.usage.reduce((s, u) => s + u.costUsd, 0), attempts: rec.usage.length, llmCalls: rec.usage.length,
+    step: "storyboard",
+    status: "succeeded",
+    inputHash: `restage:${scene.id}:${count}`,
+    durationMs: Date.now() - started,
+    tokensIn: rec.usage.reduce((s, u) => s + u.inputTokens, 0),
+    tokensOut: rec.usage.reduce((s, u) => s + u.outputTokens, 0),
+    cacheReadTokens: 0,
+    costUsd: rec.usage.reduce((s, u) => s + u.costUsd, 0),
+    attempts: rec.usage.length,
+    llmCalls: rec.usage.length,
     note: `restage scene ${index + 1} (${source}): ${reason}`,
   });
   // Same count as kinetic regenerations (the scene row exists once the video has been packaged).
@@ -713,4 +897,3 @@ export async function restageScene(ctx: JobContext, plan: ScenePlan, storyboard:
     .set({ regeneratedCount: sql`${scenesTable.regeneratedCount} + 1` })
     .where(and(eq(scenesTable.videoId, ctx.runId), eq(scenesTable.idx, index)));
 }
-

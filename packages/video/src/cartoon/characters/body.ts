@@ -79,16 +79,46 @@ export function dimsFor(member: CastMember): Dims {
       d = { ...AVERAGE, R: 50, sh: 57, ww: 54, hw: 50, armW: 31, legW: 34, handR: 15, belly: 10, footL: 40 };
       break;
     case "child":
-      d = { ...scaleLengths(AVERAGE, 0.64), R: 41, sh: 29, ww: 25, hw: 26, armW: 16, legW: 19, handR: 10.5, eyeScale: 1.18 };
+      d = {
+        ...scaleLengths(AVERAGE, 0.64),
+        R: 41,
+        sh: 29,
+        ww: 25,
+        hw: 26,
+        armW: 16,
+        legW: 19,
+        handR: 10.5,
+        eyeScale: 1.18,
+      };
       break;
     case "elder":
-      d = { ...scaleLengths(AVERAGE, 0.97), R: 47, sh: 41, ww: 37, hw: 38, armW: 21, legW: 25, handR: 12.5, stoop: 8, belly: 5 };
+      d = {
+        ...scaleLengths(AVERAGE, 0.97),
+        R: 47,
+        sh: 41,
+        ww: 37,
+        hw: 38,
+        armW: 21,
+        legW: 25,
+        handR: 12.5,
+        stoop: 8,
+        belly: 5,
+      };
       break;
     default:
       d = { ...AVERAGE };
   }
   if (member.outfit === "spacesuit") {
-    d = { ...d, sh: d.sh + 9, ww: d.ww + 12, hw: d.hw + 9, armW: d.armW + 9, legW: d.legW + 9, handR: d.handR + 2.5, footL: d.footL + 4 };
+    d = {
+      ...d,
+      sh: d.sh + 9,
+      ww: d.ww + 12,
+      hw: d.hw + 9,
+      armW: d.armW + 9,
+      legW: d.legW + 9,
+      handR: d.handR + 2.5,
+      footL: d.footL + 4,
+    };
   }
   if (member.outfit === "armor") d = { ...d, sh: d.sh + 4 };
   return d;

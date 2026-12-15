@@ -52,7 +52,14 @@ interface WallParts {
 export function wallClock(ms: number, timeZone: string): WallParts {
   const parts = formatter(timeZone).formatToParts(new Date(ms));
   const get = (t: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour") % 24, minute: get("minute"), second: get("second") };
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour") % 24,
+    minute: get("minute"),
+    second: get("second"),
+  };
 }
 
 /** The zone's offset from UTC at the instant `ms`, in ms (Karachi: +5 h; New York in winter: −5 h). */
@@ -139,7 +146,9 @@ export function dateRange(from: string, to: string): string[] {
 /** "Monday" for a date (the planning prompt names weekdays). */
 export function weekdayOf(date: string): string {
   const [y, m, d] = parseDate(date);
-  return new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
 }
 
 /**

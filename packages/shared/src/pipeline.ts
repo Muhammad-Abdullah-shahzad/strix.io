@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  KineticComponentSchema,
-  KineticVisualSchema,
-  SfxSchema,
-  TransitionSchema,
-} from "./visuals";
+import { KineticComponentSchema, KineticVisualSchema, SfxSchema, TransitionSchema } from "./visuals";
 
 /* ---------- Step 1: research ---------- */
 
@@ -47,7 +42,10 @@ export type Script = z.infer<typeof ScriptSchema>;
 
 export const ScenePlanItemSchema = z.object({
   id: z.string().min(1).describe('"s1", "s2", ...'),
-  narration: z.string().min(1).describe("Exact words spoken during this scene; all scenes together = the script"),
+  narration: z
+    .string()
+    .min(1)
+    .describe("Exact words spoken during this scene; all scenes together = the script"),
   durationHint: z.number().min(1).max(30).describe("Seconds"),
   visualType: KineticComponentSchema,
   visualPrompt: z.string().min(1).describe("One sentence describing what the viewer sees"),
@@ -92,7 +90,10 @@ export const MetaLLMSchema = z.object({
   titles: z.array(z.string().min(1).max(100)).length(3),
   description: z.string().min(1).max(4000).describe("Without the sources list; the engine appends sources"),
   tags: z.array(z.string().min(1).max(40)).min(5).max(20),
-  hashtags: z.array(z.string().regex(/^#\S+$/)).min(1).max(6),
+  hashtags: z
+    .array(z.string().regex(/^#\S+$/))
+    .min(1)
+    .max(6),
   thumbnailText: z.string().min(1).max(40).describe("2-5 punchy words for the thumbnail"),
 });
 export type MetaLLM = z.infer<typeof MetaLLMSchema>;
@@ -108,7 +109,15 @@ export type Meta = z.infer<typeof MetaSchema>;
 /* ---------- Step 9: QA ---------- */
 
 export const QACheckSchema = z.object({
-  id: z.enum(["duration", "caption-sync", "blank-frames", "loudness", "scene-visuals", "narration-match", "storyboard"]),
+  id: z.enum([
+    "duration",
+    "caption-sync",
+    "blank-frames",
+    "loudness",
+    "scene-visuals",
+    "narration-match",
+    "storyboard",
+  ]),
   passed: z.boolean(),
   value: z.union([z.number(), z.string(), z.null()]),
   threshold: z.string(),
@@ -123,7 +132,9 @@ export const QAReportSchema = z.object({
   needsReview: z.boolean(),
   attempts: z.number().int(),
   checks: z.array(QACheckSchema),
-  fixes: z.array(z.object({ attempt: z.number().int(), scenes: z.array(z.number().int()), reason: z.string() })),
+  fixes: z.array(
+    z.object({ attempt: z.number().int(), scenes: z.array(z.number().int()), reason: z.string() }),
+  ),
   createdAt: z.string(),
 });
 export type QAReport = z.infer<typeof QAReportSchema>;

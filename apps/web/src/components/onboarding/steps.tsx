@@ -13,7 +13,7 @@ import { SwapText } from "@/components/motion/swap-text";
 import { StylePicker } from "@/components/new-video/style-picker";
 import { stopVoiceSample, VoiceRows } from "@/components/voice-picker";
 import { useUpgrade } from "@/components/upgrade/upgrade-provider";
-import { Actions, Question } from "./parts";
+import { Actions, QUIET, Question, SECONDARY } from "./parts";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
@@ -61,7 +61,6 @@ export function NicheStep({
   const [chip, setChip] = useState<string | null>(known ? (value ?? null) : null);
   const [own, setOwn] = useState(known ? "" : (value ?? ""));
   const [note, setNote] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
   const answer = chip ?? (own.trim() || null);
 
   const next = () => {
@@ -74,8 +73,11 @@ export function NicheStep({
   useEnter(next);
 
   return (
-    <Question title="What's your channel about?" line="Strix keeps fresh ideas ready for it." wide>
-      <div role="radiogroup" aria-label="Niche" className="flex max-w-[1000px] flex-wrap gap-2.5">
+    <Question
+      title="What's your channel about?"
+      line="Strix keeps fresh video ideas ready for it. Pick the closest one, or say it in your own words."
+    >
+      <div role="radiogroup" aria-label="Niche" className="flex flex-wrap gap-2">
         {NICHES.map((n, i) => {
           const on = chip === n.id;
           return (
@@ -93,7 +95,7 @@ export function NicheStep({
                 setNote(null);
               }}
               className={cn(
-                "relative h-12 rounded-full px-5 text-[17px] ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange",
+                "relative h-10 rounded-full px-4 text-[14.5px] font-medium ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange",
                 on
                   ? "text-foreground ring-transparent"
                   : "bg-card text-muted-foreground shadow-[0_1px_2px_rgb(11_20_48/0.05)] ring-border hover:text-foreground hover:ring-orange/40",
@@ -112,8 +114,8 @@ export function NicheStep({
         })}
       </div>
 
-      <div className="relative mt-9 max-w-[560px]">
-        <label htmlFor="ob-niche-own" className="sr-only">
+      <div className="mt-7 max-w-[520px]">
+        <label htmlFor="ob-niche-own" className="mb-1.5 block text-[13.5px] font-semibold text-foreground">
           Or in your own words
         </label>
         <input
@@ -125,18 +127,8 @@ export function NicheStep({
             if (e.target.value) setChip(null);
             setNote(null);
           }}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholder="Or in your own words, like woodworking or chess openings"
-          className="h-12 w-full bg-transparent text-[19px] text-foreground outline-none placeholder:text-muted-foreground/60"
-        />
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-ink/10" />
-        <motion.span
-          aria-hidden
-          className="fire-bar absolute inset-x-0 bottom-0 h-px origin-left"
-          initial={false}
-          animate={{ scaleX: focused || own ? 1 : 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
+          placeholder="Woodworking, chess openings, a SaaS for dentists…"
+          className="h-12 w-full rounded-[14px] border border-input bg-white px-4 text-[15.5px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground/55 hover:border-ink/25 focus:border-orange focus:ring-4 focus:ring-orange/15"
         />
       </div>
 
@@ -172,11 +164,14 @@ export function GoalStep({
   useEnter(() => onNext(goal));
 
   return (
-    <Question title="How many videos a week?" line="Your weekly goal. Home keeps count and your streak.">
+    <Question
+      title="How many videos a week?"
+      line="Your weekly goal. Analytics keeps count, and the calendar plans around it."
+    >
       <div
         role="radiogroup"
         aria-label="Videos a week"
-        className="flex flex-wrap items-end gap-x-2 gap-y-4"
+        className="flex flex-wrap items-end gap-2"
         onKeyDown={(e) => {
           const d =
             e.key === "ArrowRight" || e.key === "ArrowUp"
@@ -208,14 +203,17 @@ export function GoalStep({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING, delay: 0.1 + i * 0.04 }}
-              className="group relative grid h-[118px] w-[96px] place-items-center rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-orange"
+              className={cn(
+                "group relative grid h-[92px] w-[72px] place-items-center rounded-[18px] ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-orange",
+                on ? "bg-orange-soft/60 ring-orange/30" : "bg-white ring-border hover:ring-orange/35",
+              )}
             >
               <motion.span
                 className={cn(
                   "display leading-none",
                   on ? "fire-text" : "text-muted-foreground group-hover:text-foreground",
                 )}
-                animate={{ fontSize: on ? "80px" : "52px" }}
+                animate={{ fontSize: on ? "52px" : "36px" }}
                 transition={SPRING}
               >
                 {n === 7 ? "7+" : n}
@@ -224,7 +222,7 @@ export function GoalStep({
                 <motion.span
                   layoutId="onboarding-goal"
                   aria-hidden
-                  className="absolute bottom-1 left-1/2 -ml-6 h-[3px] w-12 rounded-full bg-orange"
+                  className="absolute bottom-2 left-1/2 -ml-4 h-[3px] w-8 rounded-full bg-orange"
                   transition={SPRING}
                 />
               )}
@@ -232,7 +230,7 @@ export function GoalStep({
           );
         })}
       </div>
-      <p className="mt-6 text-[19px] text-foreground/85" aria-live="polite">
+      <p className="mt-5 text-[16px] font-medium text-foreground/85" aria-live="polite">
         <SwapText value={GOAL_WORDS[goal] ?? ""} />
       </p>
       <Actions onNext={() => onNext(goal)} onBack={onBack} />
@@ -274,7 +272,10 @@ export function StyleStep({
   useEnter(() => onNext(style));
 
   return (
-    <Question title="Pick a look." line="Every video can use another one later." wide>
+    <Question
+      title="Pick a look"
+      line="The style your videos are drawn in. Any video can use another one later."
+    >
       <StylePicker
         id="ob-style"
         styles={cards}
@@ -288,7 +289,7 @@ export function StyleStep({
           upgrade.open("locked-style", { style: s, from: "onboarding", onUpgraded: () => setStyle(s) })
         }
       />
-      <div className="mt-3 min-h-7 text-[16px] text-muted-foreground">
+      <div className="mt-3 min-h-7 text-[14.5px] text-muted-foreground">
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={style}
@@ -324,8 +325,11 @@ export function VoiceStep({
   };
   useEnter(next);
   return (
-    <Question title="Who tells the story?" line="Play a few. You can pick another voice for any video.">
-      <div className="max-w-[760px]">
+    <Question
+      title="Who tells the story?"
+      line="Play a few and pick the narrator. Any video can use another voice."
+    >
+      <div>
         <VoiceRows
           id="ob-voice"
           value={{ provider: "kokoro", voiceId, speed: 1 }}
@@ -385,11 +389,10 @@ export function FirstVideoStep({
 
   return (
     <Question
-      title="Your first video."
+      title="Your first video"
       line={`${match ? (match.id === "what-if" ? "What if ideas" : `${match.label} ideas`) : "A few ideas to start with"}. Pick one and Strix opens it, ready to make.`}
-      wide
     >
-      <ol className="max-w-[980px]">
+      <ol className="grid gap-1.5">
         <AnimatePresence mode="popLayout" initial={false}>
           {items.map((it, i) => {
             const chosen = picked === it.topic;
@@ -402,35 +405,39 @@ export function FirstVideoStep({
                 animate={{ opacity: faded ? 0.25 : 1, x: 0 }}
                 exit={{ opacity: 0, x: 18 }}
                 transition={{ ...SPRING, delay: picked ? 0 : 0.05 + i * 0.05 }}
-                className="border-t border-border/60 first:border-t-0"
               >
                 <button
                   type="button"
                   disabled={leaving}
                   onClick={() => pick(it.topic, it.mine)}
-                  className="group relative flex w-full items-baseline justify-between gap-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+                  className={cn(
+                    "group relative flex w-full items-center justify-between gap-6 rounded-[16px] px-5 py-4 text-left ring-1 outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-orange",
+                    chosen ? "bg-[#f3f7ff] ring-orange/40" : "bg-white ring-border hover:bg-sand/50",
+                  )}
                 >
                   <span className="min-w-0">
-                    {it.mine && <span className="mb-1 block text-[14px] text-orange-ink">Your idea</span>}
+                    {it.mine && (
+                      <span className="mb-0.5 block text-[12.5px] font-semibold text-orange-ink">
+                        Your idea
+                      </span>
+                    )}
                     <span
                       className={cn(
-                        "display relative block text-[clamp(24px,2.4vw,34px)] leading-[1.12] transition-colors duration-200",
-                        chosen ? "fire-text" : "text-foreground/85 group-hover:text-foreground",
+                        "relative block text-[16.5px] leading-snug font-semibold transition-colors duration-200",
+                        chosen ? "text-orange-ink" : "text-foreground/85 group-hover:text-foreground",
                       )}
                     >
                       {it.topic}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[15px] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold text-orange-ink transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
+                      chosen ? "bg-orange-soft opacity-100" : "opacity-0 max-sm:hidden",
+                    )}
+                  >
                     <SwapText value={chosen ? "Opening" : "Make this"} />
                   </span>
-                  <motion.span
-                    aria-hidden
-                    className="fire-bar absolute inset-x-0 -bottom-px h-[2px] origin-left rounded-full"
-                    initial={false}
-                    animate={{ scaleX: chosen ? 1 : 0 }}
-                    transition={{ duration: 0.5, ease: EASE }}
-                  />
                 </button>
               </motion.li>
             );
@@ -438,32 +445,19 @@ export function FirstVideoStep({
         </AnimatePresence>
       </ol>
 
-      <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-[16px]">
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={() => setRound((r) => r + 1)}
-          className="rounded-[8px] text-foreground/85 underline decoration-orange/50 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
-        >
-          More ideas
-        </button>
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={onOwn}
-          className="rounded-[8px] text-foreground/85 underline decoration-orange/50 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
-        >
-          I&apos;ll write my own
-        </button>
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={onBack}
-          className="rounded-[8px] text-muted-foreground underline decoration-ink/20 underline-offset-[6px] outline-none transition-colors hover:text-foreground hover:decoration-orange focus-visible:ring-2 focus-visible:ring-orange"
-        >
-          Back
-        </button>
-      </div>
+      <Actions
+        onBack={leaving ? undefined : onBack}
+        extra={
+          <>
+            <button type="button" disabled={leaving} onClick={() => setRound((r) => r + 1)} className={QUIET}>
+              More ideas
+            </button>
+            <button type="button" disabled={leaving} onClick={onOwn} className={SECONDARY}>
+              I&apos;ll write my own
+            </button>
+          </>
+        }
+      />
     </Question>
   );
 }

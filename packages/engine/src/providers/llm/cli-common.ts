@@ -68,7 +68,9 @@ export function cliHarness(id: CliHarnessId, platform: NodeJS.Platform = process
         label: "Claude Code",
         command: "claude",
         pathEnv: "CLAUDE_CLI_PATH",
-        install: win ? "irm https://claude.ai/install.ps1 | iex" : "curl -fsSL https://claude.ai/install.sh | bash",
+        install: win
+          ? "irm https://claude.ai/install.ps1 | iex"
+          : "curl -fsSL https://claude.ai/install.sh | bash",
         installShell: win ? "PowerShell" : undefined,
         login: "`claude auth login`",
         notLoggedIn: "Claude Code is not logged in: run `claude auth login`",
@@ -115,7 +117,12 @@ function extraBinDirs(): string[] {
     const roaming = process.env.APPDATA || path.join(home, "AppData", "Roaming");
     return [path.join(home, ".local", "bin"), path.join(roaming, "npm")];
   }
-  return [path.join(home, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin", path.join(home, ".npm-global", "bin")];
+  return [
+    path.join(home, ".local", "bin"),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    path.join(home, ".npm-global", "bin"),
+  ];
 }
 
 function isRunnableFile(p: string): boolean {
@@ -167,7 +174,10 @@ export function cliEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
  * there is nothing to read or edit and no project instructions (AGENTS.md, GEMINI.md, CLAUDE.md) leak in;
  * `ctl` holds Strix's control files (system prompt, tool policy) outside that workspace.
  */
-export async function withScratchDirs<T>(prefix: string, fn: (dirs: { work: string; ctl: string }) => Promise<T>): Promise<T> {
+export async function withScratchDirs<T>(
+  prefix: string,
+  fn: (dirs: { work: string; ctl: string }) => Promise<T>,
+): Promise<T> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), `strix-${prefix}-`));
   const work = path.join(root, "work");
   const ctl = path.join(root, "ctl");
@@ -201,9 +211,11 @@ export function cleanDetail(text: string, max = 500): string {
 
 const NOT_LOGGED_IN =
   /not logged in|not signed in|codex login|\/login\b|log ?in again|re-?authenticate|unauthori[sz]ed|\b401\b|invalid[_ ]api[_ ]key|authentication (failed|required|error)|auth method|manual authorization is required|credentials? (not found|missing|expired|invalid)|token (has )?expired|refresh token|no_credential/i;
-const OUTDATED = /unexpected argument|unknown argument|unknown option|unrecognized (option|argument|subcommand)|wasn't expected|unknown arguments?:/i;
+const OUTDATED =
+  /unexpected argument|unknown argument|unknown option|unrecognized (option|argument|subcommand)|wasn't expected|unknown arguments?:/i;
 const USAGE_LIMIT = /usage limit|rate.?limit|quota|too many requests|\b429\b|resource.?exhausted/i;
-const BAD_MODEL = /\bmodel\b[\s\S]{0,80}(not found|not supported|does not exist|unknown|invalid|not available|no access|unsupported)/i;
+const BAD_MODEL =
+  /\bmodel\b[\s\S]{0,80}(not found|not supported|does not exist|unknown|invalid|not available|no access|unsupported)/i;
 const TRANSIENT =
   /\b50[0234]\b|overloaded|service unavailable|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|stream (disconnected|error)|network error|fetch failed|internal (server )?error|INVALID_STREAM/i;
 
@@ -254,7 +266,11 @@ export function cliFailure(ctx: FailureContext, raw: string, kind?: LLMErrorKind
         k,
       );
     case "outdated-cli":
-      return new LLMError(`${info.label} rejected a flag Strix uses: ${first}`, `Update it: \`${info.update}\`.`, k);
+      return new LLMError(
+        `${info.label} rejected a flag Strix uses: ${first}`,
+        `Update it: \`${info.update}\`.`,
+        k,
+      );
     case "usage-limit":
       return new LLMError(
         `${info.label} hit a usage limit: ${first}`,
@@ -275,7 +291,11 @@ export function cliFailure(ctx: FailureContext, raw: string, kind?: LLMErrorKind
 }
 
 /** Runs `fn`, retrying only temporary failures (5xx, dropped streams), with a short back-off. */
-export async function withTransientRetry<T>(fn: () => Promise<T>, retries: number, delayMs = 3000): Promise<T> {
+export async function withTransientRetry<T>(
+  fn: () => Promise<T>,
+  retries: number,
+  delayMs = 3000,
+): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn();

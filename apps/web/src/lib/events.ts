@@ -12,7 +12,13 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { GlobalStreamEvent, JobState, ProgressEvent, VideoStreamEvent, VideoSummary } from "@strix/shared";
+import type {
+  GlobalStreamEvent,
+  JobState,
+  ProgressEvent,
+  VideoStreamEvent,
+  VideoSummary,
+} from "@strix/shared";
 import { API_BASE, qk } from "./api";
 
 export type StreamState = "connecting" | "open" | "closed" | "error";

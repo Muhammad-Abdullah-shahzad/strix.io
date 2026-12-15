@@ -28,10 +28,16 @@ export interface BundleInfo {
  */
 const inFlight = new Map<string, Promise<BundleInfo>>();
 
-export function getBundle(root: string, cache: Cache, onProgress?: (pct: number) => void): Promise<BundleInfo> {
+export function getBundle(
+  root: string,
+  cache: Cache,
+  onProgress?: (pct: number) => void,
+): Promise<BundleInfo> {
   const videoDir = videoPackageDir();
   const remotionVersion = (require("remotion/package.json") as { version: string }).version;
-  const hash = hashTree([path.join(videoDir, "src"), path.join(sharedPackageDir(root), "src")]).slice(0, 24) + `-r${remotionVersion}`;
+  const hash =
+    hashTree([path.join(videoDir, "src"), path.join(sharedPackageDir(root), "src")]).slice(0, 24) +
+    `-r${remotionVersion}`;
   // One bundle per code version per process: the orchestrator starts it early, the render step awaits it.
   let p = inFlight.get(hash);
   if (!p) {
@@ -42,7 +48,12 @@ export function getBundle(root: string, cache: Cache, onProgress?: (pct: number)
   return p;
 }
 
-async function buildBundle(videoDir: string, hash: string, cache: Cache, onProgress?: (pct: number) => void): Promise<BundleInfo> {
+async function buildBundle(
+  videoDir: string,
+  hash: string,
+  cache: Cache,
+  onProgress?: (pct: number) => void,
+): Promise<BundleInfo> {
   const outDir = path.join(cache.dir, "bundles", hash);
   if (fs.existsSync(path.join(outDir, "index.html"))) return { serveUrl: outDir, hash };
   const tmp = `${outDir}.tmp-${process.pid}`;
@@ -72,7 +83,10 @@ export function chromiumOptionsFor(storyLook: string | null | undefined): Chromi
   return { gl: "angle" };
 }
 
-export async function openRenderBrowser(onDownload?: (msg: string) => void, chromiumOptions: ChromiumOptions = {}) {
+export async function openRenderBrowser(
+  onDownload?: (msg: string) => void,
+  chromiumOptions: ChromiumOptions = {},
+) {
   await ensureBrowser({
     // Remotion calls this before checking for a local copy; announce only when bytes actually arrive.
     onBrowserDownload: () => {
@@ -80,7 +94,8 @@ export async function openRenderBrowser(onDownload?: (msg: string) => void, chro
       return {
         version: null,
         onProgress: () => {
-          if (!announced) onDownload?.("Downloading Chrome Headless Shell for rendering (one time, ~100 MB)…");
+          if (!announced)
+            onDownload?.("Downloading Chrome Headless Shell for rendering (one time, ~100 MB)…");
           announced = true;
         },
       };

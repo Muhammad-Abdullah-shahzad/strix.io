@@ -2,31 +2,179 @@ import React from "react";
 import { AbsoluteFill, Composition, Still, useCurrentFrame, useVideoConfig } from "remotion";
 import { getCartoonLayout } from "../../../layout";
 import { PixelSetBackdrop } from "./backdrop";
-import { CARTOON_ACTIONS, CARTOON_SETS, CastMemberSchema, HANDHELD_PROPS, SCENE_PROPS, THEMES, type TimeOfDay, type CartoonAction, type CastMember, type Expression, type HandheldProp } from "@strix/shared";
+import {
+  CARTOON_ACTIONS,
+  CARTOON_SETS,
+  CastMemberSchema,
+  HANDHELD_PROPS,
+  SCENE_PROPS,
+  THEMES,
+  type TimeOfDay,
+  type CartoonAction,
+  type CastMember,
+  type Expression,
+  type HandheldProp,
+} from "@strix/shared";
 import { CHARACTER_HEIGHT, type Facing } from "../../types";
 import { PixelCharacter, PX } from "./character";
 import { ART_SIZE, PixelHeldProp, PixelPropArt } from "./props";
 
 const THEME = THEMES[0]!;
-const cm = (id: string, o: Partial<CastMember>): CastMember => CastMemberSchema.parse({ id, name: id, kind: "person", ...o });
+const cm = (id: string, o: Partial<CastMember>): CastMember =>
+  CastMemberSchema.parse({ id, name: id, kind: "person", ...o });
 
 export const SAMPLE_CAST: CastMember[] = [
-  cm("emp", { build: "broad", skin: "fair", hair: "short", hairColor: "gray", outfit: "toga", outfitColor: "purple", headwear: "laurel", accessory: "cape" }),
-  cm("sol", { build: "average", skin: "tan", hair: "short", hairColor: "brown", outfit: "armor", outfitColor: "red", headwear: "helmet" }),
-  cm("pea", { build: "slim", skin: "tan", hair: "curly", hairColor: "brown", outfit: "peasant", outfitColor: "brown", facialHair: "stubble" }),
-  cm("sci", { build: "average", skin: "light", hair: "bun", hairColor: "red", outfit: "lab-coat", outfitColor: "teal", accessory: "glasses" }),
-  cm("ast", { build: "average", skin: "brown", hair: "short", hairColor: "black", outfit: "spacesuit", outfitColor: "orange", headwear: "space-helmet" }),
-  cm("kng", { build: "broad", skin: "light", hair: "short", hairColor: "brown", outfit: "royal", outfitColor: "red", headwear: "crown", facialHair: "beard" }),
-  cm("biz", { build: "slim", skin: "dark", hair: "long", hairColor: "black", outfit: "suit", outfitColor: "blue" }),
-  cm("kid", { build: "child", skin: "fair", hair: "ponytail", hairColor: "blonde", outfit: "casual", outfitColor: "pink", headwear: "cap" }),
-  cm("eld", { build: "elder", skin: "brown", hair: "bald", hairColor: "white", outfit: "robe", outfitColor: "green", facialHair: "beard" }),
-  cm("qun", { build: "slim", skin: "light", hair: "braids", hairColor: "red", outfit: "dress", outfitColor: "green", headwear: "crown", accessory: "necklace" }),
-  cm("wrk", { build: "broad", skin: "dark", hair: "short", hairColor: "black", outfit: "uniform", outfitColor: "gray", headwear: "hard-hat", facialHair: "mustache" }),
-  cm("mnk", { build: "average", skin: "tan", hair: "bald", hairColor: "brown", outfit: "robe", outfitColor: "brown", headwear: "hood" }),
-  cm("mer", { build: "average", skin: "brown", hair: "short", hairColor: "black", outfit: "tunic", outfitColor: "teal", headwear: "turban", accessory: "sash", facialHair: "beard" }),
-  cm("wmn", { build: "average", skin: "tan", hair: "long", hairColor: "brown", outfit: "dress", outfitColor: "orange", headwear: "headscarf", accessory: "scarf" }),
-  cm("trv", { build: "average", skin: "fair", hair: "long", hairColor: "blonde", outfit: "casual", outfitColor: "green", headwear: "hat" }),
-  cm("off", { build: "average", skin: "light", hair: "short", hairColor: "brown", outfit: "uniform", outfitColor: "blue", headwear: "cap", accessory: "sash" }),
+  cm("emp", {
+    build: "broad",
+    skin: "fair",
+    hair: "short",
+    hairColor: "gray",
+    outfit: "toga",
+    outfitColor: "purple",
+    headwear: "laurel",
+    accessory: "cape",
+  }),
+  cm("sol", {
+    build: "average",
+    skin: "tan",
+    hair: "short",
+    hairColor: "brown",
+    outfit: "armor",
+    outfitColor: "red",
+    headwear: "helmet",
+  }),
+  cm("pea", {
+    build: "slim",
+    skin: "tan",
+    hair: "curly",
+    hairColor: "brown",
+    outfit: "peasant",
+    outfitColor: "brown",
+    facialHair: "stubble",
+  }),
+  cm("sci", {
+    build: "average",
+    skin: "light",
+    hair: "bun",
+    hairColor: "red",
+    outfit: "lab-coat",
+    outfitColor: "teal",
+    accessory: "glasses",
+  }),
+  cm("ast", {
+    build: "average",
+    skin: "brown",
+    hair: "short",
+    hairColor: "black",
+    outfit: "spacesuit",
+    outfitColor: "orange",
+    headwear: "space-helmet",
+  }),
+  cm("kng", {
+    build: "broad",
+    skin: "light",
+    hair: "short",
+    hairColor: "brown",
+    outfit: "royal",
+    outfitColor: "red",
+    headwear: "crown",
+    facialHair: "beard",
+  }),
+  cm("biz", {
+    build: "slim",
+    skin: "dark",
+    hair: "long",
+    hairColor: "black",
+    outfit: "suit",
+    outfitColor: "blue",
+  }),
+  cm("kid", {
+    build: "child",
+    skin: "fair",
+    hair: "ponytail",
+    hairColor: "blonde",
+    outfit: "casual",
+    outfitColor: "pink",
+    headwear: "cap",
+  }),
+  cm("eld", {
+    build: "elder",
+    skin: "brown",
+    hair: "bald",
+    hairColor: "white",
+    outfit: "robe",
+    outfitColor: "green",
+    facialHair: "beard",
+  }),
+  cm("qun", {
+    build: "slim",
+    skin: "light",
+    hair: "braids",
+    hairColor: "red",
+    outfit: "dress",
+    outfitColor: "green",
+    headwear: "crown",
+    accessory: "necklace",
+  }),
+  cm("wrk", {
+    build: "broad",
+    skin: "dark",
+    hair: "short",
+    hairColor: "black",
+    outfit: "uniform",
+    outfitColor: "gray",
+    headwear: "hard-hat",
+    facialHair: "mustache",
+  }),
+  cm("mnk", {
+    build: "average",
+    skin: "tan",
+    hair: "bald",
+    hairColor: "brown",
+    outfit: "robe",
+    outfitColor: "brown",
+    headwear: "hood",
+  }),
+  cm("mer", {
+    build: "average",
+    skin: "brown",
+    hair: "short",
+    hairColor: "black",
+    outfit: "tunic",
+    outfitColor: "teal",
+    headwear: "turban",
+    accessory: "sash",
+    facialHair: "beard",
+  }),
+  cm("wmn", {
+    build: "average",
+    skin: "tan",
+    hair: "long",
+    hairColor: "brown",
+    outfit: "dress",
+    outfitColor: "orange",
+    headwear: "headscarf",
+    accessory: "scarf",
+  }),
+  cm("trv", {
+    build: "average",
+    skin: "fair",
+    hair: "long",
+    hairColor: "blonde",
+    outfit: "casual",
+    outfitColor: "green",
+    headwear: "hat",
+  }),
+  cm("off", {
+    build: "average",
+    skin: "light",
+    hair: "short",
+    hairColor: "brown",
+    outfit: "uniform",
+    outfitColor: "blue",
+    headwear: "cap",
+    accessory: "sash",
+  }),
 ];
 export const SAMPLE_ANIMALS: CastMember[] = [
   cm("dog", { kind: "dog", hairColor: "brown", outfitColor: "red" }),
@@ -49,7 +197,11 @@ type Actor = {
   durationInFrames?: number;
 };
 
-export const Actors: React.FC<{ actors: Actor[]; frame: number; durationInFrames?: number }> = ({ actors, frame, durationInFrames = 300 }) => (
+export const Actors: React.FC<{ actors: Actor[]; frame: number; durationInFrames?: number }> = ({
+  actors,
+  frame,
+  durationInFrames = 300,
+}) => (
   <svg width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
     {actors.map((a, i) => (
       <g key={i} transform={`translate(${a.x} ${a.y}) scale(${a.personPx / CHARACTER_HEIGHT})`}>
@@ -85,7 +237,9 @@ const CastSheet: React.FC = () => {
     actors.push({ member: m, x: 90 + col * 230, y: 330 + row * 330, personPx: pp, facing: "front" });
     actors.push({ member: m, x: 170 + col * 230, y: 330 + row * 330, personPx: pp * 0.5, facing: "right" });
   });
-  SAMPLE_ANIMALS.forEach((m, i) => actors.push({ member: m, x: 300 + i * 420, y: 1020, personPx: pp, facing: i === 3 ? "front" : "right" }));
+  SAMPLE_ANIMALS.forEach((m, i) =>
+    actors.push({ member: m, x: 300 + i * 420, y: 1020, personPx: pp, facing: i === 3 ? "front" : "right" }),
+  );
   return (
     <AbsoluteFill style={BG}>
       <Actors actors={actors} frame={frame} />
@@ -93,9 +247,22 @@ const CastSheet: React.FC = () => {
   );
 };
 
-const LABEL: React.CSSProperties = { position: "absolute", color: "#fff", fontFamily: "Inter", fontSize: 22, fontWeight: 700, textShadow: "0 2px 0 #000" };
+const LABEL: React.CSSProperties = {
+  position: "absolute",
+  color: "#fff",
+  fontFamily: "Inter",
+  fontSize: 22,
+  fontWeight: 700,
+  textShadow: "0 2px 0 #000",
+};
 
-const HOLD: Partial<Record<CartoonAction, HandheldProp>> = { fight: "sword", give: "scroll", "count-money": "money-bag", cheer: "flag", idle: "torch" };
+const HOLD: Partial<Record<CartoonAction, HandheldProp>> = {
+  fight: "sword",
+  give: "scroll",
+  "count-money": "money-bag",
+  cheer: "flag",
+  idle: "torch",
+};
 
 /** All 20 actions, looping: side view (right) and front view per cell. */
 const ActionSheet: React.FC = () => {
@@ -112,8 +279,29 @@ const ActionSheet: React.FC = () => {
     const travel = action === "walk-in" || action === "walk-out" || action === "run";
     // travel actions: loop the moving part of the gait
     const f = travel ? (action === "walk-out" ? 70 + (frame % 40) : frame % 20) : frame;
-    actors.push({ member: m, action, x: x + 60, y, personPx: 200, facing: "right", holding: HOLD[action], mouth: action === "talk" || action === "explain" ? (frame % 8 < 4 ? 0.8 : 0.1) : 0, frame: f, durationInFrames: 120 });
-    actors.push({ member: m, action, x: x + 230, y, personPx: 200, facing: "front", holding: HOLD[action], frame: f, durationInFrames: 120 });
+    actors.push({
+      member: m,
+      action,
+      x: x + 60,
+      y,
+      personPx: 200,
+      facing: "right",
+      holding: HOLD[action],
+      mouth: action === "talk" || action === "explain" ? (frame % 8 < 4 ? 0.8 : 0.1) : 0,
+      frame: f,
+      durationInFrames: 120,
+    });
+    actors.push({
+      member: m,
+      action,
+      x: x + 230,
+      y,
+      personPx: 200,
+      facing: "front",
+      holding: HOLD[action],
+      frame: f,
+      durationInFrames: 120,
+    });
     labels.push(
       <div key={action} style={{ ...LABEL, left: x, top: y + 4 }}>
         {action}
@@ -140,7 +328,17 @@ const GaitSheet: React.FC = () => {
   ];
   rows.forEach(([m, action, step], r) => {
     for (let i = 0; i < 8; i++)
-      actors.push({ member: m, action, x: 110 + i * 230, y: 250 + r * 250, personPx: 210, facing: "right", frame: Math.round(i * step), durationInFrames: 120, holding: r === 0 ? "spear" : undefined });
+      actors.push({
+        member: m,
+        action,
+        x: 110 + i * 230,
+        y: 250 + r * 250,
+        personPx: 210,
+        facing: "right",
+        frame: Math.round(i * step),
+        durationInFrames: 120,
+        holding: r === 0 ? "spear" : undefined,
+      });
   });
   return (
     <AbsoluteFill style={BG}>
@@ -161,8 +359,26 @@ const ExpressionSheet: React.FC = () => {
     const x = 90 + i * 262;
     people.forEach((m, r) => {
       const y = 330 + r * 330;
-      actors.push({ member: m, action: "idle", expression: e, x, y, personPx: 300, facing: "front", mouth: r === 1 ? 0.8 : 0 });
-      actors.push({ member: m, action: "idle", expression: e, x: x + 120, y, personPx: 300, facing: "right", mouth: r === 1 ? 0.5 : 0 });
+      actors.push({
+        member: m,
+        action: "idle",
+        expression: e,
+        x,
+        y,
+        personPx: 300,
+        facing: "front",
+        mouth: r === 1 ? 0.8 : 0,
+      });
+      actors.push({
+        member: m,
+        action: "idle",
+        expression: e,
+        x: x + 120,
+        y,
+        personPx: 300,
+        facing: "right",
+        mouth: r === 1 ? 0.5 : 0,
+      });
     });
     labels.push(
       <div key={e} style={{ ...LABEL, left: x - 40, top: 20 }}>
@@ -214,7 +430,10 @@ const PropSheet: React.FC<{ time: TimeOfDay }> = ({ time }) => {
           ));
         })()}
         {HANDHELD_PROPS.map((kind, i) => (
-          <g key={kind} transform={`translate(${1100 + (i % 7) * 115} ${880 + Math.floor(i / 7) * 120}) scale(${k * 1.4})`}>
+          <g
+            key={kind}
+            transform={`translate(${1100 + (i % 7) * 115} ${880 + Math.floor(i / 7) * 120}) scale(${k * 1.4})`}
+          >
             <PixelHeldProp kind={kind} frame={frame} fps={30} seed={1} theme={THEME} />
           </g>
         ))}
@@ -240,12 +459,39 @@ const SetsTour: React.FC = () => {
   const bw = sf.band.x1 - sf.band.x0;
   return (
     <AbsoluteFill>
-      <PixelSetBackdrop set={set} time={time} width={width} height={height} groundY={sf.groundY} personPx={sf.personPx} camera={{ x: 0, y: 0, zoom: 1 }} frame={local} fps={fps} absFrame={frame} seed={7} theme={THEME} />
+      <PixelSetBackdrop
+        set={set}
+        time={time}
+        width={width}
+        height={height}
+        groundY={sf.groundY}
+        personPx={sf.personPx}
+        camera={{ x: 0, y: 0, zoom: 1 }}
+        frame={local}
+        fps={fps}
+        absFrame={frame}
+        seed={7}
+        theme={THEME}
+      />
       <Actors
         frame={local}
         actors={[
-          { member: SAMPLE_CAST[0]!, x: sf.band.x0 + bw * 0.32, y: sf.groundY, personPx: sf.personPx, facing: "right", action: "talk" },
-          { member: SAMPLE_CAST[3]!, x: sf.band.x0 + bw * 0.68, y: sf.groundY, personPx: sf.personPx, facing: "left", action: "idle" },
+          {
+            member: SAMPLE_CAST[0]!,
+            x: sf.band.x0 + bw * 0.32,
+            y: sf.groundY,
+            personPx: sf.personPx,
+            facing: "right",
+            action: "talk",
+          },
+          {
+            member: SAMPLE_CAST[3]!,
+            x: sf.band.x0 + bw * 0.68,
+            y: sf.groundY,
+            personPx: sf.personPx,
+            facing: "left",
+            action: "idle",
+          },
         ]}
       />
       <div style={{ ...LABEL, left: 20, top: 20, fontSize: 34 }}>
@@ -258,12 +504,47 @@ const SetsTour: React.FC = () => {
 export const PixelPreviews: React.FC = () => (
   <>
     <Still id="Cartoon-Pixel-Cast" component={CastSheet} width={1920} height={1080} />
-    <Composition id="Cartoon-Pixel-Actions" component={ActionSheet} width={1920} height={1080} fps={30} durationInFrames={120} />
+    <Composition
+      id="Cartoon-Pixel-Actions"
+      component={ActionSheet}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={120}
+    />
     <Still id="Cartoon-Pixel-Expressions" component={ExpressionSheet} width={1920} height={1080} />
     <Still id="Cartoon-Pixel-Gaits" component={GaitSheet} width={1920} height={1080} />
-    <Composition id="Cartoon-Pixel-Props-Day" component={PropsDay} width={1920} height={1080} fps={30} durationInFrames={60} />
-    <Composition id="Cartoon-Pixel-Props-Night" component={PropsNight} width={1920} height={1080} fps={30} durationInFrames={60} />
-    <Composition id="Cartoon-Pixel-Sets-9x16" component={SetsTour} width={1080} height={1920} fps={30} durationInFrames={SET_SEGMENT * 54} />
-    <Composition id="Cartoon-Pixel-Sets-16x9" component={SetsTour} width={1920} height={1080} fps={30} durationInFrames={SET_SEGMENT * 54} />
+    <Composition
+      id="Cartoon-Pixel-Props-Day"
+      component={PropsDay}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={60}
+    />
+    <Composition
+      id="Cartoon-Pixel-Props-Night"
+      component={PropsNight}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={60}
+    />
+    <Composition
+      id="Cartoon-Pixel-Sets-9x16"
+      component={SetsTour}
+      width={1080}
+      height={1920}
+      fps={30}
+      durationInFrames={SET_SEGMENT * 54}
+    />
+    <Composition
+      id="Cartoon-Pixel-Sets-16x9"
+      component={SetsTour}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={SET_SEGMENT * 54}
+    />
   </>
 );

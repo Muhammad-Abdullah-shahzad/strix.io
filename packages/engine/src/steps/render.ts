@@ -3,7 +3,13 @@ import path from "node:path";
 import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
 import { COMPOSITION_IDS, type VideoProps } from "@strix/shared";
 import { runStep, throwIfCancelled, type JobContext } from "../job";
-import { chromiumOptionsFor, getBundle, openRenderBrowser, REMOTION_TIMEOUT_MS, renderParallelism } from "../remotion";
+import {
+  chromiumOptionsFor,
+  getBundle,
+  openRenderBrowser,
+  REMOTION_TIMEOUT_MS,
+  renderParallelism,
+} from "../remotion";
 import { hashOf } from "../util/hash";
 import { linkOrCopy, moveFile, toPosix } from "../util/fs";
 import { ffmpeg, probe } from "../util/ffmpeg";
@@ -17,7 +23,14 @@ export interface RenderOutput {
   concurrency: number;
   /** Browsers rendering scenes in parallel. */
   workers: number;
-  segments: Array<{ index: number; file: string; hash: string; cached: boolean; frames: number; renderMs: number }>;
+  segments: Array<{
+    index: number;
+    file: string;
+    hash: string;
+    cached: boolean;
+    frames: number;
+    renderMs: number;
+  }>;
   renderedFrames: number;
   renderMs: number;
   durationSec: number;
@@ -26,7 +39,14 @@ export interface RenderOutput {
   fps: number;
 }
 
-export const RENDER_SETTINGS = { codec: "h264", crf: 18, x264Preset: "veryfast", imageFormat: "jpeg", jpegQuality: 92, pixelFormat: "yuv420p" } as const;
+export const RENDER_SETTINGS = {
+  codec: "h264",
+  crf: 18,
+  x264Preset: "veryfast",
+  imageFormat: "jpeg",
+  jpegQuality: 92,
+  pixelFormat: "yuv420p",
+} as const;
 
 /** Cache key for one scene's segment: everything visible during its frames, and nothing else. */
 export function segmentHash(props: VideoProps, index: number, bundleHash: string): string {
@@ -45,7 +65,11 @@ export function segmentHash(props: VideoProps, index: number, bundleHash: string
     ...(props.host
       ? {
           host: props.host,
-          voice: props.voiceLevels?.slice(Math.max(0, scene.startFrame - 1), scene.startFrame + scene.durationInFrames + 1) ?? null,
+          voice:
+            props.voiceLevels?.slice(
+              Math.max(0, scene.startFrame - 1),
+              scene.startFrame + scene.durationInFrames + 1,
+            ) ?? null,
           last: index === props.scenes.length - 1,
         }
       : {}),
@@ -56,7 +80,11 @@ export function segmentHash(props: VideoProps, index: number, bundleHash: string
       ? {
           cast: props.cast ?? null,
           storyLook: props.storyLook ?? null,
-          voice: props.voiceLevels?.slice(Math.max(0, scene.startFrame - 1), scene.startFrame + scene.durationInFrames + 1) ?? null,
+          voice:
+            props.voiceLevels?.slice(
+              Math.max(0, scene.startFrame - 1),
+              scene.startFrame + scene.durationInFrames + 1,
+            ) ?? null,
           prevPlace: prevStage ? [prevStage.set, prevStage.time] : null,
         }
       : {}),
@@ -114,7 +142,11 @@ export async function renderStep(ctx: JobContext, compose: ComposeOutput): Promi
         try {
           const gl = chromiumOptionsFor(props.storyLook);
           browsers.push(await openRenderBrowser((m) => rec.log(m, "warn"), gl));
-          browsers.push(...(await Promise.all(Array.from({ length: workers - 1 }, () => openRenderBrowser(undefined, gl)))));
+          browsers.push(
+            ...(await Promise.all(
+              Array.from({ length: workers - 1 }, () => openRenderBrowser(undefined, gl)),
+            )),
+          );
           const composition = await selectComposition({
             timeoutInMilliseconds: REMOTION_TIMEOUT_MS,
             serveUrl,
@@ -178,22 +210,51 @@ export async function renderStep(ctx: JobContext, compose: ComposeOutput): Promi
       const segments: RenderOutput["segments"] = plan.map((p) => {
         const rel = path.join("segments", `scene-${String(p.index + 1).padStart(2, "0")}.mp4`);
         linkOrCopy(ctx.cache.filePath(p.hash, "mp4"), path.join(ctx.dir, rel));
-        return { index: p.index, file: toPosix(rel), hash: p.hash, cached: p.cached, frames: p.scene.durationInFrames, renderMs: renderMsByScene.get(p.index) ?? 0 };
+        return {
+          index: p.index,
+          file: toPosix(rel),
+          hash: p.hash,
+          cached: p.cached,
+          frames: p.scene.durationInFrames,
+          renderMs: renderMsByScene.get(p.index) ?? 0,
+        };
       });
       const renderMs = Date.now() - started;
       if (todo.length) rec.log(`Rendered ${todo.length} scene(s) in ${fmtMs(renderMs)}`);
 
       // Join segments (stream copy) and mux the soundtrack.
       const listFile = path.join(segDir, "concat.txt");
-      fs.writeFileSync(listFile, segments.map((s) => `file '${toPosix(path.join(ctx.dir, s.file)).replace(/'/g, "'\\''")}'`).join("\n") + "\n");
+      fs.writeFileSync(
+        listFile,
+        segments
+          .map((s) => `file '${toPosix(path.join(ctx.dir, s.file)).replace(/'/g, "'\\''")}'`)
+          .join("\n") + "\n",
+      );
       const videoOnly = path.join(segDir, "video.mp4");
       await ffmpeg(["-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", videoOnly]);
       const finalPath = path.join(ctx.dir, "final.mp4");
       const tmpFinal = path.join(ctx.dir, "final.tmp.mp4");
       await ffmpeg([
-        "-i", videoOnly, "-i", path.join(ctx.dir, compose.mixFile),
-        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-        "-shortest", "-movflags", "+faststart", tmpFinal,
+        "-i",
+        videoOnly,
+        "-i",
+        path.join(ctx.dir, compose.mixFile),
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-ar",
+        "48000",
+        "-shortest",
+        "-movflags",
+        "+faststart",
+        tmpFinal,
       ]);
       if (fs.existsSync(finalPath)) fs.renameSync(finalPath, path.join(ctx.dir, "final.prev.mp4"));
       fs.renameSync(tmpFinal, finalPath);

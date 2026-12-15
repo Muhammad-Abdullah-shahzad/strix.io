@@ -11,7 +11,11 @@ export const transitionFrames = (fps: number) => Math.max(6, Math.round(fps * 0.
  * Entry animation of a scene, applied INSIDE the incoming scene (scenes never overlap, so each scene's
  * segment renders on its own). The background layer keeps running underneath.
  */
-export const TransitionIn: React.FC<{ type: Transition; theme: Theme; children: React.ReactNode }> = ({ type, theme, children }) => {
+export const TransitionIn: React.FC<{ type: Transition; theme: Theme; children: React.ReactNode }> = ({
+  type,
+  theme,
+  children,
+}) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const T = transitionFrames(fps);
@@ -20,13 +24,23 @@ export const TransitionIn: React.FC<{ type: Transition; theme: Theme; children: 
   if (type === "cut" || frame > T + 4) return <AbsoluteFill>{children}</AbsoluteFill>;
 
   if (type === "fade") {
-    return <AbsoluteFill style={{ opacity: lerp(frame, [0, T], [0, 1], Easing.out(Easing.quad)) }}>{children}</AbsoluteFill>;
+    return (
+      <AbsoluteFill style={{ opacity: lerp(frame, [0, T], [0, 1], Easing.out(Easing.quad)) }}>
+        {children}
+      </AbsoluteFill>
+    );
   }
 
   if (type === "zoom") {
     const s = springAt(frame, fps, 0, "snappy");
     return (
-      <AbsoluteFill style={{ transform: `scale(${1.18 - 0.18 * s})`, opacity: fadeIn(frame, 0, 4), filter: blurFilter(lerp(frame, [0, 6], [10 * scale, 0])) }}>
+      <AbsoluteFill
+        style={{
+          transform: `scale(${1.18 - 0.18 * s})`,
+          opacity: fadeIn(frame, 0, 4),
+          filter: blurFilter(lerp(frame, [0, 6], [10 * scale, 0])),
+        }}
+      >
         {children}
       </AbsoluteFill>
     );
@@ -34,7 +48,10 @@ export const TransitionIn: React.FC<{ type: Transition; theme: Theme; children: 
 
   if (type === "slide-up" || type === "slide-left") {
     const s = springAt(frame, fps, 0, "snappy");
-    const t = type === "slide-up" ? `translateY(${(1 - s) * height * 0.16}px)` : `translateX(${(1 - s) * width * 0.24}px)`;
+    const t =
+      type === "slide-up"
+        ? `translateY(${(1 - s) * height * 0.16}px)`
+        : `translateX(${(1 - s) * width * 0.24}px)`;
     return <AbsoluteFill style={{ transform: t, opacity: fadeIn(frame, 0, 4) }}>{children}</AbsoluteFill>;
   }
 
@@ -59,7 +76,9 @@ export const TransitionIn: React.FC<{ type: Transition; theme: Theme; children: 
   const trail = lead - width * 0.06 * (1 - p);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ transform: `translateX(${(1 - p) * -width * 0.05}px)` }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translateX(${(1 - p) * -width * 0.05}px)` }}>
+        {children}
+      </AbsoluteFill>
       <AbsoluteFill
         style={{
           clipPath: `polygon(${lead + skew}px 0, ${width + skew * 2}px 0, ${width + skew * 2}px ${height}px, ${lead}px ${height}px)`,

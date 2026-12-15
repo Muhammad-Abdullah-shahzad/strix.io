@@ -34,11 +34,11 @@ The `scenes` step is unchanged: narration split, kinetic visual per scene. A new
   expression, what they hold, whether they speak, an optional 1–5 word bubble), 0–4 props, and whether the
   scene's number or chart appears as an overlay card.
 
-| Option | Works | Doesn't |
-|---|---|---|
-| Stage inside the scenes prompt | One LLM call | Changes the kinetic prompt and its cache; much longer output; slower |
-| **Separate storyboard step** | Kinetic prompt untouched; a focused prompt; runs while the voice is made, so it adds no wall time | One more prompt file |
-| The LLM writes TSX per scene | Unlimited visuals | That is SPEC's later `ai-coded-scene`; needs a sandbox; can break the render |
+| Option                         | Works                                                                                             | Doesn't                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Stage inside the scenes prompt | One LLM call                                                                                      | Changes the kinetic prompt and its cache; much longer output; slower         |
+| **Separate storyboard step**   | Kinetic prompt untouched; a focused prompt; runs while the voice is made, so it adds no wall time | One more prompt file                                                         |
+| The LLM writes TSX per scene   | Unlimited visuals                                                                                 | That is SPEC's later `ai-coded-scene`; needs a sandbox; can break the render |
 
 **Choice:** a separate step, choosing from a **fixed library** (shared contract in
 `packages/shared/src/cartoon.ts`): 18 sets, 3 times of day, 20 actions, 7 expressions, 36 scene props,
@@ -52,14 +52,14 @@ component and sfx) keeps the run going, with a warning.
 
 One art direction for every part, so characters, props and sets drawn by different agents match:
 
-| Rule | Value |
-|---|---|
-| Style | Flat vector "explainer cartoon": bold simple shapes, rounded joints, big readable silhouettes |
-| Outline | Ink `#2B2233`, 4 stage units on characters and props; sets outline only the nearest layer |
-| Shading | Flat base + one shadow tone (base mixed 18% toward ink) on the side away from the light, + one small highlight. Light from the upper left |
-| Colour | Natural colours for skin, hair and outfits; sets use time-of-day palettes; the channel's theme accent appears in small details (bubbles, flags, banners, signs) |
-| Ground | Every actor and prop stands on the ground line with a soft contact shadow (drawn by the stage) |
-| Motion | From frame numbers only; eased; idle breathing and blinking on every character; ambient motion in every set (clouds, water, smoke, stars, birds) |
+| Rule    | Value                                                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Style   | Flat vector "explainer cartoon": bold simple shapes, rounded joints, big readable silhouettes                                                                   |
+| Outline | Ink `#2B2233`, 4 stage units on characters and props; sets outline only the nearest layer                                                                       |
+| Shading | Flat base + one shadow tone (base mixed 18% toward ink) on the side away from the light, + one small highlight. Light from the upper left                       |
+| Colour  | Natural colours for skin, hair and outfits; sets use time-of-day palettes; the channel's theme accent appears in small details (bubbles, flags, banners, signs) |
+| Ground  | Every actor and prop stands on the ground line with a soft contact shadow (drawn by the stage)                                                                  |
+| Motion  | From frame numbers only; eased; idle breathing and blinking on every character; ambient motion in every set (clouds, water, smoke, stars, birds)                |
 
 - **Characters**: a rig (head, torso, two-part arms and legs, hands) with keyframed actions, expressions
   (brows, eyes, mouth), blinking, lip sync from the voice, facing left/right/front. People plus dog, cat,
@@ -94,13 +94,13 @@ two actors share a position, and the rule-based fallback covers under 20% of sce
 The lead wrote the contract first (`packages/shared/src/cartoon.ts`, `packages/video/src/cartoon/types.ts`,
 stubs in each folder). Then five agents work in parallel, each in its own folder:
 
-| Agent | Owns | Builds |
-|---|---|---|
-| Characters | `packages/video/src/cartoon/characters/` | The person rig, animals, actions, expressions, lip sync |
-| Props | `packages/video/src/cartoon/props/` | 36 scene props and 14 held props |
-| Sets | `packages/video/src/cartoon/sets/` | 18 sets × 3 times of day with parallax and ambient motion |
-| Stage | `packages/video/src/cartoon/stage/`, the `StrixVideo`/thumbnail hook-up, fixtures | Composing a scene, camera, bubbles, overlay, layout, thumbnail, Studio previews |
-| Engine | `packages/engine` | Storyboard step and prompt, fallback, compose, cache keys, regen, QA, tests |
+| Agent      | Owns                                                                              | Builds                                                                          |
+| ---------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Characters | `packages/video/src/cartoon/characters/`                                          | The person rig, animals, actions, expressions, lip sync                         |
+| Props      | `packages/video/src/cartoon/props/`                                               | 36 scene props and 14 held props                                                |
+| Sets       | `packages/video/src/cartoon/sets/`                                                | 18 sets × 3 times of day with parallax and ambient motion                       |
+| Stage      | `packages/video/src/cartoon/stage/`, the `StrixVideo`/thumbnail hook-up, fixtures | Composing a scene, camera, bubbles, overlay, layout, thumbnail, Studio previews |
+| Engine     | `packages/engine`                                                                 | Storyboard step and prompt, fallback, compose, cache keys, regen, QA, tests     |
 
 ## 7. Removed from the plan
 
@@ -116,20 +116,20 @@ The owner wants Strix to cover the range of creatorize.io (12 styles, shorts and
 parallel, 2D and 3D at once. Strix uses its own style names and its own art: no game, show or creator
 names or characters (no "Roblox", no named YouTuber's style, no game characters), no copied text or branding.
 
-| Strix style | Family | Draws with | Like Creatorize's |
-|---|---|---|---|
-| `kinetic-explainer` | kinetic | 2D (done) | Flat and Vox (partly) |
-| `cartoon-story` | story | 2D flat pack | (2D cartoon) |
-| `stick-story` | story | 2D stick pack | Stick stories |
-| `pixel-story` | story | 2D pixel pack | Pixel art |
-| `blocky-3d` | story | 3D, blocky kit | Roblox Complex / Lightweight |
-| `lowpoly-3d` | story | 3D, low-poly kit | Low poly shorts |
-| `toon-3d` | story | 3D, toon kit | 3D Cartoon Shorts |
-| `explainer-3d` | shots | 3D shot list | 3D Explainer |
-| `documentary-3d` | shots | 3D shot list | 3D Documentary |
-| `reconstruction-3d` | shots | 3D shot list | 3D reconstruction |
-| `flat-documentary` | shots | 2D shot list | Flat and Vox |
-| `tech-documentary` | shots | 2D/3D shot list | Tech Documentary |
+| Strix style         | Family  | Draws with       | Like Creatorize's            |
+| ------------------- | ------- | ---------------- | ---------------------------- |
+| `kinetic-explainer` | kinetic | 2D (done)        | Flat and Vox (partly)        |
+| `cartoon-story`     | story   | 2D flat pack     | (2D cartoon)                 |
+| `stick-story`       | story   | 2D stick pack    | Stick stories                |
+| `pixel-story`       | story   | 2D pixel pack    | Pixel art                    |
+| `blocky-3d`         | story   | 3D, blocky kit   | Roblox Complex / Lightweight |
+| `lowpoly-3d`        | story   | 3D, low-poly kit | Low poly shorts              |
+| `toon-3d`           | story   | 3D, toon kit     | 3D Cartoon Shorts            |
+| `explainer-3d`      | shots   | 3D shot list     | 3D Explainer                 |
+| `documentary-3d`    | shots   | 3D shot list     | 3D Documentary               |
+| `reconstruction-3d` | shots   | 3D shot list     | 3D reconstruction            |
+| `flat-documentary`  | shots   | 2D shot list     | Flat and Vox                 |
+| `tech-documentary`  | shots   | 2D/3D shot list  | Tech Documentary             |
 
 **One storyboard, many looks.** The six story styles share the storyboard step and the stage language
 (cast, set, actions, props, camera, bubbles). Only the art differs: 2D art packs
@@ -163,6 +163,7 @@ The owner gave two of their earlier projects as references (copies in `docs/refe
 and `stick-what-if` (cinematic stick figures, "What If You…" long-form, 16:9, 8–10 min) for `stick-story`.
 
 What changed because of them:
+
 - **Stick look:** cinematic stick figures (black round heads with simple white faces, rim light, coloured
   hoodies, moody dusk/night 2.5D sets, giant face close-ups), not paper doodles.
 - **Blocky look:** matched to the reference frames (saturated toy worlds, decal faces with a big face

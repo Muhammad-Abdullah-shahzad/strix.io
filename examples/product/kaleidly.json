@@ -1,0 +1,21 @@
+{
+  "topic": "Kaleidly turns one long video into scored vertical clips and posts in your own voice",
+  "productUrl": "https://www.kaleidly.com/",
+  "format": "short",
+  "style": "blocky-3d",
+  "language": "en",
+  "audience": "creators who post video, plus teams and agencies with a lot to publish",
+  "tone": "friendly, energetic",
+  "hookStyle": "auto",
+  "scriptMode": "ai-product",
+  "sources": [],
+  "voice": { "provider": "kokoro", "voiceId": "am_michael", "speed": 1 },
+  "captions": { "style": "auto", "position": "center", "highlightWords": true },
+  "music": { "mood": "uplifting", "volume": 0.12 },
+  "pacing": "medium",
+  "cta": "Start for free",
+  "include": [],
+  "avoid": [],
+  "outputs": ["video", "title", "description", "tags", "thumbnail"],
+  "targetDurationSec": 50
+}

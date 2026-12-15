@@ -10,16 +10,16 @@ Strix now runs as a web app on your own computer. You type a topic, pick one of 
 
 ## 1. What was built
 
-| Area | What it does |
-|---|---|
-| Engine server | `packages/engine/src/server`: a small local HTTP server (Hono) on `127.0.0.1:8787`. It makes, edits and serves videos, one job at a time from a queue in the database, and streams live progress (SSE). Only the web app's own addresses may call it. |
-| Web app | `apps/web`: Next.js on `127.0.0.1:3200`. Screens: Make, Progress, the Video page (player, scenes, voice, publish, quality), Library, Channels and Settings. |
-| AI harnesses | Claude Code, Codex CLI and Gemini CLI, each through the CLI the person is logged in to. Strix never reads, copies or stores their tokens. Settings shows which are installed and logged in and how to set up the others. The Anthropic API is listed as "Coming in Phase 6". |
-| Editing | Edit a scene's narration or on-screen text, re-stage a scene, swap the voice, duplicate as a new take (also in another style), cancel, and try again after a failure. Only the scenes that change are redone. |
-| Channels | Presets for a channel: niche, handle, accent colour, default style, voice, language and topics. "New video" from a channel fills the Make screen. |
-| Style samples | Each style has a short clip and a still, cut from real Strix videos (`assets/style-previews`). |
-| One command | `pnpm dev` starts the voice service, the engine and the web app together. |
-| Design | Dark + ember, approved by the owner. See §5. |
+| Area          | What it does                                                                                                                                                                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine server | `packages/engine/src/server`: a small local HTTP server (Hono) on `127.0.0.1:8787`. It makes, edits and serves videos, one job at a time from a queue in the database, and streams live progress (SSE). Only the web app's own addresses may call it.                        |
+| Web app       | `apps/web`: Next.js on `127.0.0.1:3200`. Screens: Make, Progress, the Video page (player, scenes, voice, publish, quality), Library, Channels and Settings.                                                                                                                  |
+| AI harnesses  | Claude Code, Codex CLI and Gemini CLI, each through the CLI the person is logged in to. Strix never reads, copies or stores their tokens. Settings shows which are installed and logged in and how to set up the others. The Anthropic API is listed as "Coming in Phase 6". |
+| Editing       | Edit a scene's narration or on-screen text, re-stage a scene, swap the voice, duplicate as a new take (also in another style), cancel, and try again after a failure. Only the scenes that change are redone.                                                                |
+| Channels      | Presets for a channel: niche, handle, accent colour, default style, voice, language and topics. "New video" from a channel fills the Make screen.                                                                                                                            |
+| Style samples | Each style has a short clip and a still, cut from real Strix videos (`assets/style-previews`).                                                                                                                                                                               |
+| One command   | `pnpm dev` starts the voice service, the engine and the web app together.                                                                                                                                                                                                    |
+| Design        | Dark + ember, approved by the owner. See §5.                                                                                                                                                                                                                                 |
 
 ---
 
@@ -27,17 +27,17 @@ Strix now runs as a web app on your own computer. You type a topic, pick one of 
 
 Measured on 2026-12-13.
 
-| Criterion | Status |
-|---|---|
+| Criterion                                    | Status                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Make a video from the web app with a live AI | ✅ "Why cats almost always land on their feet", 3D cartoon, 9:16, 43.9 s for 45 s, QA passed first try. 4 min 33 s end to end on Claude Code. |
-| Live progress while it's made | ✅ steps, percentage and log update live, also after a reload or from another tab |
-| Edit a scene's on-screen text | ✅ 47 s; only that scene was redone; the new title shows in the video |
-| Swap the voice | ✅ 3 min 1 s (the whole narration is re-voiced and re-timed); 41.2 s, QA passed |
-| Re-stage one scene | ✅ 64 s; QA passed |
-| Cancel and try again | ✅ tested by the engine builder |
-| Settings show the real harness state | ✅ Claude Code 2.1.346 detected and logged in; Codex and Gemini shown as not installed, with setup commands |
-| Runs on Windows, macOS and Linux | ✅ by design (no shell-only commands; paths through Node); tested on macOS only |
-| `pnpm check` passes | see §6 |
+| Live progress while it's made                | ✅ steps, percentage and log update live, also after a reload or from another tab                                                             |
+| Edit a scene's on-screen text                | ✅ 47 s; only that scene was redone; the new title shows in the video                                                                         |
+| Swap the voice                               | ✅ 3 min 1 s (the whole narration is re-voiced and re-timed); 41.2 s, QA passed                                                               |
+| Re-stage one scene                           | ✅ 64 s; QA passed                                                                                                                            |
+| Cancel and try again                         | ✅ tested by the engine builder                                                                                                               |
+| Settings show the real harness state         | ✅ Claude Code 2.1.346 detected and logged in; Codex and Gemini shown as not installed, with setup commands                                   |
+| Runs on Windows, macOS and Linux             | ✅ by design (no shell-only commands; paths through Node); tested on macOS only                                                               |
+| `pnpm check` passes                          | see §6                                                                                                                                        |
 
 ---
 
@@ -66,6 +66,7 @@ You go straight to the video's page and watch it being made: a big percentage, t
 ### Step 3: edit it
 
 On the video's page:
+
 1. Pick a scene in the timeline, choose **Edit**, change the on-screen text, and save. Only that scene is redone (about a minute); the player reloads with the new version.
 2. Choose **Re-stage** on another scene. The AI stages it again (about a minute).
 3. In **Voice**, pick another voice and swap. The whole narration is re-voiced (about 3 minutes).
@@ -107,15 +108,15 @@ Runs without any AI login, using the saved example answers. Only the example top
 
 Dark + ember, approved by the owner on 2026-12-13, with more ember than the first sample and no spark dots. The rules and the screen structures are in [decisions/phase-3.md](../decisions/phase-3.md) §4: no toasts, no decorative icons or emojis, everything animated, and no common layout.
 
-| Screen | Structure |
-|---|---|
+| Screen       | Structure                                                                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Every screen | No sidebar. A floating dock at the bottom (Make, Library, Channels, Settings, and the engine's live state), and an ember glow rising from the bottom edge that brightens while a video is being made. Titles are fire-lit; main buttons are fire. |
-| Make | The prompt typed straight onto the page over a drifting wall of the style clips; the settings read as one sentence whose words open their pickers; a stage on the right shows the chosen style at the chosen shape. |
-| Progress | A huge live percentage, a fire bar, and the eleven steps as an ember fuse; messages in plain words; "Your video is ready" holds for a moment before the editor. |
-| Video page | The player on an ember-edged stage, a filmstrip timeline with a glowing playhead, and a side panel that follows the scene (Scene, Voice, Publish, Quality). |
-| Library | One counting sentence, then a wall of videos by day at their real shapes; hover plays; videos being made burn an ember line. |
-| Channels | Each channel is a wide banner tinted by its accent colour; edit and delete happen inside it. |
-| Settings | One calm column; the AI in use carries an ember halo. |
+| Make         | The prompt typed straight onto the page over a drifting wall of the style clips; the settings read as one sentence whose words open their pickers; a stage on the right shows the chosen style at the chosen shape.                               |
+| Progress     | A huge live percentage, a fire bar, and the eleven steps as an ember fuse; messages in plain words; "Your video is ready" holds for a moment before the editor.                                                                                   |
+| Video page   | The player on an ember-edged stage, a filmstrip timeline with a glowing playhead, and a side panel that follows the scene (Scene, Voice, Publish, Quality).                                                                                       |
+| Library      | One counting sentence, then a wall of videos by day at their real shapes; hover plays; videos being made burn an ember line.                                                                                                                      |
+| Channels     | Each channel is a wide banner tinted by its accent colour; edit and delete happen inside it.                                                                                                                                                      |
+| Settings     | One calm column; the AI in use carries an ember halo.                                                                                                                                                                                             |
 
 ## 6. Checks
 

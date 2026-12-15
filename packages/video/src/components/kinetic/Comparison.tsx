@@ -37,11 +37,25 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
 
   const titleType = displayType(theme);
   const titleFit = title
-    ? fitText({ text: title, type: titleType, maxWidth: box.width, maxHeight: Math.min(170 * u, box.height * 0.18), maxFontSize: 88 * u, maxLines: 2 })
+    ? fitText({
+        text: title,
+        type: titleType,
+        maxWidth: box.width,
+        maxHeight: Math.min(170 * u, box.height * 0.18),
+        maxFontSize: 88 * u,
+        maxLines: 2,
+      })
     : null;
   const verdictType = bodyType(theme, 700, { lineHeight: 1.15, letterSpacingEm: -0.005 });
   const verdictFit = verdict
-    ? fitText({ text: verdict, type: verdictType, maxWidth: box.width * 0.82, maxHeight: 76 * u, maxFontSize: 38 * u, maxLines: 2 })
+    ? fitText({
+        text: verdict,
+        type: verdictType,
+        maxWidth: box.width * 0.82,
+        maxHeight: 76 * u,
+        maxFontSize: 38 * u,
+        maxLines: 2,
+      })
     : null;
   const gap = 28 * u;
   const titleH = titleFit ? titleFit.height + gap : 0;
@@ -63,11 +77,25 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
   const labelMaxW = stacked ? innerW - iconSize - 24 * u : innerW;
   const labelMaxH = stacked ? 76 * u : Math.min(150 * u, innerH * 0.26);
   const labelFits = [left, right].map((s) =>
-    fitText({ text: s.label, type: labelType, maxWidth: labelMaxW, maxHeight: labelMaxH, maxFontSize: 80 * u, maxLines: 2 }),
+    fitText({
+      text: s.label,
+      type: labelType,
+      maxWidth: labelMaxW,
+      maxHeight: labelMaxH,
+      maxFontSize: 80 * u,
+      maxLines: 2,
+    }),
   );
   const labelSize = Math.min(...labelFits.map((f) => f.fontSize));
   const labels = [left, right].map((s) =>
-    fitText({ text: s.label, type: labelType, maxWidth: labelMaxW, maxHeight: labelMaxH, maxFontSize: labelSize, maxLines: 2 }),
+    fitText({
+      text: s.label,
+      type: labelType,
+      maxWidth: labelMaxW,
+      maxHeight: labelMaxH,
+      maxFontSize: labelSize,
+      maxLines: 2,
+    }),
   );
   const labelH = Math.max(...labels.map((l) => l.height));
   const headerH = stacked ? Math.max(iconSize, labelH) : iconSize + 16 * u + labelH;
@@ -84,20 +112,35 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
   );
   const common = Math.min(...raw.map((f) => f.fontSize));
   const fitPts = (pts: string[]) =>
-    pts.map((p) => fitText({ text: p, type: pointType, maxWidth: ptW, maxHeight: ptRowH, maxFontSize: common, maxLines: 3 }));
+    pts.map((p) =>
+      fitText({
+        text: p,
+        type: pointType,
+        maxWidth: ptW,
+        maxHeight: ptRowH,
+        maxFontSize: common,
+        maxLines: 3,
+      }),
+    );
   const leftPts = fitPts(left.points);
   const rightPts = fitPts(right.points);
   // Both panels share one content height so their headers line up.
-  const colH = (pts: FitResult[]) => headerH + 26 * u + pts.reduce((a, f) => a + f.height, 0) + ptGap * (pts.length - 1);
+  const colH = (pts: FitResult[]) =>
+    headerH + 26 * u + pts.reduce((a, f) => a + f.height, 0) + ptGap * (pts.length - 1);
   const contentH = Math.min(innerH, Math.max(colH(leftPts), colH(rightPts)));
   const contentTop = (innerH - contentH) / 2;
 
   // Timing
   const pointStart = 8;
   const totalPts = left.points.length + right.points.length;
-  const ptGapF = Math.max(2, Math.min(0.5 * fps, (durationInFrames * 0.5 - pointStart) / Math.max(1, totalPts)));
+  const ptGapF = Math.max(
+    2,
+    Math.min(0.5 * fps, (durationInFrames * 0.5 - pointStart) / Math.max(1, totalPts)),
+  );
   const pointAt = (sideIdx: number, i: number) => pointStart + (i * 2 + sideIdx) * ptGapF;
-  const verdictAt = Math.round(Math.min(durationInFrames - 0.7 * fps, Math.max(pointAt(1, maxPts - 1) + 8, durationInFrames * 0.5)));
+  const verdictAt = Math.round(
+    Math.min(durationInFrames - 0.7 * fps, Math.max(pointAt(1, maxPts - 1) + 8, durationInFrames * 0.5)),
+  );
 
   const leftTheme: Theme = { ...theme, accent: theme.accentAlt };
   const top0 = titleH;
@@ -125,11 +168,24 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
           transform: stacked
             ? `translateX(${(1 - s) * dir * 120 * u}px) translateY(${float}px)`
             : `translateX(${(1 - s) * dir * 90 * u}px) translateY(${float}px)`,
-          ...glassStyle(t, u, { radius: 32 * u, tint: variant === 1 ? 0.9 : 0.5, strength: variant === 1 ? 0.75 : 1 }),
+          ...glassStyle(t, u, {
+            radius: 32 * u,
+            tint: variant === 1 ? 0.9 : 0.5,
+            strength: variant === 1 ? 0.75 : 1,
+          }),
         }}
       >
         {variant === 2 ? (
-          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "45%", background: `linear-gradient(180deg, ${alpha(t.accent, 0.2)}, ${alpha(t.accent, 0)})` }} />
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              height: "45%",
+              background: `linear-gradient(180deg, ${alpha(t.accent, 0.2)}, ${alpha(t.accent, 0)})`,
+            }}
+          />
         ) : null}
         <div
           style={{
@@ -155,15 +211,26 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
               gap: stacked ? 22 * u : 16 * u,
             }}
           >
-            <IconBadge theme={t} icon={side.icon} fallback={idx === 0 ? "Circle" : "Square"} size={iconSize} draw={lerp(frame, [idx * 3 + 4, idx * 3 + 20], [0, 1])} glow={0.5} />
-            <FittedText fit={label} type={labelType} color={t.accent} align="left" style={{ filter: `drop-shadow(0 0 ${20 * u}px ${alpha(t.accent, 0.35)})` }} />
+            <IconBadge
+              theme={t}
+              icon={side.icon}
+              fallback={idx === 0 ? "Circle" : "Square"}
+              size={iconSize}
+              draw={lerp(frame, [idx * 3 + 4, idx * 3 + 20], [0, 1])}
+              glow={0.5}
+            />
+            <FittedText
+              fit={label}
+              type={labelType}
+              color={t.accent}
+              align="left"
+              style={{ filter: `drop-shadow(0 0 ${20 * u}px ${alpha(t.accent, 0.35)})` }}
+            />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: ptGap }}>
             {pts.map((fit, i) => {
               const at = pointAt(idx, i);
-              return (
-                <PointRow key={i} fit={fit} type={pointType} theme={t} u={u} frame={frame} at={at} />
-              );
+              return <PointRow key={i} fit={fit} type={pointType} theme={t} u={u} frame={frame} at={at} />;
             })}
           </div>
         </div>
@@ -179,7 +246,12 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
     <BoxFrame box={box}>
       {titleFit ? (
         <div style={{ position: "absolute", left: 0, top: 0, width: box.width }}>
-          <FittedText fit={titleFit} type={titleType} color={theme.text} wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })} />
+          <FittedText
+            fit={titleFit}
+            type={titleType}
+            color={theme.text}
+            wordStyle={({ index }) => blurIn(frame, index * 1.5, { blurPx: 12 * u })}
+          />
         </div>
       ) : null}
       {panel(left, 0)}
@@ -249,10 +321,25 @@ export const Comparison: React.FC<KineticSceneProps<"Comparison">> = ({
   );
 };
 
-const PointRow: React.FC<{ fit: FitResult; type: TypeSpec; theme: Theme; u: number; frame: number; at: number }> = ({ fit, type, theme, u, frame, at }) => {
+const PointRow: React.FC<{
+  fit: FitResult;
+  type: TypeSpec;
+  theme: Theme;
+  u: number;
+  frame: number;
+  at: number;
+}> = ({ fit, type, theme, u, frame, at }) => {
   const k = fadeIn(frame, at, 7);
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 * u, opacity: k, transform: `translateY(${(1 - k) * 16 * u}px)` }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 16 * u,
+        opacity: k,
+        transform: `translateY(${(1 - k) * 16 * u}px)`,
+      }}
+    >
       <div
         style={{
           width: 12 * u,

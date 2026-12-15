@@ -46,7 +46,15 @@ export type Pose = {
   hold?: { arm: "near" | "far"; dir: PropDir };
 };
 
-type Plan = { legH: number; torsoH: number; tw: number; tws: number; legW: number; arm: number; stoop: number };
+type Plan = {
+  legH: number;
+  torsoH: number;
+  tw: number;
+  tws: number;
+  legW: number;
+  arm: number;
+  stoop: number;
+};
 const PLANS: Record<CastMember["build"], Plan> = {
   average: { legH: 10, torsoH: 9, tw: 10, tws: 8, legW: 3, arm: 2, stoop: 0 },
   slim: { legH: 10, torsoH: 9, tw: 8, tws: 6, legW: 3, arm: 2, stoop: 0 },
@@ -57,7 +65,11 @@ const PLANS: Record<CastMember["build"], Plan> = {
 const HEAD_H = 11;
 
 /** Head box (top-left in sprite pixels) and torso top for a build, view and pose: drawPerson's own layout. */
-export function headAt(build: CastMember["build"], view: View, P: Pose): { x: number; y: number; torsoTop: number } {
+export function headAt(
+  build: CastMember["build"],
+  view: View,
+  P: Pose,
+): { x: number; y: number; torsoTop: number } {
   const plan = PLANS[build];
   const side = view === "side";
   const dx = P.dx ?? 0;
@@ -77,9 +89,13 @@ export function headAt(build: CastMember["build"], view: View, P: Pose): { x: nu
 export function faceFeatures(view: View, hx: number, hy: number): [number, number][] {
   const F = view === "side" ? FACE.side : FACE.front;
   const out: [number, number][] = [];
-  const eyeCols = view === "side" ? [F.eyes[0], F.eyes[1]] : [F.eyes[0] - 1, F.eyes[0], F.eyes[0] + 1, F.eyes[1] - 1, F.eyes[1], F.eyes[1] + 1];
+  const eyeCols =
+    view === "side"
+      ? [F.eyes[0], F.eyes[1]]
+      : [F.eyes[0] - 1, F.eyes[0], F.eyes[0] + 1, F.eyes[1] - 1, F.eyes[1], F.eyes[1] + 1];
   for (const c of eyeCols) for (let r = F.eyeRow - 1; r <= F.eyeRow + 1; r++) out.push([hx + c, hy + r]);
-  for (let c = F.mouthX - 1; c <= F.mouthX + 2; c++) for (let r = F.mouthRow; r <= F.mouthRow + 1; r++) out.push([hx + c, hy + r]);
+  for (let c = F.mouthX - 1; c <= F.mouthX + 2; c++)
+    for (let r = F.mouthRow; r <= F.mouthRow + 1; r++) out.push([hx + c, hy + r]);
   return out;
 }
 
@@ -155,7 +171,12 @@ function shadeRight(g: Grid, r: IdRamp): void {
 
 /* ---------------------------------------------------------------- expressions */
 
-type FaceSpec = { brow: readonly [number, number, number, number]; eyes: EyeKind; mouth: MouthKind; blush?: boolean };
+type FaceSpec = {
+  brow: readonly [number, number, number, number];
+  eyes: EyeKind;
+  mouth: MouthKind;
+  blush?: boolean;
+};
 const EXPR: Record<Expression, FaceSpec> = {
   neutral: { brow: [0, 0, 0, 0], eyes: "open", mouth: "flat" },
   happy: { brow: [0, -1, -1, 0], eyes: "open", mouth: "smile", blush: true },
@@ -168,7 +189,17 @@ const EXPR: Record<Expression, FaceSpec> = {
 
 /* ---------------------------------------------------------------- torso & outfits */
 
-function paintTorso(g: Grid, m: CastMember, L: Look, view: View, x0: number, y0: number, w: number, h: number, shear: (j: number) => number): void {
+function paintTorso(
+  g: Grid,
+  m: CastMember,
+  L: Look,
+  view: View,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  shear: (j: number) => number,
+): void {
   const c = (w - 1) / 2;
   const B = L.body;
   for (let j = 0; j < h; j++) {
@@ -314,7 +345,8 @@ export function drawPerson(inp: PersonInput): Grid {
   const torsoTop = torsoBot - plan.torsoH + 1;
   const headTop = headAt(m.build, view, P).y;
   const tx0 = -Math.floor(tw / 2) + dx;
-  const shear = (j: number) => (side ? Math.round((lean * (plan.torsoH - 1 - j)) / Math.max(1, plan.torsoH - 1)) : 0);
+  const shear = (j: number) =>
+    side ? Math.round((lean * (plan.torsoH - 1 - j)) / Math.max(1, plan.torsoH - 1)) : 0;
   const headX = headAt(m.build, view, P).x;
 
   const out = newLayer();
@@ -399,7 +431,10 @@ export function drawPerson(inp: PersonInput): Grid {
   }
   if (m.accessory === "cape") {
     const g = newLayer();
-    const capeC = m.outfitColor === "white" || m.outfitColor === "gray" || m.outfitColor === "gold" ? cidR("#B8303A", "#7E1E26") : { b: L.cloth.d, d: deep(L.cloth.d) };
+    const capeC =
+      m.outfitColor === "white" || m.outfitColor === "gray" || m.outfitColor === "gold"
+        ? cidR("#B8303A", "#7E1E26")
+        : { b: L.cloth.d, d: deep(L.cloth.d) };
     const top = torsoTop + 1;
     const bottom = Math.min(-3, hipTop + Math.round(legH * 0.65));
     for (let y = top; y <= bottom; y++) {
@@ -426,7 +461,8 @@ export function drawPerson(inp: PersonInput): Grid {
     const back = newLayer();
     back.stamp(hairArt, fx0, fy0, { B: L.hair.b, b: L.hair.d });
     if (m.hair === "long" && !side) {
-      for (let y = hy0 + 9; y <= hy0 + 14; y++) back.hline(hx0 - 1, hx0 + 10, y, y === hy0 + 14 ? L.hair.d : L.hair.b);
+      for (let y = hy0 + 9; y <= hy0 + 14; y++)
+        back.hline(hx0 - 1, hx0 + 10, y, y === hy0 + 14 ? L.hair.d : L.hair.b);
     }
     comp(out, outlined(back), false);
   }
@@ -583,7 +619,8 @@ export function drawPerson(inp: PersonInput): Grid {
     const last = row.lastIndexOf("X");
     if (!side && last >= 0 && r >= 2) head.set(hx0 + last, hy0 + r, L.skin.d);
   }
-  for (let i = 0; i < 10; i++) if (head.get(hx0 + i, hy0 + HEAD_H - 1)) head.set(hx0 + i, hy0 + HEAD_H - 1, L.skin.d);
+  for (let i = 0; i < 10; i++)
+    if (head.get(hx0 + i, hy0 + HEAD_H - 1)) head.set(hx0 + i, hy0 + HEAD_H - 1, L.skin.d);
   const showEars = !wear || wear.ears;
   const F = side ? FACE.side : FACE.front;
   if (showEars) for (const ex of F.ears) head.rect(hx0 + ex, hy0 + 5, 1, 2, side ? L.skin.d : L.skin.b);
@@ -611,11 +648,31 @@ export function drawPerson(inp: PersonInput): Grid {
   }
   // face
   const spec = EXPR[inp.expression];
-  const eyes: EyeKind = inp.blink && P.eyes !== "happy" && P.eyes !== "closed" ? "closed" : (P.eyes ?? spec.eyes);
-  drawFace(head, L, view, hx0, hy0, spec, eyes, P.mouth ?? spec.mouth, inp.mouth, m.facialHair === "beard" || m.facialHair === "mustache");
-  if (m.accessory === "glasses") head.stamp(GLASSES_ART[side ? "side" : "front"], fx0, fy0, { Z: cid("#2A2232"), Q: cid("#DFF6FF") });
+  const eyes: EyeKind =
+    inp.blink && P.eyes !== "happy" && P.eyes !== "closed" ? "closed" : (P.eyes ?? spec.eyes);
+  drawFace(
+    head,
+    L,
+    view,
+    hx0,
+    hy0,
+    spec,
+    eyes,
+    P.mouth ?? spec.mouth,
+    inp.mouth,
+    m.facialHair === "beard" || m.facialHair === "mustache",
+  );
+  if (m.accessory === "glasses")
+    head.stamp(GLASSES_ART[side ? "side" : "front"], fx0, fy0, { Z: cid("#2A2232"), Q: cid("#DFF6FF") });
   if (wear) {
-    const wc = m.headwear === "hood" || m.headwear === "headscarf" ? L.cloth : m.headwear === "turban" ? (m.outfitColor === "white" ? L.accent : ids3("#EEE6D2", "#C8BC9E", "#FFFFFF")) : L.cloth;
+    const wc =
+      m.headwear === "hood" || m.headwear === "headscarf"
+        ? L.cloth
+        : m.headwear === "turban"
+          ? m.outfitColor === "white"
+            ? L.accent
+            : ids3("#EEE6D2", "#C8BC9E", "#FFFFFF")
+          : L.cloth;
     const hat = m.headwear === "hat" ? ids3("#6A4A30", "#4A3220", "#8A6444") : wc;
     head.stamp(wear[side ? "side" : "front"], fx0, fy0, {
       G: L.gold.b,
@@ -649,7 +706,8 @@ export function drawPerson(inp: PersonInput): Grid {
   });
   const groups = side ? [groupOf("near")] : [groupOf("far"), groupOf("near")];
   const feats = faceFeatures(view, hx0, hy0);
-  const hides = (gr: Group) => feats.some(([x, y]) => gr.arm.get(x, y) !== 0 || (gr.prop?.get(x, y) ?? 0) !== 0);
+  const hides = (gr: Group) =>
+    feats.some(([x, y]) => gr.arm.get(x, y) !== 0 || (gr.prop?.get(x, y) ?? 0) !== 0);
   const put = (gr: Group) => {
     if (gr.prop) comp(out, gr.prop, true);
     comp(out, gr.arm, gr.line);
@@ -687,7 +745,18 @@ function darkenLayer(g: Grid): Grid {
 
 /* ---------------------------------------------------------------- face */
 
-function drawFace(g: Grid, L: Look, view: View, hx: number, hy: number, spec: FaceSpec, eyes: EyeKind, mouth: MouthKind, open: 0 | 1 | 2, hasMustache: boolean): void {
+function drawFace(
+  g: Grid,
+  L: Look,
+  view: View,
+  hx: number,
+  hy: number,
+  spec: FaceSpec,
+  eyes: EyeKind,
+  mouth: MouthKind,
+  open: 0 | 1 | 2,
+  hasMustache: boolean,
+): void {
   const F = view === "side" ? FACE.side : FACE.front;
   const [eL, eR] = F.eyes;
   const ink = cid("#1A1424");

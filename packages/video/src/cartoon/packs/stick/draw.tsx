@@ -18,7 +18,8 @@ export function hash(n: number): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 /** Seeded random in [0,1) from up to three integers. */
-export const rnd = (a: number, b = 0, c = 0): number => hash(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul(c | 0, 83492791));
+export const rnd = (a: number, b = 0, c = 0): number =>
+  hash(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul(c | 0, 83492791));
 
 /** A tiny seeded generator for layouts. */
 export function rng(seed: number): () => number {
@@ -49,7 +50,8 @@ export function smooth(pts: readonly P[], closed = false): string {
 }
 
 /** Straight polyline/polygon. */
-export const poly = (pts: readonly P[], closed = true): string => (pts.length ? `M${pts.map(pt).join("L")}${closed ? "Z" : ""}` : "");
+export const poly = (pts: readonly P[], closed = true): string =>
+  pts.length ? `M${pts.map(pt).join("L")}${closed ? "Z" : ""}` : "";
 
 /** Rounded polygon: corners cut by quadratic curves of radius r. */
 export function rpoly(pts: readonly P[], r: number): string {
@@ -122,7 +124,15 @@ export class Grads {
     if (hit) return hit;
     const id = `${this.prefix}g${this.cache.size}`;
     this.defs.push(
-      <linearGradient key={id} id={id} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits={user ? "userSpaceOnUse" : undefined}>
+      <linearGradient
+        key={id}
+        id={id}
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        gradientUnits={user ? "userSpaceOnUse" : undefined}
+      >
         {stops.map(([o, c, a], i) => (
           <stop key={i} offset={o} stopColor={c} stopOpacity={a ?? 1} />
         ))}
@@ -195,7 +205,13 @@ export const useGrads = (): Grads => {
 /* ---------- small React helpers ---------- */
 
 /** A filled path with an offset rim-light copy behind it (the lit edge of a silhouette). */
-export const RimFill: React.FC<{ d: string; fill: string; rim: string | null; off: P; o?: number }> = ({ d, fill, rim, off, o = 1 }) => (
+export const RimFill: React.FC<{ d: string; fill: string; rim: string | null; off: P; o?: number }> = ({
+  d,
+  fill,
+  rim,
+  off,
+  o = 1,
+}) => (
   <>
     {rim ? <path d={d} fill={rim} opacity={o} transform={`translate(${f1(off[0])} ${f1(off[1])})`} /> : null}
     <path d={d} fill={fill} />
@@ -203,13 +219,39 @@ export const RimFill: React.FC<{ d: string; fill: string; rim: string | null; of
 );
 
 /** A round-capped stroke with an offset rim-light copy behind it. */
-export const RimStroke: React.FC<{ d: string; w: number; color: string; rim: string | null; off: P; o?: number }> = ({ d, w, color, rim, off, o = 1 }) => (
+export const RimStroke: React.FC<{
+  d: string;
+  w: number;
+  color: string;
+  rim: string | null;
+  off: P;
+  o?: number;
+}> = ({ d, w, color, rim, off, o = 1 }) => (
   <>
-    {rim ? <path d={d} fill="none" stroke={rim} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={o} transform={`translate(${f1(off[0])} ${f1(off[1])})`} /> : null}
+    {rim ? (
+      <path
+        d={d}
+        fill="none"
+        stroke={rim}
+        strokeWidth={w}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={o}
+        transform={`translate(${f1(off[0])} ${f1(off[1])})`}
+      />
+    ) : null}
     <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
   </>
 );
 
 export const Stroke: React.FC<{ d: string; w: number; c: string; o?: number }> = ({ d, w, c, o }) => (
-  <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={o} />
+  <path
+    d={d}
+    fill="none"
+    stroke={c}
+    strokeWidth={w}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    opacity={o}
+  />
 );

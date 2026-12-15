@@ -3,3 +3,10 @@ pnpm-lock.yaml
 packages/db/drizzle
 services/audio/.venv
 SPEC.md
+apps/web/.next
+apps/web/next-env.d.ts
+# Vendored code, kept exactly as published
+apps/web/src/components/reactbits
+docs/references
+.claude
+examples/fixtures

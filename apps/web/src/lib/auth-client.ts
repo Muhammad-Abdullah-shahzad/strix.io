@@ -5,7 +5,11 @@
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import type { Auth } from "./server/auth";
+import { withBase } from "@/lib/base-path";
 
-export const authClient = createAuthClient({ plugins: [inferAdditionalFields<Auth>()] });
+export const authClient = createAuthClient({
+  basePath: withBase("/api/auth"),
+  plugins: [inferAdditionalFields<Auth>()],
+});
 
 export const { signIn, signUp, signOut, useSession } = authClient;

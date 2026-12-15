@@ -37,7 +37,10 @@ export function loadSfxLibrary(assetsDir: string): Map<string, SfxEntry> {
 /** Best track for a free-text mood: exact tag, then word overlap; seeded among equals for variety. */
 export function pickMusic(tracks: MusicTrack[], mood: string, seed: number): MusicTrack | null {
   if (!tracks.length) return null;
-  const words = mood.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const words = mood
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
   const scored = tracks.map((t) => {
     const tags = t.moods.map((m) => m.toLowerCase());
     let score = tags.includes(mood.toLowerCase()) ? 10 : 0;
@@ -88,7 +91,13 @@ export async function buildMix(opts: {
     ...vIn,
     "-filter_complex",
     `${vFilters.join(";")};${vLabels}amix=inputs=${opts.scenes.length}:normalize=0:dropout_transition=0,apad=whole_dur=${T},atrim=0:${T}[v]`,
-    "-map", "[v]", "-c:a", "pcm_s16le", "-ar", "48000", voicePath,
+    "-map",
+    "[v]",
+    "-c:a",
+    "pcm_s16le",
+    "-ar",
+    "48000",
+    voicePath,
   ]);
   const voiceLufs = (await measureLoudness(voicePath)).integrated;
   const voiceGain = Number.isFinite(voiceLufs) ? VOICE_LUFS - voiceLufs : 0;
@@ -139,11 +148,34 @@ export async function buildMix(opts: {
     `${mixLabels.join("")}amix=inputs=${mixLabels.length}:normalize=0:dropout_transition=0,apad=whole_dur=${T},atrim=0:${T}[mix]`,
   );
   const prePath = path.join(opts.workDir, "mix-pre.wav");
-  await ffmpeg([...inputs, "-filter_complex", filters.join(";"), "-map", "[mix]", "-c:a", "pcm_s16le", "-ar", "48000", prePath]);
+  await ffmpeg([
+    ...inputs,
+    "-filter_complex",
+    filters.join(";"),
+    "-map",
+    "[mix]",
+    "-c:a",
+    "pcm_s16le",
+    "-ar",
+    "48000",
+    prePath,
+  ]);
 
   // 3. Two-pass loudness normalisation to −14 LUFS, −1.5 dBTP.
   const m = await loudnormMeasure(prePath, FINAL_LUFS);
-  await ffmpeg(["-i", prePath, "-af", `${loudnormFilter(m, FINAL_LUFS)},aresample=48000`, "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", opts.outPath]);
+  await ffmpeg([
+    "-i",
+    prePath,
+    "-af",
+    `${loudnormFilter(m, FINAL_LUFS)},aresample=48000`,
+    "-c:a",
+    "pcm_s16le",
+    "-ar",
+    "48000",
+    "-ac",
+    "2",
+    opts.outPath,
+  ]);
   return { voiceLufs, sfxPlaced: placed };
 }
 

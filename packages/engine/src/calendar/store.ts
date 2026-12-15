@@ -3,7 +3,19 @@
  * (packages/shared/src/calendar.ts), plus what a day's video is made from.
  */
 import crypto from "node:crypto";
-import { and, asc, calendarEntries, calendarSettings, channelProfiles, eq, gte, inArray, lte, sql, type DB } from "@strix/db";
+import {
+  and,
+  asc,
+  calendarEntries,
+  calendarSettings,
+  channelProfiles,
+  eq,
+  gte,
+  inArray,
+  lte,
+  sql,
+  type DB,
+} from "@strix/db";
 import {
   CalendarEntryStatusSchema,
   CalendarErrorCodeSchema,
@@ -83,22 +95,35 @@ export async function settingsOf(db: DB, userId: string): Promise<SettingsRow | 
 }
 
 export async function entryOf(db: DB, id: string, userId: string): Promise<EntryRow | null> {
-  return (await db.select().from(calendarEntries).where(and(eq(calendarEntries.id, id), eq(calendarEntries.userId, userId))))[0] ?? null;
+  return (
+    (
+      await db
+        .select()
+        .from(calendarEntries)
+        .where(and(eq(calendarEntries.id, id), eq(calendarEntries.userId, userId)))
+    )[0] ?? null
+  );
 }
 
 export async function entriesBetween(db: DB, userId: string, from: string, to: string): Promise<EntryRow[]> {
   return db
     .select()
     .from(calendarEntries)
-    .where(and(eq(calendarEntries.userId, userId), gte(calendarEntries.date, from), lte(calendarEntries.date, to)))
+    .where(
+      and(eq(calendarEntries.userId, userId), gte(calendarEntries.date, from), lte(calendarEntries.date, to)),
+    )
     .orderBy(asc(calendarEntries.date), asc(calendarEntries.createdAt));
 }
 
 /** The day's own time, else the settings' post time. */
-export const timeOf = (entry: Pick<EntryRow, "postTime">, settings: Pick<SettingsRow, "postTime">) => entry.postTime ?? settings.postTime;
+export const timeOf = (entry: Pick<EntryRow, "postTime">, settings: Pick<SettingsRow, "postTime">) =>
+  entry.postTime ?? settings.postTime;
 
 /** The entry's publishAt in the settings' zone. */
-export function entryPublishAt(entry: Pick<EntryRow, "date" | "postTime">, settings: Pick<SettingsRow, "postTime" | "timezone">): string {
+export function entryPublishAt(
+  entry: Pick<EntryRow, "date" | "postTime">,
+  settings: Pick<SettingsRow, "postTime" | "timezone">,
+): string {
   return publishAtFor(entry.date, timeOf(entry, settings), settings.timezone);
 }
 
@@ -106,7 +131,13 @@ export function entryPublishAt(entry: Pick<EntryRow, "date" | "postTime">, setti
  * Move a day on: set its fields, but only if it's still in one of `from` (so the planner, a "Make now" and
  * an edit can never both act on it). Returns whether this caller won.
  */
-export async function moveEntry(db: DB, id: string, from: CalendarEntryStatus[], set: Partial<typeof calendarEntries.$inferInsert>, now: number): Promise<boolean> {
+export async function moveEntry(
+  db: DB,
+  id: string,
+  from: CalendarEntryStatus[],
+  set: Partial<typeof calendarEntries.$inferInsert>,
+  now: number,
+): Promise<boolean> {
   const rows = await db
     .update(calendarEntries)
     .set({ ...set, updatedAt: isoNow(now) })
@@ -116,23 +147,44 @@ export async function moveEntry(db: DB, id: string, from: CalendarEntryStatus[],
 }
 
 /** A failed day, with its code and the reason in plain words. */
-export const failed = (errorCode: CalendarErrorCode, error: string) => ({ status: "failed" as const, errorCode, error });
+export const failed = (errorCode: CalendarErrorCode, error: string) => ({
+  status: "failed" as const,
+  errorCode,
+  error,
+});
 
 /** Re-time the days not yet on YouTube after the zone or post time changed. */
 export async function retimeEntries(db: DB, settings: SettingsRow, now: number): Promise<void> {
   const rows = await db
     .select()
     .from(calendarEntries)
-    .where(and(eq(calendarEntries.userId, settings.userId), inArray(calendarEntries.status, ["planned", "making", "ready", "failed", "skipped", "missed"]), sql`${calendarEntries.publishId} is null`));
+    .where(
+      and(
+        eq(calendarEntries.userId, settings.userId),
+        inArray(calendarEntries.status, ["planned", "making", "ready", "failed", "skipped", "missed"]),
+        sql`${calendarEntries.publishId} is null`,
+      ),
+    );
   for (const r of rows) {
     const at = entryPublishAt(r, settings);
-    if (at !== r.publishAt) await db.update(calendarEntries).set({ publishAt: at, updatedAt: isoNow(now) }).where(eq(calendarEntries.id, r.id));
+    if (at !== r.publishAt)
+      await db
+        .update(calendarEntries)
+        .set({ publishAt: at, updatedAt: isoNow(now) })
+        .where(eq(calendarEntries.id, r.id));
   }
 }
 
 export async function channelOf(db: DB, id: string | null, userId: string): Promise<ChannelRow | null> {
   if (!id) return null;
-  return (await db.select().from(channelProfiles).where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId))))[0] ?? null;
+  return (
+    (
+      await db
+        .select()
+        .from(channelProfiles)
+        .where(and(eq(channelProfiles.id, id), eq(channelProfiles.userId, userId)))
+    )[0] ?? null
+  );
 }
 
 /**
@@ -140,14 +192,21 @@ export async function channelOf(db: DB, id: string | null, userId: string): Prom
  * style and format, and the channel preset's audience, tone, language, voice, brand and banned topics
  * (the same fields the New Video form fills from a preset). No voice: createVideoForUser adds Settings'.
  */
-export function entryVideoInput(entry: EntryRow, settings: SettingsRow, channel: ChannelRow | null, app: AppSettings): Record<string, unknown> {
+export function entryVideoInput(
+  entry: EntryRow,
+  settings: SettingsRow,
+  channel: ChannelRow | null,
+  app: AppSettings,
+): Record<string, unknown> {
   const style = StyleSchema.safeParse(entry.style ?? settings.style);
   const format = FormatSchema.safeParse(entry.format ?? settings.format);
   const voice = channel?.voiceJson ?? null;
   const brandKit = channel?.brandKitJson ?? null;
   const language = (channel?.language || app.defaultLanguage || "en").trim();
   return {
-    ...(entry.productUrl ? { scriptMode: "ai-product", productUrl: entry.productUrl } : { scriptMode: "ai-full" }),
+    ...(entry.productUrl
+      ? { scriptMode: "ai-product", productUrl: entry.productUrl }
+      : { scriptMode: "ai-full" }),
     topic: entry.topic,
     format: format.success ? format.data : "short",
     style: style.success ? style.data : app.defaultStyle,

@@ -10,8 +10,24 @@ export function tokenize(text: string): string[] {
 }
 
 const NUM_WORDS: Record<string, string> = {
-  zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
-  ten: "10", eleven: "11", twelve: "12", twenty: "20", thirty: "30", forty: "40", fifty: "50", hundred: "100",
+  zero: "0",
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+  ten: "10",
+  eleven: "11",
+  twelve: "12",
+  twenty: "20",
+  thirty: "30",
+  forty: "40",
+  fifty: "50",
+  hundred: "100",
 };
 
 /** Lowercase, strip punctuation, unify apostrophes. Used only for matching. */
@@ -161,7 +177,8 @@ export function alignScriptToWords(
     w.endMs = Math.round(w.endMs);
   }
   for (let x = 0; x < out.length - 1; x++) {
-    if (out[x]!.endMs > out[x + 1]!.startMs) out[x]!.endMs = Math.max(out[x]!.startMs + 1, out[x + 1]!.startMs);
+    if (out[x]!.endMs > out[x + 1]!.startMs)
+      out[x]!.endMs = Math.max(out[x]!.startMs + 1, out[x + 1]!.startMs);
   }
   return out;
 }
@@ -217,10 +234,12 @@ export function spokenWordCount(text: string): number {
       continue;
     }
     const whole = Number(m[2]!.replace(/,/g, ""));
-    const isYear = !m[1] && !m[3] && (!m[4] || m[4] === "s") && /^\d{4}$/.test(m[2]!) && whole >= 1100 && whole <= 2099;
+    const isYear =
+      !m[1] && !m[3] && (!m[4] || m[4] === "s") && /^\d{4}$/.test(m[2]!) && whole >= 1100 && whole <= 2099;
     const yy = whole % 100;
     // Years are read in pairs: "fourteen fifty three", "nineteen hundred", "fourteen oh five", "two thousand five".
-    const yearWords = whole >= 2000 && whole < 2010 ? 3 : yy === 0 ? 2 : yy < 10 ? 3 : 1 + (yy < 20 || yy % 10 === 0 ? 1 : 2);
+    const yearWords =
+      whole >= 2000 && whole < 2010 ? 3 : yy === 0 ? 2 : yy < 10 ? 3 : 1 + (yy < 20 || yy % 10 === 0 ? 1 : 2);
     let words = isYear ? yearWords : numberWords(whole);
     if (m[3]) words += 1 + m[3].length; // "point" + each digit
     if (m[1]) words += 1; // dollars
@@ -241,18 +260,27 @@ function srtTime(ms: number): string {
 }
 
 /** Build SRT cues: ≤ 7 words / 42 chars / 3.5 s, breaking at punctuation and scene changes. */
-export function buildSrt(words: Array<{ text: string; startMs: number; endMs: number; sceneIndex: number }>): string {
+export function buildSrt(
+  words: Array<{ text: string; startMs: number; endMs: number; sceneIndex: number }>,
+): string {
   const cues: Array<{ start: number; end: number; text: string }> = [];
   let cur: typeof words = [];
   const flush = () => {
     if (!cur.length) return;
-    cues.push({ start: cur[0]!.startMs, end: cur[cur.length - 1]!.endMs, text: cur.map((w) => w.text).join(" ") });
+    cues.push({
+      start: cur[0]!.startMs,
+      end: cur[cur.length - 1]!.endMs,
+      text: cur.map((w) => w.text).join(" "),
+    });
     cur = [];
   };
   for (const w of words) {
     const first = cur[0];
     const len = cur.map((x) => x.text).join(" ").length + w.text.length + 1;
-    if (first && (w.sceneIndex !== first.sceneIndex || cur.length >= 7 || len > 42 || w.endMs - first.startMs > 3500)) {
+    if (
+      first &&
+      (w.sceneIndex !== first.sceneIndex || cur.length >= 7 || len > 42 || w.endMs - first.startMs > 3500)
+    ) {
       flush();
     }
     cur.push(w);

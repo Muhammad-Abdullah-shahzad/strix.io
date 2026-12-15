@@ -23,7 +23,11 @@ for (const p of PORTS) if (await inUse(p.port)) busy.push(p);
 
 if (busy.length) {
   const list = busy.map((p) => `${p.name} (port ${p.port})`).join(", ");
-  console.error(`\nStrix looks like it's already running: ${list} ${busy.length === 1 ? "is" : "are"} in use.`);
-  console.error("Open http://localhost:3200, or stop the other copy (Ctrl+C in its terminal) and run pnpm dev again.\n");
+  console.error(
+    `\nStrix looks like it's already running: ${list} ${busy.length === 1 ? "is" : "are"} in use.`,
+  );
+  console.error(
+    "Open http://localhost:3200, or stop the other copy (Ctrl+C in its terminal) and run pnpm dev again.\n",
+  );
   process.exit(1);
 }

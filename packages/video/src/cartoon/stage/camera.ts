@@ -28,13 +28,26 @@ export const STATIC_CAMERA: Camera = { x: 0, y: 0, zoom: 1 };
 const ease = Easing.bezier(0.42, 0, 0.4, 1);
 
 /** Camera offset that keeps world point (fx, fy) at screen point (sx, sy) for a zoom. */
-export function hold(fx: number, fy: number, sx: number, sy: number, zoom: number, w: number, h: number): Camera {
+export function hold(
+  fx: number,
+  fy: number,
+  sx: number,
+  sy: number,
+  zoom: number,
+  w: number,
+  h: number,
+): Camera {
   const cx = w / 2;
   const cy = h / 2;
   return { x: fx - cx - (sx - cx) / zoom, y: fy - cy - (sy - cy) / zoom, zoom };
 }
 
-export function cameraAt(kind: Stage["camera"], frame: number, durationInFrames: number, ctx: CameraContext): Camera {
+export function cameraAt(
+  kind: Stage["camera"],
+  frame: number,
+  durationInFrames: number,
+  ctx: CameraContext,
+): Camera {
   if (kind === "static") return STATIC_CAMERA;
   return keepInView(rawCamera(kind, frame, durationInFrames, ctx), ctx);
 }
@@ -49,7 +62,10 @@ export function keepInView(cam: Camera, ctx: Pick<CameraContext, "width" | "keep
   const view = ctx.view ?? { x0: 0, x1: w };
   const fit = (view.x1 - view.x0) / Math.max(1, keep.hard.max - keep.hard.min);
   const zoom = Math.max(1, Math.min(cam.zoom, fit));
-  const base = zoom === cam.zoom ? cam : { ...cam, zoom, y: (cam.y * (1 - 1 / zoom)) / Math.max(1e-6, 1 - 1 / cam.zoom) };
+  const base =
+    zoom === cam.zoom
+      ? cam
+      : { ...cam, zoom, y: (cam.y * (1 - 1 / zoom)) / Math.max(1e-6, 1 - 1 / cam.zoom) };
   const bounds = (r: { min: number; max: number }, m: number) => ({
     hi: r.min - w / 2 - (view.x0 + m - w / 2) / zoom,
     lo: r.max - w / 2 - (view.x1 - m - w / 2) / zoom,
@@ -60,7 +76,12 @@ export function keepInView(cam: Camera, ctx: Pick<CameraContext, "width" | "keep
   return { ...base, x };
 }
 
-function rawCamera(kind: Stage["camera"], frame: number, durationInFrames: number, ctx: CameraContext): Camera {
+function rawCamera(
+  kind: Stage["camera"],
+  frame: number,
+  durationInFrames: number,
+  ctx: CameraContext,
+): Camera {
   const t = ease(Math.max(0, Math.min(1, frame / Math.max(1, durationInFrames - 1))));
   const { width: w, height: h, groundY, personPx, centreX } = ctx;
   const pivotY = groundY - personPx * 0.2;

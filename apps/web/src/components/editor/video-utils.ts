@@ -14,7 +14,8 @@ export const BUILT_STYLES: readonly Style[] = IMPLEMENTED_STYLES;
 export const formatLabel = (format: Format): string => (format === "short" ? "Short (9:16)" : "Long (16:9)");
 
 /** Format in plain words, for sentences: "vertical short", "widescreen video". */
-export const formatWords = (format: Format): string => (format === "short" ? "vertical short" : "widescreen video");
+export const formatWords = (format: Format): string =>
+  format === "short" ? "vertical short" : "widescreen video";
 
 export { worldColor };
 
@@ -34,7 +35,8 @@ export function errorText(err: unknown, fallback = "Something went wrong. Try ag
   if (err instanceof ApiRequestError) {
     if (err.offline) return "Can't reach the Strix engine. Start it with pnpm dev, then try again.";
     if (err.status === 404) return "That video doesn't exist any more.";
-    if (err.status === 409) return err.message || "This video is busy with another job. Wait for it to finish.";
+    if (err.status === 409)
+      return err.message || "This video is busy with another job. Wait for it to finish.";
     if (err.issues?.length) return err.issues.map((i) => i.message).join(" ");
     return err.message || fallback;
   }
@@ -90,12 +92,19 @@ export function slugify(text: string, max = 60): string {
  * A HEAD request first, so a missing file or a stopped engine gives an error instead of an error page.
  * Returns null when the download started, else a plain-language reason.
  */
-export async function downloadFile(url: string | null, filename: string, what: string): Promise<string | null> {
+export async function downloadFile(
+  url: string | null,
+  filename: string,
+  what: string,
+): Promise<string | null> {
   if (!url) return `There's no ${what} for this video yet.`;
   const href = `${url}${url.includes("?") ? "&" : "?"}download=1`;
   try {
     const res = await fetch(href, { method: "HEAD" });
-    if (!res.ok) return res.status === 404 ? `The ${what} file is missing.` : `Couldn't download the ${what} (the engine answered ${res.status}).`;
+    if (!res.ok)
+      return res.status === 404
+        ? `The ${what} file is missing.`
+        : `Couldn't download the ${what} (the engine answered ${res.status}).`;
   } catch {
     return "Can't reach the Strix engine. Is it running?";
   }

@@ -67,7 +67,12 @@ export function briefFingerprint(b: ProductBrief) {
 }
 
 /** The schema's default call to action ("Follow for part 2") means the user didn't write one. */
-const DEFAULT_CTA = VideoInputSchema.parse({ topic: "placeholder", format: "short", style: "kinetic-explainer", language: "en" }).cta;
+const DEFAULT_CTA = VideoInputSchema.parse({
+  topic: "placeholder",
+  format: "short",
+  style: "kinetic-explainer",
+  language: "en",
+}).cta;
 
 /** The user's call to action, else the page's own, else a plain invitation. */
 export function productCta(input: VideoInput, brief: ProductBrief): string {
@@ -79,7 +84,11 @@ export function productCta(input: VideoInput, brief: ProductBrief): string {
 export function usableAccent(hex: string | null): boolean {
   if (!hex) return false;
   const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255) as [number, number, number];
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255) as [
+    number,
+    number,
+    number,
+  ];
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const l = (max + min) / 2;
@@ -108,7 +117,12 @@ export function productFacts(brief: ProductBrief, research: Research): string {
 
 const picturesList = (brief: ProductBrief) =>
   brief.images.length
-    ? brief.images.map((i) => `- ${i.id}: ${i.width}×${i.height}${i.width > i.height * 1.3 ? " (wide)" : i.height > i.width * 1.3 ? " (tall)" : ""}${i.alt ? `, "${i.alt}"` : ""}`).join("\n")
+    ? brief.images
+        .map(
+          (i) =>
+            `- ${i.id}: ${i.width}×${i.height}${i.width > i.height * 1.3 ? " (wide)" : i.height > i.width * 1.3 ? " (tall)" : ""}${i.alt ? `, "${i.alt}"` : ""}`,
+        )
+        .join("\n")
     : "(none: leave src out)";
 
 /* ---------- product (the research slot) ---------- */
@@ -121,7 +135,8 @@ export async function productStep(ctx: JobContext): Promise<ProductBrief> {
     version: "product-1",
     cache: "none",
     file: "product.json",
-    summary: (b) => `${b.name} · ${b.features.length} features · ${b.images.length} ${b.images.length === 1 ? "picture" : "pictures"}${b.price ? ` · ${b.price}` : ""}`,
+    summary: (b) =>
+      `${b.name} · ${b.features.length} features · ${b.images.length} ${b.images.length === 1 ? "picture" : "pictures"}${b.price ? ` · ${b.price}` : ""}`,
     compute: async (rec) => {
       const kept = loadRunProduct(ctx.dir);
       if (kept) {
@@ -132,7 +147,9 @@ export async function productStep(ctx: JobContext): Promise<ProductBrief> {
       rec.progress(5, `reading ${host}`);
       const reader = productReader(ctx.cfg);
       const page = await reader.read(url, { signal: ctx.signal });
-      rec.log(`Read ${page.finalUrl}${page.extraPages.length ? ` and ${page.extraPages.length} more ${page.extraPages.length === 1 ? "page" : "pages"}` : ""}; ${page.images.length} usable ${page.images.length === 1 ? "picture" : "pictures"}`);
+      rec.log(
+        `Read ${page.finalUrl}${page.extraPages.length ? ` and ${page.extraPages.length} more ${page.extraPages.length === 1 ? "page" : "pages"}` : ""}; ${page.images.length} usable ${page.images.length === 1 ? "picture" : "pictures"}`,
+      );
       rec.progress(50, "writing down what it does");
       const brief = await productBrief(page, {
         llm: ctx.llm,
@@ -143,7 +160,8 @@ export async function productStep(ctx: JobContext): Promise<ProductBrief> {
         imageSrc: (file) => `/files/${ctx.runId}/${PRODUCT_DIR}/${file}`,
       });
       const out = ensureDir(path.join(ctx.dir, PRODUCT_DIR));
-      for (const img of page.images) linkOrCopy(path.join(reader.pageDir(page.key), img.file), path.join(out, img.file));
+      for (const img of page.images)
+        linkOrCopy(path.join(reader.pageDir(page.key), img.file), path.join(out, img.file));
       return brief;
     },
   });
@@ -152,22 +170,35 @@ export async function productStep(ctx: JobContext): Promise<ProductBrief> {
 /* ---------- script ---------- */
 
 const HOOKS = ["question", "story", "contrarian", "shocking-fact"] as const;
-const PRICE_WORDS = /[$€£¥₹]\s?\d|\b\d+([.,]\d+)?\s?(dollars?|euros?|pounds?|usd|eur|gbp|per month|a month|\/mo)\b/i;
-const NO_GO = /\b\d(\.\d)?\s*(\/\s*5|out of 5|stars?)\b|\breviews?\b|\btestimonials?\b|\b\d{1,2}\s*%\s*off\b|\bdiscount\b|\b(number one|#1)\b|\bclinically\b|\bguaranteed\b/i;
+const PRICE_WORDS =
+  /[$€£¥₹]\s?\d|\b\d+([.,]\d+)?\s?(dollars?|euros?|pounds?|usd|eur|gbp|per month|a month|\/mo)\b/i;
+const NO_GO =
+  /\b\d(\.\d)?\s*(\/\s*5|out of 5|stars?)\b|\breviews?\b|\btestimonials?\b|\b\d{1,2}\s*%\s*off\b|\bdiscount\b|\b(number one|#1)\b|\bclinically\b|\bguaranteed\b/i;
 
 export function productScriptProblems(s: Script, brief: ProductBrief): string[] {
   const problems: string[] = [];
   const text = s.fullText;
-  const nameWords = tokenize(brief.name).map(normalizeWord).filter((w) => w.length > 1);
+  const nameWords = tokenize(brief.name)
+    .map(normalizeWord)
+    .filter((w) => w.length > 1);
   const spoken = new Set(tokenize(text).map(normalizeWord));
-  if (nameWords.length && !nameWords.every((w) => spoken.has(w))) problems.push(`Say the product's name ("${brief.name}") in the script`);
+  if (nameWords.length && !nameWords.every((w) => spoken.has(w)))
+    problems.push(`Say the product's name ("${brief.name}") in the script`);
   if (!brief.price && PRICE_WORDS.test(text)) problems.push("The page shows no price: don't mention one");
   const bad = NO_GO.exec(text);
-  if (bad) problems.push(`Remove "${bad[0]}": no ratings, reviews, discounts, rankings or guarantees in a product video`);
+  if (bad)
+    problems.push(
+      `Remove "${bad[0]}": no ratings, reviews, discounts, rankings or guarantees in a product video`,
+    );
   return problems;
 }
 
-export async function productScriptStep(ctx: JobContext, brief: ProductBrief, research: Research, voiceWpm: number | null): Promise<Script> {
+export async function productScriptStep(
+  ctx: JobContext,
+  brief: ProductBrief,
+  research: Research,
+  voiceWpm: number | null,
+): Promise<Script> {
   const { input } = ctx;
   const prompt = loadPrompt("script.product");
   const model = modelForStep(ctx.cfg, "script");
@@ -198,7 +229,8 @@ export async function productScriptStep(ctx: JobContext, brief: ProductBrief, re
     summary: (s) => `${tokenize(s.fullText).length} words · product · hook ${s.hookType}`,
     compute: async (rec) => {
       const seed = seedFrom(hashOf(inputs, ctx.fresh ? ctx.runId : ""));
-      const hookType = ctx.llm.pinnedTemplate?.hookType ?? (input.hookStyle !== "auto" ? input.hookStyle : HOOKS[seed % 3]!);
+      const hookType =
+        ctx.llm.pinnedTemplate?.hookType ?? (input.hookStyle !== "auto" ? input.hookStyle : HOOKS[seed % 3]!);
       rec.log(`Product script for ${brief.name}, hook: ${hookType}${angle ? `, angle: "${angle}"` : ""}`);
       return ctx.llm.generateJSON({
         system: prompt.system,
@@ -225,7 +257,13 @@ export async function productScriptStep(ctx: JobContext, brief: ProductBrief, re
         model,
         onUsage: rec.onUsage,
         validate: (s) => [
-          ...validateScript(s, { templateId: "product", hookType, budget, avoid: input.avoid, factCount: research.facts.length }),
+          ...validateScript(s, {
+            templateId: "product",
+            hookType,
+            budget,
+            avoid: input.avoid,
+            factCount: research.facts.length,
+          }),
           ...productScriptProblems(s, brief),
         ],
       });
@@ -241,9 +279,17 @@ export const PICTURE_ID = /^p[1-8]$/;
 export function withPictureIds(plan: ScenePlan, pictureIds: ReadonlySet<string>): ScenePlan {
   return {
     scenes: plan.scenes.map((s) => {
-      if (s.visual.component !== "ImageFrame" || s.visual.props.src === undefined || pictureIds.has(s.visual.props.src)) return s;
+      if (
+        s.visual.component !== "ImageFrame" ||
+        s.visual.props.src === undefined ||
+        pictureIds.has(s.visual.props.src)
+      )
+        return s;
       const { src: _src, ...props } = s.visual.props;
-      return { ...s, visual: { component: "ImageFrame" as const, props: { ...props, icon: props.icon ?? "Image" } } };
+      return {
+        ...s,
+        visual: { component: "ImageFrame" as const, props: { ...props, icon: props.icon ?? "Image" } },
+      };
     }),
   };
 }
@@ -256,14 +302,21 @@ export function productScenePlanProblems(
   range: { min: number; max: number },
   pictureIds: ReadonlySet<string>,
 ): string[] {
-  const problems = validateScenePlan(plan, script, input.format, range).filter((p) => !p.startsWith("Use at least"));
+  const problems = validateScenePlan(plan, script, input.format, range).filter(
+    (p) => !p.startsWith("Use at least"),
+  );
   const distinct = new Set(plan.scenes.map((s) => s.visual.component)).size;
   const need = Math.min(5, plan.scenes.length - 1);
   if (distinct < need) problems.push(`Use at least ${need} different components (you used ${distinct})`);
   plan.scenes.forEach((s, i) => {
-    if (s.visual.component === "QuoteCard") problems.push(`Scene ${i + 1} uses QuoteCard: never quote anyone in a product video`);
+    if (s.visual.component === "QuoteCard")
+      problems.push(`Scene ${i + 1} uses QuoteCard: never quote anyone in a product video`);
     // Only picture ids: never a web address or a path. (A well-formed id the page didn't give is dropped quietly: see withPictureIds.)
-    if (s.visual.component === "ImageFrame" && s.visual.props.src !== undefined && !PICTURE_ID.test(s.visual.props.src)) {
+    if (
+      s.visual.component === "ImageFrame" &&
+      s.visual.props.src !== undefined &&
+      !PICTURE_ID.test(s.visual.props.src)
+    ) {
       problems.push(
         `Scene ${i + 1}: ImageFrame src "${s.visual.props.src.slice(0, 40)}" must be a picture id (${[...pictureIds].join(", ") || "none: leave src out"}), never an address`,
       );
@@ -272,7 +325,12 @@ export function productScenePlanProblems(
   return problems;
 }
 
-export async function productScenesStep(ctx: JobContext, script: Script, brief: ProductBrief, research: Research): Promise<ScenePlan> {
+export async function productScenesStep(
+  ctx: JobContext,
+  script: Script,
+  brief: ProductBrief,
+  research: Research,
+): Promise<ScenePlan> {
   const { input } = ctx;
   const prompt = loadPrompt("scenes.product");
   const range = sceneCountRange(input);
@@ -295,7 +353,8 @@ export async function productScenesStep(ctx: JobContext, script: Script, brief: 
   return runStep(ctx, "scenes", {
     inputs,
     version: "product-1",
-    summary: (p) => `${p.scenes.length} scenes · ${new Set(p.scenes.map((s) => s.visual.component)).size} components · ${p.scenes.filter((s) => s.visual.component === "ImageFrame" && s.visual.props.src).length} with product pictures`,
+    summary: (p) =>
+      `${p.scenes.length} scenes · ${new Set(p.scenes.map((s) => s.visual.component)).size} components · ${p.scenes.filter((s) => s.visual.component === "ImageFrame" && s.visual.props.src).length} with product pictures`,
     compute: async (rec) => {
       const plan = await ctx.llm.generateJSON({
         system: prompt.system,
@@ -327,7 +386,12 @@ export async function productScenesStep(ctx: JobContext, script: Script, brief: 
 
 /* ---------- meta ---------- */
 
-export async function productMetaStep(ctx: JobContext, script: Script, brief: ProductBrief, research: Research): Promise<MetaLLM> {
+export async function productMetaStep(
+  ctx: JobContext,
+  script: Script,
+  brief: ProductBrief,
+  research: Research,
+): Promise<MetaLLM> {
   const { input } = ctx;
   const prompt = loadPrompt("meta.product");
   const angle = productAngle(input);
@@ -364,12 +428,17 @@ export async function productMetaStep(ctx: JobContext, script: Script, brief: Pr
         onUsage: rec.onUsage,
         validate: (m) => {
           const max = input.format === "short" ? 70 : 80;
-          const problems = m.titles.filter((t) => t.length > max).map((t) => `Title too long (${t.length} > ${max}): "${t}"`);
-          if (new Set(m.titles.map((t) => t.toLowerCase())).size < 3) problems.push("The 3 titles must be different");
+          const problems = m.titles
+            .filter((t) => t.length > max)
+            .map((t) => `Title too long (${t.length} > ${max}): "${t}"`);
+          if (new Set(m.titles.map((t) => t.toLowerCase())).size < 3)
+            problems.push("The 3 titles must be different");
           const name = brief.name.toLowerCase();
-          if (!m.titles.some((t) => t.toLowerCase().includes(name))) problems.push(`At least one title must name the product ("${brief.name}")`);
+          if (!m.titles.some((t) => t.toLowerCase().includes(name)))
+            problems.push(`At least one title must name the product ("${brief.name}")`);
           const bad = NO_GO.exec(`${m.titles.join(" ")} ${m.description}`);
-          if (bad) problems.push(`Remove "${bad[0]}": no ratings, reviews, discounts, rankings or guarantees`);
+          if (bad)
+            problems.push(`Remove "${bad[0]}": no ratings, reviews, discounts, rankings or guarantees`);
           return problems;
         },
       });

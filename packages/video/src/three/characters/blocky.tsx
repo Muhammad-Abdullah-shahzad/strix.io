@@ -26,7 +26,10 @@ const qn = (v: number) => v.toFixed(4);
 
 /** Rounded box geometry, cached. */
 export const rbox = (w: number, h: number, d: number, r: number, seg = 3) =>
-  geom(`rbox|${qn(w)}|${qn(h)}|${qn(d)}|${qn(r)}|${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2, h / 2, d / 2)));
+  geom(
+    `rbox|${qn(w)}|${qn(h)}|${qn(d)}|${qn(r)}|${seg}`,
+    () => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2, h / 2, d / 2)),
+  );
 
 /**
  * A limb part: a rounded box with its top and/or bottom cut flat (a rounded-square prism there), so parts
@@ -46,8 +49,18 @@ const limbGeo = (w: number, h: number, d: number, r: number, roundTop: boolean, 
   });
 
 /** Matte plastic in a colour. */
-const plastic = (c: string, o: { metal?: number; rough?: number; opacity?: number; glow?: number; vc?: boolean; double?: boolean } = {}) =>
-  mat("blocky", c, { rough: o.rough ?? ROUGH, metal: o.metal, opacity: o.opacity, glow: o.glow, vc: o.vc, double: o.double });
+const plastic = (
+  c: string,
+  o: { metal?: number; rough?: number; opacity?: number; glow?: number; vc?: boolean; double?: boolean } = {},
+) =>
+  mat("blocky", c, {
+    rough: o.rough ?? ROUGH,
+    metal: o.metal,
+    opacity: o.opacity,
+    glow: o.glow,
+    vc: o.vc,
+    double: o.double,
+  });
 const textured = (t: THREE.Texture) => mat("blocky", "#FFFFFF", { map: t, raw: true, rough: ROUGH });
 
 const matArrays = new Map<string, THREE.Material[]>();
@@ -75,11 +88,18 @@ const shoeTex = (c: string, sole: string) =>
 /* ---------- Limbs ---------- */
 
 type Mats = THREE.Material | THREE.Material[];
-const Blk: React.FC<{ g: THREE.BufferGeometry; m: Mats; p?: [number, number, number]; r?: [number, number, number]; shadow?: boolean }> = ({ g, m, p, r, shadow = true }) => (
+const Blk: React.FC<{
+  g: THREE.BufferGeometry;
+  m: Mats;
+  p?: [number, number, number];
+  r?: [number, number, number];
+  shadow?: boolean;
+}> = ({ g, m, p, r, shadow = true }) => (
   <mesh geometry={g} material={m} position={p} rotation={r} castShadow={shadow} receiveShadow />
 );
 
-const limbMats = (key: string, side: THREE.Material, cap: THREE.Material) => boxMats(key, () => [side, side, cap, cap, side, side]);
+const limbMats = (key: string, side: THREE.Material, cap: THREE.Material) =>
+  boxMats(key, () => [side, side, cap, cap, side, side]);
 
 /** Side texture + plain ends for a limb block (skin stays a plain material). */
 const limbMat = (top: string, cuff: string | null, skin: string) => {
@@ -89,16 +109,37 @@ const limbMat = (top: string, cuff: string | null, skin: string) => {
 };
 
 /** Held items already long or wide enough to read in a blocky fist. */
-const BIG_HELD: ReadonlyArray<NonNullable<Character3DProps["holding"]>> = ["sword", "spear", "torch", "flag", "shield"];
+const BIG_HELD: ReadonlyArray<NonNullable<Character3DProps["holding"]>> = [
+  "sword",
+  "spear",
+  "torch",
+  "flag",
+  "shield",
+];
 
-const BHand: React.FC<{ w: number; h: number; shape: HandShape; c: string; side: 1 | -1 }> = ({ w, h, shape, c, side }) => {
+const BHand: React.FC<{ w: number; h: number; shape: HandShape; c: string; side: 1 | -1 }> = ({
+  w,
+  h,
+  shape,
+  c,
+  side,
+}) => {
   const m = plastic(c);
   const ext = 0.04;
-  if (shape === "open") return <Blk g={limbGeo(w * 0.97, h * 1.2 + ext, w * 0.62, 0.035, false, true)} m={m} p={[0, (ext - h * 1.2) / 2, 0]} />;
+  if (shape === "open")
+    return (
+      <Blk
+        g={limbGeo(w * 0.97, h * 1.2 + ext, w * 0.62, 0.035, false, true)}
+        m={m}
+        p={[0, (ext - h * 1.2) / 2, 0]}
+      />
+    );
   return (
     <>
       <Blk g={limbGeo(w * 0.97, h + ext, w * 0.97, 0.035, false, true)} m={m} p={[0, (ext - h) / 2, 0]} />
-      {shape === "point" ? <Blk g={rbox(w * 0.26, h * 0.9, w * 0.26, 0.03)} m={m} p={[side * w * 0.22, -h * 1.3, w * 0.28]} /> : null}
+      {shape === "point" ? (
+        <Blk g={rbox(w * 0.26, h * 0.9, w * 0.26, 0.03)} m={m} p={[side * w * 0.22, -h * 1.3, w * 0.28]} />
+      ) : null}
     </>
   );
 };
@@ -122,22 +163,59 @@ const BArm: React.FC<{
   const upperH = top + d.upper;
   return (
     <group position={a.S} quaternion={a.qU}>
-      <Blk g={limbGeo(aw, upperH, aw, 0.03, true, false)} m={limbMat(w.upper, shortSleeve ? shade(w.upper, 0.82) : null, skin)} p={[0, top - upperH / 2, 0]} />
-      {pad ? <Blk g={rbox(aw * 1.18, 0.12 * d.s, aw * 1.18, 0.035)} m={plastic(pad, { metal: 0.25, rough: 0.4 })} p={[0, top - 0.03, 0]} /> : null}
-      {w.stripe ? <Blk g={rbox(aw * 1.04, 0.05 * d.s, aw * 1.04, 0.01)} m={plastic(w.stripe)} p={[0, -d.upper * 0.35, 0]} /> : null}
+      <Blk
+        g={limbGeo(aw, upperH, aw, 0.03, true, false)}
+        m={limbMat(w.upper, shortSleeve ? shade(w.upper, 0.82) : null, skin)}
+        p={[0, top - upperH / 2, 0]}
+      />
+      {pad ? (
+        <Blk
+          g={rbox(aw * 1.18, 0.12 * d.s, aw * 1.18, 0.035)}
+          m={plastic(pad, { metal: 0.25, rough: 0.4 })}
+          p={[0, top - 0.03, 0]}
+        />
+      ) : null}
+      {w.stripe ? (
+        <Blk
+          g={rbox(aw * 1.04, 0.05 * d.s, aw * 1.04, 0.01)}
+          m={plastic(w.stripe)}
+          p={[0, -d.upper * 0.35, 0]}
+        />
+      ) : null}
       <group position={[0, -d.upper, 0]} quaternion={a.qF}>
-        <Blk g={limbGeo(aw * 0.985, d.fore + ext, aw * 0.985, 0.03, false, false)} m={limbMat(w.fore, longSleeve ? shade(w.fore, 0.82) : null, skin)} p={[0, (ext - d.fore) / 2, 0]} />
+        <Blk
+          g={limbGeo(aw * 0.985, d.fore + ext, aw * 0.985, 0.03, false, false)}
+          m={limbMat(w.fore, longSleeve ? shade(w.fore, 0.82) : null, skin)}
+          p={[0, (ext - d.fore) / 2, 0]}
+        />
         <group position={[0, -d.fore, 0]} rotation={a.wrist}>
           <BHand w={aw} h={d.hand} shape={a.hand} c={w.hand} side={a.side} />
           {holdKind ? (
             // Grip at the front face of the big square fist; small items grow so they read beside it.
-            <group position={[0, -d.hand * 0.4, aw * 0.42]} rotation={[Math.PI / 2, 0, 0]} scale={(BIG_HELD.includes(holdKind) ? 1.5 : 2.1) * Math.min(1, d.s * 1.15)}>
-              <HeldProp3D look="blocky" kind={holdKind} frame={props.frame} fps={props.fps} seed={props.seed} theme={props.theme} />
+            <group
+              position={[0, -d.hand * 0.4, aw * 0.42]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={(BIG_HELD.includes(holdKind) ? 1.5 : 2.1) * Math.min(1, d.s * 1.15)}
+            >
+              <HeldProp3D
+                look="blocky"
+                kind={holdKind}
+                frame={props.frame}
+                fps={props.fps}
+                seed={props.seed}
+                theme={props.theme}
+              />
             </group>
           ) : null}
           {coins
             ? [0, 1, 2].map((i) => (
-                <Blk key={i} g={geom("b-coin", () => new THREE.CylinderGeometry(0.045, 0.045, 0.016, 16))} m={plastic(GOLD, { metal: 0.35, rough: 0.35 })} p={[0, -d.hand * 0.45, aw * 0.5 + 0.01 + i * 0.017]} r={[Math.PI / 2, 0, 0]} />
+                <Blk
+                  key={i}
+                  g={geom("b-coin", () => new THREE.CylinderGeometry(0.045, 0.045, 0.016, 16))}
+                  m={plastic(GOLD, { metal: 0.35, rough: 0.35 })}
+                  p={[0, -d.hand * 0.45, aw * 0.5 + 0.01 + i * 0.017]}
+                  r={[Math.PI / 2, 0, 0]}
+                />
               ))
             : null}
         </group>
@@ -159,11 +237,23 @@ const BLeg: React.FC<{ l: LegXf; d: Dims; w: Wear; skin: string }> = ({ l, d, w,
   });
   return (
     <group position={l.H} quaternion={l.qT}>
-      <Blk g={limbGeo(lw, thighH, lw, 0.03, true, false)} m={limbMat(w.thigh, null, skin)} p={[0, top - thighH / 2, 0]} />
+      <Blk
+        g={limbGeo(lw, thighH, lw, 0.03, true, false)}
+        m={limbMat(w.thigh, null, skin)}
+        p={[0, top - thighH / 2, 0]}
+      />
       <group position={[0, -d.thigh, 0]} quaternion={l.qK}>
-        <Blk g={limbGeo(lw * 0.985, d.shin + ext, lw * 0.985, 0.03, false, false)} m={limbMat(w.shin, w.shin !== skin ? shade(w.shin, 0.8) : null, skin)} p={[0, (ext - d.shin) / 2, 0]} />
+        <Blk
+          g={limbGeo(lw * 0.985, d.shin + ext, lw * 0.985, 0.03, false, false)}
+          m={limbMat(w.shin, w.shin !== skin ? shade(w.shin, 0.8) : null, skin)}
+          p={[0, (ext - d.shin) / 2, 0]}
+        />
         <group position={[0, -d.shin, 0]} quaternion={l.qA}>
-          <Blk g={rbox(lw * 1.02, shoeH, d.footL, 0.035)} m={shoeM} p={[0, -d.ankleY + shoeH / 2, (d.footL - lw) * 0.5 + 0.005]} />
+          <Blk
+            g={rbox(lw * 1.02, shoeH, d.footL, 0.035)}
+            m={shoeM}
+            p={[0, -d.ankleY + shoeH / 2, (d.footL - lw) * 0.5 + 0.005]}
+          />
         </group>
       </group>
     </group>
@@ -210,7 +300,11 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
           {[-1, 1].map((s) => (
             <Blk key={s} g={rbox(0.12, 0.3, 0.2, 0.04)} m={gold} p={[s * 0.62, 0.24, 0]} />
           ))}
-          <Blk g={rbox(0.18, 0.16, 0.06, 0.03)} m={plastic(theme.accent, { glow: 0.15, rough: 0.3 })} p={[0, 0.0, 0.67]} />
+          <Blk
+            g={rbox(0.18, 0.16, 0.06, 0.03)}
+            m={plastic(theme.accent, { glow: 0.15, rough: 0.3 })}
+            p={[0, 0.0, 0.67]}
+          />
         </group>
       );
     }
@@ -222,7 +316,13 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
         <group position={[0, y, 0]}>
           {[-1, 1].flatMap((s) =>
             [0.5, 0.18, -0.16, -0.48].map((z, i) => (
-              <Blk key={`${s}${i}`} g={rbox(0.2, 0.16, 0.36, 0.06)} m={i % 2 ? leaf2 : leaf} p={[s * (0.72 - i * 0.01), 0.02 + i * 0.035, z]} r={[0.25, s * 0.15, s * 0.5]} />
+              <Blk
+                key={`${s}${i}`}
+                g={rbox(0.2, 0.16, 0.36, 0.06)}
+                m={i % 2 ? leaf2 : leaf}
+                p={[s * (0.72 - i * 0.01), 0.02 + i * 0.035, z]}
+                r={[0.25, s * 0.15, s * 0.5]}
+              />
             )),
           )}
           <Blk g={rbox(1.46, 0.12, 0.14, 0.05)} m={leaf2} p={[0, 0.06, -0.72]} />
@@ -230,13 +330,18 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
       );
     }
     case "helmet": {
-      const metal = m.outfit === "armor" && ["gold", "brown", "orange"].includes(m.outfitColor) ? BRONZE : STEEL;
+      const metal =
+        m.outfit === "armor" && ["gold", "brown", "orange"].includes(m.outfitColor) ? BRONZE : STEEL;
       const mm = plastic(metal, { metal: 0.3, rough: 0.35 });
       const crest = m.outfit === "armor" ? CLOTH.red : cloth;
       return (
         <group>
           <Blk g={rbox(1.48, 0.72, 1.46, 0.22)} m={mm} p={[0, 0.5, -0.02]} />
-          <Blk g={rbox(1.52, 0.12, 0.24, 0.04)} m={plastic(shade(metal, 0.82), { metal: 0.3, rough: 0.35 })} p={[0, 0.2, 0.66]} />
+          <Blk
+            g={rbox(1.52, 0.12, 0.24, 0.04)}
+            m={plastic(shade(metal, 0.82), { metal: 0.3, rough: 0.35 })}
+            p={[0, 0.2, 0.66]}
+          />
           {[-1, 1].map((s) => (
             <Blk key={s} g={rbox(0.12, 0.62, 0.56, 0.04)} m={mm} p={[s * 0.72, -0.12, 0.22]} />
           ))}
@@ -263,9 +368,19 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
       return (
         <group position={[0, 0.62 + hairUp * 0.5, 0]}>
           <Blk g={rbox(1.5, 0.5, 1.46, 0.16)} m={plastic(cc)} p={[0, 0.2, 0]} />
-          <Blk g={rbox(1.3, 0.08, 0.6, 0.03)} m={m.outfit === "uniform" ? dark : plastic(cc)} p={[0, -0.02, 0.85]} />
+          <Blk
+            g={rbox(1.3, 0.08, 0.6, 0.03)}
+            m={m.outfit === "uniform" ? dark : plastic(cc)}
+            p={[0, -0.02, 0.85]}
+          />
           <Blk g={rbox(1.52, 0.12, 0.04, 0.01)} m={dark} p={[0, 0.06, 0.74]} />
-          {m.outfit === "uniform" ? <Blk g={rbox(0.3, 0.3, 0.05, 0.03)} m={plastic(theme.accent, { metal: 0.3, rough: 0.35 })} p={[0, 0.3, 0.74]} /> : null}
+          {m.outfit === "uniform" ? (
+            <Blk
+              g={rbox(0.3, 0.3, 0.05, 0.03)}
+              m={plastic(theme.accent, { metal: 0.3, rough: 0.35 })}
+              p={[0, 0.3, 0.74]}
+            />
+          ) : null}
         </group>
       );
     }
@@ -286,9 +401,18 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
       return (
         <group>
           <Blk g={rbox(1.46, 0.6, 1.44, 0.2)} m={plastic(tc)} p={[0, 0.56, 0]} />
-          <Blk g={rbox(1.5, 0.2, 1.48, 0.08)} m={plastic(shade(tc, 0.9))} p={[0, 0.42, 0.02]} r={[0.18, 0, 0]} />
+          <Blk
+            g={rbox(1.5, 0.2, 1.48, 0.08)}
+            m={plastic(shade(tc, 0.9))}
+            p={[0, 0.42, 0.02]}
+            r={[0.18, 0, 0]}
+          />
           <Blk g={rbox(1.0, 0.24, 1.0, 0.1)} m={plastic(shade(tc, 0.95))} p={[0, 0.9, -0.04]} />
-          <Blk g={rbox(0.18, 0.18, 0.06, 0.03)} m={plastic(theme.accent, { glow: 0.12 })} p={[0, 0.5, 0.75]} />
+          <Blk
+            g={rbox(0.18, 0.18, 0.06, 0.03)}
+            m={plastic(theme.accent, { glow: 0.12 })}
+            p={[0, 0.5, 0.75]}
+          />
         </group>
       );
     }
@@ -319,10 +443,29 @@ const BHeadwear: React.FC<{ m: CastMember; theme: Theme }> = ({ m, theme }) => {
     case "space-helmet":
       return (
         <group>
-          <mesh geometry={rbox(1.95, 1.9, 1.95, 0.5, 4)} material={mat("blocky", "#BFE3FF", { opacity: 0.2, raw: true, rough: 0.1 })} position={[0, 0.08, 0.02]} renderOrder={5} />
-          <mesh geometry={rbox(0.36, 0.5, 0.02, 0.01)} material={mat("blocky", "#FFFFFF", { opacity: 0.4, raw: true, basic: true })} position={[-0.55, 0.55, 0.99]} rotation={[0, 0, 0.4]} renderOrder={6} />
-          <Blk g={rbox(1.86, 0.24, 1.86, 0.1)} m={plastic("#B9C2CC", { metal: 0.3, rough: 0.35 })} p={[0, -0.86, 0]} />
-          <Blk g={rbox(0.16, 0.1, 0.04, 0.02)} m={plastic(theme.accent, { glow: 0.5 })} p={[0.5, -0.86, 0.94]} />
+          <mesh
+            geometry={rbox(1.95, 1.9, 1.95, 0.5, 4)}
+            material={mat("blocky", "#BFE3FF", { opacity: 0.2, raw: true, rough: 0.1 })}
+            position={[0, 0.08, 0.02]}
+            renderOrder={5}
+          />
+          <mesh
+            geometry={rbox(0.36, 0.5, 0.02, 0.01)}
+            material={mat("blocky", "#FFFFFF", { opacity: 0.4, raw: true, basic: true })}
+            position={[-0.55, 0.55, 0.99]}
+            rotation={[0, 0, 0.4]}
+            renderOrder={6}
+          />
+          <Blk
+            g={rbox(1.86, 0.24, 1.86, 0.1)}
+            m={plastic("#B9C2CC", { metal: 0.3, rough: 0.35 })}
+            p={[0, -0.86, 0]}
+          />
+          <Blk
+            g={rbox(0.16, 0.1, 0.04, 0.02)}
+            m={plastic(theme.accent, { glow: 0.5 })}
+            p={[0.5, -0.86, 0.94]}
+          />
         </group>
       );
   }
@@ -352,8 +495,16 @@ const BGlasses: React.FC = () => {
     <group position={[0, 0.04, 0.665]}>
       {[-0.29, 0.29].map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh geometry={geom("b-glass-ring", () => new THREE.TorusGeometry(0.19, 0.035, 8, 28))} material={fm} castShadow />
-          <mesh geometry={geom("b-glass-lens", () => new THREE.CircleGeometry(0.18, 24))} material={mat("blocky", "#CFE8FF", { opacity: 0.22, raw: true, rough: 0.1 })} position={[0, 0, -0.004]} />
+          <mesh
+            geometry={geom("b-glass-ring", () => new THREE.TorusGeometry(0.19, 0.035, 8, 28))}
+            material={fm}
+            castShadow
+          />
+          <mesh
+            geometry={geom("b-glass-lens", () => new THREE.CircleGeometry(0.18, 24))}
+            material={mat("blocky", "#CFE8FF", { opacity: 0.22, raw: true, rough: 0.1 })}
+            position={[0, 0, -0.004]}
+          />
         </group>
       ))}
       <mesh geometry={rbox(0.22, 0.05, 0.05, 0.02)} material={fm} position={[0, 0.03, 0]} castShadow />
@@ -393,7 +544,8 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
   const lower = faceTexture(key, "lower");
   const sq = pose.squash;
   const t = frame / fps;
-  const sway = Math.sin(t * 2.1 + seed) * 0.5 + (action === "run" || action.startsWith("walk") ? Math.sin(t * 6.3) : 0);
+  const sway =
+    Math.sin(t * 2.1 + seed) * 0.5 + (action === "run" || action.startsWith("walk") ? Math.sin(t * 6.3) : 0);
   const top = d.torsoH - d.chestY;
   const cloth = CLOTH[m.outfitColor];
   const seated = pose.seat > 0.01;
@@ -425,7 +577,9 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
   return (
     <LookCtx.Provider value="blocky">
       <group rotation={[0, yaw, 0]}>
-        {seated ? <SeatUnder seat={props.seat} d={d} hip={pose.seat} under={d.pelvisH * 0.5} theme={theme} /> : null}
+        {seated ? (
+          <SeatUnder seat={props.seat} d={d} hip={pose.seat} under={d.pelvisH * 0.5} theme={theme} />
+        ) : null}
         <group position={xf.root} scale={[1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)]}>
           <group position={xf.hips.p} rotation={xf.hips.r}>
             <BLeg l={xf.legs[0]} d={d} w={w} skin={skin} />
@@ -434,44 +588,130 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
             <group rotation={xf.spine}>
               <Blk g={rbox(d.torsoW, d.torsoH, d.torsoD, 0.025)} m={torsoM} p={[0, d.torsoH / 2, 0]} />
               {m.accessory === "sash" ? (
-                <Blk g={rbox(0.1 * d.s, d.torsoH * 1.28, d.torsoD * 1.08, 0.02)} m={plastic(SECOND[m.outfitColor] === w.torso ? GOLD : SECOND[m.outfitColor])} p={[0, d.torsoH * 0.5, 0]} r={[0, 0, 0.72]} />
+                <Blk
+                  g={rbox(0.1 * d.s, d.torsoH * 1.28, d.torsoD * 1.08, 0.02)}
+                  m={plastic(SECOND[m.outfitColor] === w.torso ? GOLD : SECOND[m.outfitColor])}
+                  p={[0, d.torsoH * 0.5, 0]}
+                  r={[0, 0, 0.72]}
+                />
               ) : null}
               {w.pack ? (
                 <>
-                  <Blk g={rbox(d.torsoW * 0.82, d.torsoH * 0.86, d.torsoD * 0.55, 0.05)} m={plastic(w.pack)} p={[0, d.torsoH * 0.52, -d.torsoD * 0.76]} />
-                  <Blk g={rbox(d.torsoW * 0.5, 0.05, d.torsoD * 0.3, 0.02)} m={plastic(theme.accent, { glow: 0.3 })} p={[0, d.torsoH * 0.95, -d.torsoD * 0.76]} />
+                  <Blk
+                    g={rbox(d.torsoW * 0.82, d.torsoH * 0.86, d.torsoD * 0.55, 0.05)}
+                    m={plastic(w.pack)}
+                    p={[0, d.torsoH * 0.52, -d.torsoD * 0.76]}
+                  />
+                  <Blk
+                    g={rbox(d.torsoW * 0.5, 0.05, d.torsoD * 0.3, 0.02)}
+                    m={plastic(theme.accent, { glow: 0.3 })}
+                    p={[0, d.torsoH * 0.95, -d.torsoD * 0.76]}
+                  />
                 </>
               ) : null}
-              {hoodie ? <Blk g={rbox(d.torsoW * 0.66, 0.15 * d.s, 0.12 * d.s, 0.05)} m={plastic(shade(w.torso, 0.9))} p={[0, d.torsoH - 0.06 * d.s, -d.torsoD / 2 - 0.04 * d.s]} r={[-0.3, 0, 0]} /> : null}
+              {hoodie ? (
+                <Blk
+                  g={rbox(d.torsoW * 0.66, 0.15 * d.s, 0.12 * d.s, 0.05)}
+                  m={plastic(shade(w.torso, 0.9))}
+                  p={[0, d.torsoH - 0.06 * d.s, -d.torsoD / 2 - 0.04 * d.s]}
+                  r={[-0.3, 0, 0]}
+                />
+              ) : null}
               <group position={[0, d.chestY, 0]} rotation={xf.chest}>
-                {w.collar ? <Blk g={rbox(d.torsoW * 0.9, 0.08 * d.s, d.torsoD * 1.06, 0.03)} m={plastic(w.collar)} p={[0, top + 0.01, 0]} /> : null}
+                {w.collar ? (
+                  <Blk
+                    g={rbox(d.torsoW * 0.9, 0.08 * d.s, d.torsoD * 1.06, 0.03)}
+                    m={plastic(w.collar)}
+                    p={[0, top + 0.01, 0]}
+                  />
+                ) : null}
                 {m.outfit === "uniform"
-                  ? [-1, 1].map((k) => <Blk key={k} g={rbox(0.2 * d.s, 0.03, d.torsoD * 0.7, 0.01)} m={plastic(GOLD, { metal: 0.3, rough: 0.4 })} p={[k * (d.torsoW / 2 - 0.1 * d.s), top + 0.012, 0]} />)
+                  ? [-1, 1].map((k) => (
+                      <Blk
+                        key={k}
+                        g={rbox(0.2 * d.s, 0.03, d.torsoD * 0.7, 0.01)}
+                        m={plastic(GOLD, { metal: 0.3, rough: 0.4 })}
+                        p={[k * (d.torsoW / 2 - 0.1 * d.s), top + 0.012, 0]}
+                      />
+                    ))
                   : null}
                 {m.accessory === "necklace" ? (
                   <>
-                    <Blk g={rbox(d.torsoW * 0.5, 0.025, d.torsoD * 0.5, 0.01)} m={plastic(GOLD, { metal: 0.35, rough: 0.3 })} p={[0, top + 0.012, 0.02]} />
-                    <Blk g={rbox(0.07 * d.s, 0.09 * d.s, 0.03, 0.015)} m={plastic(theme.accent, { glow: 0.15, rough: 0.3 })} p={[0, top - 0.08 * d.s, d.torsoD / 2 + 0.012]} />
+                    <Blk
+                      g={rbox(d.torsoW * 0.5, 0.025, d.torsoD * 0.5, 0.01)}
+                      m={plastic(GOLD, { metal: 0.35, rough: 0.3 })}
+                      p={[0, top + 0.012, 0.02]}
+                    />
+                    <Blk
+                      g={rbox(0.07 * d.s, 0.09 * d.s, 0.03, 0.015)}
+                      m={plastic(theme.accent, { glow: 0.15, rough: 0.3 })}
+                      p={[0, top - 0.08 * d.s, d.torsoD / 2 + 0.012]}
+                    />
                   </>
                 ) : null}
                 {m.accessory === "scarf" ? (
                   <>
-                    <Blk g={rbox(d.headW * 1.12, 0.09 * d.s, d.headD * 0.95, 0.04)} m={plastic(SECOND[m.outfitColor])} p={[0, top + 0.04, 0]} />
-                    <Blk g={rbox(0.11 * d.s, 0.3 * d.s, 0.04, 0.02)} m={plastic(shade(SECOND[m.outfitColor], 0.92))} p={[-0.1 * d.s, top - 0.13 * d.s, d.torsoD / 2 + 0.03]} r={[0.08, 0, -0.08]} />
+                    <Blk
+                      g={rbox(d.headW * 1.12, 0.09 * d.s, d.headD * 0.95, 0.04)}
+                      m={plastic(SECOND[m.outfitColor])}
+                      p={[0, top + 0.04, 0]}
+                    />
+                    <Blk
+                      g={rbox(0.11 * d.s, 0.3 * d.s, 0.04, 0.02)}
+                      m={plastic(shade(SECOND[m.outfitColor], 0.92))}
+                      p={[-0.1 * d.s, top - 0.13 * d.s, d.torsoD / 2 + 0.03]}
+                      r={[0.08, 0, -0.08]}
+                    />
                   </>
                 ) : null}
                 {m.accessory === "cape" ? (
-                  <group position={[0, top - 0.01, -d.torsoD / 2 - 0.025]} rotation={[0.1 + sway * 0.03 + (action === "run" ? 0.35 : 0), 0, 0]}>
-                    <Blk g={rbox(d.torsoW * 0.98, d.torsoH + d.hipY * 0.72, 0.03, 0.012)} m={plastic(capeC)} p={[0, -(d.torsoH + d.hipY * 0.72) / 2, 0]} />
+                  <group
+                    position={[0, top - 0.01, -d.torsoD / 2 - 0.025]}
+                    rotation={[0.1 + sway * 0.03 + (action === "run" ? 0.35 : 0), 0, 0]}
+                  >
+                    <Blk
+                      g={rbox(d.torsoW * 0.98, d.torsoH + d.hipY * 0.72, 0.03, 0.012)}
+                      m={plastic(capeC)}
+                      p={[0, -(d.torsoH + d.hipY * 0.72) / 2, 0]}
+                    />
                   </group>
                 ) : null}
-                <BArm a={xf.arms[0]} d={d} w={w} skin={skin} holdKind={holding} coins={false} props={props} pad={pad} />
+                <BArm
+                  a={xf.arms[0]}
+                  d={d}
+                  w={w}
+                  skin={skin}
+                  holdKind={holding}
+                  coins={false}
+                  props={props}
+                  pad={pad}
+                />
                 <BArm a={xf.arms[1]} d={d} w={w} skin={skin} coins={coins} props={props} pad={pad} />
                 <group position={[0, top, 0]} rotation={xf.head}>
                   <Blk g={rbox(W, H, Dp, headR, 5)} m={plastic(skin)} p={[0, H / 2, 0]} />
                   <group position={[0, H / 2, 0]}>
-                    <mesh geometry={blockyFaceBand(W, H, Dp, headR, "upper")} material={mat("blocky", "#FFFFFF", { map: upper, raw: true, decal: true, rough: ROUGH })} renderOrder={1} receiveShadow />
-                    <mesh geometry={blockyFaceBand(W, H, Dp, headR, "lower")} material={mat("blocky", "#FFFFFF", { map: lower, raw: true, decal: true, rough: ROUGH })} renderOrder={1} receiveShadow />
+                    <mesh
+                      geometry={blockyFaceBand(W, H, Dp, headR, "upper")}
+                      material={mat("blocky", "#FFFFFF", {
+                        map: upper,
+                        raw: true,
+                        decal: true,
+                        rough: ROUGH,
+                      })}
+                      renderOrder={1}
+                      receiveShadow
+                    />
+                    <mesh
+                      geometry={blockyFaceBand(W, H, Dp, headR, "lower")}
+                      material={mat("blocky", "#FFFFFF", {
+                        map: lower,
+                        raw: true,
+                        decal: true,
+                        rough: ROUGH,
+                      })}
+                      renderOrder={1}
+                      receiveShadow
+                    />
                   </group>
                   <HeadUnits d={d}>
                     <BHair m={m} />
@@ -479,7 +719,9 @@ export const BlockyPerson: React.FC<Character3DProps> = (props) => {
                     {m.accessory === "glasses" ? <BGlasses /> : null}
                     <BHeadwear m={m} theme={theme} />
                   </HeadUnits>
-                  {m.accessory === "headphones" || action === "listen" ? <Headphones W={W} H={H} c={theme.accent} /> : null}
+                  {m.accessory === "headphones" || action === "listen" ? (
+                    <Headphones W={W} H={H} c={theme.accent} />
+                  ) : null}
                 </group>
               </group>
             </group>

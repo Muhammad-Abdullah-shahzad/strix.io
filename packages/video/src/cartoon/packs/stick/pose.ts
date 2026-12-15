@@ -12,7 +12,10 @@ import type { CartoonAction, CastMember, HandheldProp } from "@strix/shared";
 export type Pt = [number, number];
 export type Hand = "relaxed" | "fist" | "point" | "open" | "palm" | "flat" | "grip";
 export type Anchor = "chin" | "mouth" | "brow" | "chest" | "belly" | "hip" | "knee";
-export type Arm = { k: "fk"; a: number; e: number } | { k: "ik"; at: Anchor; dx: number; dy: number } | { k: "mix"; from: Arm; to: Arm; t: number };
+export type Arm =
+  | { k: "fk"; a: number; e: number }
+  | { k: "ik"; at: Anchor; dx: number; dy: number }
+  | { k: "mix"; from: Arm; to: Arm; t: number };
 export type Foot = { x: number; y: number; toe: number };
 /** How a held item sits: upright ("auto"), along the fist ("rigid"), along the forearm ("thrust"), on the palm. */
 export type ItemMode = "auto" | "rigid" | "palm" | "thrust";
@@ -60,18 +63,73 @@ export type Dims = {
   shoulderDrop: number;
 };
 
-const AVERAGE: Dims = { s: 1, R: 50, hip: 170, torso: 122, neck: 8, upper: 68, fore: 64, thigh: 90, shin: 88, foot: 15, hipW: 9, belly: 0, stoop: 0, shoulderDrop: 16 };
+const AVERAGE: Dims = {
+  s: 1,
+  R: 50,
+  hip: 170,
+  torso: 122,
+  neck: 8,
+  upper: 68,
+  fore: 64,
+  thigh: 90,
+  shin: 88,
+  foot: 15,
+  hipW: 9,
+  belly: 0,
+  stoop: 0,
+  shoulderDrop: 16,
+};
 
 export function dimsFor(m: CastMember): Dims {
   switch (m.build) {
     case "slim":
       return { ...AVERAGE, R: 47, hip: 176, torso: 127, upper: 71, fore: 66, thigh: 93, shin: 91, hipW: 8 };
     case "broad":
-      return { ...AVERAGE, R: 53, hip: 160, torso: 124, neck: 10, upper: 66, fore: 62, thigh: 85, shin: 83, hipW: 13, belly: 38, foot: 17 };
+      return {
+        ...AVERAGE,
+        R: 53,
+        hip: 160,
+        torso: 124,
+        neck: 10,
+        upper: 66,
+        fore: 62,
+        thigh: 85,
+        shin: 83,
+        hipW: 13,
+        belly: 38,
+        foot: 17,
+      };
     case "child":
-      return { s: 0.62, R: 46, hip: 97, torso: 80, neck: 8, upper: 45, fore: 42, thigh: 50, shin: 49, foot: 11, hipW: 7, belly: 0, stoop: 0, shoulderDrop: 12 };
+      return {
+        s: 0.62,
+        R: 46,
+        hip: 97,
+        torso: 80,
+        neck: 8,
+        upper: 45,
+        fore: 42,
+        thigh: 50,
+        shin: 49,
+        foot: 11,
+        hipW: 7,
+        belly: 0,
+        stoop: 0,
+        shoulderDrop: 12,
+      };
     case "elder":
-      return { ...AVERAGE, s: 0.97, R: 48, hip: 162, torso: 118, upper: 66, fore: 62, thigh: 86, shin: 84, stoop: 12, belly: 8 };
+      return {
+        ...AVERAGE,
+        s: 0.97,
+        R: 48,
+        hip: 162,
+        torso: 118,
+        upper: 66,
+        fore: 62,
+        thigh: 86,
+        shin: 84,
+        stoop: 12,
+        belly: 8,
+      };
     default:
       return AVERAGE;
   }
@@ -115,13 +173,19 @@ const mixArm = (a: Arm, b: Arm, t: number): Arm => {
   if (t <= 0) return a;
   if (t >= 1) return b;
   if (a.k === "fk" && b.k === "fk") return fk(lerp(a.a, b.a, t), lerp(a.e, b.e, t));
-  if (a.k === "ik" && b.k === "ik" && a.at === b.at) return ik(a.at, lerp(a.dx, b.dx, t), lerp(a.dy, b.dy, t));
+  if (a.k === "ik" && b.k === "ik" && a.at === b.at)
+    return ik(a.at, lerp(a.dx, b.dx, t), lerp(a.dy, b.dy, t));
   return { k: "mix", from: a, to: b, t };
 };
-const mixFoot = (a: Foot, b: Foot, t: number): Foot => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), toe: lerp(a.toe, b.toe, t) });
+const mixFoot = (a: Foot, b: Foot, t: number): Foot => ({
+  x: lerp(a.x, b.x, t),
+  y: lerp(a.y, b.y, t),
+  toe: lerp(a.toe, b.toe, t),
+});
 
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
-  const n = (k: "bx" | "by" | "lift" | "lean" | "head" | "lookX" | "lookY" | "shrug" | "seat") => lerp(a[k], b[k], t);
+  const n = (k: "bx" | "by" | "lift" | "lean" | "head" | "lookX" | "lookY" | "shrug" | "seat") =>
+    lerp(a[k], b[k], t);
   return {
     bx: n("bx"),
     by: n("by"),
@@ -313,8 +377,20 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
       const p = loopKeys(
         [
           [0, pose({ armM: fk(34, 76), armO: fk(28, 84) }, base)],
-          [0.3, pose({ armM: fk(70, 26), armO: fk(52, 46), lean: 6, head: 4, handM: "palm", handO: "palm" }, base)],
-          [0.55, pose({ armM: fk(64, 34), armO: fk(46, 52), lean: 5, head: 1, handM: "palm", handO: "palm" }, base)],
+          [
+            0.3,
+            pose(
+              { armM: fk(70, 26), armO: fk(52, 46), lean: 6, head: 4, handM: "palm", handO: "palm" },
+              base,
+            ),
+          ],
+          [
+            0.55,
+            pose(
+              { armM: fk(64, 34), armO: fk(46, 52), lean: 5, head: 1, handM: "palm", handO: "palm" },
+              base,
+            ),
+          ],
           [0.8, pose({ armM: fk(40, 70), armO: fk(32, 78), head: -3 }, base)],
         ],
         lt / 3,
@@ -356,7 +432,16 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
 
     case "cheer": {
       const u = fract(lt / 1);
-      const crouch = u < 0.18 ? easeIO(u / 0.18) : u < 0.3 ? 1 - easeOut((u - 0.18) / 0.12) : u > 0.72 && u < 0.84 ? easeOut((u - 0.72) / 0.12) * 0.8 : u >= 0.84 ? 0.8 * (1 - easeIO((u - 0.84) / 0.16)) : 0;
+      const crouch =
+        u < 0.18
+          ? easeIO(u / 0.18)
+          : u < 0.3
+            ? 1 - easeOut((u - 0.18) / 0.12)
+            : u > 0.72 && u < 0.84
+              ? easeOut((u - 0.72) / 0.12) * 0.8
+              : u >= 0.84
+                ? 0.8 * (1 - easeIO((u - 0.84) / 0.16))
+                : 0;
       const air = u >= 0.26 && u <= 0.74 ? Math.sin(Math.PI * ((u - 0.26) / 0.48)) : 0;
       const pump = Math.sin(TAU * u);
       return pose({
@@ -376,10 +461,10 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
     }
 
     case "shocked": {
-      // A jump back on the cut-in, then a trembling recoil.
+      // A jump back on the cut-in, then a swaying recoil.
       const hop = c.t < 0.45 ? Math.sin(Math.PI * (c.t / 0.45)) : 0;
       const jolt = Math.max(0, wave(lt, 2.6)) ** 8;
-      const tremble = Math.sin(c.t * TAU * 9) * 1.6;
+      const tremble = Math.sin(c.t * TAU * 0.7) * 1.6; // a slow sway: fast trembles read as shaking on video
       return pose({
         lean: -3 - 3 * jolt,
         bx: tremble - 3 * jolt - 6 * hop,
@@ -417,7 +502,7 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
     case "angry": {
       const u = fract(lt / 2);
       const raise = u < 0.22 ? easeIO(u / 0.22) : u < 0.6 ? 1 : u < 0.8 ? 1 - easeIO((u - 0.6) / 0.2) : 0;
-      const shake = Math.sin(c.t * TAU * 7) * raise;
+      const shake = Math.sin(c.t * TAU * 2.4) * raise;
       // stomp: the main foot lifts and slams as the fist comes down
       const stomp = u > 0.62 && u < 0.8 ? Math.sin(Math.PI * ((u - 0.62) / 0.18)) : 0;
       return pose({
@@ -426,7 +511,9 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
         shrug: 7,
         bx: 5,
         by: 6 + 3 * stomp,
-        armM: c.front ? fk(lerp(30, 150, raise) + 6 * shake, lerp(60, 30, raise) + 8 * shake) : fk(lerp(34, 100, raise) + 6 * shake, lerp(70, 62, raise) + 8 * shake),
+        armM: c.front
+          ? fk(lerp(30, 150, raise) + 6 * shake, lerp(60, 30, raise) + 8 * shake)
+          : fk(lerp(34, 100, raise) + 6 * shake, lerp(70, 62, raise) + 8 * shake),
         armO: fk(20, 70),
         handM: "fist",
         handO: "fist",
@@ -454,8 +541,25 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
     }
 
     case "shrug": {
-      const up = pose({ shrug: 14, armM: fk(22, 110), armO: fk(22, 110), handM: "palm", handO: "palm", head: -8, lookX: 0.5, lookY: -0.2 });
-      const down = pose({ shrug: 1, armM: fk(14, 70), armO: fk(14, 68), handM: "flat", handO: "flat", head: 2, lookX: 0.5 });
+      const up = pose({
+        shrug: 14,
+        armM: fk(22, 110),
+        armO: fk(22, 110),
+        handM: "palm",
+        handO: "palm",
+        head: -8,
+        lookX: 0.5,
+        lookY: -0.2,
+      });
+      const down = pose({
+        shrug: 1,
+        armM: fk(14, 70),
+        armO: fk(14, 68),
+        handM: "flat",
+        handO: "flat",
+        head: 2,
+        lookX: 0.5,
+      });
       return loopKeys(
         [
           [0, up],
@@ -505,7 +609,17 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
         ],
         lt / 2.3,
       );
-      return { ...p, handM: "flat", item: "palm", armO: fk(8, 12), head: 6, lookX: 1, lookY: 0.35, fM: { x: 18, y: 0, toe: 0 }, fO: { x: -8, y: 0, toe: 0 } };
+      return {
+        ...p,
+        handM: "flat",
+        item: "palm",
+        armO: fk(8, 12),
+        head: 6,
+        lookX: 1,
+        lookY: 0.35,
+        fM: { x: 18, y: 0, toe: 0 },
+        fO: { x: -8, y: 0, toe: 0 },
+      };
     }
 
     case "fight": {
@@ -514,9 +628,44 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
       if (weapon === "spear") {
         return loopKeys(
           [
-            [0, pose({ ...stance, armM: fk(66, 30), armO: fk(74, 26), lean: 2, item: "thrust", handM: "grip", handO: "fist" })],
-            [0.22, pose({ ...stance, armM: fk(92, 0), armO: fk(84, 8), lean: 14, bx: 16, item: "thrust", handM: "grip", handO: "fist" })],
-            [0.4, pose({ ...stance, armM: fk(88, 4), armO: fk(80, 10), lean: 12, bx: 12, item: "thrust", handM: "grip", handO: "fist" })],
+            [
+              0,
+              pose({
+                ...stance,
+                armM: fk(66, 30),
+                armO: fk(74, 26),
+                lean: 2,
+                item: "thrust",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
+            [
+              0.22,
+              pose({
+                ...stance,
+                armM: fk(92, 0),
+                armO: fk(84, 8),
+                lean: 14,
+                bx: 16,
+                item: "thrust",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
+            [
+              0.4,
+              pose({
+                ...stance,
+                armM: fk(88, 4),
+                armO: fk(80, 10),
+                lean: 12,
+                bx: 12,
+                item: "thrust",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
           ],
           lt / 1.05,
         );
@@ -525,17 +674,84 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
         return loopKeys(
           [
             // Wind-up: arm raised up and back, blade behind the head (not across the face).
-            [0, pose({ ...stance, armM: fk(212, -6), armO: fk(50, 92), lean: -6, item: "rigid", handM: "grip", handO: "fist" })],
-            [0.28, pose({ ...stance, armM: fk(74, -8), armO: fk(42, 96), lean: 14, bx: 14, item: "rigid", handM: "grip", handO: "fist" })],
-            [0.42, pose({ ...stance, armM: fk(48, -6), armO: fk(42, 96), lean: 15, bx: 15, item: "rigid", handM: "grip", handO: "fist" })],
+            [
+              0,
+              pose({
+                ...stance,
+                armM: fk(212, -6),
+                armO: fk(50, 92),
+                lean: -6,
+                item: "rigid",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
+            [
+              0.28,
+              pose({
+                ...stance,
+                armM: fk(74, -8),
+                armO: fk(42, 96),
+                lean: 14,
+                bx: 14,
+                item: "rigid",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
+            [
+              0.42,
+              pose({
+                ...stance,
+                armM: fk(48, -6),
+                armO: fk(42, 96),
+                lean: 15,
+                bx: 15,
+                item: "rigid",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
             // Guard below eye level, then a quick lift back into the wind-up (the arm passes the face only briefly).
-            [0.7, pose({ ...stance, armM: fk(104, -12), armO: fk(48, 92), lean: 2, bx: 2, item: "rigid", handM: "grip", handO: "fist" })],
-            [0.86, pose({ ...stance, armM: fk(108, -12), armO: fk(48, 92), lean: 0, bx: 1, item: "rigid", handM: "grip", handO: "fist" })],
+            [
+              0.7,
+              pose({
+                ...stance,
+                armM: fk(104, -12),
+                armO: fk(48, 92),
+                lean: 2,
+                bx: 2,
+                item: "rigid",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
+            [
+              0.86,
+              pose({
+                ...stance,
+                armM: fk(108, -12),
+                armO: fk(48, 92),
+                lean: 0,
+                bx: 1,
+                item: "rigid",
+                handM: "grip",
+                handO: "fist",
+              }),
+            ],
           ],
           lt / 1,
         );
       }
-      const guard = pose({ ...stance, armM: fk(50, 112), armO: fk(44, 118), handM: "fist", handO: "fist", lean: 8, head: 4 });
+      const guard = pose({
+        ...stance,
+        armM: fk(50, 112),
+        armO: fk(44, 118),
+        handM: "fist",
+        handO: "fist",
+        lean: 8,
+        head: 4,
+      });
       const p = loopKeys(
         [
           [0, guard],
@@ -552,7 +768,16 @@ function actionPose(action: CartoonAction, c: ActionCtx): Pose {
 
     case "bow": {
       // Hips go back as the chest goes forward, so the head stays near the mark (close-ups can find it).
-      const down = pose({ lean: 42, head: 18, bx: -55, by: 6, armM: fk(30, 8), armO: fk(-26, 60), lookY: 0.8, lookX: 0.4 });
+      const down = pose({
+        lean: 42,
+        head: 18,
+        bx: -55,
+        by: 6,
+        armM: fk(30, 8),
+        armO: fk(-26, 60),
+        lookY: 0.8,
+        lookX: 0.4,
+      });
       const up = pose({ lean: 3, head: 0, armM: fk(14, 10), armO: fk(-10, 30), lookX: 0.4 });
       return loopKeys(
         [
@@ -621,7 +846,9 @@ export function poseAt(action: CartoonAction, c: ActionCtx, stoop: number): Pose
 }
 
 /** Expression an action implies when the storyboard left it neutral. */
-export const IMPLIED: Partial<Record<CartoonAction, "happy" | "sad" | "angry" | "surprised" | "worried" | "smug">> = {
+export const IMPLIED: Partial<
+  Record<CartoonAction, "happy" | "sad" | "angry" | "surprised" | "worried" | "smug">
+> = {
   cheer: "happy",
   wave: "happy",
   shocked: "surprised",
@@ -633,7 +860,14 @@ export const IMPLIED: Partial<Record<CartoonAction, "happy" | "sad" | "angry" | 
 
 /* ---------- solver ---------- */
 
-export type ArmJ = { sh: Pt; el: Pt; hand: Pt; /** forearm direction angle (deg, rig convention) */ fa: number; shape: Hand; side: 1 | -1 };
+export type ArmJ = {
+  sh: Pt;
+  el: Pt;
+  hand: Pt;
+  /** forearm direction angle (deg, rig convention) */ fa: number;
+  shape: Hand;
+  side: 1 | -1;
+};
 export type LegJ = { hip: Pt; knee: Pt; ankle: Pt; toe: number; side: 1 | -1 };
 export type Skel = {
   front: boolean;
@@ -762,5 +996,22 @@ export function solve(d: Dims, p: Pose, front: boolean): Skel {
   };
   const armM = armOf(p.armM, 1, true, p.handM);
   const armO = armOf(p.armO, -1, false, p.handO);
-  return { front, pelvis, neck, up, headC, headRot, nod, armM, armO, legM, legO, item: p.item, seat: p.seat, lookX: p.lookX, lookY: p.lookY, lean };
+  return {
+    front,
+    pelvis,
+    neck,
+    up,
+    headC,
+    headRot,
+    nod,
+    armM,
+    armO,
+    legM,
+    legO,
+    item: p.item,
+    seat: p.seat,
+    lookX: p.lookX,
+    lookY: p.lookY,
+    lean,
+  };
 }

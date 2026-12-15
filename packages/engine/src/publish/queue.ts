@@ -10,7 +10,18 @@
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
-import { and, asc, eq, inArray, notInArray, publishes, recordEvent, videos, youtubeConnections, type DB } from "@strix/db";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  notInArray,
+  publishes,
+  recordEvent,
+  videos,
+  youtubeConnections,
+  type DB,
+} from "@strix/db";
 import type { Publish, PublishErrorCode, PublishStatus, YouTubePrivacy } from "@strix/shared";
 import type { TokenCipher } from "./crypto";
 import { YouTubeError, sleep, youtubeUrls, type UploadMetadata, type YouTubeProvider } from "./provider";
@@ -111,7 +122,11 @@ export class PublishQueue extends EventEmitter {
   }
 
   /** Update a row unless it was cancelled meanwhile; tells listeners. */
-  private async update(id: string, set: Partial<typeof publishes.$inferInsert>, opts: { emit?: boolean } = {}): Promise<void> {
+  private async update(
+    id: string,
+    set: Partial<typeof publishes.$inferInsert>,
+    opts: { emit?: boolean } = {},
+  ): Promise<void> {
     await this.deps.db
       .update(publishes)
       .set({ ...set, updatedAt: now() })
@@ -124,7 +139,10 @@ export class PublishQueue extends EventEmitter {
   /** Resume what the last server left: queued and uploading rows go through the queue, processing ones are watched again. */
   async start(): Promise<number> {
     if (!this.deps.provider) return 0;
-    const rows = await this.deps.db.select().from(publishes).where(and(inArray(publishes.status, ACTIVE_PUBLISH), eq(publishes.provider, this.deps.provider.id)));
+    const rows = await this.deps.db
+      .select()
+      .from(publishes)
+      .where(and(inArray(publishes.status, ACTIVE_PUBLISH), eq(publishes.provider, this.deps.provider.id)));
     for (const r of rows) if (r.status === "processing") this.watch(r.id);
     this.kick();
     return rows.length;
@@ -139,7 +157,14 @@ export class PublishQueue extends EventEmitter {
   async cancel(id: string): Promise<boolean> {
     const done = await this.deps.db
       .update(publishes)
-      .set({ status: "cancelled", sessionUriEnc: null, finishedAt: now(), updatedAt: now(), error: null, errorCode: null })
+      .set({
+        status: "cancelled",
+        sessionUriEnc: null,
+        finishedAt: now(),
+        updatedAt: now(),
+        error: null,
+        errorCode: null,
+      })
       .where(and(eq(publishes.id, id), inArray(publishes.status, ["queued", "uploading"])))
       .returning({ id: publishes.id });
     if (!done.length) return false;
@@ -153,7 +178,9 @@ export class PublishQueue extends EventEmitter {
     const rows = await this.deps.db
       .select({ id: publishes.id })
       .from(publishes)
-      .where(and(eq(publishes.connectionId, connectionId), inArray(publishes.status, ["queued", "uploading"])));
+      .where(
+        and(eq(publishes.connectionId, connectionId), inArray(publishes.status, ["queued", "uploading"])),
+      );
     for (const r of rows) await this.cancel(r.id);
     this.tokens.delete(connectionId);
   }
@@ -199,23 +226,34 @@ export class PublishQueue extends EventEmitter {
   /** An access token for the connection (cached in memory only). A grant that stopped working marks the connection expired. */
   private async accessToken(connectionId: string | null, force = false): Promise<string> {
     const provider = this.deps.provider!;
-    if (!connectionId) throw new YouTubeError("reconnect", "The YouTube channel was disconnected. Reconnect YouTube.");
+    if (!connectionId)
+      throw new YouTubeError("reconnect", "The YouTube channel was disconnected. Reconnect YouTube.");
     const cached = this.tokens.get(connectionId);
     if (!force && cached && cached.until > Date.now() + 60_000) return cached.token;
-    const conn = (await this.deps.db.select().from(youtubeConnections).where(eq(youtubeConnections.id, connectionId)))[0];
-    if (!conn) throw new YouTubeError("reconnect", "The YouTube channel was disconnected. Reconnect YouTube.");
-    if (conn.status !== "active") throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.");
+    const conn = (
+      await this.deps.db.select().from(youtubeConnections).where(eq(youtubeConnections.id, connectionId))
+    )[0];
+    if (!conn)
+      throw new YouTubeError("reconnect", "The YouTube channel was disconnected. Reconnect YouTube.");
+    if (conn.status !== "active")
+      throw new YouTubeError("reconnect", "The YouTube connection expired. Reconnect YouTube.");
     let refresh: string;
     try {
       refresh = this.deps.cipher.decrypt(conn.refreshTokenEnc, refreshContext(conn.userId, conn.channelId));
     } catch {
       await this.expire(connectionId);
-      throw new YouTubeError("reconnect", "The YouTube connection can't be read any more (the token key changed). Reconnect YouTube.");
+      throw new YouTubeError(
+        "reconnect",
+        "The YouTube connection can't be read any more (the token key changed). Reconnect YouTube.",
+      );
     }
     try {
       const t = await provider.refresh(refresh);
       this.tokens.set(connectionId, { token: t.accessToken, until: Date.now() + t.expiresIn * 1000 });
-      await this.deps.db.update(youtubeConnections).set({ lastUsedAt: now() }).where(eq(youtubeConnections.id, connectionId));
+      await this.deps.db
+        .update(youtubeConnections)
+        .set({ lastUsedAt: now() })
+        .where(eq(youtubeConnections.id, connectionId));
       return t.accessToken;
     } catch (e) {
       if (e instanceof YouTubeError && e.code === "reconnect") await this.expire(connectionId);
@@ -225,7 +263,10 @@ export class PublishQueue extends EventEmitter {
 
   private async expire(connectionId: string): Promise<void> {
     this.tokens.delete(connectionId);
-    await this.deps.db.update(youtubeConnections).set({ status: "expired" }).where(eq(youtubeConnections.id, connectionId));
+    await this.deps.db
+      .update(youtubeConnections)
+      .set({ status: "expired" })
+      .where(eq(youtubeConnections.id, connectionId));
   }
 
   /** Forget a connection's cached access token (it was reconnected or removed). */
@@ -236,7 +277,13 @@ export class PublishQueue extends EventEmitter {
   /* ---------- One upload ---------- */
 
   private async fail(id: string, code: PublishErrorCode, message: string): Promise<void> {
-    await this.update(id, { status: "failed", error: message, errorCode: code, sessionUriEnc: null, finishedAt: now() });
+    await this.update(id, {
+      status: "failed",
+      error: message,
+      errorCode: code,
+      sessionUriEnc: null,
+      finishedAt: now(),
+    });
   }
 
   private async upload(row: PublishRow): Promise<void> {
@@ -289,13 +336,23 @@ export class PublishQueue extends EventEmitter {
         session,
         signal: abort.signal,
         onSession: async (s) => {
-          await this.update(row.id, { sessionUriEnc: s ? this.deps.cipher.encrypt(s, sessionContext(row.id)) : null, ...(s ? {} : { bytesSent: 0 }) }, { emit: false });
+          await this.update(
+            row.id,
+            {
+              sessionUriEnc: s ? this.deps.cipher.encrypt(s, sessionContext(row.id)) : null,
+              ...(s ? {} : { bytesSent: 0 }),
+            },
+            { emit: false },
+          );
         },
         onProgress: (sent, isConfirmed) => {
           const t = Date.now();
           if (isConfirmed && t - lastSave > 1000) {
             lastSave = t;
-            void this.update(row.id, { bytesSent: sent }, { emit: false });
+            // Progress is saved best-effort: a failed write only means a resumed upload re-sends a little.
+            this.update(row.id, { bytesSent: sent }, { emit: false }).catch((e: Error) =>
+              console.error(`Publish ${row.id}: couldn't save progress: ${e.message.split("\n")[0]}`),
+            );
           }
           if (t - lastEmit > 250 || sent >= size) {
             lastEmit = t;
@@ -304,14 +361,21 @@ export class PublishQueue extends EventEmitter {
           }
         },
       });
-      await this.update(row.id, { status: "processing", youtubeVideoId: videoId, bytesSent: size, sessionUriEnc: null });
+      await this.update(row.id, {
+        status: "processing",
+        youtubeVideoId: videoId,
+        bytesSent: size,
+        sessionUriEnc: null,
+      });
       // The fake's ids aren't YouTube videos: only a real upload is recorded on the video.
-      if (provider.id === "google") await this.deps.db.update(videos).set({ youtubeVideoId: videoId }).where(eq(videos.id, row.videoId));
+      if (provider.id === "google")
+        await this.deps.db.update(videos).set({ youtubeVideoId: videoId }).where(eq(videos.id, row.videoId));
       this.watch(row.id);
     } catch (e) {
       if (abort.signal.aborted) {
         // Cancelled (the row already says so) or the server is stopping (it stays "uploading" and resumes).
-        if (!(abort.signal.reason instanceof Stopped && abort.signal.reason.why === "shutdown")) await this.emitRow(row.id);
+        if (!(abort.signal.reason instanceof Stopped && abort.signal.reason.why === "shutdown"))
+          await this.emitRow(row.id);
         return;
       }
       if (e instanceof YouTubeError) return this.fail(row.id, e.code, e.message);
@@ -358,7 +422,8 @@ export class PublishQueue extends EventEmitter {
         }
         if (state.state === "failed") return this.fail(id, "rejected", state.reason);
         if (Date.now() > until) {
-          note = "YouTube was still processing the video, so Strix didn't set the thumbnail. Set it in YouTube Studio.";
+          note =
+            "YouTube was still processing the video, so Strix didn't set the thumbnail. Set it in YouTube Studio.";
           break;
         }
         await sleep(provider.pollIntervalMs, signal);
@@ -379,7 +444,9 @@ export class PublishQueue extends EventEmitter {
         } catch (e) {
           if (signal.aborted) return;
           thumbnailError =
-            e instanceof YouTubeError ? `The thumbnail wasn't set. ${e.message}` : "The thumbnail wasn't set. Set it in YouTube Studio.";
+            e instanceof YouTubeError
+              ? `The thumbnail wasn't set. ${e.message}`
+              : "The thumbnail wasn't set. Set it in YouTube Studio.";
         }
       }
     }
@@ -390,13 +457,18 @@ export class PublishQueue extends EventEmitter {
       .update(videos)
       .set({ publishedAt: row.publishAt ?? now() })
       .where(eq(videos.id, row.videoId));
-    await recordEvent(this.deps.db, row.userId, status === "scheduled" ? "video_scheduled" : "video_published", {
-      videoId: row.videoId,
-      publishId: id,
-      privacy: row.privacy,
-      ...(row.publishAt ? { publishAt: row.publishAt } : {}),
-      provider: row.provider,
-      thumbnail: req.thumbnail && !thumbnailError,
-    });
+    await recordEvent(
+      this.deps.db,
+      row.userId,
+      status === "scheduled" ? "video_scheduled" : "video_published",
+      {
+        videoId: row.videoId,
+        publishId: id,
+        privacy: row.privacy,
+        ...(row.publishAt ? { publishAt: row.publishAt } : {}),
+        provider: row.provider,
+        thumbnail: req.thumbnail && !thumbnailError,
+      },
+    );
   }
 }

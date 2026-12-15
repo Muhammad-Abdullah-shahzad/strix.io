@@ -42,12 +42,47 @@ export type StyleInfo = {
 };
 
 export const STYLE_INFO: Record<Style, StyleInfo> = {
-  "kinetic-explainer": { captions: "bold-pop", label: "Animated graphics", family: "kinetic", bestFor: "both" },
-  "cartoon-story": { captions: "bold-pop", label: "Cartoon story", family: "story", look: "flat", bestFor: "both" },
-  "stick-story": { captions: "two-word", label: "Stick stories", family: "story", look: "stick", bestFor: "long" },
-  "pixel-story": { captions: "two-word", label: "Pixel art", family: "story", look: "pixel", bestFor: "long" },
-  "blocky-3d": { captions: "single-word", label: "Blocky 3D world", family: "story", look: "blocky", bestFor: "short" },
-  "lowpoly-3d": { captions: "single-word", label: "Low poly 3D", family: "story", look: "lowpoly", bestFor: "short" },
+  "kinetic-explainer": {
+    captions: "bold-pop",
+    label: "Animated graphics",
+    family: "kinetic",
+    bestFor: "both",
+  },
+  "cartoon-story": {
+    captions: "bold-pop",
+    label: "Cartoon story",
+    family: "story",
+    look: "flat",
+    bestFor: "both",
+  },
+  "stick-story": {
+    captions: "two-word",
+    label: "Stick stories",
+    family: "story",
+    look: "stick",
+    bestFor: "long",
+  },
+  "pixel-story": {
+    captions: "two-word",
+    label: "Pixel art",
+    family: "story",
+    look: "pixel",
+    bestFor: "long",
+  },
+  "blocky-3d": {
+    captions: "single-word",
+    label: "Blocky 3D world",
+    family: "story",
+    look: "blocky",
+    bestFor: "short",
+  },
+  "lowpoly-3d": {
+    captions: "single-word",
+    label: "Low poly 3D",
+    family: "story",
+    look: "lowpoly",
+    bestFor: "short",
+  },
   "toon-3d": { captions: "bold-pop", label: "3D cartoon", family: "story", look: "toon", bestFor: "short" },
   "explainer-3d": { captions: "bold-pop", label: "3D explainer", family: "shots", bestFor: "short" },
   "documentary-3d": { captions: "minimal", label: "3D documentary", family: "shots", bestFor: "long" },
@@ -85,7 +120,14 @@ export type Pacing = z.infer<typeof PacingSchema>;
  * - single-word: one word at a time, chartreuse with a black outline, key words bigger (blocky shorts);
  * - two-word: two words, uppercase, white with the key word in yellow (stick long-form).
  */
-export const CaptionStyleSchema = z.enum(["auto", "bold-pop", "minimal", "karaoke", "single-word", "two-word"]);
+export const CaptionStyleSchema = z.enum([
+  "auto",
+  "bold-pop",
+  "minimal",
+  "karaoke",
+  "single-word",
+  "two-word",
+]);
 export type CaptionStyle = z.infer<typeof CaptionStyleSchema>;
 /** A caption look the renderer draws ("auto" resolved). */
 export const CaptionLookSchema = CaptionStyleSchema.exclude(["auto"]);
@@ -178,10 +220,18 @@ export const VideoInputSchema = VideoInputBase.superRefine((v, ctx) => {
     ctx.addIssue({ code: "custom", path: ["script"], message: 'scriptMode "user-script" needs a "script"' });
   }
   if (v.scriptMode === "ai-from-outline" && !v.outline?.length) {
-    ctx.addIssue({ code: "custom", path: ["outline"], message: 'scriptMode "ai-from-outline" needs an "outline"' });
+    ctx.addIssue({
+      code: "custom",
+      path: ["outline"],
+      message: 'scriptMode "ai-from-outline" needs an "outline"',
+    });
   }
   if (v.scriptMode === "ai-product" && !v.productUrl) {
-    ctx.addIssue({ code: "custom", path: ["productUrl"], message: 'scriptMode "ai-product" needs a "productUrl"' });
+    ctx.addIssue({
+      code: "custom",
+      path: ["productUrl"],
+      message: 'scriptMode "ai-product" needs a "productUrl"',
+    });
   }
   if (v.scriptMode === "ai-full" && !v.topic && !v.sourceUrl) {
     ctx.addIssue({ code: "custom", path: ["topic"], message: 'Give a "topic" or a "sourceUrl"' });

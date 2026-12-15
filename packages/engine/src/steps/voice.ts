@@ -9,7 +9,14 @@ import { probe } from "../util/ffmpeg";
 export interface VoiceOutput {
   provider: string;
   voice: string;
-  scenes: Array<{ index: number; id: string; file: string; hash: string; durationMs: number; cached: boolean }>;
+  scenes: Array<{
+    index: number;
+    id: string;
+    file: string;
+    hash: string;
+    durationMs: number;
+    cached: boolean;
+  }>;
   totalSpeechMs: number;
 }
 
@@ -34,7 +41,10 @@ export async function voiceStep(ctx: JobContext, plan: ScenePlan): Promise<Voice
     cache: "none",
     summary: (v) => {
       const fresh = v.scenes.filter((s) => !s.cached).length;
-      return `${v.scenes.length} clips, ${(v.totalSpeechMs / 1000).toFixed(1)} s of speech` + (fresh < v.scenes.length ? ` (${v.scenes.length - fresh} cached)` : "");
+      return (
+        `${v.scenes.length} clips, ${(v.totalSpeechMs / 1000).toFixed(1)} s of speech` +
+        (fresh < v.scenes.length ? ` (${v.scenes.length - fresh} cached)` : "")
+      );
     },
     compute: async (rec) => {
       const out: VoiceOutput["scenes"] = [];
@@ -45,11 +55,18 @@ export async function voiceStep(ctx: JobContext, plan: ScenePlan): Promise<Voice
         const file = ctx.cache.filePath(hash, "wav");
         let durationMs: number;
         if (cached) {
-          durationMs = ctx.cache.getJson<{ durationMs: number }>("tts-meta", hash)?.durationMs ?? Math.round((await probe(file)).durationSec * 1000);
+          durationMs =
+            ctx.cache.getJson<{ durationMs: number }>("tts-meta", hash)?.durationMs ??
+            Math.round((await probe(file)).durationSec * 1000);
         } else {
           const tmp = `${file}.${process.pid}.tmp.wav`;
           fs.mkdirSync(path.dirname(file), { recursive: true });
-          const res = await ctx.tts.synthesize({ text: scene.narration, voice: input.voice, language: input.language, outPath: tmp });
+          const res = await ctx.tts.synthesize({
+            text: scene.narration,
+            voice: input.voice,
+            language: input.language,
+            outPath: tmp,
+          });
           moveFile(tmp, file);
           durationMs = res.durationMs;
           ctx.cache.putJson("tts-meta", hash, { durationMs, sampleRate: res.sampleRate });

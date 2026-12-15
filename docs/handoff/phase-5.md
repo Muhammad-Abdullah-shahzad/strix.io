@@ -3,6 +3,7 @@
 Status: built and tested on this Mac on 2026-12-13. Nothing is committed.
 
 Strix now has:
+
 - a public front page;
 - accounts;
 - an onboarding;
@@ -17,19 +18,19 @@ The design is in `docs/decisions/phase-5.md`. YouTube upload is designed in §7 
 
 ## 1. What was built
 
-| Area | What it does |
-|---|---|
-| **Landing page** (`/`) | Navbar that shrinks into a pill on scroll; fire headline; a prompt box that carries your topic into sign-up; a turning fan of real Strix videos; how it works (an ember fuse that fills as you scroll); the 7 styles as real clips; "your own AI"; a live replay of a real scene edit; pricing from `plans.ts` (yearly first); FAQ; final call to action. Share image and favicon. |
-| **Accounts** | Better Auth with email and password (`/login`, `/signup`). Google sign-in appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Signed-out visitors to app pages go to `/login?next=…`. |
-| **Your data per account** | The browser now talks only to the web app. The web app forwards engine calls with the user's id and an internal key (`/api/engine/*`). The engine refuses anything without the key, and every list, file, edit and channel is scoped to its owner. |
-| **Onboarding** | Welcome → niche → weekly goal → style → voice → first video (your idea, or five ideas for the niche). Make then opens with all of it filled in. Later visits to Make also start from the style and voice you chose. |
-| **Home** | Greeting, videos this week against your goal, the week streak, the video being made with live progress, fresh ideas for your niche, plan usage, and milestones. |
-| **Plans** | Free: 3 videos in total, watermark, 2 styles, 1 channel. Premium: $29 a month or $290 a year, 60 videos a month, every style, unlimited channels, no watermark. Failed and cancelled videos don't count. The prices are placeholders in `packages/shared/src/plans.ts`. |
-| **Upgrade popups** | One ember popup that opens when you pick a locked style, try a 4th free video, ask to remove the watermark, add a 2nd channel, or press Upgrade. The engine also refuses these with a 402, so the limits hold even without the web app. |
-| **Test checkout** | "Test checkout. No payment is taken.", then "Confirm test upgrade", then "You're on Premium". No card fields. A real provider (Lemon Squeezy or Paddle) plugs into the same place in Phase 6. |
-| **Account page** | Plan, usage, renewal date, switch to yearly, cancel (with a save offer and an optional reason; Premium stays until the period ends), resume, and sign out. |
-| **Events** | Sign-up, login, onboarding steps, videos made, paywall views, checkout, subscription changes and idea clicks go into the `events` table. PostHog comes in Phase 6. |
-| **Cleanup command** | `pnpm strix accounts:purge-test` removes every `@strix.test` account and its data. Real accounts are never touched. |
+| Area                      | What it does                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Landing page** (`/`)    | Navbar that shrinks into a pill on scroll; fire headline; a prompt box that carries your topic into sign-up; a turning fan of real Strix videos; how it works (an ember fuse that fills as you scroll); the 7 styles as real clips; "your own AI"; a live replay of a real scene edit; pricing from `plans.ts` (yearly first); FAQ; final call to action. Share image and favicon. |
+| **Accounts**              | Better Auth with email and password (`/login`, `/signup`). Google sign-in appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Signed-out visitors to app pages go to `/login?next=…`.                                                                                                                                                                         |
+| **Your data per account** | The browser now talks only to the web app. The web app forwards engine calls with the user's id and an internal key (`/api/engine/*`). The engine refuses anything without the key, and every list, file, edit and channel is scoped to its owner.                                                                                                                                 |
+| **Onboarding**            | Welcome → niche → weekly goal → style → voice → first video (your idea, or five ideas for the niche). Make then opens with all of it filled in. Later visits to Make also start from the style and voice you chose.                                                                                                                                                                |
+| **Home**                  | Greeting, videos this week against your goal, the week streak, the video being made with live progress, fresh ideas for your niche, plan usage, and milestones.                                                                                                                                                                                                                    |
+| **Plans**                 | Free: 3 videos in total, watermark, 2 styles, 1 channel. Premium: $29 a month or $290 a year, 60 videos a month, every style, unlimited channels, no watermark. Failed and cancelled videos don't count. The prices are placeholders in `packages/shared/src/plans.ts`.                                                                                                            |
+| **Upgrade popups**        | One ember popup that opens when you pick a locked style, try a 4th free video, ask to remove the watermark, add a 2nd channel, or press Upgrade. The engine also refuses these with a 402, so the limits hold even without the web app.                                                                                                                                            |
+| **Test checkout**         | "Test checkout. No payment is taken.", then "Confirm test upgrade", then "You're on Premium". No card fields. A real provider (Lemon Squeezy or Paddle) plugs into the same place in Phase 6.                                                                                                                                                                                      |
+| **Account page**          | Plan, usage, renewal date, switch to yearly, cancel (with a save offer and an optional reason; Premium stays until the period ends), resume, and sign out.                                                                                                                                                                                                                         |
+| **Events**                | Sign-up, login, onboarding steps, videos made, paywall views, checkout, subscription changes and idea clicks go into the `events` table. PostHog comes in Phase 6.                                                                                                                                                                                                                 |
+| **Cleanup command**       | `pnpm strix accounts:purge-test` removes every `@strix.test` account and its data. Real accounts are never touched.                                                                                                                                                                                                                                                                |
 
 ---
 
@@ -82,6 +83,7 @@ Log in at http://localhost:3200/login as shahzadabdullah814@gmail.com. Your libr
 - **Builders' own checks:** they also tested the landing page at phone size (375x812), Home with live progress, every gate (Make, Library duplicate, Channels, watermark), monthly and yearly checkout, switch to yearly, wrong-password and existing-email errors, Range requests for video seeking through the forwarder, and the purge on a copy of the database.
 
 **Fixed during review:**
+
 - **Topic lost when signed in:** a signed-in visitor using the hero box went to Home and lost the topic. Now they land in Make with it.
 - **Stale dock count:** the dock's free-video count didn't update when a video failed on its own page.
 - **Make ignored onboarding:** Make used the computer-wide defaults instead of the style and voice chosen in onboarding.
@@ -102,14 +104,15 @@ Log in at http://localhost:3200/login as shahzadabdullah814@gmail.com. Your libr
 - **No emails yet:** win-back and receipts wait for an email service in Phase 6.
 - **Landing speed** (production build, Lighthouse 12.8):
 
-  | | Speed | Accessibility | Best practices | SEO |
-  |---|---|---|---|---|
-  | Desktop | 99 | 100 | 100 | 100 |
-  | Mobile | 74–85 (varies run to run) | 100 | 100 | 100 |
+  |         | Speed                     | Accessibility | Best practices | SEO |
+  | ------- | ------------------------- | ------------- | -------------- | --- |
+  | Desktop | 99                        | 100           | 100            | 100 |
+  | Mobile  | 74–85 (varies run to run) | 100           | 100            | 100 |
 
   Mobile misses the 90 bar. The hero headline (the largest item on screen) appears at about 3.8–4.5 s on a simulated slow phone, because the page's JavaScript start-up (about 1.6 s of CPU) delays its entrance animation. Dropping the headline's blur didn't help, so the blur stays.
 
   The fix is to load the sections below the hero (styles, editor replay, pricing, FAQ) only when they scroll near, so less JavaScript runs at start. It is the first item in §6.
+
 - **Wording to confirm:** the FAQ says people own their videos and can monetize them. Please confirm that wording.
 
 ---

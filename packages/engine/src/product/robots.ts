@@ -69,7 +69,9 @@ function matches(pattern: string, path: string): boolean {
  * upper-case hex, so the rule "/café" matches "/caf%C3%A9" and "/a%2fb" matches "/a%2Fb".
  */
 const norm = (s: string) =>
-  s.replace(/[^ -~]/gu, (c) => (c.charCodeAt(0) < 0x80 ? c : encodeURIComponent(c))).replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
+  s
+    .replace(/[^ -~]/gu, (c) => (c.charCodeAt(0) < 0x80 ? c : encodeURIComponent(c)))
+    .replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
 
 /** Whether the rules allow `pathAndQuery` ("/pricing?x=1"). */
 export function robotsAllows(rules: readonly RobotsRule[], pathAndQuery: string): boolean {
@@ -79,7 +81,8 @@ export function robotsAllows(rules: readonly RobotsRule[], pathAndQuery: string)
   for (const r of rules) {
     if (!matches(norm(r.pattern), path)) continue;
     const len = r.pattern.length;
-    if (!best || len > best.pattern.length || (len === best.pattern.length && r.allow && !best.allow)) best = r;
+    if (!best || len > best.pattern.length || (len === best.pattern.length && r.allow && !best.allow))
+      best = r;
   }
   return best ? best.allow : true;
 }
@@ -117,7 +120,11 @@ export class RobotsCache {
   private async load(origin: string): Promise<Entry> {
     const at = Date.now();
     try {
-      const res = await safeFetch(`${origin}/robots.txt`, { accept: "text/plain, */*;q=0.5", maxBytes: MAX_ROBOTS_BYTES, resolve: this.resolve });
+      const res = await safeFetch(`${origin}/robots.txt`, {
+        accept: "text/plain, */*;q=0.5",
+        maxBytes: MAX_ROBOTS_BYTES,
+        resolve: this.resolve,
+      });
       if (res.status >= 200 && res.status < 300) return { at, rules: parseRobots(res.body.toString("utf8")) };
       // RFC 9309: "unavailable" (4xx) → no restrictions; "unreachable" (5xx) → don't crawl.
       if (res.status >= 400 && res.status < 500) return { at, rules: [] };

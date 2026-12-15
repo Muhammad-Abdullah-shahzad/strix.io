@@ -18,7 +18,15 @@ import {
   youtubeOauthStates,
   type DB,
 } from "@strix/db";
-import { PLANS, PublishRequestSchema, type Publish, type YouTubeConnection, type YouTubeConnectionStatus, type YouTubeMode, type YouTubeStatus } from "@strix/shared";
+import {
+  PLANS,
+  PublishRequestSchema,
+  type Publish,
+  type YouTubeConnection,
+  type YouTubeConnectionStatus,
+  type YouTubeMode,
+  type YouTubeStatus,
+} from "@strix/shared";
 import { HttpError, isSafeId, issuesFromZod, notFound } from "../server/http";
 import type { VideoService } from "../server/videos";
 import type { TokenCipher } from "./crypto";
@@ -52,7 +60,13 @@ const verifierContext = (stateHash: string) => `yt-pkce:${stateHash}`;
  */
 export function safeReturn(value: string | null | undefined, fallback = "/home"): string {
   if (!value || value.length > 2000) return fallback;
-  if (!value.startsWith("/") || value.startsWith("//") || /[\\\s]/.test(value) || [...value].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f)) return fallback;
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    /[\\\s]/.test(value) ||
+    [...value].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f)
+  )
+    return fallback;
   try {
     const base = "http://strix.invalid";
     const u = new URL(value, base);
@@ -110,7 +124,14 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
   };
 
   const ownedPublish = async (id: string, userId: string) => {
-    const row = id ? (await db.select().from(publishes).where(and(eq(publishes.id, id), eq(publishes.userId, userId))))[0] : undefined;
+    const row = id
+      ? (
+          await db
+            .select()
+            .from(publishes)
+            .where(and(eq(publishes.id, id), eq(publishes.userId, userId)))
+        )[0]
+      : undefined;
     if (!row) throw notFound(`Post "${id}"`);
     return row;
   };
@@ -132,10 +153,12 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
   app.get("/api/youtube/connect", async (c) => {
     const userId = uid(c);
     const back = safeReturn(c.req.query("return"));
-    if (mode === "off" || !provider) return redirect(c, withParams(back, { youtube: "error", reason: "off" }));
+    if (mode === "off" || !provider)
+      return redirect(c, withParams(back, { youtube: "error", reason: "off" }));
     const rows = await connectionsOf(userId);
     // Over the limit, unless one of them stopped working (that's a reconnect; the callback checks again).
-    if ((await atLimit(userId, rows)) && rows.every((r) => r.status === "active")) return redirect(c, withParams(back, { youtube: "limit" }));
+    if ((await atLimit(userId, rows)) && rows.every((r) => r.status === "active"))
+      return redirect(c, withParams(back, { youtube: "limit" }));
 
     const state = b64url(crypto.randomBytes(32));
     const verifier = b64url(crypto.randomBytes(48));
@@ -155,13 +178,22 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
   app.get("/api/youtube/callback", async (c) => {
     const userId = uid(c);
     const state = c.req.query("state") ?? "";
-    const fail = (back: string, reason: string) => redirect(c, withParams(back, { youtube: "error", reason }));
+    const fail = (back: string, reason: string) =>
+      redirect(c, withParams(back, { youtube: "error", reason }));
     if (!state || state.length > 200) return fail("/home", "state");
 
     // Single use: the row is gone whatever happens next.
     const stateHash = sha256(state).toString("hex");
-    const saved = (await db.delete(youtubeOauthStates).where(eq(youtubeOauthStates.id, stateHash)).returning())[0];
-    if (!saved || saved.userId !== userId || saved.provider !== mode || saved.expiresAt < new Date().toISOString()) return fail("/home", "state");
+    const saved = (
+      await db.delete(youtubeOauthStates).where(eq(youtubeOauthStates.id, stateHash)).returning()
+    )[0];
+    if (
+      !saved ||
+      saved.userId !== userId ||
+      saved.provider !== mode ||
+      saved.expiresAt < new Date().toISOString()
+    )
+      return fail("/home", "state");
     const back = safeReturn(saved.returnTo);
     if (mode === "off" || !provider) return fail(back, "off");
     const googleError = c.req.query("error");
@@ -180,7 +212,9 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
     try {
       tokens = await provider.exchangeCode({ code, codeVerifier: verifier, redirectUri });
     } catch (e) {
-      console.warn(`YouTube connect: the code exchange failed (${e instanceof YouTubeError ? e.code : "network"}).`);
+      console.warn(
+        `YouTube connect: the code exchange failed (${e instanceof YouTubeError ? e.code : "network"}).`,
+      );
       return fail(back, "google");
     }
     const refreshToken = tokens.refreshToken;
@@ -194,7 +228,10 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
     const rows = await connectionsOf(userId);
     let channel;
     try {
-      channel = await provider.channel(tokens.accessToken, rows.map((r) => ({ channelId: r.channelId, status: r.status })));
+      channel = await provider.channel(
+        tokens.accessToken,
+        rows.map((r) => ({ channelId: r.channelId, status: r.status })),
+      );
     } catch {
       await provider.revoke(refreshToken);
       return fail(back, "google");
@@ -210,7 +247,14 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
       // The same channel again: new tokens, same connection.
       await db
         .update(youtubeConnections)
-        .set({ refreshTokenEnc: sealed, title: channel.title, thumbnailUrl: channel.thumbnailUrl, scopes: [...granted].join(" "), status: "active", connectedAt: new Date().toISOString() })
+        .set({
+          refreshTokenEnc: sealed,
+          title: channel.title,
+          thumbnailUrl: channel.thumbnailUrl,
+          scopes: [...granted].join(" "),
+          status: "active",
+          connectedAt: new Date().toISOString(),
+        })
         .where(eq(youtubeConnections.id, existing.id));
       queue.forgetToken(existing.id);
     } else {
@@ -237,7 +281,12 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
   app.delete("/api/youtube/connections/:id", async (c) => {
     const userId = uid(c);
     const id = c.req.param("id");
-    const row = (await db.select().from(youtubeConnections).where(and(eq(youtubeConnections.id, id), eq(youtubeConnections.userId, userId))))[0];
+    const row = (
+      await db
+        .select()
+        .from(youtubeConnections)
+        .where(and(eq(youtubeConnections.id, id), eq(youtubeConnections.userId, userId)))
+    )[0];
     if (!row) throw notFound("YouTube connection");
     await queue.cancelForConnection(row.id);
     const p = queue.provider;
@@ -269,7 +318,10 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
     }
     const parsed = PublishRequestSchema.safeParse(raw);
     if (!parsed.success) throw new HttpError(400, "The post has problems", issuesFromZod(parsed.error));
-    return c.json((await createPublish({ db, videos, queue, mode }, userId, id, parsed.data)) satisfies Publish, 201);
+    return c.json(
+      (await createPublish({ db, videos, queue, mode }, userId, id, parsed.data)) satisfies Publish,
+      201,
+    );
   });
 
   app.get("/api/videos/:id/publishes", async (c) => {
@@ -312,10 +364,12 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
       let release!: () => void;
       const over = new Promise<void>((r) => (release = r));
       const send = (ev: unknown) => {
-        chain = chain.then(() => (closed ? undefined : stream.writeSSE({ data: JSON.stringify(ev) }))).catch(() => {
-          closed = true;
-          release();
-        });
+        chain = chain
+          .then(() => (closed ? undefined : stream.writeSSE({ data: JSON.stringify(ev) })))
+          .catch(() => {
+            closed = true;
+            release();
+          });
         return chain;
       };
       let ended = false;
@@ -329,10 +383,12 @@ export function registerYouTubeRoutes(app: Hono<AppEnv>, deps: YouTubeRouteDeps)
       };
       queue.on("publish", onPublish);
       const heartbeat = setInterval(() => {
-        chain = chain.then(() => (closed ? undefined : stream.write(": heartbeat\n\n"))).catch(() => {
-          closed = true;
-          release();
-        });
+        chain = chain
+          .then(() => (closed ? undefined : stream.write(": heartbeat\n\n")))
+          .catch(() => {
+            closed = true;
+            release();
+          });
       }, HEARTBEAT_MS);
       stream.onAbort(() => release());
       try {

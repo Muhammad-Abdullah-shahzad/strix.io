@@ -3,7 +3,9 @@ import { alignScriptToWords, buildSrt, normalizeWord, tokenize, wordErrorRate } 
 
 describe("text utils", () => {
   it("tokenizes and normalizes", () => {
-    expect(tokenize("Rome didn't fall — not in a day.")).toEqual(["Rome", "didn't", "fall", "—", "not", "in", "a", "day."].filter((t) => t !== "—"));
+    expect(tokenize("Rome didn't fall — not in a day.")).toEqual(
+      ["Rome", "didn't", "fall", "—", "not", "in", "a", "day."].filter((t) => t !== "—"),
+    );
     expect(normalizeWord("Didn’t,")).toBe("didn't");
     expect(normalizeWord("Five")).toBe("5");
   });

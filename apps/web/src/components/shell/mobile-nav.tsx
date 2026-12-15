@@ -33,7 +33,11 @@ export function TopBar({
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="relative z-30 flex h-14 shrink-0 items-center gap-1 border-b border-border bg-white px-2 lg:hidden"
     >
-      <Link href="/home" aria-label="Strix, home" className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${FOCUS}`}>
+      <Link
+        href="/new"
+        aria-label="Strix, new video"
+        className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${FOCUS}`}
+      >
         <StrixMark className="size-7" />
       </Link>
       {/* The page's title rolls to the next one; a long video title ends in an ellipsis. */}
@@ -74,7 +78,9 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
   // Opening puts focus on the close button.
   useEffect(() => {
     if (!open) return;
-    const t = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("[data-drawer-close]")?.focus());
+    const t = requestAnimationFrame(() =>
+      panel.current?.querySelector<HTMLElement>("[data-drawer-close]")?.focus(),
+    );
     return () => cancelAnimationFrame(t);
   }, [open]);
 
@@ -85,7 +91,9 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
       return;
     }
     if (e.key !== "Tab" || !panel.current) return;
-    const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => el.offsetParent !== null,
+    );
     const first = items[0];
     const last = items[items.length - 1];
     if (!first || !last) return;

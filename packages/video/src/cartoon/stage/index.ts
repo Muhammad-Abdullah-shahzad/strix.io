@@ -18,5 +18,7 @@ export function packFor(look: StoryLook | undefined): ArtPack {
  * makes a cartoon scene's first frames depend on the previous scene's `stage.set` and `stage.time`.
  */
 export function continuesFrom(prev: VideoScene | undefined, scene: VideoScene): boolean {
-  return Boolean(prev?.stage && scene.stage && prev.stage.set === scene.stage.set && prev.stage.time === scene.stage.time);
+  return Boolean(
+    prev?.stage && scene.stage && prev.stage.set === scene.stage.set && prev.stage.time === scene.stage.time,
+  );
 }

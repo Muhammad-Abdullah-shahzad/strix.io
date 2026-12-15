@@ -23,7 +23,12 @@ function merge(candidates: Array<JobState | null | undefined>): Map<string, JobS
   for (const j of candidates) {
     if (!j) continue;
     const prev = byId.get(j.id);
-    if (!prev || rank(j) > rank(prev) || (rank(j) === rank(prev) && rank(j) < 2 && j.progress > prev.progress)) byId.set(j.id, j);
+    if (
+      !prev ||
+      rank(j) > rank(prev) ||
+      (rank(j) === rank(prev) && rank(j) < 2 && j.progress > prev.progress)
+    )
+      byId.set(j.id, j);
   }
   return byId;
 }

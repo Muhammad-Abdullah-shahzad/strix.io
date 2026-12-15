@@ -20,7 +20,15 @@ const video = (id: string, props: VideoProps) => (
 );
 
 const thumb = (id: string, props: ThumbnailProps) => (
-  <Still key={id} id={id} component={StrixThumbnail} defaultProps={props} calculateMetadata={calculateThumbnailMetadata} width={props.width} height={props.height} />
+  <Still
+    key={id}
+    id={id}
+    component={StrixThumbnail}
+    defaultProps={props}
+    calculateMetadata={calculateThumbnailMetadata}
+    width={props.width}
+    height={props.height}
+  />
 );
 
 /** Studio previews for cartoon/stage: the sample story ("Why Rome fell") in each format and 2D look, and its thumbnails. */

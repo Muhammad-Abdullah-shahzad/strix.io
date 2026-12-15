@@ -4,10 +4,7 @@
     {
       "id": "myth-buster",
       "name": "Myth buster",
-      "hookTypes": [
-        "contrarian",
-        "shocking-fact"
-      ],
+      "hookTypes": ["contrarian", "shocking-fact"],
       "beats": [
         "State the popular belief in one line",
         "Say why it's wrong",
@@ -20,11 +17,7 @@
     {
       "id": "cause-chain",
       "name": "Domino chain",
-      "hookTypes": [
-        "contrarian",
-        "shocking-fact",
-        "question"
-      ],
+      "hookTypes": ["contrarian", "shocking-fact", "question"],
       "beats": [
         "Hook on the outcome",
         "First domino: the small cause",
@@ -37,10 +30,7 @@
     {
       "id": "mystery-reveal",
       "name": "Mystery reveal",
-      "hookTypes": [
-        "question",
-        "story"
-      ],
+      "hookTypes": ["question", "story"],
       "beats": [
         "Open on a strange, unexplained detail",
         "Clue 1",
@@ -53,9 +43,7 @@
     {
       "id": "numbers-tell",
       "name": "The numbers tell it",
-      "hookTypes": [
-        "shocking-fact"
-      ],
+      "hookTypes": ["shocking-fact"],
       "beats": [
         "A number that sounds wrong",
         "What it means",
@@ -67,10 +55,7 @@
     {
       "id": "then-vs-now",
       "name": "Then vs now",
-      "hookTypes": [
-        "shocking-fact",
-        "question"
-      ],
+      "hookTypes": ["shocking-fact", "question"],
       "beats": [
         "Snapshot of then",
         "Snapshot of now",
@@ -82,9 +67,7 @@
     {
       "id": "character-story",
       "name": "One person's story",
-      "hookTypes": [
-        "story"
-      ],
+      "hookTypes": ["story"],
       "beats": [
         "Drop into a moment with one person",
         "What they wanted / what was at stake",
@@ -97,10 +80,7 @@
     {
       "id": "what-if",
       "name": "What if",
-      "hookTypes": [
-        "question",
-        "contrarian"
-      ],
+      "hookTypes": ["question", "contrarian"],
       "beats": [
         "Pose the counterfactual",
         "What almost happened",
@@ -112,10 +92,7 @@
     {
       "id": "problem-solution",
       "name": "Problem → fix",
-      "hookTypes": [
-        "question",
-        "story"
-      ],
+      "hookTypes": ["question", "story"],
       "beats": [
         "Name the problem with a vivid example",
         "Why the obvious fixes fail",
@@ -127,10 +104,7 @@
     {
       "id": "timeline-sprint",
       "name": "Timeline sprint",
-      "hookTypes": [
-        "story",
-        "shocking-fact"
-      ],
+      "hookTypes": ["story", "shocking-fact"],
       "beats": [
         "Start at the end point",
         "Rewind: the beginning",
@@ -143,10 +117,7 @@
     {
       "id": "two-sides",
       "name": "Two sides",
-      "hookTypes": [
-        "contrarian",
-        "question"
-      ],
+      "hookTypes": ["contrarian", "question"],
       "beats": [
         "The question people argue about",
         "Side A's best argument",
@@ -158,15 +129,8 @@
     {
       "id": "town-rule",
       "name": "In this town (rule story)",
-      "styles": [
-        "blocky-3d",
-        "lowpoly-3d",
-        "toon-3d"
-      ],
-      "hookTypes": [
-        "story",
-        "shocking-fact"
-      ],
+      "styles": ["blocky-3d", "lowpoly-3d", "toon-3d"],
+      "hookTypes": ["story", "shocking-fact"],
       "voice": "A short invented story told in the first person, past tense, by a hero with a short common first name (never a real person). The very first words of the hook are \"In this town,\" followed by one big impossible rule built from the topic. The town, the hero and the plot are fiction and must sound like a story, never like news; every real-world fact you use (science, history, numbers about the real world) must still come from the numbered facts. Sentences of 6 to 9 words. Exact numbers for every tier or example (\"floor 200\", \"bunker number 12\", \"$50 million\"). Time markers drive the middle (\"Day one... day three...\", \"At 2:13 a.m.\"). A sound word may be its own sentence (\"Boom.\", \"Click.\"). One short shouted line of dialogue at most. Never name a real game, platform or creator.",
       "beats": [
         "The rule: \"In this town, [one impossible rule].\" plus one line that raises the stakes",
@@ -182,13 +146,8 @@
     {
       "id": "what-if-you",
       "name": "What if you... (second-person thought experiment)",
-      "styles": [
-        "stick-story"
-      ],
-      "hookTypes": [
-        "question",
-        "story"
-      ],
+      "styles": ["stick-story"],
+      "hookTypes": ["question", "story"],
       "voice": "Second person, present tense: the viewer is the hero (\"you wake up and...\"). One change to the viewer's own body, mind or world, pushed further and further, with the real science behind every step taken from the numbered facts. Cold open: drop the viewer straight into the moment the change hits, no introduction. Very short sentences. Pauses written as \"...\" (about one in every five sentences) and frequent questions to the viewer (\"What happens next?\"). Write the numbers as digits, metric units. Build in stages that each go one level more extreme, and end on a calm, thoughtful line about what it would really mean.",
       "beats": [
         "Cold open: the change hits you, in the middle of an ordinary moment",

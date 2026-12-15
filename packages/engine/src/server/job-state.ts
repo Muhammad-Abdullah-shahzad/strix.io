@@ -2,7 +2,15 @@
  * Engine progress → the contract's StepState / JobState. Pure functions, shared by the live job (built
  * from ProgressEvents) and finished jobs (rebuilt from job_steps).
  */
-import { STEPS, usesStoryboard, type JobKind, type JobState, type ProgressEvent, type StepState, type Style } from "@strix/shared";
+import {
+  STEPS,
+  usesStoryboard,
+  type JobKind,
+  type JobState,
+  type ProgressEvent,
+  type StepState,
+  type Style,
+} from "@strix/shared";
 
 export type StepId = StepState["step"];
 
@@ -98,9 +106,14 @@ export function stepsFromRecords(
 }
 
 export function toJobKind(kind: string): JobKind {
-  return (["generate", "regen-scene", "edit-scene", "swap-voice", "duplicate"] as const).find((k) => k === kind) ?? "generate";
+  return (
+    (["generate", "regen-scene", "edit-scene", "swap-voice", "duplicate"] as const).find((k) => k === kind) ??
+    "generate"
+  );
 }
 
 export function toJobStatus(status: string): JobState["status"] {
-  return (["queued", "running", "succeeded", "failed", "cancelled"] as const).find((k) => k === status) ?? "failed";
+  return (
+    (["queued", "running", "succeeded", "failed", "cancelled"] as const).find((k) => k === status) ?? "failed"
+  );
 }

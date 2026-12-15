@@ -13,7 +13,21 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { accountPlan, and, asc, calendarEntries, desc, eq, inArray, isNull, lte, publishes, recordEvent, youtubeConnections, type DB } from "@strix/db";
+import {
+  accountPlan,
+  and,
+  asc,
+  calendarEntries,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lte,
+  publishes,
+  recordEvent,
+  youtubeConnections,
+  type DB,
+} from "@strix/db";
 import {
   MetaSchema,
   PLANS,
@@ -80,7 +94,13 @@ export interface Automation {
 }
 
 /** Whether automation runs for this user now, and why not. */
-export async function automationState(db: DB, userId: string, settings: SettingsRow | null, mode: YouTubeMode, now: number = Date.now()): Promise<Automation> {
+export async function automationState(
+  db: DB,
+  userId: string,
+  settings: SettingsRow | null,
+  mode: YouTubeMode,
+  now: number = Date.now(),
+): Promise<Automation> {
   const { plan } = await accountPlan(db, userId, new Date(now));
   const canAutomate = PLANS[plan].limits.schedule;
   const none = { canAutomate, make: false, post: false, connectionId: null };
@@ -95,21 +115,37 @@ export async function automationState(db: DB, userId: string, settings: Settings
             await db
               .select({ status: youtubeConnections.status })
               .from(youtubeConnections)
-              .where(and(eq(youtubeConnections.id, settings.connectionId), eq(youtubeConnections.userId, userId), eq(youtubeConnections.provider, mode)))
+              .where(
+                and(
+                  eq(youtubeConnections.id, settings.connectionId),
+                  eq(youtubeConnections.userId, userId),
+                  eq(youtubeConnections.provider, mode),
+                ),
+              )
           )[0]
         : undefined;
       if (!conn) paused = "no-connection";
       else if (conn.status !== "active") paused = "youtube-reconnect";
     }
   }
-  return { canAutomate, paused, make: settings.autoMake, post: settings.autoPost && paused === null, connectionId: settings.connectionId };
+  return {
+    canAutomate,
+    paused,
+    make: settings.autoMake,
+    post: settings.autoPost && paused === null,
+    connectionId: settings.connectionId,
+  };
 }
 
 const strip = (s: string) => s.replace(/[<>]/g, "");
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 /** The post for a day's video, from its package (meta.json): the first title, the description with its hashtags, the tags. */
-export function publishRequestFor(dir: string, fallbackTitle: string, opts: { connectionId: string; publishAt: string | null; madeForKids: boolean }): PublishRequest {
+export function publishRequestFor(
+  dir: string,
+  fallbackTitle: string,
+  opts: { connectionId: string; publishAt: string | null; madeForKids: boolean },
+): PublishRequest {
   let meta;
   try {
     const parsed = MetaSchema.safeParse(readJson(path.join(dir, "meta.json")));
@@ -117,7 +153,10 @@ export function publishRequestFor(dir: string, fallbackTitle: string, opts: { co
   } catch {
     meta = null;
   }
-  const title = strip(meta?.titles[0] ?? fallbackTitle).trim().slice(0, 100) || "New video";
+  const title =
+    strip(meta?.titles[0] ?? fallbackTitle)
+      .trim()
+      .slice(0, 100) || "New video";
   let description = strip(meta?.description ?? "");
   const missing = (meta?.hashtags ?? []).map(strip).filter((h) => h && !description.includes(h));
   if (missing.length) description = `${description.trimEnd()}\n\n${missing.join(" ")}`.trim();
@@ -246,7 +285,13 @@ export class CalendarPlanner {
     const rows = await db
       .select()
       .from(calendarEntries)
-      .where(and(eq(calendarEntries.userId, userId), inArray(calendarEntries.status, ACTIVE), lte(calendarEntries.publishAt, horizon)))
+      .where(
+        and(
+          eq(calendarEntries.userId, userId),
+          inArray(calendarEntries.status, ACTIVE),
+          lte(calendarEntries.publishAt, horizon),
+        ),
+      )
       .orderBy(asc(calendarEntries.publishAt));
     for (const row of rows) {
       if (this.stopped) return;
@@ -263,13 +308,25 @@ export class CalendarPlanner {
 
   /* ---------- planned ---------- */
 
-  private async planned(row: EntryRow, settings: SettingsRow | null, auto: Automation, now: number): Promise<void> {
+  private async planned(
+    row: EntryRow,
+    settings: SettingsRow | null,
+    auto: Automation,
+    now: number,
+  ): Promise<void> {
     const at = Date.parse(row.publishAt);
     if (now > at + LATE_GRACE_MS) {
-      await moveEntry(this.deps.db, row.id, ["planned"], { status: "missed", errorCode: null, error: null }, now);
+      await moveEntry(
+        this.deps.db,
+        row.id,
+        ["planned"],
+        { status: "missed", errorCode: null, error: null },
+        now,
+      );
       return;
     }
-    if (settings && auto.make && now >= at - settings.makeAheadDays * DAY_MS) await this.make(row, settings, now, "auto");
+    if (settings && auto.make && now >= at - settings.makeAheadDays * DAY_MS)
+      await this.make(row, settings, now, "auto");
   }
 
   /**
@@ -280,7 +337,13 @@ export class CalendarPlanner {
   async make(row: EntryRow, settings: SettingsRow, now: number, mode: "auto" | "now"): Promise<EntryRow> {
     const { db } = this.deps;
     const from = mode === "auto" ? (["planned"] as const) : MAKEABLE;
-    const claimed = await moveEntry(db, row.id, [...from], { status: "making", videoId: null, publishId: null, errorCode: null, error: null, makeAttempts: 1 }, now);
+    const claimed = await moveEntry(
+      db,
+      row.id,
+      [...from],
+      { status: "making", videoId: null, publishId: null, errorCode: null, error: null, makeAttempts: 1 },
+      now,
+    );
     if (!claimed) {
       if (mode === "now") throw new HttpError(409, "This day's video is already on its way.");
       return row;
@@ -291,20 +354,45 @@ export class CalendarPlanner {
       await createVideoForUser(this.deps.creating, row.userId, input, {
         event: { calendarEntryId: row.id, auto: mode === "auto" },
         onCreated: async (videoId) => {
-          await db.update(calendarEntries).set({ videoId, updatedAt: isoNow(now) }).where(eq(calendarEntries.id, row.id));
+          await db
+            .update(calendarEntries)
+            .set({ videoId, updatedAt: isoNow(now) })
+            .where(eq(calendarEntries.id, row.id));
         },
       });
     } catch (e) {
       if (mode === "now") {
         await db
           .update(calendarEntries)
-          .set({ status: row.status, videoId: row.videoId, publishId: row.publishId, errorCode: row.errorCode, error: row.error, makeAttempts: row.makeAttempts, updatedAt: row.updatedAt })
-          .where(and(eq(calendarEntries.id, row.id), eq(calendarEntries.status, "making"), isNull(calendarEntries.videoId)));
+          .set({
+            status: row.status,
+            videoId: row.videoId,
+            publishId: row.publishId,
+            errorCode: row.errorCode,
+            error: row.error,
+            makeAttempts: row.makeAttempts,
+            updatedAt: row.updatedAt,
+          })
+          .where(
+            and(
+              eq(calendarEntries.id, row.id),
+              eq(calendarEntries.status, "making"),
+              isNull(calendarEntries.videoId),
+            ),
+          );
         throw e;
       }
       const message = (e as Error).message.split("\n")[0] || "The video couldn't be started.";
-      const code = e instanceof PaywallHttpError ? (e.paywall.reason === "locked-style" ? "locked-style" : "video-limit") : "make-failed";
-      await db.update(calendarEntries).set({ ...failed(code, message), updatedAt: isoNow(now) }).where(eq(calendarEntries.id, row.id));
+      const code =
+        e instanceof PaywallHttpError
+          ? e.paywall.reason === "locked-style"
+            ? "locked-style"
+            : "video-limit"
+          : "make-failed";
+      await db
+        .update(calendarEntries)
+        .set({ ...failed(code, message), updatedAt: isoNow(now) })
+        .where(eq(calendarEntries.id, row.id));
     }
     if (mode === "now") this.kick();
     return (await entryOf(db, row.id, row.userId)) ?? row;
@@ -312,12 +400,23 @@ export class CalendarPlanner {
 
   /* ---------- making ---------- */
 
-  private async making(row: EntryRow, settings: SettingsRow | null, auto: Automation, now: number): Promise<void> {
+  private async making(
+    row: EntryRow,
+    settings: SettingsRow | null,
+    auto: Automation,
+    now: number,
+  ): Promise<void> {
     const { db, videos } = this.deps;
     if (!row.videoId) {
       // The engine stopped between claiming the day and making its video: try again.
       if (now - Date.parse(row.updatedAt) > UNLINKED_MS) {
-        await moveEntry(db, row.id, ["making"], { status: "planned", makeAttempts: Math.max(0, row.makeAttempts - 1) }, now);
+        await moveEntry(
+          db,
+          row.id,
+          ["making"],
+          { status: "planned", makeAttempts: Math.max(0, row.makeAttempts - 1) },
+          now,
+        );
       }
       return;
     }
@@ -329,7 +428,11 @@ export class CalendarPlanner {
     if (summary.status === "queued" || summary.status === "generating") return;
     if (summary.status === "ready" || summary.status === "needs-review") {
       if (await moveEntry(db, row.id, ["making"], { status: "ready", errorCode: null, error: null }, now)) {
-        await recordEvent(db, row.userId, "calendar_video_made", { entryId: row.id, videoId: row.videoId, date: row.date });
+        await recordEvent(db, row.userId, "calendar_video_made", {
+          entryId: row.id,
+          videoId: row.videoId,
+          date: row.date,
+        });
         const fresh = await entryOf(db, row.id, row.userId);
         if (fresh) await this.ready(fresh, settings, auto, now);
       }
@@ -347,25 +450,49 @@ export class CalendarPlanner {
       const won = await db
         .update(calendarEntries)
         .set({ makeAttempts: row.makeAttempts + 1, updatedAt: isoNow(now) })
-        .where(and(eq(calendarEntries.id, row.id), eq(calendarEntries.status, "making"), eq(calendarEntries.makeAttempts, row.makeAttempts)))
+        .where(
+          and(
+            eq(calendarEntries.id, row.id),
+            eq(calendarEntries.status, "making"),
+            eq(calendarEntries.makeAttempts, row.makeAttempts),
+          ),
+        )
         .returning({ id: calendarEntries.id });
       if (!won.length) return;
       const { retryOf: _previous, harness: _harness, model: _model, ...params } = last.params;
-      await jobs.enqueue(row.videoId, last.kind, { ...params, retryOf: last.id, ...llmParamsOf(this.deps.creating.settings) });
+      await jobs.enqueue(row.videoId, last.kind, {
+        ...params,
+        retryOf: last.id,
+        ...llmParamsOf(this.deps.creating.settings),
+      });
       return;
     }
     const why = summary.job?.error?.split("\n")[0];
-    await moveEntry(db, row.id, ["making"], failed("make-failed", why ? `The video failed twice: ${why}` : "The video failed twice."), now);
+    await moveEntry(
+      db,
+      row.id,
+      ["making"],
+      failed("make-failed", why ? `The video failed twice: ${why}` : "The video failed twice."),
+      now,
+    );
   }
 
   /* ---------- ready: posting ---------- */
 
-  private async ready(row: EntryRow, settings: SettingsRow | null, auto: Automation, now: number): Promise<void> {
+  private async ready(
+    row: EntryRow,
+    settings: SettingsRow | null,
+    auto: Automation,
+    now: number,
+  ): Promise<void> {
     const { db } = this.deps;
     if (row.publishId) {
       const pub = (await db.select().from(publishes).where(eq(publishes.id, row.publishId)))[0];
       if (pub) return this.follow(row, pub, now);
-      await db.update(calendarEntries).set({ publishId: null, updatedAt: isoNow(now) }).where(eq(calendarEntries.id, row.id));
+      await db
+        .update(calendarEntries)
+        .set({ publishId: null, updatedAt: isoNow(now) })
+        .where(eq(calendarEntries.id, row.id));
     }
     if (!row.videoId) return;
     // A post already on its way or done for this video (posted by hand, or written just before a restart): follow it, never post again.
@@ -373,46 +500,80 @@ export class CalendarPlanner {
       await db
         .select()
         .from(publishes)
-        .where(and(eq(publishes.videoId, row.videoId), eq(publishes.userId, row.userId), inArray(publishes.status, LIVE_POSTS)))
+        .where(
+          and(
+            eq(publishes.videoId, row.videoId),
+            eq(publishes.userId, row.userId),
+            inArray(publishes.status, LIVE_POSTS),
+          ),
+        )
         .orderBy(desc(publishes.createdAt))
         .limit(1)
     )[0];
     if (existing) {
-      await db.update(calendarEntries).set({ publishId: existing.id, updatedAt: isoNow(now) }).where(and(eq(calendarEntries.id, row.id), isNull(calendarEntries.publishId)));
+      await db
+        .update(calendarEntries)
+        .set({ publishId: existing.id, updatedAt: isoNow(now) })
+        .where(and(eq(calendarEntries.id, row.id), isNull(calendarEntries.publishId)));
       return this.follow({ ...row, publishId: existing.id }, existing, now);
     }
     const yt = this.deps.youtube;
     if (!settings || !auto.post || !auto.connectionId || !yt) return;
     // YouTube's daily quota: try again once it starts again (midnight Pacific).
-    if (row.errorCode === "youtube-quota" && now < nextPacificMidnight(Date.parse(row.updatedAt)).getTime()) return;
+    if (row.errorCode === "youtube-quota" && now < nextPacificMidnight(Date.parse(row.updatedAt)).getTime())
+      return;
 
     const at = Date.parse(row.publishAt);
     let publishAt: string | null;
     if (at - now >= MIN_SCHEDULE_LEAD_MS) publishAt = row.publishAt;
-    else if (now - at < LATE_GRACE_MS) publishAt = null; // late: public now
+    else if (now - at < LATE_GRACE_MS)
+      publishAt = null; // late: public now
     else {
       const hours = Math.round((now - at) / 3_600_000);
-      await moveEntry(db, row.id, ["ready"], failed("too-late", `The video was ready ${hours} hours after its time, too late to post.`), now);
+      await moveEntry(
+        db,
+        row.id,
+        ["ready"],
+        failed("too-late", `The video was ready ${hours} hours after its time, too late to post.`),
+        now,
+      );
       return;
     }
 
     const summary = await this.deps.videos.summary(row.videoId, row.userId).catch(() => null);
     if (!summary) return;
-    const body = publishRequestFor(this.deps.videos.dir(row.videoId), summary.title || row.topic, { connectionId: auto.connectionId, publishAt, madeForKids: settings.madeForKids });
+    const body = publishRequestFor(this.deps.videos.dir(row.videoId), summary.title || row.topic, {
+      connectionId: auto.connectionId,
+      publishAt,
+      madeForKids: settings.madeForKids,
+    });
     try {
-      const pub = await createPublish({ db, videos: this.deps.videos, queue: yt.queue, mode: yt.mode }, row.userId, row.videoId, body, now);
+      const pub = await createPublish(
+        { db, videos: this.deps.videos, queue: yt.queue, mode: yt.mode },
+        row.userId,
+        row.videoId,
+        body,
+        now,
+      );
       await db
         .update(calendarEntries)
         .set({ publishId: pub.id, errorCode: null, error: null, updatedAt: isoNow(now) })
         .where(and(eq(calendarEntries.id, row.id), eq(calendarEntries.status, "ready")));
     } catch (e) {
       if (e instanceof PublishRefusedError) {
-        if (e.reason === "reconnect") await moveEntry(db, row.id, ["ready"], { errorCode: "youtube-reconnect", error: e.message }, now);
+        if (e.reason === "reconnect")
+          await moveEntry(db, row.id, ["ready"], { errorCode: "youtube-reconnect", error: e.message }, now);
         // Not set up, no channel, busy, a race on the time or an upload already on its way: the next pass sorts it out.
         return;
       }
       if (e instanceof PaywallHttpError) return; // the plan changed: paused ("plan")
-      await moveEntry(db, row.id, ["ready"], failed("upload-failed", (e as Error).message.split("\n")[0] || "The upload couldn't start."), now);
+      await moveEntry(
+        db,
+        row.id,
+        ["ready"],
+        failed("upload-failed", (e as Error).message.split("\n")[0] || "The upload couldn't start."),
+        now,
+      );
     }
   }
 
@@ -420,7 +581,14 @@ export class CalendarPlanner {
   private async follow(row: EntryRow, pub: PublishRow, now: number): Promise<void> {
     const { db } = this.deps;
     const event = (postedNow: boolean) =>
-      recordEvent(db, row.userId, "calendar_video_scheduled", { entryId: row.id, videoId: row.videoId, publishId: pub.id, publishAt: pub.publishAt, postedNow, provider: pub.provider });
+      recordEvent(db, row.userId, "calendar_video_scheduled", {
+        entryId: row.id,
+        videoId: row.videoId,
+        publishId: pub.id,
+        publishAt: pub.publishAt,
+        postedNow,
+        provider: pub.provider,
+      });
     switch (pub.status) {
       case "queued":
       case "uploading":
@@ -428,19 +596,50 @@ export class CalendarPlanner {
         return;
       case "scheduled": {
         const live = now >= Date.parse(pub.publishAt ?? row.publishAt);
-        if (await moveEntry(db, row.id, ["ready"], { status: live ? "published" : "scheduled", errorCode: null, error: null }, now)) await event(false);
+        if (
+          await moveEntry(
+            db,
+            row.id,
+            ["ready"],
+            { status: live ? "published" : "scheduled", errorCode: null, error: null },
+            now,
+          )
+        )
+          await event(false);
         return;
       }
       case "published":
-        if (await moveEntry(db, row.id, ["ready", "scheduled"], { status: "published", errorCode: null, error: null }, now)) {
+        if (
+          await moveEntry(
+            db,
+            row.id,
+            ["ready", "scheduled"],
+            { status: "published", errorCode: null, error: null },
+            now,
+          )
+        ) {
           if (row.status === "ready") await event(true);
         }
         return;
       case "failed": {
         const msg = pub.error ?? "The upload failed.";
         // Nothing reached YouTube: the day waits (reconnect, or the next day's quota) and posts again then.
-        if (pub.errorCode === "reconnect") await moveEntry(db, row.id, ["ready"], { publishId: null, errorCode: "youtube-reconnect", error: msg }, now);
-        else if (pub.errorCode === "quota" || pub.errorCode === "channel-limit") await moveEntry(db, row.id, ["ready"], { publishId: null, errorCode: "youtube-quota", error: msg }, now);
+        if (pub.errorCode === "reconnect")
+          await moveEntry(
+            db,
+            row.id,
+            ["ready"],
+            { publishId: null, errorCode: "youtube-reconnect", error: msg },
+            now,
+          );
+        else if (pub.errorCode === "quota" || pub.errorCode === "channel-limit")
+          await moveEntry(
+            db,
+            row.id,
+            ["ready"],
+            { publishId: null, errorCode: "youtube-quota", error: msg },
+            now,
+          );
         else await moveEntry(db, row.id, ["ready"], failed("upload-failed", msg), now);
         return;
       }
@@ -453,6 +652,7 @@ export class CalendarPlanner {
   /* ---------- scheduled ---------- */
 
   private async scheduled(row: EntryRow, now: number): Promise<void> {
-    if (now >= Date.parse(row.publishAt)) await moveEntry(this.deps.db, row.id, ["scheduled"], { status: "published" }, now);
+    if (now >= Date.parse(row.publishAt))
+      await moveEntry(this.deps.db, row.id, ["scheduled"], { status: "published" }, now);
   }
 }

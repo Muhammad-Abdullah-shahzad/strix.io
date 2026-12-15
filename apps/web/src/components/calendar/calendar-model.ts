@@ -15,6 +15,11 @@ import {
 
 export const DAYS_SHOWN = 30;
 
+/** Where a month is planned: Make's product-link half (owner, 2026-12-15: the link box lives on /new). */
+export const PLAN_HREF = "/new?mode=product";
+/** The calendar itself: only the month. */
+export const CALENDAR_HREF = "/calendar";
+
 /* ---------- Dates ---------- */
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -208,6 +213,53 @@ export function moveInView(view: CalendarView, id: string, date: string): Calend
       e.id === id ? { ...e, date } : e.date === date && isEditable(e.status) ? { ...e, date: from } : e,
     ),
   };
+}
+
+/* ---------- The month at a glance ---------- */
+
+export interface MonthSummary {
+  /** Days with a video planned, today and on. */
+  planned: number;
+  /** Videos already made (waiting, scheduled or live) on the sheet. */
+  made: number;
+  /** On YouTube: scheduled there or live. */
+  posted: number;
+  /** The next day that still goes out, by its time. */
+  next: CalendarEntry | null;
+}
+
+const MADE: ReadonlySet<CalendarEntryStatus> = new Set(["ready", "scheduled", "published"]);
+const GOES_OUT: ReadonlySet<CalendarEntryStatus> = new Set(["planned", "making", "ready", "scheduled"]);
+
+/** The counts over the sheet (from `first` to `last`) and the next post after `now`. */
+export function monthSummary(
+  entries: readonly CalendarEntry[],
+  { today, first, last, now }: { today: string; first: string; last: string; now: number },
+): MonthSummary {
+  const sheet = entries.filter((e) => e.date >= first && e.date <= last);
+  const next =
+    sheet
+      .filter((e) => GOES_OUT.has(e.status) && e.date >= today && Date.parse(e.publishAt) > now)
+      .sort((a, b) => Date.parse(a.publishAt) - Date.parse(b.publishAt))[0] ?? null;
+  return {
+    planned: sheet.filter((e) => e.date >= today).length,
+    made: sheet.filter((e) => MADE.has(e.status)).length,
+    posted: sheet.filter((e) => e.status === "scheduled" || e.status === "published").length,
+    next,
+  };
+}
+
+/** "Today", "Tomorrow", or "Thu, Dec 17". */
+export function whenWords(date: string, today: string): string {
+  if (date === today) return "Today";
+  if (date === addDays(today, 1)) return "Tomorrow";
+  const d = asUtc(date);
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(d);
 }
 
 /* ---------- Words ---------- */

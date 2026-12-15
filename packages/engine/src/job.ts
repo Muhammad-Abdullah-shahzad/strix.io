@@ -155,11 +155,30 @@ export async function runStep<T>(
     if (value !== null) {
       writeJson(file, value);
       saveStepHash(ctx, step, inputHash);
-      await record(ctx, {
-        step, status: "cached", inputHash, durationMs: Date.now() - started, tokensIn: 0, tokensOut: 0,
-        cacheReadTokens: 0, costUsd: 0, attempts: 0, llmCalls: 0, note,
-      }, file);
-      ctx.bus.emitEvent({ type: "step", jobId: ctx.runId, step: ev(step), status: "cached", message: opts.summary?.(value) });
+      await record(
+        ctx,
+        {
+          step,
+          status: "cached",
+          inputHash,
+          durationMs: Date.now() - started,
+          tokensIn: 0,
+          tokensOut: 0,
+          cacheReadTokens: 0,
+          costUsd: 0,
+          attempts: 0,
+          llmCalls: 0,
+          note,
+        },
+        file,
+      );
+      ctx.bus.emitEvent({
+        type: "step",
+        jobId: ctx.runId,
+        step: ev(step),
+        status: "cached",
+        message: opts.summary?.(value),
+      });
       return value;
     }
   }
@@ -174,12 +193,33 @@ export async function runStep<T>(
     }
     const durationMs = Date.now() - started;
     await record(ctx, summarise(step, "succeeded", inputHash, durationMs, rec), file);
-    ctx.bus.emitEvent({ type: "step", jobId: ctx.runId, step: ev(step), status: "succeeded", durationMs, message: opts.summary?.(value) });
+    ctx.bus.emitEvent({
+      type: "step",
+      jobId: ctx.runId,
+      step: ev(step),
+      status: "succeeded",
+      durationMs,
+      message: opts.summary?.(value),
+    });
     return value;
   } catch (err) {
     const durationMs = Date.now() - started;
-    await record(ctx, { ...summarise(step, "failed", inputHash, durationMs, rec), note: (err as Error).message.slice(0, 500) }, null);
-    ctx.bus.emitEvent({ type: "step", jobId: ctx.runId, step: ev(step), status: "failed", durationMs, message: (err as Error).message.split("\n")[0] });
+    await record(
+      ctx,
+      {
+        ...summarise(step, "failed", inputHash, durationMs, rec),
+        note: (err as Error).message.slice(0, 500),
+      },
+      null,
+    );
+    ctx.bus.emitEvent({
+      type: "step",
+      jobId: ctx.runId,
+      step: ev(step),
+      status: "failed",
+      durationMs,
+      message: (err as Error).message.split("\n")[0],
+    });
     throw err;
   }
 }
@@ -189,25 +229,57 @@ export async function runStep<T>(
  * is in the run folder, without checking its inputs. Recorded as cached ("kept"). Null when the step never
  * wrote its file (the caller then runs the step).
  */
-export async function keptStep<T>(ctx: JobContext, step: AnyStep, opts: { file?: string; summary?: (value: T) => string } = {}): Promise<T | null> {
+export async function keptStep<T>(
+  ctx: JobContext,
+  step: AnyStep,
+  opts: { file?: string; summary?: (value: T) => string } = {},
+): Promise<T | null> {
   throwIfCancelled(ctx);
   const file = path.join(ctx.dir, opts.file ?? `${step}.json`);
   if (!fs.existsSync(file)) return null;
   const started = Date.now();
   ctx.bus.emitEvent({ type: "step", jobId: ctx.runId, step: ev(step), status: "started" });
   const value = readJson<T>(file);
-  await record(ctx, {
-    step, status: "cached", inputHash: loadState(ctx).steps[step] ?? "kept", durationMs: Date.now() - started, tokensIn: 0, tokensOut: 0,
-    cacheReadTokens: 0, costUsd: 0, attempts: 0, llmCalls: 0, note: "kept",
-  }, file);
-  ctx.bus.emitEvent({ type: "step", jobId: ctx.runId, step: ev(step), status: "cached", message: opts.summary?.(value) ?? "kept as it is" });
+  await record(
+    ctx,
+    {
+      step,
+      status: "cached",
+      inputHash: loadState(ctx).steps[step] ?? "kept",
+      durationMs: Date.now() - started,
+      tokensIn: 0,
+      tokensOut: 0,
+      cacheReadTokens: 0,
+      costUsd: 0,
+      attempts: 0,
+      llmCalls: 0,
+      note: "kept",
+    },
+    file,
+  );
+  ctx.bus.emitEvent({
+    type: "step",
+    jobId: ctx.runId,
+    step: ev(step),
+    status: "cached",
+    message: opts.summary?.(value) ?? "kept as it is",
+  });
   return value;
 }
 
-function summarise(step: AnyStep, status: StepLogEntry["status"], inputHash: string, durationMs: number, rec: StepRecorder): StepLogEntry {
+function summarise(
+  step: AnyStep,
+  status: StepLogEntry["status"],
+  inputHash: string,
+  durationMs: number,
+  rec: StepRecorder,
+): StepLogEntry {
   const sum = (f: (u: LLMUsage) => number) => rec.usage.reduce((s, u) => s + f(u), 0);
   return {
-    step, status, inputHash, durationMs,
+    step,
+    status,
+    inputHash,
+    durationMs,
     tokensIn: sum((u) => u.inputTokens + u.cacheReadTokens + u.cacheWriteTokens),
     tokensOut: sum((u) => u.outputTokens),
     cacheReadTokens: sum((u) => u.cacheReadTokens),

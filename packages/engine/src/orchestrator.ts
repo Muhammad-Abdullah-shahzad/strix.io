@@ -42,10 +42,22 @@ import { renderStep } from "./steps/render";
 import { fixableScenes, qaStep } from "./steps/qa";
 import { measureVoiceWpm } from "./voice-rate";
 import { packageStep } from "./steps/package";
-import { applyStageOverrides, loadStageOverrides, restageScene, storyboardStep, type StoryboardOutput } from "./steps/storyboard";
+import {
+  applyStageOverrides,
+  loadStageOverrides,
+  restageScene,
+  storyboardStep,
+  type StoryboardOutput,
+} from "./steps/storyboard";
 import { getBundle } from "./remotion";
 import { researchFromBrief } from "./product/brief";
-import { productMetaStep, productScenesStep, productScriptStep, productStep, withProductAccent } from "./product/steps";
+import {
+  productMetaStep,
+  productScenesStep,
+  productScriptStep,
+  productStep,
+  withProductAccent,
+} from "./product/steps";
 
 export interface GenerateOptions {
   /** Raw input (validated here). Required for a new job. */
@@ -91,7 +103,10 @@ export interface PreparedRun {
  * local CLI's). `generate({ runId })` makes it later (the engine server answers POST /api/videos with
  * the id at once). Throws InputValidationError, with field paths, for anything generate() would refuse.
  */
-export async function prepareRun(opts: { input: unknown; watermark?: boolean; projectId?: string }, db?: DB): Promise<PreparedRun> {
+export async function prepareRun(
+  opts: { input: unknown; watermark?: boolean; projectId?: string },
+  db?: DB,
+): Promise<PreparedRun> {
   const cfg = getConfig();
   const input = parseVideoInput(opts.input);
   const problems = inputProblems(cfg, input);
@@ -161,9 +176,15 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   if (isNew) writeJson(path.join(dir, "input.json"), input);
 
   // A modification job that fails or is cancelled leaves a finished video as it was.
-  const before = isNew ? undefined : (await db.select({ status: videos.status }).from(videos).where(eq(videos.id, runId)))[0];
+  const before = isNew
+    ? undefined
+    : (await db.select({ status: videos.status }).from(videos).where(eq(videos.id, runId)))[0];
   const keepStatus =
-    !isNew && fs.existsSync(path.join(dir, "final.mp4")) && (before?.status === "ready" || before?.status === "needs-review") ? before.status : null;
+    !isNew &&
+    fs.existsSync(path.join(dir, "final.mp4")) &&
+    (before?.status === "ready" || before?.status === "needs-review")
+      ? before.status
+      : null;
   const keepText = !isNew && (opts.keepText ?? isEdited(dir));
 
   let jobId: string;
@@ -191,7 +212,10 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   if (opts.jobId) {
     // A re-queued job (the server stopped mid-run) starts its step records over, like steps-log.json.
     await db.delete(jobSteps).where(eq(jobSteps.jobId, jobId));
-    await db.update(jobs).set({ status: "running", startedAt: new Date().toISOString(), error: null, finishedAt: null }).where(eq(jobs.id, jobId));
+    await db
+      .update(jobs)
+      .set({ status: "running", startedAt: new Date().toISOString(), error: null, finishedAt: null })
+      .where(eq(jobs.id, jobId));
   } else {
     await db.insert(jobs).values({
       id: jobId,
@@ -238,33 +262,49 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     status: "started",
     message:
       `${input.format} · ${input.style} · ${input.language} · LLM: ${ctx.llm.name}` +
-      (opts.regenScenes?.length ? ` · regenerating scene ${opts.regenScenes.map((i) => i + 1).join(", ")}` : "") +
+      (opts.regenScenes?.length
+        ? ` · regenerating scene ${opts.regenScenes.map((i) => i + 1).join(", ")}`
+        : "") +
       (keepText ? " · keeping the script and scenes as they are" : ""),
   });
 
   try {
-    if (!(await commandExists("ffmpeg"))) throw new Error("FFmpeg is not installed or not on PATH (see README).");
+    if (!(await commandExists("ffmpeg")))
+      throw new Error("FFmpeg is not installed or not on PATH (see README).");
     // Start the audio sidecar while the LLM steps run.
-    const audioReady = audio.ensureRunning((m) => bus.emitEvent({ type: "log", jobId: runId, level: "info", message: m }));
+    const audioReady = audio.ensureRunning((m) =>
+      bus.emitEvent({ type: "log", jobId: runId, level: "info", message: m }),
+    );
     audioReady.catch(() => undefined);
     // Bundle the video templates meanwhile too (only does work after a template change).
     getBundle(cfg.root, ctx.cache).catch(() => undefined);
 
     // Learn how fast this voice talks (cached per voice) so the script is sized for it.
     const voiceWpmPromise =
-      input.scriptMode === "user-script" || keepText ? Promise.resolve(null) : audioReady.then(() => measureVoiceWpm(ctx), () => null);
+      input.scriptMode === "user-script" || keepText
+        ? Promise.resolve(null)
+        : audioReady.then(
+            () => measureVoiceWpm(ctx),
+            () => null,
+          );
     // Product videos (scriptMode "ai-product"): the product page replaces research, and script, scenes and
     // meta are written from its brief (src/product). The page's brand colour is the accent unless one is set.
     const brief = input.scriptMode === "ai-product" ? await productStep(ctx) : null;
     if (brief) ctx.input = withProductAccent(ctx.input, brief);
     // keepText: the text steps' files as they are (each step still runs if its file is missing).
-    const research = brief ? researchFromBrief(brief) : (keepText && (await keptStep<Research>(ctx, "research"))) || (await researchStep(ctx));
+    const research = brief
+      ? researchFromBrief(brief)
+      : (keepText && (await keptStep<Research>(ctx, "research"))) || (await researchStep(ctx));
     const script =
       (keepText && (await keptStep<Script>(ctx, "script"))) ||
-      (brief ? await productScriptStep(ctx, brief, research, await voiceWpmPromise) : await scriptStep(ctx, research, await voiceWpmPromise));
+      (brief
+        ? await productScriptStep(ctx, brief, research, await voiceWpmPromise)
+        : await scriptStep(ctx, research, await voiceWpmPromise));
     const plan =
       (keepText && (await keptStep<ScenePlan>(ctx, "scenes"))) ||
-      (brief ? await productScenesStep(ctx, script, brief, research) : await scenesStep(ctx, script, research));
+      (brief
+        ? await productScenesStep(ctx, script, brief, research)
+        : await scenesStep(ctx, script, research));
     const writeMeta = () => (brief ? productMetaStep(ctx, script, brief, research) : metaStep(ctx, script));
     const metaPromise: Promise<MetaLLM> = keepText
       ? keptStep<MetaLLM>(ctx, "meta", { file: "meta-llm.json" }).then((m) => m ?? writeMeta())
@@ -275,7 +315,9 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     const storyboardPromise: Promise<StoryboardOutput | null> = !story
       ? Promise.resolve(null)
       : keepText
-        ? keptStep<StoryboardOutput>(ctx, "storyboard").then((s) => s ?? storyboardStep(ctx, plan, script, brief))
+        ? keptStep<StoryboardOutput>(ctx, "storyboard").then(
+            (s) => s ?? storyboardStep(ctx, plan, script, brief),
+          )
         : storyboardStep(ctx, plan, script, brief);
     storyboardPromise.catch(() => undefined);
 
@@ -287,7 +329,9 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     const staged = () => (storyboard ? applyStageOverrides(storyboard, loadStageOverrides(ctx)) : null);
     // Story styles re-stage a scene; kinetic gets a new visual.
     const redo = async (i: number, reason: string) =>
-      storyboard ? restageScene(ctx, plan, staged()!, i, reason) : regenerateSceneVisual(ctx, plan, research, i, reason);
+      storyboard
+        ? restageScene(ctx, plan, staged()!, i, reason)
+        : regenerateSceneVisual(ctx, plan, research, i, reason);
 
     for (const i of opts.regenScenes ?? []) {
       throwIfCancelled(ctx);
@@ -305,7 +349,14 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     while (!qa.passed && attempt <= maxFixes) {
       const scenes = fixableScenes(qa);
       if (!scenes.length) break;
-      fixes.push({ attempt, scenes, reason: qa.checks.filter((c) => !c.passed).map((c) => c.id).join(", ") });
+      fixes.push({
+        attempt,
+        scenes,
+        reason: qa.checks
+          .filter((c) => !c.passed)
+          .map((c) => c.id)
+          .join(", "),
+      });
       for (const i of scenes) await redo(i, "QA auto-fix");
       attempt++;
       visuals = await visualsStep(ctx, plan);
@@ -322,16 +373,28 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     await packageStep(ctx, { research, script, meta, compose, render, qa });
 
     const totalMs = Date.now() - started;
-    await db.update(jobs).set({ status: "succeeded", progress: 1, finishedAt: new Date().toISOString() }).where(eq(jobs.id, jobId));
+    await db
+      .update(jobs)
+      .set({ status: "succeeded", progress: 1, finishedAt: new Date().toISOString() })
+      .where(eq(jobs.id, jobId));
     writeJson(path.join(dir, "steps-log.json"), ctx.stepLog);
-    bus.emitEvent({ type: "job", jobId: runId, status: "succeeded", message: `${fmtMs(totalMs)} · ${path.relative(cfg.root, path.join(dir, "final.mp4"))}` });
+    bus.emitEvent({
+      type: "job",
+      jobId: runId,
+      status: "succeeded",
+      message: `${fmtMs(totalMs)} · ${path.relative(cfg.root, path.join(dir, "final.mp4"))}`,
+    });
     return { runId, dir, final: path.join(dir, "final.mp4"), qa, steps: ctx.stepLog, totalMs };
   } catch (err) {
     const cancelled = Boolean(opts.signal?.aborted);
     const message = cancelled ? "Cancelled" : (err as Error).message;
     await db
       .update(jobs)
-      .set({ status: cancelled ? "cancelled" : "failed", error: message, finishedAt: new Date().toISOString() })
+      .set({
+        status: cancelled ? "cancelled" : "failed",
+        error: message,
+        finishedAt: new Date().toISOString(),
+      })
       .where(eq(jobs.id, jobId));
     await db
       .update(videos)
@@ -384,7 +447,9 @@ export function inputProblems(cfg: EngineConfig, input: VideoInput): string[] {
   return out;
 }
 
-export async function listRuns(limit = 20): Promise<Array<{ id: string; status: string; createdAt: string; durationSec: number | null }>> {
+export async function listRuns(
+  limit = 20,
+): Promise<Array<{ id: string; status: string; createdAt: string; durationSec: number | null }>> {
   const cfg = getConfig();
   const db: DB = await openDb(cfg.env.DATABASE_URL, cfg.root);
   try {

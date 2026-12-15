@@ -107,7 +107,13 @@ export class Grid {
       }
   }
   /** Stamp string art: each char maps to a colour id (missing/space/'.' = skip). */
-  stamp(art: readonly string[], x: number, y: number, map: Readonly<Record<string, number | undefined>>, flip = false): void {
+  stamp(
+    art: readonly string[],
+    x: number,
+    y: number,
+    map: Readonly<Record<string, number | undefined>>,
+    flip = false,
+  ): void {
     for (let r = 0; r < art.length; r++) {
       const row = art[r] ?? "";
       const n = row.length;
@@ -138,7 +144,8 @@ export class Grid {
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         if (d[j * w + i]) continue;
-        const at = (a: number, b: number) => a >= 0 && b >= 0 && a < w && b < h && (d[b * w + a] ?? 0) !== 0 && d[b * w + a] !== c;
+        const at = (a: number, b: number) =>
+          a >= 0 && b >= 0 && a < w && b < h && (d[b * w + a] ?? 0) !== 0 && d[b * w + a] !== c;
         let hit = at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1);
         if (!hit && diag) hit = at(i - 1, j - 1) || at(i + 1, j - 1) || at(i - 1, j + 1) || at(i + 1, j + 1);
         if (hit) out.push(j * w + i);
@@ -165,7 +172,11 @@ export class Grid {
 /* ---------------------------------------------------------------- string sprites */
 
 export type Sprite = { art: readonly string[]; w: number; h: number };
-export const sprite = (art: readonly string[]): Sprite => ({ art, w: Math.max(...art.map((r) => r.length)), h: art.length });
+export const sprite = (art: readonly string[]): Sprite => ({
+  art,
+  w: Math.max(...art.map((r) => r.length)),
+  h: art.length,
+});
 
 /* ---------------------------------------------------------------- paths */
 
@@ -209,7 +220,10 @@ export function gridPaths(g: Grid, x0 = 0, y0 = 0): PathPart[] {
 }
 
 /** Paths as SVG elements (crisp edges). */
-export const PixelPaths: React.FC<{ parts: readonly PathPart[]; opacity?: number }> = ({ parts, opacity }) => (
+export const PixelPaths: React.FC<{ parts: readonly PathPart[]; opacity?: number }> = ({
+  parts,
+  opacity,
+}) => (
   <>
     {parts.map((p, i) => (
       <path key={i} d={p.d} fill={p.fill} shapeRendering="crispEdges" opacity={opacity} />
@@ -243,7 +257,8 @@ export class Lru<V> {
 
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** Ordered-dither threshold 0..1 at a pixel. */
-export const bayer = (x: number, y: number): number => ((BAYER4[(((y % 4) + 4) % 4) * 4 + (((x % 4) + 4) % 4)] ?? 0) + 0.5) / 16;
+export const bayer = (x: number, y: number): number =>
+  ((BAYER4[(((y % 4) + 4) % 4) * 4 + (((x % 4) + 4) % 4)] ?? 0) + 0.5) / 16;
 
 /** Deterministic hash → 0..1 for integer coordinates and a salt. */
 export function hash01(x: number, y: number, salt = 0): number {

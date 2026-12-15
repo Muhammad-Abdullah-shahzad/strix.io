@@ -18,7 +18,8 @@ import {
 } from "../src/edit";
 
 const root = getConfig().root;
-const fixture = (set: string, file: string) => JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures", set, file), "utf8")) as unknown;
+const fixture = (set: string, file: string) =>
+  JSON.parse(fs.readFileSync(path.join(root, "examples/fixtures", set, file), "utf8")) as unknown;
 
 /** A run folder with a fixture's scene plan and script (and storyboard for the cartoon set). */
 function runDir(set: "short-history" | "short-cartoon"): string {
@@ -27,7 +28,12 @@ function runDir(set: "short-history" | "short-cartoon"): string {
   write("scenes.json", fixture(set, "scenes.json"));
   write("script.json", fixture(set, "script.json"));
   write("input.json", JSON.parse(fs.readFileSync(path.join(root, "examples", `${set}.json`), "utf8")));
-  if (set === "short-cartoon") write("storyboard.json", { ...(fixture(set, "storyboard.json") as { default: object }).default, fallback: [], source: "llm" });
+  if (set === "short-cartoon")
+    write("storyboard.json", {
+      ...(fixture(set, "storyboard.json") as { default: object }).default,
+      fallback: [],
+      source: "llm",
+    });
   return dir;
 }
 const read = <T>(dir: string, f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as T;
@@ -42,19 +48,31 @@ describe("scene text fields", () => {
         bars: [{ label: "Tax", value: 3 }],
         region: "europe",
       }),
-    ).toEqual({ title: "Rome vs Byzantium", "left.label": "West", "left.points.0": "Fell 476", "left.points.1": "Broke", "bars.0.label": "Tax" });
+    ).toEqual({
+      title: "Rome vs Byzantium",
+      "left.label": "West",
+      "left.points.0": "Fell 476",
+      "left.points.1": "Broke",
+      "bars.0.label": "Tax",
+    });
   });
 
   it("kinetic scenes edit the card and the label chip; story scenes the chip and bubbles (the card only with an overlay)", () => {
     const k = loadSceneSources(runDir("short-history"), "kinetic-explainer", 1);
-    expect(sceneTextFields(k)).toEqual({ caption: "It fell because of its money", chip: k.plan.onScreenText });
+    expect(sceneTextFields(k)).toEqual({
+      caption: "It fell because of its money",
+      chip: k.plan.onScreenText,
+    });
 
     const dir = runDir("short-cartoon");
     const s = loadSceneSources(dir, "cartoon-story", 0);
     const fields = sceneTextFields(s);
     expect(Object.keys(fields)).toContain("chip");
-    expect(Object.keys(fields).some((f) => f.startsWith("bubble"))).toBe(s.stage!.actors.some((a) => a.bubble));
-    if (!s.stage!.overlay) expect(Object.keys(fields).filter((f) => f !== "chip" && !f.startsWith("bubble"))).toEqual([]);
+    expect(Object.keys(fields).some((f) => f.startsWith("bubble"))).toBe(
+      s.stage!.actors.some((a) => a.bubble),
+    );
+    if (!s.stage!.overlay)
+      expect(Object.keys(fields).filter((f) => f !== "chip" && !f.startsWith("bubble"))).toEqual([]);
   });
 });
 
@@ -69,7 +87,9 @@ describe("edit planning: only what changed is redone", () => {
 
   it("new card text: the scene's visual, then compose, render, QA and package (no voice)", () => {
     const src = loadSceneSources(runDir("short-history"), "kinetic-explainer", 1);
-    const plan = planSceneEdit(src, { onScreenText: { caption: "Money broke Rome", chip: src.plan.onScreenText } });
+    const plan = planSceneEdit(src, {
+      onScreenText: { caption: "Money broke Rome", chip: src.plan.onScreenText },
+    });
     expect(plan.redo).toEqual(["visuals", "compose", "render", "qa", "package"]);
     expect(plan.text).toEqual({ caption: "Money broke Rome" });
     expect(plan.narration).toBeNull();
@@ -98,10 +118,23 @@ describe("edit planning: only what changed is redone", () => {
       return [];
     };
     expect(issues(() => planSceneEdit(src, { onScreenText: { nope: "x" } }))).toEqual(["onScreenText.nope"]);
-    expect(issues(() => planSceneEdit(src, { onScreenText: { caption: "x".repeat(71) } }))).toEqual(["onScreenText.caption"]);
-    expect(issues(() => planSceneEdit(src, { onScreenText: { caption: "" } }))).toEqual(["onScreenText.caption"]);
-    expect(issues(() => planSceneEdit(src, { onScreenText: { chip: "y".repeat(41) } }))).toEqual(["onScreenText.chip"]);
-    expect(issues(() => planSceneEdit(src, { narration: src.plan.narration, onScreenText: { caption: "It fell because of its money" } }))).toBe("nothing");
+    expect(issues(() => planSceneEdit(src, { onScreenText: { caption: "x".repeat(71) } }))).toEqual([
+      "onScreenText.caption",
+    ]);
+    expect(issues(() => planSceneEdit(src, { onScreenText: { caption: "" } }))).toEqual([
+      "onScreenText.caption",
+    ]);
+    expect(issues(() => planSceneEdit(src, { onScreenText: { chip: "y".repeat(41) } }))).toEqual([
+      "onScreenText.chip",
+    ]);
+    expect(
+      issues(() =>
+        planSceneEdit(src, {
+          narration: src.plan.narration,
+          onScreenText: { caption: "It fell because of its money" },
+        }),
+      ),
+    ).toBe("nothing");
   });
 });
 
@@ -130,11 +163,24 @@ describe("applying edits", () => {
     fs.writeFileSync(
       path.join(dir, "visual-overrides.json"),
       JSON.stringify({
-        [s.id]: { visualPrompt: "p", onScreenText: "Cash", transition: "cut", sfx: "none", count: 1, history: ["ImageFrame"], visual: { component: "TitleCard", props: { title: "Money" } } },
+        [s.id]: {
+          visualPrompt: "p",
+          onScreenText: "Cash",
+          transition: "cut",
+          sfx: "none",
+          count: 1,
+          history: ["ImageFrame"],
+          visual: { component: "TitleCard", props: { title: "Money" } },
+        },
       }),
     );
-    applySceneEdit(dir, "kinetic-explainer", 1, { onScreenText: { title: "Money broke Rome", chip: "Coins" } });
-    const o = read<Record<string, { visual: { props: { title: string } }; onScreenText: string }>>(dir, "visual-overrides.json")[s.id]!;
+    applySceneEdit(dir, "kinetic-explainer", 1, {
+      onScreenText: { title: "Money broke Rome", chip: "Coins" },
+    });
+    const o = read<Record<string, { visual: { props: { title: string } }; onScreenText: string }>>(
+      dir,
+      "visual-overrides.json",
+    )[s.id]!;
     expect(o.visual.props.title).toBe("Money broke Rome");
     expect(o.onScreenText).toBe("Coins");
     expect(read<ScenePlan>(dir, "scenes.json").scenes[1]).toEqual(s);
@@ -143,21 +189,40 @@ describe("applying edits", () => {
   it("an emptied bubble is removed; others keep their text", () => {
     const dir = runDir("short-cartoon");
     const i = loadSceneSourcesWithBubble(dir);
-    const key = Object.keys(sceneTextFields(loadSceneSources(dir, "cartoon-story", i))).find((k) => k.startsWith("bubble"))!;
+    const key = Object.keys(sceneTextFields(loadSceneSources(dir, "cartoon-story", i))).find((k) =>
+      k.startsWith("bubble"),
+    )!;
     applySceneEdit(dir, "cartoon-story", i, { onScreenText: { [key]: "" } });
     const sb = read<{ scenes: Array<{ stage: Stage }> }>(dir, "storyboard.json");
-    expect(sb.scenes[i]!.stage.actors.filter((a) => a.bubble).length).toBe(Math.max(0, bubbleCount(runDir("short-cartoon"), i) - 1));
+    expect(sb.scenes[i]!.stage.actors.filter((a) => a.bubble).length).toBe(
+      Math.max(0, bubbleCount(runDir("short-cartoon"), i) - 1),
+    );
   });
 
   it("withNarration keeps hook/body in step when they contain the old words", () => {
-    const script: Script = { templateId: "t", hookType: "story", hook: "A. B.", body: ["C."], payoff: "D.", cta: "E.", fullText: "A. B. C. D. E.", factRefs: [] };
-    expect(withNarration(script, "C.", "See $& here.", ["A. B.", "See $& here.", "D. E."])).toMatchObject({ body: ["See $& here."], fullText: "A. B. See $& here. D. E." });
+    const script: Script = {
+      templateId: "t",
+      hookType: "story",
+      hook: "A. B.",
+      body: ["C."],
+      payoff: "D.",
+      cta: "E.",
+      fullText: "A. B. C. D. E.",
+      factRefs: [],
+    };
+    expect(withNarration(script, "C.", "See $& here.", ["A. B.", "See $& here.", "D. E."])).toMatchObject({
+      body: ["See $& here."],
+      fullText: "A. B. See $& here. D. E.",
+    });
   });
 
   it("a voice swap rewrites only the input's voice", () => {
     const dir = runDir("short-history");
     const input = applyVoiceSwap(dir, { provider: "kokoro", voiceId: "af_heart", speed: 1.1 });
-    expect(read<{ voice: unknown; topic: string }>(dir, "input.json")).toMatchObject({ voice: { voiceId: "af_heart", speed: 1.1 }, topic: input.topic });
+    expect(read<{ voice: unknown; topic: string }>(dir, "input.json")).toMatchObject({
+      voice: { voiceId: "af_heart", speed: 1.1 },
+      topic: input.topic,
+    });
     expect(isEdited(dir)).toBe(true);
   });
 });

@@ -8,7 +8,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, Easing, useVideoConfig } from "remotion";
-import type { StageScreen, Theme } from "@strix/shared";
+import type { ProductVisual, StageScreen, Theme } from "@strix/shared";
 import { useSceneFrame } from "../../lib/frame";
 import { fadeIn, lerp, springAt } from "../../lib/motion";
 import { Chip, chipHeight } from "../../ui/surfaces";
@@ -103,17 +103,116 @@ function drawCover(
   g.restore();
 }
 
+/**
+ * Where a product picture would go when there is none: an accent-tinted panel with the product's mark, name,
+ * tagline and price (words from its page), so the screen never shows a half-empty white page.
+ */
+function drawBrandPanel(
+  g: CanvasRenderingContext2D,
+  product: ProductVisual,
+  theme: Theme,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const display = (s: number) =>
+    `700 ${Math.round(s)}px "${theme.fontDisplay}", "${theme.fontBody}", sans-serif`;
+  const body = (s: number) => `600 ${Math.round(s)}px "${theme.fontBody}", sans-serif`;
+  g.save();
+  roundRect(g, x, y, w, h, r);
+  g.clip();
+  g.fillStyle = "#FFFFFF";
+  g.fillRect(x, y, w, h);
+  g.fillStyle = theme.accent;
+  g.globalAlpha = 0.14;
+  g.fillRect(x, y, w, h);
+  // Two soft circles in the accent: depth without a picture.
+  g.globalAlpha = 0.18;
+  g.beginPath();
+  g.arc(x + w * 0.92, y + h * 0.12, Math.min(w, h) * 0.42, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 0.1;
+  g.beginPath();
+  g.arc(x + w * 0.08, y + h * 0.95, Math.min(w, h) * 0.36, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 1;
+  const pad = Math.min(w, h) * 0.1;
+  const tall = h > w;
+  const ms = Math.min(w, h) * (tall ? 0.3 : 0.22);
+  let cy = tall ? y + pad : y + h * 0.18;
+  g.fillStyle = theme.accent;
+  roundRect(g, x + pad, cy, ms, ms, ms * 0.28);
+  g.fill();
+  g.fillStyle = "#FFFFFF";
+  g.font = display(ms * 0.6);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText((product.name.trim()[0] ?? "").toUpperCase(), x + pad + ms / 2, cy + ms / 2 + ms * 0.04);
+  g.textAlign = "left";
+  g.textBaseline = "top";
+  const innerW = w - pad * 2;
+  if (tall) {
+    g.fillStyle = INK;
+    g.font = display(ms * 0.42);
+    g.fillText(
+      wrap(g, product.name, innerW - ms - pad * 0.6, 1)[0] ?? "",
+      x + pad + ms + pad * 0.6,
+      cy + ms * 0.26,
+    );
+    cy += ms + pad * 0.6;
+  } else {
+    cy += ms + pad * 0.7;
+    g.fillStyle = INK;
+    g.font = display(Math.min(w, h) * 0.13);
+    g.fillText(wrap(g, product.name, innerW, 1)[0] ?? "", x + pad, cy);
+    cy += Math.min(w, h) * 0.17;
+  }
+  const tagline = product.tagline?.trim();
+  if (tagline) {
+    const ts = Math.min(w, h) * (tall ? 0.085 : 0.07);
+    g.fillStyle = MUTED;
+    g.font = body(ts);
+    for (const line of wrap(g, tagline, innerW, 3)) {
+      if (cy + ts > y + h - pad) break;
+      g.fillText(line, x + pad, cy);
+      cy += ts * 1.25;
+    }
+  }
+  if (product.price) {
+    const ps = Math.min(w, h) * 0.06;
+    g.font = body(ps);
+    const bw = g.measureText(product.price).width + ps * 1.4;
+    const by = y + h - pad - ps * 1.8;
+    if (by > cy) {
+      g.fillStyle = INK;
+      roundRect(g, x + pad, by, bw, ps * 1.8, ps * 0.9);
+      g.fill();
+      g.fillStyle = "#FFFFFF";
+      g.textBaseline = "middle";
+      g.fillText(product.price, x + pad + ps * 0.7, by + ps * 0.92);
+      g.textBaseline = "top";
+    }
+  }
+  g.restore();
+}
+
 /** The screen as a texture, with the first `shown` lines visible (the rest as faint placeholders). */
 function screenTexture(
   screen: StageScreen,
   shown: number,
   pic: LoadedPicture | null,
   theme: Theme,
+  product: ProductVisual | null = null,
 ): THREE.CanvasTexture {
+  // No picture: the product's own panel takes its place.
+  const panel = !pic && product ? product : null;
   const key = JSON.stringify([
     screen,
     shown,
     pic?.img.src ?? null,
+    panel ? [panel.name, panel.tagline ?? null, panel.price] : null,
     theme.accent,
     theme.fontDisplay,
     theme.fontBody,
@@ -134,8 +233,9 @@ function screenTexture(
   const pad = wide ? 56 : 44;
 
   // Picture block: left half on a laptop, a band under the title on a phone.
-  const textX = wide && pic ? W * 0.52 : pad;
-  const textW = (wide && pic ? W * 0.48 : W) - pad * 2 + (wide && pic ? pad : 0);
+  const visual = Boolean(pic || panel);
+  const textX = wide && visual ? W * 0.52 : pad;
+  const textW = (wide && visual ? W * 0.48 : W) - pad * 2 + (wide && visual ? pad : 0);
   let y = wide ? pad + 8 : pad + 36;
   if (!wide) {
     // Phone status strip.
@@ -172,6 +272,13 @@ function screenTexture(
     else {
       const ph = Math.min(H * 0.34, (W - pad * 2) / Math.max(0.6, pic.aspect));
       drawCover(g, pic, pad, y, W - pad * 2, ph, 30);
+      y += ph + 30;
+    }
+  } else if (panel) {
+    if (wide) drawBrandPanel(g, panel, theme, pad, pad, W * 0.5 - pad * 1.5, H - pad * 2, 28);
+    else {
+      const ph = H * 0.22;
+      drawBrandPanel(g, panel, theme, pad, y, W - pad * 2, ph, 30);
       y += ph + 30;
     }
   }
@@ -240,7 +347,7 @@ const Device: React.FC<{ screen: StageScreen; shown: number; theme: Theme }> = (
     (pictureById(product, screen.picture) ?? (screen.picture ? null : pictureAt(product, 0)))?.url,
   );
   const d = deviceSize(screen.device);
-  const tex = screenTexture(screen, shown, pic, theme);
+  const tex = screenTexture(screen, shown, pic, theme, product);
   const face = (
     <mesh
       geometry={PLANE}

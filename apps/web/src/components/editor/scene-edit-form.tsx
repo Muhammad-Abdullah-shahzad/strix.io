@@ -56,9 +56,15 @@ export function SceneEditForm({
   useEffect(() => narrationRef.current?.focus({ preventScroll: true }), []);
 
   const narrationChanged = narration.trim() !== scene.narration.trim();
-  const changedTexts = Object.fromEntries(keys.filter((k) => (texts[k] ?? "") !== scene.onScreenText[k]).map((k) => [k, texts[k] ?? ""]));
+  const changedTexts = Object.fromEntries(
+    keys.filter((k) => (texts[k] ?? "") !== scene.onScreenText[k]).map((k) => [k, texts[k] ?? ""]),
+  );
   const textChanged = Object.keys(changedTexts).length > 0;
-  const narrationError = !narration.trim() ? "The narration can't be empty." : narration.length > NARRATION_MAX ? `Keep it under ${NARRATION_MAX} characters.` : null;
+  const narrationError = !narration.trim()
+    ? "The narration can't be empty."
+    : narration.length > NARRATION_MAX
+      ? `Keep it under ${NARRATION_MAX} characters.`
+      : null;
   const textError = keys.some((k) => (texts[k] ?? "").length > TEXT_MAX);
 
   const save = useMutation({
@@ -71,7 +77,8 @@ export function SceneEditForm({
     onSuccess: ({ job }) => onJob(job),
   });
 
-  const canSave = (narrationChanged || textChanged) && !narrationError && !textError && !busy && !save.isPending;
+  const canSave =
+    (narrationChanged || textChanged) && !narrationError && !textError && !busy && !save.isPending;
 
   const consequence = narrationChanged
     ? "Strix records this scene's voice again and re-renders it. Captions follow the new words, and later scenes shift if the length changes."
@@ -97,10 +104,20 @@ export function SceneEditForm({
         footer={
           <div>
             <InlineMessage message={save.isError ? errorText(save.error) : null} className="-mt-1.5 pb-3" />
-            <InlineMessage message={busy ? "Another change is still running. Save once it finishes." : null} tone="muted" className="-mt-1.5 pb-3" />
+            <InlineMessage
+              message={busy ? "Another change is still running. Save once it finishes." : null}
+              tone="muted"
+              className="-mt-1.5 pb-3"
+            />
             <div className="flex items-center gap-2">
               <Button type="submit" disabled={!canSave} className="h-10 rounded-[12px] px-5">
-                <SwapText>{save.isPending ? "Starting…" : narrationChanged ? "Save and re-voice" : "Save and re-render"}</SwapText>
+                <SwapText>
+                  {save.isPending
+                    ? "Starting…"
+                    : narrationChanged
+                      ? "Save and re-voice"
+                      : "Save and re-render"}
+                </SwapText>
               </Button>
               <Button type="button" variant="ghost" onClick={onCancel} className="h-10 rounded-[12px]">
                 Cancel
@@ -120,7 +137,12 @@ export function SceneEditForm({
           label="Narration"
           className="mt-6"
           action={
-            <span className={cn("text-[12px] tabular-nums", narration.length > NARRATION_MAX ? "text-destructive" : "text-muted-foreground")}>
+            <span
+              className={cn(
+                "text-[12px] tabular-nums",
+                narration.length > NARRATION_MAX ? "text-destructive" : "text-muted-foreground",
+              )}
+            >
               {narration.length} of {NARRATION_MAX}
             </span>
           }
@@ -136,7 +158,13 @@ export function SceneEditForm({
             aria-describedby={`${uid}-narration-help`}
             className={cn(field, "resize-y leading-relaxed")}
           />
-          <p id={`${uid}-narration-help`} className={cn("mt-1.5 text-[13px]", narrationError ? "text-destructive" : "text-muted-foreground")}>
+          <p
+            id={`${uid}-narration-help`}
+            className={cn(
+              "mt-1.5 text-[13px]",
+              narrationError ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
             {narrationError ?? "Exactly what the voice says in this scene."}
           </p>
         </Block>
@@ -151,9 +179,16 @@ export function SceneEditForm({
                   <label key={k} className="grid gap-1.5">
                     <span className="flex items-baseline justify-between text-[13px] text-muted-foreground">
                       {fieldLabel(k)}
-                      {tooLong && <span className="text-destructive">Keep it under {TEXT_MAX} characters.</span>}
+                      {tooLong && (
+                        <span className="text-destructive">Keep it under {TEXT_MAX} characters.</span>
+                      )}
                     </span>
-                    <input value={value} aria-invalid={tooLong} onChange={(e) => setTexts((t) => ({ ...t, [k]: e.target.value }))} className={field} />
+                    <input
+                      value={value}
+                      aria-invalid={tooLong}
+                      onChange={(e) => setTexts((t) => ({ ...t, [k]: e.target.value }))}
+                      className={field}
+                    />
                   </label>
                 );
               })}

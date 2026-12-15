@@ -43,7 +43,11 @@ export interface AlignOutput {
 export async function alignStep(ctx: JobContext, plan: ScenePlan, voice: VoiceOutput): Promise<AlignOutput> {
   const { input } = ctx;
   return runStep(ctx, "align", {
-    inputs: { voice: voice.scenes.map((v) => v.hash), plan: plan.scenes.map((s) => [s.narration, s.emphasisWords]), pacing: input.pacing },
+    inputs: {
+      voice: voice.scenes.map((v) => v.hash),
+      plan: plan.scenes.map((s) => [s.narration, s.emphasisWords]),
+      pacing: input.pacing,
+    },
     version: "1",
     cache: "none",
     summary: (a) => {
@@ -51,7 +55,9 @@ export async function alignStep(ctx: JobContext, plan: ScenePlan, voice: VoiceOu
       return `${a.words.length} words · ${(a.durationMs / 1000).toFixed(1)} s · ${(ratio * 100).toFixed(0)}% matched`;
     },
     compute: async (rec) => {
-      const perScene: Array<{ words: Array<{ text: string; startMs: number; endMs: number; matched: boolean }> }> = [];
+      const perScene: Array<{
+        words: Array<{ text: string; startMs: number; endMs: number; matched: boolean }>;
+      }> = [];
       for (const [i, scene] of plan.scenes.entries()) {
         throwIfCancelled(ctx);
         const v = voice.scenes[i]!;

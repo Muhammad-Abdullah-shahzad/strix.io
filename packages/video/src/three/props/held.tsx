@@ -17,7 +17,13 @@ const FLAME = "#FF9A2E";
 const FLAME_IN = "#FFE27A";
 
 /** A flickering flame of the given height, base at the origin. */
-export const Flame: React.FC<{ h: number; frame: number; seed: number; glow?: number; halo?: number }> = ({ h, frame, seed, glow = 1, halo = 0.45 }) => {
+export const Flame: React.FC<{ h: number; frame: number; seed: number; glow?: number; halo?: number }> = ({
+  h,
+  frame,
+  seed,
+  glow = 1,
+  halo = 0.45,
+}) => {
   const look = useLook();
   const f = frame / 30;
   const k1 = 1 + 0.12 * Math.sin(f * 11 + seed) + 0.06 * Math.sin(f * 23 + seed * 2);
@@ -28,13 +34,29 @@ export const Flame: React.FC<{ h: number; frame: number; seed: number; glow?: nu
       <group rotation={[0, 0, lean]} scale={[1, k1, 1]}>
         {look === "blocky" ? (
           <>
-            <Box s={[h * 0.5, h * 0.55, h * 0.5]} p={[0, h * 0.28, 0]} c={FLAME} o={{ glow: 0.9 * glow, basic: true }} />
-            <Box s={[h * 0.3, h * 0.4, h * 0.3]} p={[0, h * 0.68, 0]} r={[0, 0.6, 0]} c={FLAME} o={{ glow: 0.9 * glow, basic: true }} />
+            <Box
+              s={[h * 0.5, h * 0.55, h * 0.5]}
+              p={[0, h * 0.28, 0]}
+              c={FLAME}
+              o={{ glow: 0.9 * glow, basic: true }}
+            />
+            <Box
+              s={[h * 0.3, h * 0.4, h * 0.3]}
+              p={[0, h * 0.68, 0]}
+              r={[0, 0.6, 0]}
+              c={FLAME}
+              o={{ glow: 0.9 * glow, basic: true }}
+            />
             <Box s={[h * 0.28, h * 0.32, h * 0.52]} p={[0, h * 0.24, 0]} c={FLAME_IN} o={{ basic: true }} />
           </>
         ) : (
           <>
-            <Cone s={[h * 0.55, h, h * 0.55]} p={[0, h * 0.5, 0]} c={FLAME} o={{ glow: 0.9 * glow, basic: true }} />
+            <Cone
+              s={[h * 0.55, h, h * 0.55]}
+              p={[0, h * 0.5, 0]}
+              c={FLAME}
+              o={{ glow: 0.9 * glow, basic: true }}
+            />
             <Ball s={[h * 0.55, h * 0.45, h * 0.55]} p={[0, h * 0.2, 0]} c={FLAME} o={{ basic: true }} />
           </>
         )}
@@ -56,18 +78,44 @@ const Crown: React.FC<{ r: number; h: number; accent: string }> = ({ r, h, accen
     return (
       <group>
         <Box s={[r * 2, h * 0.5, r * 2]} p={[0, h * 0.25, 0]} c={GOLD} o={o} />
-        {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
-          <Box key={i} s={[r * 0.4, h * 0.45, r * 0.4]} p={[x! * r * 0.8, h * 0.7, z! * r * 0.8]} c={GOLD} o={o} />
+        {[
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ].map(([x, z], i) => (
+          <Box
+            key={i}
+            s={[r * 0.4, h * 0.45, r * 0.4]}
+            p={[x! * r * 0.8, h * 0.7, z! * r * 0.8]}
+            c={GOLD}
+            o={o}
+          />
         ))}
         <Box s={[r * 0.4, r * 0.4, 0.02]} p={[0, h * 0.25, r + 0.005]} c={accent} o={{ glow: 0.2 }} />
       </group>
     );
   return (
     <group>
-      <Cyl s={[r * 2, h * 0.5, r * 2]} taper={1.1} p={[0, h * 0.25, 0]} c={GOLD} o={{ ...o, double: true }} open />
+      <Cyl
+        s={[r * 2, h * 0.5, r * 2]}
+        taper={1.1}
+        p={[0, h * 0.25, 0]}
+        c={GOLD}
+        o={{ ...o, double: true }}
+        open
+      />
       {[0, 1, 2, 3, 4].map((i) => {
         const a = (i / 5) * Math.PI * 2;
-        return <Cone key={i} s={[r * 0.45, h * 0.6, r * 0.45]} p={[Math.sin(a) * r * 1.02, h * 0.75, Math.cos(a) * r * 1.02]} c={GOLD} o={o} />;
+        return (
+          <Cone
+            key={i}
+            s={[r * 0.45, h * 0.6, r * 0.45]}
+            p={[Math.sin(a) * r * 1.02, h * 0.75, Math.cos(a) * r * 1.02]}
+            c={GOLD}
+            o={o}
+          />
+        );
       })}
       <Ball s={r * 0.35} p={[0, h * 0.25, r * 1.08]} c={accent} o={{ glow: 0.2 }} round />
     </group>
@@ -75,14 +123,31 @@ const Crown: React.FC<{ r: number; h: number; accent: string }> = ({ r, h, accen
 };
 export { Crown as CrownShape };
 
-const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; seed: number; accent: string }> = ({ kind, frame, seed, accent }) => {
+const Item: React.FC<{
+  kind: Exclude<HandheldProp, "product">;
+  frame: number;
+  seed: number;
+  accent: string;
+}> = ({ kind, frame, seed, accent }) => {
   const look = useLook();
   switch (kind) {
     case "coin":
       return (
         <group position={[0, 0.05, 0.03]}>
-          <Cyl s={[0.085, 0.014, 0.085]} r={[Math.PI / 2, 0, 0]} c={GOLD} o={{ metal: 0.4, rough: 0.3 }} seg={look === "lowpoly" ? 8 : 24} />
-          <Cyl s={[0.055, 0.016, 0.055]} r={[Math.PI / 2, 0, 0]} c="#F1CB5A" o={{ metal: 0.4, rough: 0.3 }} seg={look === "lowpoly" ? 8 : 24} />
+          <Cyl
+            s={[0.085, 0.014, 0.085]}
+            r={[Math.PI / 2, 0, 0]}
+            c={GOLD}
+            o={{ metal: 0.4, rough: 0.3 }}
+            seg={look === "lowpoly" ? 8 : 24}
+          />
+          <Cyl
+            s={[0.055, 0.016, 0.055]}
+            r={[Math.PI / 2, 0, 0]}
+            c="#F1CB5A"
+            o={{ metal: 0.4, rough: 0.3 }}
+            seg={look === "lowpoly" ? 8 : 24}
+          />
         </group>
       );
     case "money-bag":
@@ -118,7 +183,13 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
           <Ball s={0.045} p={[0, -0.075, 0]} c={GOLD} o={{ metal: 0.3 }} />
           <Box s={[0.2, 0.03, 0.04]} p={[0, 0.075, 0]} c={GOLD} o={{ metal: 0.3 }} />
           <Box s={[0.055, 0.62, 0.012]} p={[0, 0.4, 0]} c={STEEL} o={{ metal: 0.35, rough: 0.25 }} />
-          <Box s={[0.039, 0.039, 0.012]} p={[0, 0.71, 0]} r={[0, 0, Math.PI / 4]} c={STEEL} o={{ metal: 0.35, rough: 0.25 }} />
+          <Box
+            s={[0.039, 0.039, 0.012]}
+            p={[0, 0.71, 0]}
+            r={[0, 0, Math.PI / 4]}
+            c={STEEL}
+            o={{ metal: 0.35, rough: 0.25 }}
+          />
         </group>
       );
     case "shield":
@@ -180,9 +251,22 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
       const b = (frame / 30) % 1;
       return (
         <group position={[0, 0.03, 0]}>
-          <Cyl s={[0.032, 0.17, 0.032]} p={[0, 0.06, 0]} c="#DFF2FF" o={{ opacity: 0.35, raw: true }} shadow={false} />
+          <Cyl
+            s={[0.032, 0.17, 0.032]}
+            p={[0, 0.06, 0]}
+            c="#DFF2FF"
+            o={{ opacity: 0.35, raw: true }}
+            shadow={false}
+          />
           <Cap d={0.026} len={0.1} p={[0, 0.01, 0]} c="#59D98E" o={{ glow: 0.5 }} />
-          <Ring s={0.036} tube={0.15} r={[Math.PI / 2, 0, 0]} p={[0, 0.145, 0]} c="#DFF2FF" o={{ opacity: 0.6, raw: true }} />
+          <Ring
+            s={0.036}
+            tube={0.15}
+            r={[Math.PI / 2, 0, 0]}
+            p={[0, 0.145, 0]}
+            c="#DFF2FF"
+            o={{ opacity: 0.6, raw: true }}
+          />
           <Ball s={0.008} p={[0.004, 0.02 + b * 0.05, 0.004]} c="#E9FFF2" o={{ basic: true }} round />
         </group>
       );
@@ -244,7 +328,14 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
       return (
         <group position={[0, -0.2, 0.02]}>
           <Box s={[0.24, 0.26, 0.1]} c={accent} round={0.008} />
-          <Box s={[0.24, 0.05, 0.102]} p={[0, 0.105, 0]} c="#FFFFFF" o={{ opacity: 0.25, raw: true }} round={0} shadow={false} />
+          <Box
+            s={[0.24, 0.05, 0.102]}
+            p={[0, 0.105, 0]}
+            c="#FFFFFF"
+            o={{ opacity: 0.25, raw: true }}
+            round={0}
+            shadow={false}
+          />
           <Ring s={[0.12, 0.14, 1]} tube={0.07} arc={Math.PI} p={[0, 0.13, 0]} c="#3A3640" />
         </group>
       );
@@ -252,7 +343,13 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
       return (
         <group>
           <Cyl s={[0.03, 0.17, 0.03]} p={[0, 0.03, 0]} c="#2B2E35" />
-          <Ball s={[0.065, 0.075, 0.065]} p={[0, 0.15, 0]} c="#9AA3AE" o={{ metal: 0.4, rough: 0.35 }} round />
+          <Ball
+            s={[0.065, 0.075, 0.065]}
+            p={[0, 0.15, 0]}
+            c="#9AA3AE"
+            o={{ metal: 0.4, rough: 0.35 }}
+            round
+          />
           <Cyl s={[0.045, 0.012, 0.045]} p={[0, 0.115, 0]} c={accent} />
         </group>
       );
@@ -261,7 +358,13 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
         <group position={[0, 0.09, 0.03]}>
           <Box s={[0.17, 0.11, 0.07]} c="#2B2E35" round={0.01} />
           <Cyl s={[0.075, 0.06, 0.075]} r={[Math.PI / 2, 0, 0]} p={[0, -0.005, 0.06]} c="#3A3E46" />
-          <Cyl s={[0.05, 0.062, 0.05]} r={[Math.PI / 2, 0, 0]} p={[0, -0.005, 0.062]} c="#7FB7E8" o={{ glow: 0.2 }} />
+          <Cyl
+            s={[0.05, 0.062, 0.05]}
+            r={[Math.PI / 2, 0, 0]}
+            p={[0, -0.005, 0.062]}
+            c="#7FB7E8"
+            o={{ glow: 0.2 }}
+          />
           <Box s={[0.04, 0.02, 0.04]} p={[-0.05, 0.062, 0]} c={accent} />
         </group>
       );
@@ -310,7 +413,11 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
           <group position={[0, 0.2, 0.0]} rotation={[Math.PI / 2, 0, 0]}>
             <Cyl s={[0.26, 0.04, 0.26]} taper={0.85} c="#3A3E46" o={{ metal: 0.3, rough: 0.4 }} />
             <Cyl s={[0.22, 0.01, 0.22]} p={[0, 0.018, 0]} c="#2B2E35" />
-            <Ball s={[0.1, 0.04, 0.09]} p={[0.02 * Math.sin(f * 3 + seed), 0.035, 0.02 * Math.cos(f * 3 + seed)]} c="#F2C14E" />
+            <Ball
+              s={[0.1, 0.04, 0.09]}
+              p={[0.02 * Math.sin(f * 3 + seed), 0.035, 0.02 * Math.cos(f * 3 + seed)]}
+              c="#F2C14E"
+            />
             <Ball s={[0.05, 0.03, 0.05]} p={[-0.05, 0.035, -0.03]} c="#D9534F" />
           </group>
         </group>
@@ -320,7 +427,15 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
       return (
         <group>
           <Box s={[0.03, 0.24, 0.012]} p={[0, 0.08, 0]} c={STEEL} o={{ metal: 0.4, rough: 0.3 }} />
-          <Ring s={0.07} tube={0.3} arc={Math.PI * 1.5} r={[0, 0, Math.PI * 0.75]} p={[0, 0.22, 0]} c={STEEL} o={{ metal: 0.4, rough: 0.3 }} />
+          <Ring
+            s={0.07}
+            tube={0.3}
+            arc={Math.PI * 1.5}
+            r={[0, 0, Math.PI * 0.75]}
+            p={[0, 0.22, 0]}
+            c={STEEL}
+            o={{ metal: 0.4, rough: 0.3 }}
+          />
         </group>
       );
     case "key":
@@ -345,7 +460,15 @@ const Item: React.FC<{ kind: Exclude<HandheldProp, "product">; frame: number; se
 };
 
 /** A waving cloth of n vertical strips, attached along its left edge at the origin. */
-export const Wave: React.FC<{ n: number; w: number; h: number; t: number; seed: number; color: string; stripe?: string }> = ({ n, w, h, t, seed, color, stripe }) => {
+export const Wave: React.FC<{
+  n: number;
+  w: number;
+  h: number;
+  t: number;
+  seed: number;
+  color: string;
+  stripe?: string;
+}> = ({ n, w, h, t, seed, color, stripe }) => {
   const sw = w / n;
   let node: React.ReactNode = null;
   for (let i = n - 1; i >= 0; i--) {
@@ -353,8 +476,12 @@ export const Wave: React.FC<{ n: number; w: number; h: number; t: number; seed: 
     node = (
       <group position={[i === 0 ? 0 : sw, 0, 0]} rotation={[0, a, 0]}>
         <Box s={[sw * 1.02, h, 0.012]} p={[sw / 2, 0, 0]} c={color} round={0} />
-        {stripe && i === 0 ? <Box s={[sw * 1.03, h * 0.18, 0.014]} p={[sw / 2, 0, 0]} c={stripe} round={0} /> : null}
-        {stripe && i > 0 ? <Box s={[sw * 1.03, h * 0.18, 0.014]} p={[sw / 2, 0, 0]} c={stripe} round={0} /> : null}
+        {stripe && i === 0 ? (
+          <Box s={[sw * 1.03, h * 0.18, 0.014]} p={[sw / 2, 0, 0]} c={stripe} round={0} />
+        ) : null}
+        {stripe && i > 0 ? (
+          <Box s={[sw * 1.03, h * 0.18, 0.014]} p={[sw / 2, 0, 0]} c={stripe} round={0} />
+        ) : null}
         {node}
       </group>
     );
@@ -364,7 +491,11 @@ export const Wave: React.FC<{ n: number; w: number; h: number; t: number; seed: 
 
 export const HeldProp3D: React.FC<HeldProp3DProps> = ({ look, kind, frame, seed, theme }) => (
   <LookCtx.Provider value={look}>
-    {kind === "product" ? <HeldProduct theme={theme} /> : <Item kind={kind} frame={frame} seed={seed} accent={theme.accent} />}
+    {kind === "product" ? (
+      <HeldProduct theme={theme} />
+    ) : (
+      <Item kind={kind} frame={frame} seed={seed} accent={theme.accent} />
+    )}
   </LookCtx.Provider>
 );
 

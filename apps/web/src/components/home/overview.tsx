@@ -48,11 +48,11 @@ export function Overview({
       titleId="home-overview"
       aside={
         <span className="hidden items-center gap-2.5 rounded-full bg-sand/60 py-1.5 pr-3.5 pl-3 sm:inline-flex">
-          <span aria-hidden className="flex gap-[3px]">
+          <span aria-hidden className="flex gap-1">
             {Array.from({ length: segments }, (_, i) => (
               <motion.span
                 key={i}
-                className="h-3.5 w-[3px] rounded-full"
+                className="size-2 rounded-full"
                 initial={{ backgroundColor: "rgb(11 20 48 / 0.16)" }}
                 animate={{ backgroundColor: i < thisWeek ? "#2350ff" : "rgb(11 20 48 / 0.16)" }}
                 transition={{ delay: 0.3 + i * 0.08 }}
@@ -125,7 +125,11 @@ export function Overview({
                 >
                   {r.id}
                   {r.id === range && (
-                    <motion.span layoutId="home-range" className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-white" transition={SPRING} />
+                    <motion.span
+                      layoutId="home-range"
+                      className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-white"
+                      transition={SPRING}
+                    />
                   )}
                 </button>
               ))}
@@ -138,7 +142,17 @@ export function Overview({
   );
 }
 
-function Tile({ label, value, color, delay }: { label: string; value: number; color: string; delay: number }) {
+function Tile({
+  label,
+  value,
+  color,
+  delay,
+}: {
+  label: string;
+  value: number;
+  color: string;
+  delay: number;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -147,7 +161,7 @@ function Tile({ label, value, color, delay }: { label: string; value: number; co
       className="rounded-[14px] bg-[#f3f7ff] px-3.5 py-3"
     >
       <dt className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-        <span aria-hidden className="h-3 w-[3px] rounded-full" style={{ background: color }} />
+        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: color }} />
         <span className="truncate">{label}</span>
       </dt>
       <dd className="display mt-1 text-[22px] leading-none text-foreground">

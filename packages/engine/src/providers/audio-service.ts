@@ -52,7 +52,17 @@ export class AudioServiceClient {
     }
     log(`Starting audio service (uv run strix-audio serve --preload --port ${url.port || 8765})…`);
     // --preload loads Kokoro and Whisper in the background, so the first requests don't stall /health.
-    const args = ["run", "--quiet", "strix-audio", "serve", "--preload", "--host", url.hostname, "--port", url.port || "8765"];
+    const args = [
+      "run",
+      "--quiet",
+      "strix-audio",
+      "serve",
+      "--preload",
+      "--host",
+      url.hostname,
+      "--port",
+      url.port || "8765",
+    ];
     this.child = spawn("uv", args, {
       cwd: this.serviceDir,
       stdio: ["ignore", "pipe", "pipe"],
@@ -76,7 +86,9 @@ export class AudioServiceClient {
         );
       }
       if (this.child.exitCode !== null) {
-        throw new Error(`Audio service exited (code ${this.child.exitCode}). Did you run \`pnpm setup\`?\n${this.childLog}`);
+        throw new Error(
+          `Audio service exited (code ${this.child.exitCode}). Did you run \`pnpm setup\`?\n${this.childLog}`,
+        );
       }
       if (await this.health()) return;
       await new Promise((r) => setTimeout(r, 500));
@@ -109,11 +121,21 @@ export class AudioServiceClient {
     return (await res.json()) as T;
   }
 
-  tts(req: { text: string; voice: string; speed: number; lang: string; out_path: string }): Promise<TtsResponse> {
+  tts(req: {
+    text: string;
+    voice: string;
+    speed: number;
+    lang: string;
+    out_path: string;
+  }): Promise<TtsResponse> {
     return this.post<TtsResponse>("/tts", req, 10 * 60_000);
   }
 
-  transcribe(req: { audio_path: string; language: string | null; initial_prompt: string | null }): Promise<TranscribeResponse> {
+  transcribe(req: {
+    audio_path: string;
+    language: string | null;
+    initial_prompt: string | null;
+  }): Promise<TranscribeResponse> {
     return this.post<TranscribeResponse>("/transcribe", req, 15 * 60_000);
   }
 }

@@ -41,8 +41,11 @@ describe("host poses", () => {
   });
 
   it("never holds the same pose three scenes running", () => {
-    const poses = autoHostPoses(Array.from({ length: 8 }, () => ({ component: "BulletReveal", sfx: "none", narration: "And then." })));
-    for (let i = 2; i < poses.length; i++) expect(poses[i] === poses[i - 1] && poses[i] === poses[i - 2]).toBe(false);
+    const poses = autoHostPoses(
+      Array.from({ length: 8 }, () => ({ component: "BulletReveal", sfx: "none", narration: "And then." })),
+    );
+    for (let i = 2; i < poses.length; i++)
+      expect(poses[i] === poses[i - 1] && poses[i] === poses[i - 2]).toBe(false);
   });
 
   it("reads each scene's narration from the word timings", () => {
@@ -97,7 +100,9 @@ describe("lip-sync envelope", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "strix-host-"));
     const sr = 24000;
     // 0.5 s of a 220 Hz tone, then 0.5 s of silence.
-    const samples = Array.from({ length: sr }, (_, i) => (i < sr / 2 ? 0.4 * Math.sin((2 * Math.PI * 220 * i) / sr) : 0));
+    const samples = Array.from({ length: sr }, (_, i) =>
+      i < sr / 2 ? 0.4 * Math.sin((2 * Math.PI * 220 * i) / sr) : 0,
+    );
     const file = path.join(dir, "a.wav");
     writeWav(file, samples, sr);
     const env = voiceEnvelope([{ file, offsetMs: 1000 }], 30, 75);
@@ -119,17 +124,29 @@ describe("lip-sync envelope", () => {
 
 describe("host input and caching", () => {
   it("accepts a host and leaves it out by default", () => {
-    const base = { mode: "topic", topic: "Why Rome fell", format: "short", style: "kinetic-explainer", language: "en" };
+    const base = {
+      mode: "topic",
+      topic: "Why Rome fell",
+      format: "short",
+      style: "kinetic-explainer",
+      language: "en",
+    };
     expect(parseVideoInput(base).host).toBeUndefined();
     expect(parseVideoInput({ ...base, host: { character: "owl" } }).host).toEqual({ character: "owl" });
   });
 
   it("keeps segment cache keys of videos without a host, and changes them with one", () => {
-    const scene = { narration: "Rome went broke.", seconds: 2, visual: { component: "TitleCard" as const, props: { title: "Rome went broke" } } };
+    const scene = {
+      narration: "Rome went broke.",
+      seconds: 2,
+      visual: { component: "TitleCard" as const, props: { title: "Rome went broke" } },
+    };
     const plain = buildVideoProps({ scenes: [scene, scene] });
     const owl = buildVideoProps({ scenes: [scene, scene], host: true });
     const { host: _h, voiceLevels: _v, ...legacy } = plain;
-    expect(segmentHash(plain, 0, "b")).toBe(segmentHash({ ...legacy, host: undefined } as typeof plain, 0, "b"));
+    expect(segmentHash(plain, 0, "b")).toBe(
+      segmentHash({ ...legacy, host: undefined } as typeof plain, 0, "b"),
+    );
     expect(segmentHash(owl, 0, "b")).not.toBe(segmentHash(plain, 0, "b"));
   });
 });

@@ -105,7 +105,11 @@ export function DefaultsSection({ settings }: { settings: AppSettings }) {
             onChange={setLanguage}
           />
         </SettingsRow>
-        <SettingsRow label="Voice" labelId="settings-voice-label" hint="Only voices that speak the language above">
+        <SettingsRow
+          label="Voice"
+          labelId="settings-voice-label"
+          hint="Only voices that speak the language above"
+        >
           <div role="group" aria-labelledby="settings-voice-label">
             <VoicePicker
               value={draft.defaultVoice}
@@ -118,7 +122,7 @@ export function DefaultsSection({ settings }: { settings: AppSettings }) {
         <AnimatePresence initial={false}>
           {barOpen && (
             <motion.div key="save-bar" {...collapse} className="overflow-clip">
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-2 rounded-[16px] bg-[#f3f7ff] py-2 pr-2 pl-4">
                 <p className="mr-auto text-[14px] text-muted-foreground" aria-live="polite">
                   <SwapText className={!dirty && saved ? "text-orange-ink" : undefined}>
                     {dirty ? "You have unsaved changes" : saved ? "Saved. New videos start with these." : " "}
@@ -133,7 +137,12 @@ export function DefaultsSection({ settings }: { settings: AppSettings }) {
                       exit={{ opacity: 0, x: 6 }}
                       transition={{ duration: 0.16 }}
                     >
-                      <Button type="button" variant="ghost" className="h-11" onClick={() => setDraft(current)}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-11"
+                        onClick={() => setDraft(current)}
+                      >
                         Discard
                       </Button>
                     </motion.div>
@@ -144,7 +153,9 @@ export function DefaultsSection({ settings }: { settings: AppSettings }) {
                   disabled={!dirty || save.isPending}
                   className="h-11 min-w-36 rounded-[12px] px-5 text-[15px]"
                 >
-                  <SwapText>{save.isPending ? "Saving" : saved && !dirty ? "Saved" : "Save defaults"}</SwapText>
+                  <SwapText>
+                    {save.isPending ? "Saving" : saved && !dirty ? "Saved" : "Save defaults"}
+                  </SwapText>
                 </Button>
               </div>
               <InlineMessage className="text-right">{error}</InlineMessage>

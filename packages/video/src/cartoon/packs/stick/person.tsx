@@ -7,13 +7,40 @@
 import React from "react";
 import type { CastMember, Expression, HandheldProp, TimeOfDay } from "@strix/shared";
 import { actionTravel, type CharacterProps } from "../../types";
-import { ell, LIGHT, limb, lerpP, mix, type P, poly, RIM, RimFill, RimStroke, rnd, rpoly, shade, smooth, Stroke, tint, useGrads } from "./draw";
+import {
+  ell,
+  LIGHT,
+  limb,
+  lerpP,
+  mix,
+  type P,
+  poly,
+  RIM,
+  RimFill,
+  RimStroke,
+  rnd,
+  rpoly,
+  shade,
+  smooth,
+  Stroke,
+  tint,
+  useGrads,
+} from "./draw";
 import { eyeSpots, Face } from "./face";
 import { gripFor, gripPose, itemPlacement } from "./grip";
 import { HAND_BEHIND, NO_MIRROR, StickHeldProp } from "./held";
 import { COLORS, GOLD, INK, INK_FAR, STEEL, WOOD, WOOD_DARK } from "./look";
 import { type ArmJ, dimsFor, type Dims, IMPLIED, type LegJ, poseAt, type Skel, solve } from "./pose";
-import { FacialMarks, Glasses, hairTone, type HeadCtx, Headwear, HeadwearBack, silhouette, SpaceHelmet } from "./traits";
+import {
+  FacialMarks,
+  Glasses,
+  hairTone,
+  type HeadCtx,
+  Headwear,
+  HeadwearBack,
+  silhouette,
+  SpaceHelmet,
+} from "./traits";
 
 /** Characters accept the scene's time of day when the stage passes it (rim colour); default dusk. */
 export type StickCharacterProps = CharacterProps & { time?: TimeOfDay };
@@ -71,7 +98,10 @@ function handPaths(arm: ArmJ, k: number): { fill: string[]; strokes: { d: string
       return { fill: [ell(hx, hy, 10.5 * k)], strokes: [] };
     case "point": {
       const d = dir(arm.fa);
-      return { fill: [ell(hx, hy, 9 * k)], strokes: [{ d: `M${hx},${hy}L${hx + d[0] * 19 * k},${hy + d[1] * 19 * k}`, w: 6.5 * k }] };
+      return {
+        fill: [ell(hx, hy, 9 * k)],
+        strokes: [{ d: `M${hx},${hy}L${hx + d[0] * 19 * k},${hy + d[1] * 19 * k}`, w: 6.5 * k }],
+      };
     }
     case "open":
       return { fill: [ell(hx, hy, 8.5 * k)], strokes: fingers([-30, 0, 30], 14, 5.5) };
@@ -85,7 +115,20 @@ function handPaths(arm: ArmJ, k: number): { fill: string[]; strokes: { d: string
 }
 
 export const Person: React.FC<StickCharacterProps> = (props) => {
-  const { member: m, action, expression, facing, holding, mouth, blink, frame, fps, durationInFrames, seed, theme } = props;
+  const {
+    member: m,
+    action,
+    expression,
+    facing,
+    holding,
+    mouth,
+    blink,
+    frame,
+    fps,
+    durationInFrames,
+    seed,
+    theme,
+  } = props;
   const g = useGrads();
   const d: Dims = dimsFor(m);
   const s = d.s;
@@ -122,13 +165,29 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
   const ARM = 13 * k;
   const SLEEVE = (m.build === "broad" ? 27 : 24) * k;
   const R = d.R;
-  const sideGrad = (c: string, amt = 0.3) => (mir > 0 ? g.side(c, amt) : g.lin([[0, tint(c, amt * 0.6)], [0.45, c], [1, shade(c, amt)]], 0, 0, 1, 0));
+  const sideGrad = (c: string, amt = 0.3) =>
+    mir > 0
+      ? g.side(c, amt)
+      : g.lin(
+          [
+            [0, tint(c, amt * 0.6)],
+            [0.45, c],
+            [1, shade(c, amt)],
+          ],
+          0,
+          0,
+          1,
+          0,
+        );
 
   // torso frame (x forward, y up the spine negative)
   const up = sk.up;
   const fwd: P = [-up[1], up[0]];
   const spineLen = Math.hypot(sk.neck[0] - sk.pelvis[0], sk.neck[1] - sk.pelvis[1]) - d.neck;
-  const T = (x: number, y: number): P => [sk.pelvis[0] + fwd[0] * x - up[0] * y, sk.pelvis[1] + fwd[1] * x - up[1] * y];
+  const T = (x: number, y: number): P => [
+    sk.pelvis[0] + fwd[0] * x - up[0] * y,
+    sk.pelvis[1] + fwd[1] * x - up[1] * y,
+  ];
   const sideK = front ? 1 : 0.8;
   const hs = (29 + d.belly * 0.25) * Math.max(0.78, s) * sideK;
   const hh = (25 + d.belly * 0.6) * Math.max(0.78, s) * sideK;
@@ -149,9 +208,39 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     add(
       "seat",
       <g>
-        <path d={poly([[x0 + 8 * s, top + 14 * s], [x0 + 4 * s, 0], [x0 + 14 * s, 0], [x0 + 18 * s, top + 14 * s]])} fill={WOOD_DARK} />
-        <path d={poly([[x0 + w - 18 * s, top + 14 * s], [x0 + w - 14 * s, 0], [x0 + w - 4 * s, 0], [x0 + w - 8 * s, top + 14 * s]])} fill={WOOD_DARK} />
-        <RimFill d={rpoly([[x0, top], [x0 + w, top], [x0 + w, top + 16 * s], [x0, top + 16 * s]], 4)} fill={g.top(WOOD, 0.3)} rim={rim} off={off(2)} o={0.6} />
+        <path
+          d={poly([
+            [x0 + 8 * s, top + 14 * s],
+            [x0 + 4 * s, 0],
+            [x0 + 14 * s, 0],
+            [x0 + 18 * s, top + 14 * s],
+          ])}
+          fill={WOOD_DARK}
+        />
+        <path
+          d={poly([
+            [x0 + w - 18 * s, top + 14 * s],
+            [x0 + w - 14 * s, 0],
+            [x0 + w - 4 * s, 0],
+            [x0 + w - 8 * s, top + 14 * s],
+          ])}
+          fill={WOOD_DARK}
+        />
+        <RimFill
+          d={rpoly(
+            [
+              [x0, top],
+              [x0 + w, top],
+              [x0 + w, top + 16 * s],
+              [x0, top + 16 * s],
+            ],
+            4,
+          )}
+          fill={g.top(WOOD, 0.3)}
+          rim={rim}
+          off={off(2)}
+          o={0.6}
+        />
       </g>,
     );
   }
@@ -161,32 +250,92 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     const capeCol = shade(m.outfitColor === "white" ? COLORS.red : COLORS[m.outfitColor], 0.35);
     const hemY = Math.min(-26 * s, sk.pelvis[1] + 125 * s);
     const pts: P[] = front
-      ? [T(-hs - 4, yTop + 6 * s), T(hs + 4, yTop + 6 * s), [sk.pelvis[0] + 64 * s, hemY], [sk.pelvis[0] - 64 * s, hemY]]
-      : [T(8 * s, yTop + 2 * s), T(-12 * s, yTop + 6 * s), [sk.pelvis[0] - (56 + sway * 5) * s, hemY + 6 * s], [sk.pelvis[0] - (12 + sway * 2) * s, hemY]];
-    add("cape", <RimFill d={rpoly(pts, 10)} fill={sideGrad(capeCol, 0.35)} rim={rim} off={off(2.5)} o={0.7} />);
+      ? [
+          T(-hs - 4, yTop + 6 * s),
+          T(hs + 4, yTop + 6 * s),
+          [sk.pelvis[0] + 64 * s, hemY],
+          [sk.pelvis[0] - 64 * s, hemY],
+        ]
+      : [
+          T(8 * s, yTop + 2 * s),
+          T(-12 * s, yTop + 6 * s),
+          [sk.pelvis[0] - (56 + sway * 5) * s, hemY + 6 * s],
+          [sk.pelvis[0] - (12 + sway * 2) * s, hemY],
+        ];
+    add(
+      "cape",
+      <RimFill d={rpoly(pts, 10)} fill={sideGrad(capeCol, 0.35)} rim={rim} off={off(2.5)} o={0.7} />,
+    );
   }
 
   /* ---- spacesuit pack ---- */
-  if (space && !front) add("pack", <RimFill d={rpoly([T(-hs + 4, yTop + 6 * s), T(-hs - 30 * s, yTop + 6 * s), T(-hs - 30 * s, -24 * s), T(-hs + 4, -24 * s)], 8)} fill={g.side("#C9CED6", 0.3)} rim={rim} off={off(2.5)} o={0.8} />);
+  if (space && !front)
+    add(
+      "pack",
+      <RimFill
+        d={rpoly(
+          [
+            T(-hs + 4, yTop + 6 * s),
+            T(-hs - 30 * s, yTop + 6 * s),
+            T(-hs - 30 * s, -24 * s),
+            T(-hs + 4, -24 * s),
+          ],
+          8,
+        )}
+        fill={g.side("#C9CED6", 0.3)}
+        rim={rim}
+        off={off(2.5)}
+        o={0.8}
+      />,
+    );
 
   /* ---- limbs ---- */
   const legNode = (l: LegJ, far: boolean) => {
     const footLen = d.foot + 6;
-    const foot: P = front ? [l.ankle[0] + l.side * footLen * 0.55, l.ankle[1] - 1] : [l.ankle[0] + Math.cos(deg(l.toe)) * footLen, l.ankle[1] - Math.sin(deg(l.toe)) * footLen * 0.5];
+    const foot: P = front
+      ? [l.ankle[0] + l.side * footLen * 0.55, l.ankle[1] - 1]
+      : [l.ankle[0] + Math.cos(deg(l.toe)) * footLen, l.ankle[1] - Math.sin(deg(l.toe)) * footLen * 0.5];
     const col = far ? INK_FAR : INK;
     if (space) {
       const suit = far ? "#B9BFC8" : "#E4E7EC";
       return (
         <g>
-          <RimStroke d={limb(l.hip, l.knee, l.ankle)} w={30 * s} color={suit} rim={rim} off={off(3)} o={far ? 0.5 : 0.9} />
-          <RimStroke d={`M${l.ankle[0]},${l.ankle[1] - 4}L${foot[0]},${foot[1] - 4}`} w={22 * s} color={far ? "#7D838D" : "#9AA0AA"} rim={null} off={[0, 0]} />
+          <RimStroke
+            d={limb(l.hip, l.knee, l.ankle)}
+            w={30 * s}
+            color={suit}
+            rim={rim}
+            off={off(3)}
+            o={far ? 0.5 : 0.9}
+          />
+          <RimStroke
+            d={`M${l.ankle[0]},${l.ankle[1] - 4}L${foot[0]},${foot[1] - 4}`}
+            w={22 * s}
+            color={far ? "#7D838D" : "#9AA0AA"}
+            rim={null}
+            off={[0, 0]}
+          />
         </g>
       );
     }
     return (
       <g>
-        <RimStroke d={limb(l.hip, l.knee, l.ankle)} w={LEG} color={col} rim={rim} off={off(2.6)} o={far ? 0.45 : 0.95} />
-        <RimStroke d={`M${l.ankle[0]},${l.ankle[1] - LEG * 0.3}L${foot[0]},${foot[1] - LEG * 0.3}`} w={LEG} color={col} rim={rim} off={off(2.2)} o={far ? 0.45 : 0.95} />
+        <RimStroke
+          d={limb(l.hip, l.knee, l.ankle)}
+          w={LEG}
+          color={col}
+          rim={rim}
+          off={off(2.6)}
+          o={far ? 0.45 : 0.95}
+        />
+        <RimStroke
+          d={`M${l.ankle[0]},${l.ankle[1] - LEG * 0.3}L${foot[0]},${foot[1] - LEG * 0.3}`}
+          w={LEG}
+          color={col}
+          rim={rim}
+          off={off(2.2)}
+          o={far ? 0.45 : 0.95}
+        />
       </g>
     );
   };
@@ -209,16 +358,68 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     );
     const item = main ? holding : undefined;
     const behind = item ? HAND_BEHIND.has(item) : false;
-    const itemNode = item ? <ItemInHand kind={item} arm={a} sk={sk} frame={frame} fps={fps} seed={seed} theme={theme} mirror={facing === "left"} s={s} /> : null;
+    const itemNode = item ? (
+      <ItemInHand
+        kind={item}
+        arm={a}
+        sk={sk}
+        frame={frame}
+        fps={fps}
+        seed={seed}
+        theme={theme}
+        mirror={facing === "left"}
+        s={s}
+      />
+    ) : null;
     let sleeve: React.ReactNode = null;
-    if (space) sleeve = <RimStroke d={limb(a.sh, a.el, lerpP(a.el, a.hand, 0.85))} w={26 * s} color={far ? "#B9BFC8" : "#E4E7EC"} rim={rim} off={off(3)} o={ro} />;
-    else if (G.sleeves === "long") sleeve = <RimStroke d={limb(a.sh, a.el, lerpP(a.el, a.hand, 0.82))} w={SLEEVE} color={scol} rim={rim} off={off(2.6)} o={ro} />;
-    else if (G.sleeves === "short") sleeve = <RimStroke d={`M${a.sh[0]},${a.sh[1]}L${lerpP(a.sh, a.el, 0.55).join(",")}`} w={SLEEVE * 1.05} color={m.outfit === "armor" ? (far ? shade(COLORS[m.outfitColor], 0.3) : COLORS[m.outfitColor]) : scol} rim={rim} off={off(2.6)} o={ro} />;
+    if (space)
+      sleeve = (
+        <RimStroke
+          d={limb(a.sh, a.el, lerpP(a.el, a.hand, 0.85))}
+          w={26 * s}
+          color={far ? "#B9BFC8" : "#E4E7EC"}
+          rim={rim}
+          off={off(3)}
+          o={ro}
+        />
+      );
+    else if (G.sleeves === "long")
+      sleeve = (
+        <RimStroke
+          d={limb(a.sh, a.el, lerpP(a.el, a.hand, 0.82))}
+          w={SLEEVE}
+          color={scol}
+          rim={rim}
+          off={off(2.6)}
+          o={ro}
+        />
+      );
+    else if (G.sleeves === "short")
+      sleeve = (
+        <RimStroke
+          d={`M${a.sh[0]},${a.sh[1]}L${lerpP(a.sh, a.el, 0.55).join(",")}`}
+          w={SLEEVE * 1.05}
+          color={
+            m.outfit === "armor" ? (far ? shade(COLORS[m.outfitColor], 0.3) : COLORS[m.outfitColor]) : scol
+          }
+          rim={rim}
+          off={off(2.6)}
+          o={ro}
+        />
+      );
     return (
       <g>
-        {space ? null : <RimStroke d={limb(a.sh, a.el, a.hand)} w={ARM} color={col} rim={rim} off={off(2.4)} o={ro} />}
+        {space ? null : (
+          <RimStroke d={limb(a.sh, a.el, a.hand)} w={ARM} color={col} rim={rim} off={off(2.4)} o={ro} />
+        )}
         {sleeve}
-        {space ? <Stroke d={`M${lerpP(a.sh, a.el, 0.4).join(",")}L${lerpP(a.sh, a.el, 0.6).join(",")}`} w={27 * s} c={COLORS[m.outfitColor]} /> : null}
+        {space ? (
+          <Stroke
+            d={`M${lerpP(a.sh, a.el, 0.4).join(",")}L${lerpP(a.sh, a.el, 0.6).join(",")}`}
+            w={27 * s}
+            c={COLORS[m.outfitColor]}
+          />
+        ) : null}
         {behind ? handNode : null}
         {itemNode}
         {behind ? null : handNode}
@@ -239,30 +440,119 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     const wr = T(hh, -10 * s);
     const shape = rpoly([wl, wr, [fx, hemY], [bx, hemY]], 8);
     const col = m.outfit === "armor" ? COLORS[m.outfitColor] : m.outfit === "peasant" ? shade(oc, 0.12) : oc;
-    const out: React.ReactNode[] = [<RimFill key="sk" d={shape} fill={sideGrad(col, 0.32)} rim={rim} off={off(2.6)} o={0.9} />];
+    const out: React.ReactNode[] = [
+      <RimFill key="sk" d={shape} fill={sideGrad(col, 0.32)} rim={rim} off={off(2.6)} o={0.9} />,
+    ];
     if (m.outfit === "armor")
-      for (let i = 1; i < 5; i++) out.push(<Stroke key={`st${i}`} d={`M${lerpP(wl, wr, i / 5).join(",")}L${lerpP([bx, hemY], [fx, hemY], i / 5).join(",")}`} w={2.5} c={shade(col, 0.45)} />);
+      for (let i = 1; i < 5; i++)
+        out.push(
+          <Stroke
+            key={`st${i}`}
+            d={`M${lerpP(wl, wr, i / 5).join(",")}L${lerpP([bx, hemY], [fx, hemY], i / 5).join(",")}`}
+            w={2.5}
+            c={shade(col, 0.45)}
+          />,
+        );
     if (m.outfit === "lab-coat") {
-      out.push(<Stroke key="open" d={`M${T(front ? 0 : hh * 0.55, -10 * s).join(",")}L${front ? sk.pelvis[0] : fx - 16 * s},${hemY}`} w={2.6} c={shade(WHITE_CLOTH, 0.3)} />);
+      out.push(
+        <Stroke
+          key="open"
+          d={`M${T(front ? 0 : hh * 0.55, -10 * s).join(",")}L${front ? sk.pelvis[0] : fx - 16 * s},${hemY}`}
+          w={2.6}
+          c={shade(WHITE_CLOTH, 0.3)}
+        />,
+      );
       const pk = lerpP(lerpP(wl, wr, 0.5), lerpP([bx, hemY], [fx, hemY], 0.5), 0.35);
-      out.push(<path key="pk" d={rpoly([[pk[0] - 12, pk[1]], [pk[0] + 12, pk[1]], [pk[0] + 12, pk[1] + 18], [pk[0] - 12, pk[1] + 18]], 3)} fill={shade(WHITE_CLOTH, 0.12)} />);
+      out.push(
+        <path
+          key="pk"
+          d={rpoly(
+            [
+              [pk[0] - 12, pk[1]],
+              [pk[0] + 12, pk[1]],
+              [pk[0] + 12, pk[1] + 18],
+              [pk[0] - 12, pk[1] + 18],
+            ],
+            3,
+          )}
+          fill={shade(WHITE_CLOTH, 0.12)}
+        />,
+      );
     }
-    if (m.outfit === "toga") out.push(<Stroke key="trim" d={`M${bx + 4},${hemY - 6 * s}L${fx - 4},${hemY - 6 * s}`} w={8 * s} c={COLORS[m.outfitColor]} />);
-    if (m.outfit === "royal") out.push(<Stroke key="hem" d={`M${bx + 3},${hemY - 6 * s}L${fx - 3},${hemY - 6 * s}`} w={9 * s} c={GOLD} />);
-    if (m.outfit === "dress") out.push(<Stroke key="fold" d={`M${lerpP(wl, wr, 0.5).join(",")}L${(bx + fx) / 2 + 4},${hemY - 4}`} w={2.4} c={shade(col, 0.25)} />);
+    if (m.outfit === "toga")
+      out.push(
+        <Stroke
+          key="trim"
+          d={`M${bx + 4},${hemY - 6 * s}L${fx - 4},${hemY - 6 * s}`}
+          w={8 * s}
+          c={COLORS[m.outfitColor]}
+        />,
+      );
+    if (m.outfit === "royal")
+      out.push(
+        <Stroke key="hem" d={`M${bx + 3},${hemY - 6 * s}L${fx - 3},${hemY - 6 * s}`} w={9 * s} c={GOLD} />,
+      );
+    if (m.outfit === "dress")
+      out.push(
+        <Stroke
+          key="fold"
+          d={`M${lerpP(wl, wr, 0.5).join(",")}L${(bx + fx) / 2 + 4},${hemY - 4}`}
+          w={2.4}
+          c={shade(col, 0.25)}
+        />,
+      );
     return <g>{out}</g>;
   })();
 
   /* ---- torso ---- */
   const torsoNode = (() => {
     const out: React.ReactNode[] = [];
-    const pts: P[] = [T(-hs * 0.55, yTop - 3 * s), T(-hs, yTop + 10 * s), T(-hh, yBot), T(hh, yBot), T(hs, yTop + 10 * s), T(hs * 0.55, yTop - 3 * s)];
+    const pts: P[] = [
+      T(-hs * 0.55, yTop - 3 * s),
+      T(-hs, yTop + 10 * s),
+      T(-hh, yBot),
+      T(hh, yBot),
+      T(hs, yTop + 10 * s),
+      T(hs * 0.55, yTop - 3 * s),
+    ];
     if (m.build === "broad") pts.splice(3, 0, T(hh + d.belly * 0.35 * sideK, (yTop + yBot) * 0.35));
     const body = rpoly(pts, 12 * s);
     if (space) {
-      out.push(<RimFill key="b" d={rpoly([T(-hs - 10 * s, yTop - 2 * s), T(hs + 10 * s, yTop - 2 * s), T(hh + 12 * s, yBot + 6 * s), T(-hh - 12 * s, yBot + 6 * s)], 16 * s)} fill={sideGrad("#E4E7EC", 0.3)} rim={rim} off={off(3)} />);
-      out.push(<Stroke key="band" d={`M${T(-hs - 6 * s, yTop * 0.55).join(",")}L${T(hs + 6 * s, yTop * 0.55).join(",")}`} w={16 * s} c={COLORS[m.outfitColor]} />);
-      out.push(<path key="panel" d={rpoly([T(-9 * s, yTop * 0.32), T(11 * s, yTop * 0.32), T(11 * s, yTop * 0.12), T(-9 * s, yTop * 0.12)], 3)} fill="#9AA0AA" />);
+      out.push(
+        <RimFill
+          key="b"
+          d={rpoly(
+            [
+              T(-hs - 10 * s, yTop - 2 * s),
+              T(hs + 10 * s, yTop - 2 * s),
+              T(hh + 12 * s, yBot + 6 * s),
+              T(-hh - 12 * s, yBot + 6 * s),
+            ],
+            16 * s,
+          )}
+          fill={sideGrad("#E4E7EC", 0.3)}
+          rim={rim}
+          off={off(3)}
+        />,
+      );
+      out.push(
+        <Stroke
+          key="band"
+          d={`M${T(-hs - 6 * s, yTop * 0.55).join(",")}L${T(hs + 6 * s, yTop * 0.55).join(",")}`}
+          w={16 * s}
+          c={COLORS[m.outfitColor]}
+        />,
+      );
+      out.push(
+        <path
+          key="panel"
+          d={rpoly(
+            [T(-9 * s, yTop * 0.32), T(11 * s, yTop * 0.32), T(11 * s, yTop * 0.12), T(-9 * s, yTop * 0.12)],
+            3,
+          )}
+          fill="#9AA0AA"
+        />,
+      );
       return <g>{out}</g>;
     }
     const col = m.outfit === "armor" ? STEEL : m.outfit === "peasant" ? shade(oc, 0.12) : oc;
@@ -270,46 +560,180 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     switch (m.outfit) {
       case "casual": {
         // hoodie: hood down behind the neck, drawstrings, front pocket
-        const hood = front ? ell(...T(0, yTop + 2 * s), hs * 0.72, 11 * s) : ell(...T(-hs * 0.65, yTop + 6 * s), 15 * s, 13 * s);
+        const hood = front
+          ? ell(...T(0, yTop + 2 * s), hs * 0.72, 11 * s)
+          : ell(...T(-hs * 0.65, yTop + 6 * s), 15 * s, 13 * s);
         out.push(<path key="hood" d={hood} fill={shade(col, 0.28)} />);
         if (front) {
-          out.push(<Stroke key="str" d={`M${T(-6 * s, yTop + 8 * s).join(",")}L${T(-7 * s, yTop + 34 * s).join(",")}M${T(6 * s, yTop + 8 * s).join(",")}L${T(7 * s, yTop + 34 * s).join(",")}`} w={2.6 * s} c={tint(col, 0.55)} />);
-          out.push(<path key="pocket" d={rpoly([T(-hh * 0.62, yBot - 32 * s), T(hh * 0.62, yBot - 32 * s), T(hh * 0.75, yBot - 8 * s), T(-hh * 0.75, yBot - 8 * s)], 6)} fill={shade(col, 0.14)} />);
-        } else out.push(<path key="pocket" d={rpoly([T(-2 * s, yBot - 30 * s), T(hh * 0.95, yBot - 30 * s), T(hh * 0.95, yBot - 8 * s), T(-2 * s, yBot - 8 * s)], 6)} fill={shade(col, 0.14)} />);
-        out.push(<Stroke key="hem" d={`M${T(-hh, yBot - 4 * s).join(",")}L${T(hh, yBot - 4 * s).join(",")}`} w={6 * s} c={shade(col, 0.2)} />);
+          out.push(
+            <Stroke
+              key="str"
+              d={`M${T(-6 * s, yTop + 8 * s).join(",")}L${T(-7 * s, yTop + 34 * s).join(",")}M${T(6 * s, yTop + 8 * s).join(",")}L${T(7 * s, yTop + 34 * s).join(",")}`}
+              w={2.6 * s}
+              c={tint(col, 0.55)}
+            />,
+          );
+          out.push(
+            <path
+              key="pocket"
+              d={rpoly(
+                [
+                  T(-hh * 0.62, yBot - 32 * s),
+                  T(hh * 0.62, yBot - 32 * s),
+                  T(hh * 0.75, yBot - 8 * s),
+                  T(-hh * 0.75, yBot - 8 * s),
+                ],
+                6,
+              )}
+              fill={shade(col, 0.14)}
+            />,
+          );
+        } else
+          out.push(
+            <path
+              key="pocket"
+              d={rpoly(
+                [
+                  T(-2 * s, yBot - 30 * s),
+                  T(hh * 0.95, yBot - 30 * s),
+                  T(hh * 0.95, yBot - 8 * s),
+                  T(-2 * s, yBot - 8 * s),
+                ],
+                6,
+              )}
+              fill={shade(col, 0.14)}
+            />,
+          );
+        out.push(
+          <Stroke
+            key="hem"
+            d={`M${T(-hh, yBot - 4 * s).join(",")}L${T(hh, yBot - 4 * s).join(",")}`}
+            w={6 * s}
+            c={shade(col, 0.2)}
+          />,
+        );
         break;
       }
       case "suit": {
-        out.push(<path key="v" d={poly([T(-10 * s, yTop - 1 * s), T(front ? 0 : 4 * s, yTop + 34 * s), T(10 * s, yTop - 1 * s)])} fill="#F2EFEA" />);
-        out.push(<path key="tie" d={poly([T(-3.5 * s, yTop + 2 * s), T(3.5 * s, yTop + 2 * s), T(5.5 * s, yTop + 30 * s), T(0, yTop + 38 * s), T(-5.5 * s, yTop + 30 * s)])} fill={accent} />);
-        out.push(<Stroke key="lap" d={`M${T(-10 * s, yTop).join(",")}L${T(-2 * s, yTop + 36 * s).join(",")}M${T(10 * s, yTop).join(",")}L${T(2 * s, yTop + 36 * s).join(",")}`} w={3} c={shade(col, 0.35)} />);
+        out.push(
+          <path
+            key="v"
+            d={poly([T(-10 * s, yTop - 1 * s), T(front ? 0 : 4 * s, yTop + 34 * s), T(10 * s, yTop - 1 * s)])}
+            fill="#F2EFEA"
+          />,
+        );
+        out.push(
+          <path
+            key="tie"
+            d={poly([
+              T(-3.5 * s, yTop + 2 * s),
+              T(3.5 * s, yTop + 2 * s),
+              T(5.5 * s, yTop + 30 * s),
+              T(0, yTop + 38 * s),
+              T(-5.5 * s, yTop + 30 * s),
+            ])}
+            fill={accent}
+          />,
+        );
+        out.push(
+          <Stroke
+            key="lap"
+            d={`M${T(-10 * s, yTop).join(",")}L${T(-2 * s, yTop + 36 * s).join(",")}M${T(10 * s, yTop).join(",")}L${T(2 * s, yTop + 36 * s).join(",")}`}
+            w={3}
+            c={shade(col, 0.35)}
+          />,
+        );
         break;
       }
       case "lab-coat": {
-        out.push(<path key="v" d={poly([T(-9 * s, yTop - 1 * s), T(0, yTop + 30 * s), T(9 * s, yTop - 1 * s)])} fill={COLORS[m.outfitColor]} />);
-        out.push(<Stroke key="lap" d={`M${T(-11 * s, yTop).join(",")}L${T(0, yTop + 34 * s).join(",")}L${T(0, yBot).join(",")}`} w={2.6} c={shade(WHITE_CLOTH, 0.3)} />);
+        out.push(
+          <path
+            key="v"
+            d={poly([T(-9 * s, yTop - 1 * s), T(0, yTop + 30 * s), T(9 * s, yTop - 1 * s)])}
+            fill={COLORS[m.outfitColor]}
+          />,
+        );
+        out.push(
+          <Stroke
+            key="lap"
+            d={`M${T(-11 * s, yTop).join(",")}L${T(0, yTop + 34 * s).join(",")}L${T(0, yBot).join(",")}`}
+            w={2.6}
+            c={shade(WHITE_CLOTH, 0.3)}
+          />,
+        );
         break;
       }
       case "uniform": {
-        out.push(<Stroke key="belt" d={`M${T(-hh, yBot - 9 * s).join(",")}L${T(hh, yBot - 9 * s).join(",")}`} w={8 * s} c={INK} />);
+        out.push(
+          <Stroke
+            key="belt"
+            d={`M${T(-hh, yBot - 9 * s).join(",")}L${T(hh, yBot - 9 * s).join(",")}`}
+            w={8 * s}
+            c={INK}
+          />,
+        );
         [0.3, 0.55, 0.8].forEach((u, i) => {
           const q = T(front ? 0 : 7 * s, yTop + (yBot - yTop) * u * 0.8);
           out.push(<circle key={`b${i}`} cx={q[0]} cy={q[1]} r={3.5 * s} fill={GOLD} />);
         });
-        out.push(<Stroke key="ep" d={`M${T(hs * 0.3, yTop + 3 * s).join(",")}L${T(hs, yTop + 9 * s).join(",")}`} w={6 * s} c={GOLD} />);
+        out.push(
+          <Stroke
+            key="ep"
+            d={`M${T(hs * 0.3, yTop + 3 * s).join(",")}L${T(hs, yTop + 9 * s).join(",")}`}
+            w={6 * s}
+            c={GOLD}
+          />,
+        );
         break;
       }
       case "armor":
-        out.push(<Stroke key="p1" d={`M${T(-hs, yTop * 0.55).join(",")}L${T(hs, yTop * 0.55).join(",")}M${T(-hh, yTop * 0.25).join(",")}L${T(hh, yTop * 0.25).join(",")}`} w={3} c={shade(STEEL, 0.4)} />);
-        out.push(<Stroke key="belt" d={`M${T(-hh - 2, yBot - 5 * s).join(",")}L${T(hh + 2, yBot - 5 * s).join(",")}`} w={8 * s} c={WOOD} />);
-        out.push(<path key="shine" d={`M${T(hs * 0.2, yTop + 14 * s).join(",")}L${T(hs * 0.55, yTop + 16 * s).join(",")}`} stroke="#FFFFFF" strokeWidth={4 * s} strokeLinecap="round" opacity={0.6} />);
+        out.push(
+          <Stroke
+            key="p1"
+            d={`M${T(-hs, yTop * 0.55).join(",")}L${T(hs, yTop * 0.55).join(",")}M${T(-hh, yTop * 0.25).join(",")}L${T(hh, yTop * 0.25).join(",")}`}
+            w={3}
+            c={shade(STEEL, 0.4)}
+          />,
+        );
+        out.push(
+          <Stroke
+            key="belt"
+            d={`M${T(-hh - 2, yBot - 5 * s).join(",")}L${T(hh + 2, yBot - 5 * s).join(",")}`}
+            w={8 * s}
+            c={WOOD}
+          />,
+        );
+        out.push(
+          <path
+            key="shine"
+            d={`M${T(hs * 0.2, yTop + 14 * s).join(",")}L${T(hs * 0.55, yTop + 16 * s).join(",")}`}
+            stroke="#FFFFFF"
+            strokeWidth={4 * s}
+            strokeLinecap="round"
+            opacity={0.6}
+          />,
+        );
         break;
       case "tunic":
       case "robe":
-        out.push(<Stroke key="belt" d={`M${T(-hh, yBot - 13 * s).join(",")}L${T(hh, yBot - 13 * s).join(",")}`} w={7 * s} c={m.outfit === "robe" ? GOLD : shade(col, 0.45)} />);
+        out.push(
+          <Stroke
+            key="belt"
+            d={`M${T(-hh, yBot - 13 * s).join(",")}L${T(hh, yBot - 13 * s).join(",")}`}
+            w={7 * s}
+            c={m.outfit === "robe" ? GOLD : shade(col, 0.45)}
+          />,
+        );
         break;
       case "peasant":
-        out.push(<Stroke key="rope" d={`M${T(-hh, yBot - 12 * s).join(",")}L${T(hh, yBot - 12 * s).join(",")}L${T(hh - 4 * s, yBot + 10 * s).join(",")}`} w={4.5 * s} c="#C9A16A" />);
+        out.push(
+          <Stroke
+            key="rope"
+            d={`M${T(-hh, yBot - 12 * s).join(",")}L${T(hh, yBot - 12 * s).join(",")}L${T(hh - 4 * s, yBot + 10 * s).join(",")}`}
+            w={4.5 * s}
+            c="#C9A16A"
+          />,
+        );
         break;
       case "royal": {
         const c1 = T(0, yTop + 3 * s);
@@ -321,20 +745,53 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
         break;
       }
       case "toga":
-        out.push(<Stroke key="trim" d={`M${T(hs * 0.6, yTop + 2 * s).join(",")}L${T(-hh, yBot - 6 * s).join(",")}`} w={8 * s} c={COLORS[m.outfitColor]} />);
-        out.push(<Stroke key="fold" d={`M${T(hs * 0.8, yTop * 0.55).join(",")}L${T(-hh * 0.2, yBot - 4 * s).join(",")}`} w={2.5} c={shade(WHITE_CLOTH, 0.25)} />);
+        out.push(
+          <Stroke
+            key="trim"
+            d={`M${T(hs * 0.6, yTop + 2 * s).join(",")}L${T(-hh, yBot - 6 * s).join(",")}`}
+            w={8 * s}
+            c={COLORS[m.outfitColor]}
+          />,
+        );
+        out.push(
+          <Stroke
+            key="fold"
+            d={`M${T(hs * 0.8, yTop * 0.55).join(",")}L${T(-hh * 0.2, yBot - 4 * s).join(",")}`}
+            w={2.5}
+            c={shade(WHITE_CLOTH, 0.25)}
+          />,
+        );
         break;
       case "dress":
-        out.push(<Stroke key="waist" d={`M${T(-hh, yBot - 8 * s).join(",")}L${T(hh, yBot - 8 * s).join(",")}`} w={5 * s} c={shade(col, 0.3)} />);
+        out.push(
+          <Stroke
+            key="waist"
+            d={`M${T(-hh, yBot - 8 * s).join(",")}L${T(hh, yBot - 8 * s).join(",")}`}
+            w={5 * s}
+            c={shade(col, 0.3)}
+          />,
+        );
         break;
       default:
         break;
     }
-    if (m.accessory === "sash") out.push(<Stroke key="sash" d={`M${T(hs * 0.9, yTop + 4 * s).join(",")}L${T(-hh, yBot - 6 * s).join(",")}`} w={12 * s} c={accent} />);
+    if (m.accessory === "sash")
+      out.push(
+        <Stroke
+          key="sash"
+          d={`M${T(hs * 0.9, yTop + 4 * s).join(",")}L${T(-hh, yBot - 6 * s).join(",")}`}
+          w={12 * s}
+          c={accent}
+        />,
+      );
     if (m.accessory === "necklace") {
-      const pts2: P[] = [-0.9, -0.45, 0, 0.45, 0.9].map((u) => T(u * hs * 0.7, yTop + (5 + (1 - u * u) * 16) * s));
+      const pts2: P[] = [-0.9, -0.45, 0, 0.45, 0.9].map((u) =>
+        T(u * hs * 0.7, yTop + (5 + (1 - u * u) * 16) * s),
+      );
       out.push(<Stroke key="nl" d={smooth(pts2)} w={2.2} c={GOLD} />);
-      pts2.forEach(([x, y], i) => out.push(<circle key={`bd${i}`} cx={x} cy={y} r={(i === 2 ? 5.5 : 3.6) * s} fill={GOLD} />));
+      pts2.forEach(([x, y], i) =>
+        out.push(<circle key={`bd${i}`} cx={x} cy={y} r={(i === 2 ? 5.5 : 3.6) * s} fill={GOLD} />),
+      );
     }
     return <g>{out}</g>;
   })();
@@ -367,7 +824,9 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     );
     const eyes = eyeSpots(R, front, sk.lookX, sk.lookY);
     return (
-      <g transform={`translate(${sk.headC[0].toFixed(1)} ${sk.headC[1].toFixed(1)}) rotate(${rot.toFixed(1)})`}>
+      <g
+        transform={`translate(${sk.headC[0].toFixed(1)} ${sk.headC[1].toFixed(1)}) rotate(${rot.toFixed(1)})`}
+      >
         <HeadwearBack c={hc} />
         <g transform={ro(R * 0.075)}>
           {allSil.map((dd, i) => (
@@ -380,9 +839,25 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
         <circle cx={0} cy={0} r={R * 1.035} fill="none" stroke={ringGrad} strokeWidth={R * 0.035} />
         <path d={headD} fill={INK} />
         {sil.front.map((dd, i) => (
-          <path key={`hf${i}`} d={dd} fill={m.facialHair === "beard" && i === sil.front.length - 1 ? tone : tone} />
+          <path
+            key={`hf${i}`}
+            d={dd}
+            fill={m.facialHair === "beard" && i === sil.front.length - 1 ? tone : tone}
+          />
         ))}
-        <Face o={{ R, front, expression: ex, mouth, blink, lookX: sk.lookX, lookY: sk.lookY, joy: action === "cheer", t: t + r0 * 3 }} />
+        <Face
+          o={{
+            R,
+            front,
+            expression: ex,
+            mouth,
+            blink,
+            lookX: sk.lookX,
+            lookY: sk.lookY,
+            joy: action === "cheer",
+            t: t + r0 * 3,
+          }}
+        />
         <FacialMarks c={hc} />
         {m.accessory === "glasses" ? <Glasses c={hc} eyes={eyes} /> : null}
         <Headwear c={hc} />
@@ -391,14 +866,34 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
     );
   })();
 
-  const neckNode = <RimStroke d={`M${T(0, yTop - 2 * s).join(",")}L${sk.neck.join(",")}`} w={ARM * 1.1} color={INK} rim={rim} off={off(2.4)} />;
+  const neckNode = (
+    <RimStroke
+      d={`M${T(0, yTop - 2 * s).join(",")}L${sk.neck.join(",")}`}
+      w={ARM * 1.1}
+      color={INK}
+      rim={rim}
+      off={off(2.4)}
+    />
+  );
 
   /* ---- scarf ---- */
   const scarfNode =
     m.accessory === "scarf" ? (
       <g>
-        <Stroke d={`M${T(-hs * 0.7, yTop - 2 * s).join(",")}L${T(hs * 0.7, yTop - 4 * s).join(",")}`} w={15 * s} c={accent} />
-        <Stroke d={smooth(front ? [T(8 * s, yTop), T(12 * s, yTop + 30 * s), T(10 * s, yTop + 50 * s)] : [T(-8 * s, yTop), T(-28 * s - sway * 3, yTop + 18 * s), T(-46 * s - sway * 6, yTop + 28 * s)])} w={12 * s} c={shade(accent, 0.15)} />
+        <Stroke
+          d={`M${T(-hs * 0.7, yTop - 2 * s).join(",")}L${T(hs * 0.7, yTop - 4 * s).join(",")}`}
+          w={15 * s}
+          c={accent}
+        />
+        <Stroke
+          d={smooth(
+            front
+              ? [T(8 * s, yTop), T(12 * s, yTop + 30 * s), T(10 * s, yTop + 50 * s)]
+              : [T(-8 * s, yTop), T(-28 * s - sway * 3, yTop + 18 * s), T(-46 * s - sway * 6, yTop + 28 * s)],
+          )}
+          w={12 * s}
+          c={shade(accent, 0.15)}
+        />
       </g>
     ) : null;
 
@@ -414,7 +909,16 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
   if (tr.gait) {
     const u = (t * (tr.gait === "run" ? 2.4 : 1.4)) % 1;
     const x = Math.min(sk.legM.ankle[0], sk.legO.ankle[0]) - 16 - u * 30;
-    fx.push(<circle key="dust" cx={x} cy={-8 - u * 14} r={8 + u * 10} fill={mix(rim, "#8A7F8F", 0.6)} opacity={0.35 * (1 - u)} />);
+    fx.push(
+      <circle
+        key="dust"
+        cx={x}
+        cy={-8 - u * 14}
+        r={8 + u * 10}
+        fill={mix(rim, "#8A7F8F", 0.6)}
+        opacity={0.35 * (1 - u)}
+      />,
+    );
   }
   if (action === "cheer") {
     const on = Math.floor(frame / 5) % 2;
@@ -422,7 +926,13 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
       const x = h[0] + (i ? -22 : 22);
       const y = h[1] - 20;
       const z = (on ? 9 : 6) * k;
-      fx.push(<path key={`sp${i}`} d={`M${x},${y - z}Q${x},${y} ${x + z},${y}Q${x},${y} ${x},${y + z}Q${x},${y} ${x - z},${y}Q${x},${y} ${x},${y - z}Z`} fill={rim} />);
+      fx.push(
+        <path
+          key={`sp${i}`}
+          d={`M${x},${y - z}Q${x},${y} ${x + z},${y}Q${x},${y} ${x},${y + z}Q${x},${y} ${x - z},${y}Q${x},${y} ${x},${y - z}Z`}
+          fill={rim}
+        />,
+      );
     });
   }
 
@@ -458,13 +968,24 @@ export const Person: React.FC<StickCharacterProps> = (props) => {
 };
 
 /** A held prop in the main hand, oriented by the pose's item mode. */
-const ItemInHand: React.FC<{ kind: HandheldProp; arm: ArmJ; sk: Skel; frame: number; fps: number; seed: number; theme: CharacterProps["theme"]; mirror: boolean; s: number }> = ({ kind, arm, sk, frame, fps, seed, theme, mirror, s }) => {
+const ItemInHand: React.FC<{
+  kind: HandheldProp;
+  arm: ArmJ;
+  sk: Skel;
+  frame: number;
+  fps: number;
+  seed: number;
+  theme: CharacterProps["theme"];
+  mirror: boolean;
+  s: number;
+}> = ({ kind, arm, sk, frame, fps, seed, theme, mirror, s }) => {
   const { rot, lift } = itemPlacement(arm, sk.item);
   const flip = mirror && NO_MIRROR.has(kind) ? " scale(-1,1)" : "";
   return (
-    <g transform={`translate(${(arm.hand[0] + lift[0]).toFixed(1)} ${(arm.hand[1] + lift[1]).toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${Math.max(0.7, s)})${flip}`}>
+    <g
+      transform={`translate(${(arm.hand[0] + lift[0]).toFixed(1)} ${(arm.hand[1] + lift[1]).toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${Math.max(0.7, s)})${flip}`}
+    >
       <StickHeldProp kind={kind} frame={frame} fps={fps} seed={seed} theme={theme} />
     </g>
   );
 };
-

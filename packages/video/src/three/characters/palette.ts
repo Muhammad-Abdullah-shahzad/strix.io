@@ -65,7 +65,8 @@ export const WOOD = "#9A6A42";
 export const INK = "#2B2233";
 
 /** Brows: hair colour pulled toward ink so light hair still reads. */
-export const browOf = (hair: string, mix: (a: string, b: string, t: number) => string) => mix(hair, INK, 0.45);
+export const browOf = (hair: string, mix: (a: string, b: string, t: number) => string) =>
+  mix(hair, INK, 0.45);
 
 export const IRIS: Record<CastMember["hairColor"], string> = {
   black: "#4A2E1C",

@@ -38,7 +38,9 @@ export const BoxFrame: React.FC<{
   children: React.ReactNode;
   style?: React.CSSProperties;
 }> = ({ box, children, style }) => (
-  <div style={{ position: "absolute", left: box.x, top: box.y, width: box.width, height: box.height, ...style }}>
+  <div
+    style={{ position: "absolute", left: box.x, top: box.y, width: box.width, height: box.height, ...style }}
+  >
     {children}
   </div>
 );
@@ -104,7 +106,9 @@ export const Chip: React.FC<{
           }}
         />
       )}
-      <span style={{ overflow: "hidden", textOverflow: "ellipsis", paddingTop: 0.06 * fontSize }}>{text.toUpperCase()}</span>
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis", paddingTop: 0.06 * fontSize }}>
+        {text.toUpperCase()}
+      </span>
     </div>
   );
 };

@@ -37,12 +37,8 @@ export function EngineErrorState({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: EASE }}
-      className={cn("relative max-w-[640px] py-2 pl-6", className)}
+      className={cn("relative max-w-[640px] rounded-[20px] bg-destructive/5 px-6 py-5", className)}
     >
-      <span
-        aria-hidden
-        className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-destructive"
-      />
       <p className="display text-[24px] leading-tight">
         {offline ? "The Strix engine isn't running" : `Couldn't load ${what}`}
       </p>
@@ -54,7 +50,12 @@ export function EngineErrorState({
             : "Something went wrong."}
       </p>
       {offline && <CommandBlock command="pnpm dev" className="mt-4 max-w-[360px]" />}
-      <Button variant="outline" onClick={onRetry} disabled={retrying} className="mt-5 h-10 min-w-28 rounded-[10px]">
+      <Button
+        variant="outline"
+        onClick={onRetry}
+        disabled={retrying}
+        className="mt-5 h-10 min-w-28 rounded-[10px]"
+      >
         <SwapText>{retrying ? "Trying again" : "Try again"}</SwapText>
       </Button>
     </motion.div>

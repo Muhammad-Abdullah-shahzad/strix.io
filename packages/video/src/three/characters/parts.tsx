@@ -89,7 +89,8 @@ const q = (v: number) => Math.round(v * 1000) / 1000;
 /** A box of exact size, edges rounded per look. */
 export function boxGeo(look: Look3D, w: number, h: number, d: number, round?: number): THREE.BufferGeometry {
   const m = Math.min(w, h, d);
-  const r = round ?? (look === "blocky" ? Math.min(0.025, m * 0.18) : look === "toon" ? Math.min(0.07, m * 0.28) : 0);
+  const r =
+    round ?? (look === "blocky" ? Math.min(0.025, m * 0.18) : look === "toon" ? Math.min(0.07, m * 0.28) : 0);
   if (r <= 0.0005) return geom(`box|${q(w)}|${q(h)}|${q(d)}`, () => new THREE.BoxGeometry(w, h, d));
   const seg = look === "toon" ? 3 : 1;
   return geom(`rbox|${q(w)}|${q(h)}|${q(d)}|${q(r)}|${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, r));
@@ -100,14 +101,21 @@ export const segs = (look: Look3D, smoothN: number, lowN: number, blockyN = smoo
 
 /** Unit sphere (diameter 1). Lowpoly: a faceted icosphere. */
 export function ballGeo(look: Look3D, detail?: number): THREE.BufferGeometry {
-  if (look === "lowpoly") return geom(`ico|${detail ?? 1}`, () => new THREE.IcosahedronGeometry(0.5, detail ?? 1));
-  return geom(`sph|${look}`, () => new THREE.SphereGeometry(0.5, look === "toon" ? 28 : 16, look === "toon" ? 20 : 12));
+  if (look === "lowpoly")
+    return geom(`ico|${detail ?? 1}`, () => new THREE.IcosahedronGeometry(0.5, detail ?? 1));
+  return geom(
+    `sph|${look}`,
+    () => new THREE.SphereGeometry(0.5, look === "toon" ? 28 : 16, look === "toon" ? 20 : 12),
+  );
 }
 
 /** Unit cylinder (diameter 1, height 1, centred), optional taper (top/bottom radius ratio). */
 export function cylGeo(look: Look3D, taper = 1, seg?: number, open = false): THREE.BufferGeometry {
   const n = seg ?? segs(look, 24, 7, 12);
-  return geom(`cyl|${q(taper)}|${n}|${open}`, () => new THREE.CylinderGeometry(0.5 * taper, 0.5, 1, n, 1, open));
+  return geom(
+    `cyl|${q(taper)}|${n}|${open}`,
+    () => new THREE.CylinderGeometry(0.5 * taper, 0.5, 1, n, 1, open),
+  );
 }
 
 export function coneGeo(look: Look3D, seg?: number): THREE.BufferGeometry {
@@ -119,21 +127,28 @@ export function coneGeo(look: Look3D, seg?: number): THREE.BufferGeometry {
 export function capGeo(look: Look3D, d: number, len: number): THREE.BufferGeometry {
   const r = d / 2;
   const mid = Math.max(0.001, len - d);
-  if (look === "lowpoly") return geom(`capL|${q(d)}|${q(len)}`, () => new THREE.CapsuleGeometry(r, mid, 2, 6));
+  if (look === "lowpoly")
+    return geom(`capL|${q(d)}|${q(len)}`, () => new THREE.CapsuleGeometry(r, mid, 2, 6));
   return geom(`cap|${q(d)}|${q(len)}`, () => new THREE.CapsuleGeometry(r, mid, 6, 16));
 }
 
 export function torusGeo(look: Look3D, tube: number, arc = Math.PI * 2): THREE.BufferGeometry {
   const radial = segs(look, 10, 4, 6);
   const tubular = segs(look, 32, 9, 16);
-  return geom(`tor|${q(tube)}|${q(arc)}|${look}`, () => new THREE.TorusGeometry(0.5, tube, radial, tubular, arc));
+  return geom(
+    `tor|${q(tube)}|${q(arc)}|${look}`,
+    () => new THREE.TorusGeometry(0.5, tube, radial, tubular, arc),
+  );
 }
 
 /** Upper half sphere (dome), unit diameter, base at y = 0. */
 export function domeGeo(look: Look3D, frac = 0.5): THREE.BufferGeometry {
   const ws = segs(look, 28, 8, 16);
   const hs = segs(look, 12, 3, 8);
-  return geom(`dome|${look}|${q(frac)}`, () => new THREE.SphereGeometry(0.5, ws, hs, 0, Math.PI * 2, 0, Math.PI * frac));
+  return geom(
+    `dome|${look}|${q(frac)}`,
+    () => new THREE.SphereGeometry(0.5, ws, hs, 0, Math.PI * 2, 0, Math.PI * frac),
+  );
 }
 
 /** Frustum (unit diameter at the bottom, `taper` at the top, height 1, centred). Blocky: square. */
@@ -152,15 +167,34 @@ export function frustumGeo(look: Look3D, taper: number, open = false): THREE.Buf
 
 /** A radially symmetric profile (r, y) turned about y; `n` segments. */
 export function latheGeo(key: string, pts: Array<[number, number]>, n: number): THREE.BufferGeometry {
-  return geom(`lathe|${key}|${n}`, () => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n));
+  return geom(
+    `lathe|${key}|${n}`,
+    () =>
+      new THREE.LatheGeometry(
+        pts.map(([r, y]) => new THREE.Vector2(r, y)),
+        n,
+      ),
+  );
 }
 
 /** A flat extruded 2D shape (cached by key). */
-export function shapeGeo(key: string, depth: number, draw: (s: THREE.Shape) => void, bevel = 0): THREE.BufferGeometry {
+export function shapeGeo(
+  key: string,
+  depth: number,
+  draw: (s: THREE.Shape) => void,
+  bevel = 0,
+): THREE.BufferGeometry {
   return geom(`shape|${key}|${q(depth)}|${q(bevel)}`, () => {
     const s = new THREE.Shape();
     draw(s);
-    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 10 });
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth,
+      bevelEnabled: bevel > 0,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      bevelSegments: 1,
+      curveSegments: 10,
+    });
     g.translate(0, 0, -depth / 2);
     return g;
   });
@@ -226,7 +260,10 @@ export function mat(look: Look3D, color: string, o: MatOpts = {}): THREE.Materia
   if (o.basic || o.additive) {
     m = new THREE.MeshBasicMaterial({ ...common, toneMapped: false });
   } else {
-    const emissive = glow > 0 ? { emissive: new THREE.Color(o.glowColor ? tint(look, o.glowColor) : c), emissiveIntensity: glow } : {};
+    const emissive =
+      glow > 0
+        ? { emissive: new THREE.Color(o.glowColor ? tint(look, o.glowColor) : c), emissiveIntensity: glow }
+        : {};
     if (look === "toon") m = new THREE.MeshToonMaterial({ ...common, ...emissive, gradientMap: ramp() });
     else
       m = new THREE.MeshStandardMaterial({
@@ -257,7 +294,18 @@ type Base = {
 };
 
 /** A mesh with a given geometry and colour. `s` is a scale. */
-export const M: React.FC<Base & { g: THREE.BufferGeometry; s?: V3 | number }> = ({ g, p, r, s, c, o, shadow = true, receive, visible, renderOrder }) => {
+export const M: React.FC<Base & { g: THREE.BufferGeometry; s?: V3 | number }> = ({
+  g,
+  p,
+  r,
+  s,
+  c,
+  o,
+  shadow = true,
+  receive,
+  visible,
+  renderOrder,
+}) => {
   const look = useLook();
   const receiveDefault = useContext(ReceiveShadowCtx);
   return (
@@ -282,7 +330,12 @@ export const Box: React.FC<Base & { s: V3; round?: number }> = ({ s, round, ...r
 };
 
 /** Ellipsoid with diameters s. Blocky: a box. */
-export const Ball: React.FC<Base & { s: V3 | number; detail?: number; round?: boolean }> = ({ s, detail, round, ...rest }) => {
+export const Ball: React.FC<Base & { s: V3 | number; detail?: number; round?: boolean }> = ({
+  s,
+  detail,
+  round,
+  ...rest
+}) => {
   const look = useLook();
   const d: V3 = typeof s === "number" ? [s, s, s] : s;
   if (look === "blocky" && !round) return <M g={boxGeo(look, d[0], d[1], d[2])} {...rest} />;
@@ -290,14 +343,21 @@ export const Ball: React.FC<Base & { s: V3 | number; detail?: number; round?: bo
 };
 
 /** Cylinder: diameter s[0] (x), height s[1], depth s[2]; taper = top/bottom. Blocky: round unless `square`. */
-export const Cyl: React.FC<Base & { s: V3; taper?: number; seg?: number; square?: boolean; open?: boolean }> = ({ s, taper = 1, seg, square, open, ...rest }) => {
+export const Cyl: React.FC<
+  Base & { s: V3; taper?: number; seg?: number; square?: boolean; open?: boolean }
+> = ({ s, taper = 1, seg, square, open, ...rest }) => {
   const look = useLook();
   if (look === "blocky" && square && taper === 1) return <M g={boxGeo(look, s[0], s[1], s[2])} {...rest} />;
   return <M g={cylGeo(look, taper, square && look === "blocky" ? 4 : seg, open)} s={s} {...rest} />;
 };
 
 /** Frustum: bottom size s[0] × s[2], height s[1], top = taper × bottom. Blocky: square. */
-export const Frustum: React.FC<Base & { s: V3; taper: number; open?: boolean }> = ({ s, taper, open, ...rest }) => {
+export const Frustum: React.FC<Base & { s: V3; taper: number; open?: boolean }> = ({
+  s,
+  taper,
+  open,
+  ...rest
+}) => {
   const look = useLook();
   return <M g={frustumGeo(look, taper, open)} s={s} {...rest} />;
 };
@@ -316,7 +376,12 @@ export const Cap: React.FC<Base & { d: number; len: number; dz?: number }> = ({ 
 };
 
 /** Ring (torus) of diameter s[0] in the xy plane, tube = fraction of the diameter. */
-export const Ring: React.FC<Base & { s: V3 | number; tube: number; arc?: number }> = ({ s, tube, arc, ...rest }) => {
+export const Ring: React.FC<Base & { s: V3 | number; tube: number; arc?: number }> = ({
+  s,
+  tube,
+  arc,
+  ...rest
+}) => {
   const look = useLook();
   return <M g={torusGeo(look, tube, arc)} s={typeof s === "number" ? [s, s, s] : s} {...rest} />;
 };
@@ -326,20 +391,39 @@ export const Dome: React.FC<Base & { s: V3; frac?: number }> = ({ s, frac, ...re
   const look = useLook();
   if (look === "blocky") {
     const h = s[1] * (frac ?? 0.5);
-    return <M g={boxGeo(look, s[0], h, s[2])} {...rest} p={[(rest.p?.[0] ?? 0), (rest.p?.[1] ?? 0) + h / 2, rest.p?.[2] ?? 0]} />;
+    return (
+      <M
+        g={boxGeo(look, s[0], h, s[2])}
+        {...rest}
+        p={[rest.p?.[0] ?? 0, (rest.p?.[1] ?? 0) + h / 2, rest.p?.[2] ?? 0]}
+      />
+    );
   }
   return <M g={domeGeo(look, frac)} s={s} {...rest} />;
 };
 
 /** A soft additive halo (light glow). Invisible when strength ≤ 0. */
-export const Halo: React.FC<{ p?: V3; size: number; color: string; strength: number }> = ({ p, size, color, strength }) => {
+export const Halo: React.FC<{ p?: V3; size: number; color: string; strength: number }> = ({
+  p,
+  size,
+  color,
+  strength,
+}) => {
   const look = useLook();
   if (strength <= 0.01) return null;
   const k = Math.round(clamp(strength) * 20) / 20;
   return (
     <group position={p}>
-      <mesh geometry={ballGeo("toon")} material={mat(look, color, { additive: true, opacity: 0.22 * k, raw: true })} scale={size} />
-      <mesh geometry={ballGeo("toon")} material={mat(look, color, { additive: true, opacity: 0.3 * k, raw: true })} scale={size * 0.55} />
+      <mesh
+        geometry={ballGeo("toon")}
+        material={mat(look, color, { additive: true, opacity: 0.22 * k, raw: true })}
+        scale={size}
+      />
+      <mesh
+        geometry={ballGeo("toon")}
+        material={mat(look, color, { additive: true, opacity: 0.3 * k, raw: true })}
+        scale={size * 0.55}
+      />
     </group>
   );
 };

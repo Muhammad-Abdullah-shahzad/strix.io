@@ -53,5 +53,7 @@ export function renderPrompt(template: string, vars: PromptVars): string {
 
 /** Hash input for caches: prompt text is part of every LLM step's cache key. */
 export function promptFingerprint(...pairs: PromptPair[]): string {
-  return pairs.map((p) => `${p.name}.${p.version}:${p.system.length}:${p.user.length}:${p.system}${p.user}`).join("|");
+  return pairs
+    .map((p) => `${p.name}.${p.version}:${p.system.length}:${p.user.length}:${p.system}${p.user}`)
+    .join("|");
 }

@@ -1,6 +1,21 @@
 /** Small scene props that sit at the actors' feet: money, books, scrolls, regalia, arms. */
 import React from "react";
-import { INK, PAL, SW_IN, type Art, Gloss, Ink, Shaded, Twinkle, circ, deep, ell, hi, rr, shade } from "./paint";
+import {
+  INK,
+  PAL,
+  SW_IN,
+  type Art,
+  Gloss,
+  Ink,
+  Shaded,
+  Twinkle,
+  circ,
+  deep,
+  ell,
+  hi,
+  rr,
+  shade,
+} from "./paint";
 
 /* ---------- money ---------- */
 
@@ -10,7 +25,10 @@ export const CoinFace: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, 
     <Shaded d={circ(cx, cy, r)} fill={PAL.gold} dx={r * 0.22} dy={r * 0.18}>
       <circle cx={cx} cy={cy} r={r * 0.66} fill="none" stroke={deep(PAL.gold)} strokeWidth={SW_IN} />
     </Shaded>
-    <Gloss d={`M ${cx - r * 0.55},${cy - r * 0.1} A ${r * 0.56},${r * 0.56} 0 0 1 ${cx - r * 0.1},${cy - r * 0.55}`} w={Math.max(2.5, r * 0.16)} />
+    <Gloss
+      d={`M ${cx - r * 0.55},${cy - r * 0.1} A ${r * 0.56},${r * 0.56} 0 0 1 ${cx - r * 0.1},${cy - r * 0.55}`}
+      w={Math.max(2.5, r * 0.16)}
+    />
   </g>
 );
 
@@ -22,7 +40,15 @@ const CoinStack: React.FC<{ x: number; n: number; r?: number }> = ({ x, n, r = 1
     <g>
       <Shaded d={`${rr(x - r, -h, r * 2, h, 3)}`} fill={PAL.gold} dx={8} dy={0}>
         {Array.from({ length: n - 1 }, (_, i) => (
-          <line key={i} x1={x - r} x2={x + r} y1={-th * (i + 1)} y2={-th * (i + 1)} stroke={deep(PAL.gold)} strokeWidth={2.5} />
+          <line
+            key={i}
+            x1={x - r}
+            x2={x + r}
+            y1={-th * (i + 1)}
+            y2={-th * (i + 1)}
+            stroke={deep(PAL.gold)}
+            strokeWidth={2.5}
+          />
         ))}
       </Shaded>
       <Ink d={ell(x, -h, r, 6)} fill={hi(PAL.gold, 0.25)} />
@@ -47,7 +73,13 @@ export const CoinPile: Art = ({ t }) => {
     <g>
       <Shaded d={mound} fill={PAL.gold} dx={12} dy={6}>
         {coins.map(([x, y], i) => (
-          <path key={i} d={ell(x, y, 11, 4.5)} fill={hi(PAL.gold, 0.22)} stroke={deep(PAL.gold)} strokeWidth={2.5} />
+          <path
+            key={i}
+            d={ell(x, y, 11, 4.5)}
+            fill={hi(PAL.gold, 0.22)}
+            stroke={deep(PAL.gold)}
+            strokeWidth={2.5}
+          />
         ))}
       </Shaded>
       <Gloss d="M -34,-20 Q -26,-34 -12,-38" w={4} />
@@ -63,19 +95,34 @@ export const CoinPile: Art = ({ t }) => {
 /** A tied sack with a coin mark (also used by held props, scaled). */
 export const MoneyBagShape: React.FC = () => {
   const bag = "#C9A066";
-  const body = "M -17,-74 C -40,-66 -48,-48 -48,-30 C -48,-8 -34,0 0,0 C 34,0 48,-8 48,-30 C 48,-48 40,-66 17,-74 Z";
+  const body =
+    "M -17,-74 C -40,-66 -48,-48 -48,-30 C -48,-8 -34,0 0,0 C 34,0 48,-8 48,-30 C 48,-48 40,-66 17,-74 Z";
   const ruffle = "M -15,-80 C -32,-90 -30,-110 -14,-104 C -8,-116 8,-116 14,-104 C 30,-110 32,-90 15,-80 Z";
   return (
     <g>
       <Shaded d={ruffle} fill={bag} dx={6} dy={4} />
       <Shaded d={body} fill={bag} dx={14} dy={8}>
-        <path d="M -30,-12 Q -14,-4 0,-6" fill="none" stroke={deep(bag)} strokeWidth={SW_IN} strokeLinecap="round" opacity={0.6} />
+        <path
+          d="M -30,-12 Q -14,-4 0,-6"
+          fill="none"
+          stroke={deep(bag)}
+          strokeWidth={SW_IN}
+          strokeLinecap="round"
+          opacity={0.6}
+        />
       </Shaded>
       <Ink d={rr(-20, -84, 40, 11, 5)} fill={PAL.woodDark} />
       <Gloss d="M -36,-36 Q -36,-50 -24,-60" color={hi(bag, 0.6)} w={6} opacity={1} />
       {/* coin mark */}
       <circle cx={2} cy={-34} r={17} fill={PAL.gold} stroke={INK} strokeWidth={SW_IN} />
-      <path d="M 9,-41 C 5,-45 -6,-45 -5,-38 C -4,-32 9,-36 9,-29 C 9,-22 -3,-23 -6,-27 M 2,-48 V -20" fill="none" stroke={deep(PAL.gold)} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M 9,-41 C 5,-45 -6,-45 -5,-38 C -4,-32 9,-36 9,-29 C 9,-22 -3,-23 -6,-27 M 2,-48 V -20"
+        fill="none"
+        stroke={deep(PAL.gold)}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </g>
   );
 };
@@ -106,7 +153,13 @@ export const TreasureChest: Art = ({ t }) => {
       {/* overflowing gold */}
       <Shaded d={heap} fill={PAL.gold} dx={10} dy={4}>
         {heapCoins.map(([x, y], i) => (
-          <path key={i} d={ell(x, y, 10, 4)} fill={hi(PAL.gold, 0.22)} stroke={deep(PAL.gold)} strokeWidth={2.5} />
+          <path
+            key={i}
+            d={ell(x, y, 10, 4)}
+            fill={hi(PAL.gold, 0.22)}
+            stroke={deep(PAL.gold)}
+            strokeWidth={2.5}
+          />
         ))}
       </Shaded>
       <Ink d={circ(-30, -104, 8)} fill="#E0475B" sw={SW_IN} />
@@ -119,7 +172,15 @@ export const TreasureChest: Art = ({ t }) => {
         <rect x={-90} y={-90} width={180} height={16} fill={PAL.brass} />
         <line x1={-90} x2={90} y1={-74} y2={-74} stroke={INK} strokeWidth={SW_IN} />
         <rect x={-66} y={-74} width={16} height={80} fill={PAL.brass} stroke={INK} strokeWidth={SW_IN} />
-        <rect x={50} y={-74} width={16} height={80} fill={shade(PAL.brass)} stroke={INK} strokeWidth={SW_IN} />
+        <rect
+          x={50}
+          y={-74}
+          width={16}
+          height={80}
+          fill={shade(PAL.brass)}
+          stroke={INK}
+          strokeWidth={SW_IN}
+        />
       </Shaded>
       <Ink d={rr(-15, -80, 30, 32, 6)} fill={PAL.gold} />
       <path d="M 0,-70 m -4,0 a 4,4 0 1 1 8,0 l -2,10 h -4 Z" fill={INK} />
@@ -154,12 +215,25 @@ export const Scroll: Art = ({ theme }) => {
     <g transform="rotate(-3 0 -60)">
       <Shaded d={sheet} fill={paper} dx={10} dy={0}>
         {lines.map(([y, x1, x2], i) => (
-          <path key={i} d={`M ${x1},${y} Q ${(x1 + x2) / 2},${y - 3} ${x2},${y}`} fill="none" stroke={deep(paper)} strokeWidth={SW_IN} strokeLinecap="round" />
+          <path
+            key={i}
+            d={`M ${x1},${y} Q ${(x1 + x2) / 2},${y - 3} ${x2},${y}`}
+            fill="none"
+            stroke={deep(paper)}
+            strokeWidth={SW_IN}
+            strokeLinecap="round"
+          />
         ))}
       </Shaded>
       {roll(-110, 98)}
       {roll(-10, 94)}
-      <path d="M 16,-32 l -6,20 l 6,-4 l 4,6 Z M 26,-32 l 6,20 l -6,-4 l -4,6 Z" fill={shade(theme.accent)} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+      <path
+        d="M 16,-32 l -6,20 l 6,-4 l 4,6 Z M 26,-32 l 6,20 l -6,-4 l -4,6 Z"
+        fill={shade(theme.accent)}
+        stroke={INK}
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+      />
       <Ink d={circ(21, -34, 10)} fill={theme.accent} sw={SW_IN} />
       <circle cx={21} cy={-34} r={5} fill="none" stroke={shade(theme.accent, 0.4)} strokeWidth={2.5} />
     </g>
@@ -167,13 +241,36 @@ export const Scroll: Art = ({ theme }) => {
 };
 
 /** One book lying flat: spine bands on the left, page block on the right. */
-const FlatBook: React.FC<{ x: number; y: number; w: number; h: number; color: string; rot?: number }> = ({ x, y, w, h, color, rot = 0 }) => (
+const FlatBook: React.FC<{ x: number; y: number; w: number; h: number; color: string; rot?: number }> = ({
+  x,
+  y,
+  w,
+  h,
+  color,
+  rot = 0,
+}) => (
   <g transform={`rotate(${rot} ${x + w / 2} ${y + h / 2})`}>
     <Shaded d={rr(x, y, w, h, 4)} fill={color} dx={0} dy={0}>
       <rect x={x - 2} y={y + h * 0.66} width={w + 4} height={h} fill={shade(color)} />
-      <rect x={x + w - 22} y={y + 4} width={18} height={h - 8} fill={PAL.cream} stroke={INK} strokeWidth={2.5} />
+      <rect
+        x={x + w - 22}
+        y={y + 4}
+        width={18}
+        height={h - 8}
+        fill={PAL.cream}
+        stroke={INK}
+        strokeWidth={2.5}
+      />
       {Array.from({ length: Math.max(1, Math.floor((h - 10) / 5)) }, (_, i) => (
-        <line key={i} x1={x + w - 20} x2={x + w - 6} y1={y + 8 + i * 5} y2={y + 8 + i * 5} stroke={deep(PAL.cream)} strokeWidth={1.5} />
+        <line
+          key={i}
+          x1={x + w - 20}
+          x2={x + w - 6}
+          y1={y + 8 + i * 5}
+          y2={y + 8 + i * 5}
+          stroke={deep(PAL.cream)}
+          strokeWidth={1.5}
+        />
       ))}
       <line x1={x + 10} x2={x + 10} y1={y} y2={y + h} stroke={hi(color, 0.45)} strokeWidth={3} />
       <line x1={x + 17} x2={x + 17} y1={y} y2={y + h} stroke={hi(color, 0.45)} strokeWidth={3} />
@@ -195,8 +292,7 @@ export const Books: Art = ({ theme }) => (
 /** A crown with jewels; base at y=0 (also used by held props). */
 export const CrownShape: React.FC = () => {
   const g = PAL.gold;
-  const crown =
-    "M -34,0 L 34,0 L 37,-16 L 40,-48 L 20,-30 L 0,-56 L -20,-30 L -40,-48 L -37,-16 Z";
+  const crown = "M -34,0 L 34,0 L 37,-16 L 40,-48 L 20,-30 L 0,-56 L -20,-30 L -40,-48 L -37,-16 Z";
   return (
     <g>
       <Shaded d={crown} fill={g} dx={9} dy={4}>
@@ -220,7 +316,8 @@ export const CrownShape: React.FC = () => {
 
 export const Crown: Art = ({ t }) => {
   const cushion = PAL.crimson;
-  const d = "M -50,-6 C -54,-22 -44,-32 -28,-32 L 28,-32 C 44,-32 54,-22 50,-6 C 50,0 40,0 0,0 C -40,0 -50,0 -50,-6 Z";
+  const d =
+    "M -50,-6 C -54,-22 -44,-32 -28,-32 L 28,-32 C 44,-32 54,-22 50,-6 C 50,0 40,0 0,0 C -40,0 -50,0 -50,-6 Z";
   return (
     <g>
       <Shaded d={d} fill={cushion} dx={8} dy={6} />
@@ -292,7 +389,13 @@ export const ShieldShape: React.FC = () => {
       <Shaded d={outer} fill={PAL.steel} dx={8} dy={6} />
       <Shaded d={inner} fill={field} dx={0} dy={0} sw={SW_IN}>
         <rect x={0} y={-70} width={60} height={140} fill={shade(field)} />
-        <path d="M -40,10 L 0,-22 L 40,10 L 40,30 L 0,-2 L -40,30 Z" fill={PAL.gold} stroke={INK} strokeWidth={SW_IN} strokeLinejoin="round" />
+        <path
+          d="M -40,10 L 0,-22 L 40,10 L 40,30 L 0,-2 L -40,30 Z"
+          fill={PAL.gold}
+          stroke={INK}
+          strokeWidth={SW_IN}
+          strokeLinejoin="round"
+        />
       </Shaded>
       {[
         [-40, -52],

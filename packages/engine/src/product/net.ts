@@ -101,8 +101,12 @@ export function parseV6(ip: string): number[] | null {
   const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
   const missing = 8 - head.length - tail.length;
   if (halves.length === 1 ? head.length !== 8 : missing < 1) return null;
-  const groups = [...head, ...Array<string>(halves.length === 2 ? missing : 0).fill("0"), ...tail].map((g) => parseInt(g, 16));
-  return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? groups : null;
+  const groups = [...head, ...Array<string>(halves.length === 2 ? missing : 0).fill("0"), ...tail].map((g) =>
+    parseInt(g, 16),
+  );
+  return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff)
+    ? groups
+    : null;
 }
 
 const v4From = (hi: number, lo: number) => `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`;
@@ -116,7 +120,8 @@ function blockedV6(ip: string): boolean {
   // ::ffff:a.b.c.d (mapped) and ::a.b.c.d (compatible): judge the IPv4 address
   if (zeroUpTo(5) && (g[5] === 0xffff || g[5] === 0)) return blockedV4(v4From(g[6]!, g[7]!));
   // 64:ff9b::/96 (NAT64): judge the embedded IPv4; 64:ff9b:1::/48 (local NAT64): refuse
-  if (g[0] === 0x64 && g[1] === 0xff9b) return g[2] === 1 || !g.slice(2, 6).every((x) => x === 0) || blockedV4(v4From(g[6]!, g[7]!));
+  if (g[0] === 0x64 && g[1] === 0xff9b)
+    return g[2] === 1 || !g.slice(2, 6).every((x) => x === 0) || blockedV4(v4From(g[6]!, g[7]!));
   // 2002::/16 (6to4): judge the embedded IPv4
   if (g[0] === 0x2002) return blockedV4(v4From(g[1]!, g[2]!));
   const first = g[0]!;
@@ -150,12 +155,17 @@ export function effectivePort(u: URL): number {
 
 /** Scheme and port rules; throws "blocked" otherwise. */
 export function checkUrlShape(u: URL): void {
-  if (u.protocol !== "http:" && u.protocol !== "https:") throw new ProductReadFailure("blocked", `Only http and https links can be read (got ${u.protocol})`);
-  if (u.username || u.password) throw new ProductReadFailure("blocked", "Links with a user name or password can't be read");
+  if (u.protocol !== "http:" && u.protocol !== "https:")
+    throw new ProductReadFailure("blocked", `Only http and https links can be read (got ${u.protocol})`);
+  if (u.username || u.password)
+    throw new ProductReadFailure("blocked", "Links with a user name or password can't be read");
   // (Tests' loopback servers listen on a random port; the allowance covers loopback literals only.)
   const testServer = loopbackAllowed && (/^127\.\d+\.\d+\.\d+$/.test(u.hostname) || u.hostname === "[::1]");
   if (!ALLOWED_PORTS.has(effectivePort(u)) && !testServer) {
-    throw new ProductReadFailure("blocked", `Only the standard web ports (80, 443) can be read (got ${effectivePort(u)})`);
+    throw new ProductReadFailure(
+      "blocked",
+      `Only the standard web ports (80, 443) can be read (got ${effectivePort(u)})`,
+    );
   }
 }
 
@@ -163,15 +173,25 @@ export function checkUrlShape(u: URL): void {
  * The address to connect to for `u`'s host. Refuses private and local names and addresses, and a name
  * with any private answer at all (mixed answers are a rebinding trick).
  */
-export async function vetHost(u: URL, resolve: Resolver = systemResolver): Promise<{ address: string; family: 4 | 6 }> {
+export async function vetHost(
+  u: URL,
+  resolve: Resolver = systemResolver,
+): Promise<{ address: string; family: 4 | 6 }> {
   const host = u.hostname.replace(/^\[|\]$/g, "");
   const literal = net.isIP(host);
   if (literal) {
-    if (isBlockedAddress(host)) throw new ProductReadFailure("blocked", `${host} is a private or local address`);
+    if (isBlockedAddress(host))
+      throw new ProductReadFailure("blocked", `${host} is a private or local address`);
     return { address: host, family: literal as 4 | 6 };
   }
   const lower = host.toLowerCase().replace(/\.$/, "");
-  if (lower === "localhost" || lower.endsWith(".localhost") || lower.endsWith(".local") || lower.endsWith(".internal") || !lower.includes(".")) {
+  if (
+    lower === "localhost" ||
+    lower.endsWith(".localhost") ||
+    lower.endsWith(".local") ||
+    lower.endsWith(".internal") ||
+    !lower.includes(".")
+  ) {
     throw new ProductReadFailure("blocked", `${host} is a local name`);
   }
   let answers: Array<{ address: string; family: number }>;
@@ -228,13 +248,18 @@ export async function safeFetch(url: string, opts: SafeFetchOptions): Promise<Sa
   for (let hop = 0; ; hop++) {
     current.hash = "";
     checkUrlShape(current);
-    if (opts.allow && !(await opts.allow(current))) throw new ProductReadFailure("blocked", `The site's robots.txt doesn't allow reading ${current.pathname}`);
+    if (opts.allow && !(await opts.allow(current)))
+      throw new ProductReadFailure(
+        "blocked",
+        `The site's robots.txt doesn't allow reading ${current.pathname}`,
+      );
     const target = await vetHost(current, opts.resolve);
     const left = deadline - Date.now();
     if (left <= 0) throw new ProductReadFailure("timeout", "The site took too long to answer");
     const res = await requestOnce(current, target, { ...opts, timeoutMs: left });
     if (REDIRECTS.has(res.status) && res.location) {
-      if (hop >= MAX_REDIRECTS) throw new ProductReadFailure("unreachable", "The link redirects too many times");
+      if (hop >= MAX_REDIRECTS)
+        throw new ProductReadFailure("unreachable", "The link redirects too many times");
       try {
         current = new URL(res.location, current);
       } catch {
@@ -242,7 +267,13 @@ export async function safeFetch(url: string, opts: SafeFetchOptions): Promise<Sa
       }
       continue;
     }
-    return { url: current.toString(), status: res.status, contentType: String(res.headers["content-type"] ?? "").toLowerCase(), headers: res.headers, body: res.body };
+    return {
+      url: current.toString(),
+      status: res.status,
+      contentType: String(res.headers["content-type"] ?? "").toLowerCase(),
+      headers: res.headers,
+      body: res.body,
+    };
   }
 }
 
@@ -303,7 +334,9 @@ function requestOnce(
         return;
       }
       let stream: Readable = res;
-      const enc = String(res.headers["content-encoding"] ?? "").toLowerCase().trim();
+      const enc = String(res.headers["content-encoding"] ?? "")
+        .toLowerCase()
+        .trim();
       if (enc === "gzip" || enc === "x-gzip") stream = res.pipe(zlib.createGunzip());
       else if (enc === "deflate") stream = res.pipe(zlib.createInflate());
       else if (enc === "br") stream = res.pipe(zlib.createBrotliDecompress());
@@ -314,7 +347,12 @@ function requestOnce(
         settled = true;
         clearTimeout(timer);
         opts.signal?.removeEventListener("abort", onAbort);
-        resolve({ status, headers: res.headers, body: Buffer.concat(chunks).subarray(0, opts.maxBytes), location: null });
+        resolve({
+          status,
+          headers: res.headers,
+          body: Buffer.concat(chunks).subarray(0, opts.maxBytes),
+          location: null,
+        });
         req.destroy();
       };
       stream.on("data", (c: Buffer) => {
@@ -331,7 +369,10 @@ function requestOnce(
       stream.on("error", () => fail(new ProductReadFailure("unreachable", "The site's answer was cut off")));
       res.on("error", () => fail(new ProductReadFailure("unreachable", "The site's answer was cut off")));
     });
-    const timer = setTimeout(() => fail(new ProductReadFailure("timeout", "The site took too long to answer")), opts.timeoutMs);
+    const timer = setTimeout(
+      () => fail(new ProductReadFailure("timeout", "The site took too long to answer")),
+      opts.timeoutMs,
+    );
     const onAbort = () => fail(new ProductReadFailure("timeout", "Stopped"));
     if (opts.signal?.aborted) {
       onAbort();
@@ -339,7 +380,9 @@ function requestOnce(
     }
     opts.signal?.addEventListener("abort", onAbort, { once: true });
     req.on("error", (e: NodeJS.ErrnoException) => {
-      fail(new ProductReadFailure(e.code === "ETIMEDOUT" ? "timeout" : "unreachable", `Couldn't reach ${host}`));
+      fail(
+        new ProductReadFailure(e.code === "ETIMEDOUT" ? "timeout" : "unreachable", `Couldn't reach ${host}`),
+      );
     });
     req.end();
   });

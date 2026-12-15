@@ -72,13 +72,18 @@ export async function researchStep(ctx: JobContext): Promise<Research> {
           sourceUrls.length
             ? r.facts
                 .filter((f) => !sourceUrls.some((u) => f.source.includes(u) || u.includes(f.source)))
-                .map((f) => `Fact "${f.claim.slice(0, 60)}" cites "${f.source}", which is not one of the provided sources`)
+                .map(
+                  (f) =>
+                    `Fact "${f.claim.slice(0, 60)}" cites "${f.source}", which is not one of the provided sources`,
+                )
             : [],
       });
       if (research.sensitive.isSensitive) {
         rec.log(
           `Sensitive topic (${research.sensitive.category}): ${research.sensitive.note}` +
-            (sourceUrls.length ? "" : " — add `sources` to the input; this video will be flagged for review."),
+            (sourceUrls.length
+              ? ""
+              : " — add `sources` to the input; this video will be flagged for review."),
           "warn",
         );
       }
@@ -104,9 +109,11 @@ export async function fetchSourceText(url: string): Promise<string> {
   } catch (e) {
     throw new Error(`Could not fetch source ${url}: ${(e as Error).message}`, { cause: e });
   }
-  if (res.status < 200 || res.status >= 300) throw new Error(`Could not fetch source ${url}: HTTP ${res.status}`);
+  if (res.status < 200 || res.status >= 300)
+    throw new Error(`Could not fetch source ${url}: HTTP ${res.status}`);
   const body = decodeText(res.body, res.contentType);
-  const text = res.contentType.includes("html") || /<html/i.test(body.slice(0, 500)) ? htmlToText(body) : body;
+  const text =
+    res.contentType.includes("html") || /<html/i.test(body.slice(0, 500)) ? htmlToText(body) : body;
   return text.slice(0, MAX_SOURCE_CHARS);
 }
 
